@@ -15,6 +15,8 @@ O dono do projeto não é programador. Explique em português simples, sem despe
 - `scripts/`: `jogador.gd` (andar e animar), `carregador.gd` (pegar e soltar), `caixa.gd` e `camera_isometrica.gd`.
 - `shaders/`: `chao_voxel.gdshader`, que varia o tom de cada cubo do chão.
 - `vila_modelos/cenario/`: `chao.glb` e `pedra_1.glb` a `pedra_3.glb`, gerados pelo mesmo script dos personagens, já com colisão.
+- `zDocs/regras_do_jogo.md`: as regras do jogo já decididas. Ler antes de criar ou mudar qualquer coisa do jogo.
+- `zDocs/`: este arquivo, as regras do jogo e a pasta `prompt/`. A Godot ignora a pasta. O `.claude/CLAUDE.md` só aponta para cá, para o Claude Code ler estas regras sozinho: não apagar.
 
 ## Escala
 - 1 unidade = 1 metro.
@@ -39,5 +41,8 @@ Quem cuida do Git é o dono. Regras para o Claude:
 - Não criar branch sem permissão do dono.
 - Este projeto não pode usar a conta institucional do dono, só a pessoal.
 
-## Recados para o Claude Web
-- O dono também usa o Claude Web, que lê esta pasta mas não escreve nela. Recados para ele ficam em `prompt/`, em .md.
+## Quem faz o quê
+- Claude Code: é o único que mexe no código, nas cenas, nos modelos e neste arquivo. Também testa na Godot.
+- Claude Web: ideias, revisão e prompts. Pode ler a pasta toda, mas só escreve em `zDocs/prompt/`, em .md.
+- O dono decide. Um arquivo em `zDocs/prompt/` é proposta: o Claude Code só executa quando o dono pedir.
+- As regras de Git acima valem para os dois.

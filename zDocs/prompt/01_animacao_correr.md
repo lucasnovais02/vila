@@ -7,7 +7,7 @@
 - O Git é cuidado só pelo dono. As regras estão no CLAUDE.md.
 
 ## Como entregar
-Você só lê a pasta, então mande ao dono o trecho alterado de `vila_modelos/ferramentas/gerar_modelos.mjs`, dizendo o que substituir. Não mande o arquivo inteiro nem os .glb: o script ganhou a geração do cenário no final, e uma cópia antiga apagaria essa parte. Eu aplico, gero os modelos e testo.
+Quem mexe no código é o Claude Code, então escreva em `zDocs/prompt/` o trecho alterado de `vila_modelos/ferramentas/gerar_modelos.mjs`, dizendo o que substituir. Não mande o arquivo inteiro nem os .glb: o script ganhou a geração do cenário no final, e uma cópia antiga apagaria essa parte. Eu aplico, gero os modelos e testo.
 
 ## O que a animação precisa ter
 - Nome `correr`, em loop, para os três personagens, na lista de animações no fim do laço `for(const o of people)`.
