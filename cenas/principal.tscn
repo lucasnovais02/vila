@@ -1,13 +1,17 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://vila_modelos/cenario/chao.glb" id="chao"]
-[ext_resource type="PackedScene" path="res://cenas/controle_jogador.tscn" id="controle"]
-[ext_resource type="Script" path="res://scripts/enfeites.gd" id="enfeites"]
+[ext_resource type="PackedScene" path="res://cenas/interface/controle_jogador.tscn" id="controle"]
+[ext_resource type="Script" path="res://scripts/mundo/enfeites.gd" id="enfeites"]
 [ext_resource type="JSON" path="res://vila_modelos/cenario/enfeites.json" id="dados_enfeites"]
-[ext_resource type="Script" path="res://scripts/camera_isometrica.gd" id="camera"]
-[ext_resource type="Script" path="res://scripts/mundo.gd" id="mundo"]
-[ext_resource type="PackedScene" path="res://cenas/modo_editor.tscn" id="modo_editor"]
-[ext_resource type="PackedScene" path="res://cenas/menu_pausa.tscn" id="menu"]
+[ext_resource type="Script" path="res://scripts/interface/camera_isometrica.gd" id="camera"]
+[ext_resource type="Script" path="res://scripts/mundo/mundo.gd" id="mundo"]
+[ext_resource type="PackedScene" path="res://cenas/interface/modo_editor.tscn" id="modo_editor"]
+[ext_resource type="PackedScene" path="res://cenas/interface/menu_pausa.tscn" id="menu"]
+[ext_resource type="Script" path="res://scripts/mundo/caminhos.gd" id="caminhos"]
+[ext_resource type="Script" path="res://scripts/mundo/ceu.gd" id="ceu"]
+[ext_resource type="Script" path="res://scripts/mundo/progresso.gd" id="progresso"]
+[ext_resource type="Script" path="res://scripts/mundo/relogio.gd" id="relogio"]
 [ext_resource type="Shader" path="res://shaders/chao_voxel.gdshader" id="shader_chao"]
 
 [sub_resource type="Environment" id="ambiente"]
@@ -60,6 +64,24 @@ shadow_blur = 0.5
 directional_shadow_mode = 0
 directional_shadow_max_distance = 55.0
 
+[node name="LuzDasPessoas" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.34202, -0.578533, 0.740488, 0, 0.788011, 0.615661, -0.939693, -0.210569, 0.269516, 0, 10, 0)
+light_color = Color(0.74, 0.82, 1, 1)
+light_specular = 0.0
+light_cull_mask = 2
+sky_mode = 1
+
+[node name="Relogio" type="Node" parent="."]
+script = ExtResource("relogio")
+
+[node name="Ceu" type="Node" parent="." node_paths=PackedStringArray("relogio", "luz", "luz_das_pessoas", "ambiente")]
+process_mode = 3
+script = ExtResource("ceu")
+relogio = NodePath("../Relogio")
+luz = NodePath("../Sol")
+luz_das_pessoas = NodePath("../LuzDasPessoas")
+ambiente = NodePath("../Ambiente")
+
 [node name="Mundo" type="Node3D" parent="."]
 script = ExtResource("mundo")
 
@@ -88,6 +110,10 @@ surface_material_override/0 = SubResource("material_praca")
 script = ExtResource("enfeites")
 dados = ExtResource("dados_enfeites")
 
+[node name="Caminhos" type="NavigationRegion3D" parent="." node_paths=PackedStringArray("origens")]
+script = ExtResource("caminhos")
+origens = [NodePath("../Cenario/Chao"), NodePath("../Mundo")]
+
 [node name="Limites" type="StaticBody3D" parent="Cenario"]
 
 [node name="PisoSeguranca" type="CollisionShape3D" parent="Cenario/Limites"]
@@ -109,14 +135,30 @@ shape = SubResource("Sul")
 [node name="ControleJogador" parent="." node_paths=PackedStringArray("camera") instance=ExtResource("controle")]
 camera = NodePath("../Camera")
 
-[node name="ModoEditor" parent="." node_paths=PackedStringArray("mundo", "camera", "pisos") instance=ExtResource("modo_editor")]
+[node name="ModoEditor" parent="." node_paths=PackedStringArray("mundo", "camera", "relogio", "pisos") instance=ExtResource("modo_editor")]
 mundo = NodePath("../Mundo")
+relogio = NodePath("../Relogio")
 camera = NodePath("../Camera")
 pisos = [NodePath("../Cenario/Chao/raiz/chao"), NodePath("../Cenario/Chao/raiz/praca")]
 
-[node name="MenuPausa" parent="." instance=ExtResource("menu")]
+[node name="Progresso" type="Node" parent="." node_paths=PackedStringArray("mundo", "relogio")]
+script = ExtResource("progresso")
+mundo = NodePath("../Mundo")
+relogio = NodePath("../Relogio")
+
+[node name="Tempo" type="Timer" parent="Progresso"]
+wait_time = 30.0
+autostart = true
+
+[node name="MenuPausa" parent="." node_paths=PackedStringArray("progresso", "relogio", "modo_editor") instance=ExtResource("menu")]
+progresso = NodePath("../Progresso")
+relogio = NodePath("../Relogio")
+modo_editor = NodePath("../ModoEditor")
 
 [connection signal="jogador_definido" from="Mundo" to="Camera" method="seguir"]
 [connection signal="jogador_definido" from="Mundo" to="ControleJogador" method="assumir"]
+
+[connection signal="mapa_mudou" from="ModoEditor" to="Caminhos" method="refazer"]
+[connection signal="mapa_mudou" from="ModoEditor" to="Cenario/Enfeites" method="montar"]
 
 [editable path="Cenario/Chao"]

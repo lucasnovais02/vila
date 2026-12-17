@@ -1,13 +1,16 @@
 class_name Humano
 extends CharacterBody3D
-## Corpo padrão de toda pessoa da vila: anda, corre, pula, acena, carrega, senta e interage.
+## Corpo padrão de toda pessoa da vila: anda, corre, pula, faz gestos e interage.
+## O resto é de peças filhas: Carregador são as mãos, Ocupacao senta e segura, Fala fala, Pernas vão longe.
 ## O tamanho do corpo é igual para todos, seja qual for a aparência, para portas e móveis servirem a qualquer um.
 ## Não decide nada. Quem decide é outro nó, que muda "direcao" e "correndo" e chama as ações.
-## Hoje é o ControleJogador. Um NPC usa este mesmo corpo com outro nó decidindo.
+## Pode ser o teclado, pelo ControleJogador, ou a Cabeca, que é a dos NPCs. Nunca os dois.
 ## O visual fica em Aparencia, e nada aqui depende dele.
+## Não criar direto: usar Pessoas.criar, que junta o corpo, o molde e a aparência.
 
-const TEMPO_PARA_SENTAR := 0.35
-const TEMPO_DE_FALA := 2.5
+const GRUPO := "pessoas"
+## Parada, a pessoa só confere o chão de tantos em tantos passos da física.
+const PASSOS_DE_DESCANSO := 15
 
 @export_group("Velocidade", "velocidade_")
 @export var velocidade_andando := 1.5
@@ -24,6 +27,13 @@ const TEMPO_DE_FALA := 2.5
 ## Quanto o corpo deita para dentro da curva, em graus.
 @export var inclinacao_na_curva := 9.0
 
+## Como os outros a chamam.
+@export var nome := ""
+## O que a pessoa faz por conta própria: o nome de um arquivo de scripts/rotinas, ou vazio.
+@export var rotina := ""
+## O que responde quando alguém fala com ela, uma frase por vez.
+@export var falas: Array = []
+
 ## Para onde quer ir, no plano do chão. Zero para ficar parado.
 var direcao := Vector3.ZERO
 var correndo := false
@@ -31,39 +41,50 @@ var correndo := false
 var _angulo_alvo := 0.0
 var _pulou := false
 var _curva := 0.0
-var _assento: Assento
-## Movimento de sentar ou levantar. Enquanto dura, a pessoa não faz outra coisa.
-var _transicao: Tween
-## Quem chegou andando ao banco precisa soltar a direção antes de poder levantar com ela.
-var _soltou_direcao := false
+var _descansando := 0
 
+@onready var animador: AnimadorHumano = $Animador
 @onready var aparencia: Aparencia = $Aparencia
+@onready var cabeca: Cabeca = $Cabeca
 @onready var carregador: Carregador = $Carregador
+@onready var fala: Fala = $Fala
 @onready var interator: Interator = $Interator
-@onready var _animador: AnimadorHumano = $Animador
+@onready var ocupacao: Ocupacao = $Ocupacao
 @onready var _corpo: CollisionShape3D = $Corpo
-@onready var _fala: Label3D = $Fala
+
+
+func _enter_tree() -> void:
+	add_to_group(GRUPO)
 
 
 func _ready() -> void:
 	_angulo_alvo = rotation.y
+	animador.preparar(aparencia)
+	cabeca.definir_rotina(rotina)
 
 
 func _physics_process(delta: float) -> void:
-	if _em_transicao():
+	if ocupacao.em_transicao():
 		return
-	if _assento != null:
-		_esperar_sentado()
+	if ocupacao.ativa():
+		ocupacao.acompanhar()
 		return
+	if _pode_descansar():
+		_descansando += 1
+		if _descansando % PASSOS_DE_DESCANSO != 0:
+			return
+	else:
+		_descansando = 0
 	_acelerar(delta)
 	_girar(delta)
 	move_and_slide()
+	_pedir_passagem()
 	if _pulou and is_on_floor() and velocity.y <= 0.0:
 		_pulou = false
-		_animador.pousar()
+		animador.pousar()
 	# Usa a velocidade real: se uma pedra o segura, ele para de andar no lugar.
 	var real := get_real_velocity()
-	_animador.mover(Vector2(real.x, real.z).length(), carregador.esta_carregando())
+	animador.mover(Vector2(real.x, real.z).length(), carregador.esta_carregando())
 
 
 func _process(delta: float) -> void:
@@ -79,150 +100,146 @@ func pular() -> void:
 	var gravidade := get_gravity().length()
 	velocity.y = sqrt(2.0 * altura_do_pulo * gravidade)
 	_pulou = true
-	_animador.pular(2.0 * velocity.y / gravidade)
+	animador.pular(2.0 * velocity.y / gravidade)
 
 
-func acenar() -> void:
-	if not carregador.esta_carregando():
-		_animador.acenar()
+## Faz um gesto, se o modelo souber. Com as mãos ocupadas, só os que usam a cabeça.
+func gesticular(nome: String) -> void:
+	if pode_gesticular(nome):
+		animador.gesticular(nome)
+
+
+func pode_gesticular(nome: String) -> bool:
+	return not carregador.esta_carregando() or aparencia.gestos.get(nome, []).size() == 1
 
 
 ## Pega o que está ao alcance. Com algo nas mãos, sempre solta.
 func pegar_ou_soltar() -> void:
 	if carregador.esta_carregando():
 		carregador.soltar()
+	elif ocupacao.presa_por(Interagivel.Modo.PEGAR):
+		ocupacao.deixar()
 	elif pode_interagir():
 		interator.interagir(Interagivel.Modo.PEGAR)
 
 
 ## Usa o que está ao alcance: senta, enche o balde, fala. Sentado, levanta.
 func usar() -> void:
-	if _assento != null and not _em_transicao():
-		levantar()
+	if ocupacao.presa_por(Interagivel.Modo.USAR):
+		ocupacao.deixar()
 	elif pode_interagir():
 		interator.interagir(Interagivel.Modo.USAR)
 
 
-func sentar(assento: Assento) -> void:
-	_assento = assento
-	assento.ocupante = self
-	_soltou_direcao = false
-	_animador.sentar()
-	_deslizar_para(assento.global_position, assento.global_rotation.y)
-
-
-func levantar() -> void:
-	var saida: Variant = _saida_do_assento()
-	if saida == null:
-		dizer("Não tenho espaço para levantar")
-		return
-	var giro := _assento.global_rotation.y
-	_liberar_assento()
-	_animador.levantar()
-	_deslizar_para(saida, giro)
-
-
-## Mostra uma fala curta em cima da cabeça.
-func dizer(texto: String) -> void:
-	_fala.text = texto
-	_fala.show()
-	$Fala/Tempo.start(TEMPO_DE_FALA)
-
-
 ## Vira para um ponto do mundo.
 func olhar_para(ponto: Vector3) -> void:
-	if _assento == null:
+	if not ocupacao.ativa():
 		_virar_para(ponto - global_position)
+
+
+## Para na hora, sem embalo.
+func frear() -> void:
+	velocity = Vector3.ZERO
+	_curva = 0.0
+
+
+## Fica virada para este ângulo, até que algo a faça virar de novo.
+func fixar_giro(angulo: float) -> void:
+	_angulo_alvo = angulo
 
 
 # ---------- quando algo de fora muda a pessoa
 
-## Solta o que carrega e sai do assento na hora, sem animação.
+## Solta o que carrega e sai do posto na hora, sem animação.
 func parar_tudo() -> void:
+	cabeca.parar()
 	carregador.soltar()
-	if _assento != null:
-		var saida: Variant = _saida_do_assento()
-		sair_do_assento()
-		if saida != null:
-			global_position = saida
-			reset_physics_interpolation()
+	ocupacao.soltar_e_afastar()
 
 
-## Chamada quando o assento deixa de existir.
-func sair_do_assento() -> void:
-	if _transicao != null:
-		_transicao.kill()
-	_liberar_assento()
-	_angulo_alvo = rotation.y
+## Muda de lugar na hora. Quem chama garante que ninguém está olhando.
+func aparecer_em(lugar: Vector3) -> void:
+	global_position = lugar
+	ao_ser_posicionado()
+	reset_physics_interpolation()
 
 
 ## Chamada quando o Modo Editor ou o mapa salvo muda a pessoa de lugar.
 func ao_ser_posicionado() -> void:
 	velocity = Vector3.ZERO
-	sair_do_assento()
+	ocupacao.soltar()
+
+
+# ---------- progresso
+
+func guardar() -> Dictionary:
+	var mundo := get_parent() as Mundo
+	return {
+		"lugar": Posicao.para_lista(global_transform),
+		"cabeca": cabeca.guardar(mundo),
+		"carrega": mundo.id_de(carregador.item) if carregador.esta_carregando() else 0,
+		"fala": fala.guardar(),
+		"posto": ocupacao.guardar(mundo),
+	}
+
+
+func restaurar(estado: Dictionary, mundo: Mundo) -> void:
+	mundo.mostrar_em(self, Posicao.de_lista(estado.lugar))
+	fala.restaurar(int(estado.get("fala", 0)))
+
+
+func religar(estado: Dictionary, mundo: Mundo) -> void:
+	var item := mundo.item_de(int(estado.get("carrega", 0))) as Carregavel
+	if item != null:
+		carregador.pegar(item)
+	ocupacao.restaurar(estado.get("posto", []), mundo)
+	cabeca.restaurar(estado.get("cabeca", {}), mundo)
 
 
 # ---------- por dentro
 
-func _em_transicao() -> bool:
-	return _transicao != null and _transicao.is_running()
-
-
-## De pé, no chão e sem estar sentando ou levantando.
-func pode_interagir() -> bool:
-	return _assento == null and not _em_transicao() and is_on_floor()
-
-
-func _esperar_sentado() -> void:
-	if direcao == Vector3.ZERO:
-		_soltou_direcao = true
-	elif _soltou_direcao:
-		_soltou_direcao = false
-		levantar()
-
-
-func _liberar_assento() -> void:
-	if _assento != null:
-		_assento.ocupante = null
-		_assento = null
-
-
-func _deslizar_para(lugar: Vector3, giro: float) -> void:
-	velocity = Vector3.ZERO
-	_curva = 0.0
-	# O giro mais curto, para não dar a volta inteira.
-	_angulo_alvo = rotation.y + angle_difference(rotation.y, giro)
-	_transicao = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS).set_parallel()
-	_transicao.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	_transicao.tween_property(self, "global_position", lugar, TEMPO_PARA_SENTAR)
-	_transicao.tween_property(self, "rotation:y", _angulo_alvo, TEMPO_PARA_SENTAR)
-
-
-## Primeiro lugar livre na frente do assento, ou null.
-func _saida_do_assento() -> Variant:
+## Se o corpo cabe de pé neste ponto do chão.
+func cabe_em(lugar: Vector3) -> bool:
 	var consulta := PhysicsShapeQueryParameters3D.new()
 	consulta.shape = _corpo.shape
 	consulta.exclude = [get_rid()]
-	for lado: float in [0.0, 0.4, -0.4, 0.8, -0.8]:
-		var lugar := _assento.to_global(Vector3(lado, 0.02, 0.62))
-		consulta.transform = Transform3D(Basis.IDENTITY, lugar + _corpo.position + Vector3.UP * 0.06)
-		if get_world_3d().direct_space_state.intersect_shape(consulta, 1).is_empty():
-			return lugar
-	return null
+	consulta.transform.origin = lugar + _corpo.position + Vector3.UP * 0.06
+	return get_world_3d().direct_space_state.intersect_shape(consulta, 1).is_empty()
+
+
+## Mais rápido que consegue ir agora.
+func velocidade_maxima() -> float:
+	if carregador.esta_carregando():
+		return velocidade_carregando # carregando não dá para correr
+	return velocidade_correndo if correndo else velocidade_andando
+
+
+## Quem está parado quase não gasta processamento.
+func _pode_descansar() -> bool:
+	return direcao == Vector3.ZERO and is_on_floor() and velocity.length_squared() < 0.0001 \
+			and absf(angle_difference(rotation.y, _angulo_alvo)) < 0.01
+
+
+## De pé, no chão e livre.
+func pode_interagir() -> bool:
+	return not ocupacao.ativa() and not ocupacao.em_transicao() and is_on_floor()
 
 
 func _acelerar(delta: float) -> void:
-	var maxima := velocidade_andando
-	if carregador.esta_carregando():
-		maxima = velocidade_carregando # carregando não dá para correr
-	elif correndo:
-		maxima = velocidade_correndo
 	var plana := Vector3(velocity.x, 0.0, velocity.z)
-	plana = plana.move_toward(direcao * maxima, (aceleracao if is_on_floor() else aceleracao_no_ar) * delta)
+	plana = plana.move_toward(direcao * velocidade_maxima(), (aceleracao if is_on_floor() else aceleracao_no_ar) * delta)
 	velocity.x = plana.x
 	velocity.z = plana.z
 	if not is_on_floor():
 		velocity += get_gravity() * delta
+
+
+## Quem esbarra em uma pessoa parada pede licença, e ela sai da frente.
+func _pedir_passagem() -> void:
+	for i in get_slide_collision_count():
+		var outra := get_slide_collision(i).get_collider() as Humano
+		if outra != null and direcao != Vector3.ZERO:
+			outra.cabeca.dar_passagem(direcao)
 
 
 func _girar(delta: float) -> void:

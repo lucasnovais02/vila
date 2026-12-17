@@ -1,0 +1,5 @@
+{
+	"rapaz": {"aparencia":"rapaz","nome":"Rapaz","falas":["Olá!"],"velocidade_andando":1.5,"velocidade_carregando":1,"velocidade_correndo":3.4},
+	"moca": {"aparencia":"moca","nome":"Moça","falas":["Olá!"],"velocidade_andando":1.5,"velocidade_carregando":1,"velocidade_correndo":3.4},
+	"velho": {"aparencia":"velho","nome":"Velho","falas":["Olá!"],"velocidade_andando":1.5,"velocidade_carregando":1,"velocidade_correndo":3.4}
+}

@@ -1,0 +1,38 @@
+// Roda os testes do jogo em uma cópia do projeto, sem tocar no mapa nem no progresso do dono.
+// Uso, a partir da raiz do projeto:
+//   node testes/rodar.mjs            todos os testes
+//   node testes/rodar.mjs 03         só os que começam com 03
+//   node testes/rodar.mjs fotos      tira as fotos, em zDocs/fotos
+//   node testes/rodar.mjs medir      mede o peso do jogo com muita gente
+// Se a Godot estiver em outro lugar, informar na variável de ambiente GODOT.
+import fs from 'node:fs';import os from 'node:os';import path from 'node:path';import{spawnSync}from'node:child_process';import{fileURLToPath}from'node:url';
+const RAIZ=path.join(path.dirname(fileURLToPath(import.meta.url)),'..');
+const GODOT=process.env.GODOT||'C:/Godot_v4.8/Godot_v4.8-stable_win64_console.exe';
+const COPIA=path.join(os.tmpdir(),'vila_testes'),FOTOS=path.join(RAIZ,'zDocs/fotos');
+const LIMITE=240_000; // ms por teste
+const filtro=process.argv[2]??'',fotos=filtro=='fotos',solto=fotos||filtro=='medir'; // os soltos abrem janela e usam o mapa do dono
+
+const godot=(...args)=>{const r=spawnSync(GODOT,['--path',COPIA,...args],{encoding:'utf8',timeout:LIMITE,maxBuffer:1<<26});return{saida:(r.stdout??'')+(r.stderr??''),estourou:r.error?.code=='ETIMEDOUT'}};
+// O aviso da Jolt aparece só porque o teste roda mais rápido que o tempo real.
+const problemas=t=>t.split('\n').filter(l=>/^(FALHA|ERROR|SCRIPT ERROR|WARNING)/.test(l)&&!l.includes('Jolt Physics job system'));
+
+fs.rmSync(COPIA,{recursive:true,force:true});fs.mkdirSync(COPIA,{recursive:true});
+for(const p of['.godot','cenas','dados','scripts','shaders','testes','vila_modelos','icon.svg','icon.svg.import'])if(fs.existsSync(path.join(RAIZ,p)))fs.cpSync(path.join(RAIZ,p),path.join(COPIA,p),{recursive:true});
+// outro nome de jogo, para o progresso salvo ficar em outra pasta
+fs.writeFileSync(path.join(COPIA,'project.godot'),fs.readFileSync(path.join(RAIZ,'project.godot'),'utf8').replace(/config\/name="[^"]*"/,'config/name="Vila testes"'));
+const importar=problemas(godot('--headless','--import').saida);
+if(importar.length){console.log('Erro ao importar o projeto:\n'+importar.join('\n'));process.exit(1)}
+
+const arquivos=fs.readdirSync(path.join(RAIZ,'testes')).filter(f=>solto?f==filtro+'.gd':/^\d\d_.*\.gd$/.test(f)&&f.startsWith(filtro)).sort();
+if(!arquivos.length){console.log('Nenhum teste começa com '+filtro);process.exit(1)}
+if(fotos){fs.rmSync(FOTOS,{recursive:true,force:true});fs.mkdirSync(FOTOS,{recursive:true})}
+let ruins=0;
+for(const a of arquivos){
+ // mapa e tabelas próprios, para o teste não depender do que o dono arrumou
+ if(!solto)fs.cpSync(path.join(RAIZ,'testes/dados'),path.join(COPIA,'dados'),{recursive:true});
+ const t0=Date.now(),{saida,estourou}=godot(...(solto?[]:['--headless','--fixed-fps','60']),'-s','res://testes/'+a,'--',FOTOS);
+ const maus=problemas(saida),fim=/^FIM (\d+)/m.exec(saida),ok=fim&&!maus.length&&!estourou;if(!ok)ruins++;
+ console.log(`${ok?'PASSOU':'FALHOU'}  ${a.padEnd(24)} ${fim?.[1]??0} conferências, ${((Date.now()-t0)/1000).toFixed(0)} s`);
+ for(const l of saida.split('\n'))if(l.startsWith('MEDIDA'))console.log('        '+l);
+ if(!ok)console.log([...new Set(maus)].slice(0,12).map(l=>'        '+l).join('\n')+(estourou?'\n        passou do tempo':!fim?'\n        parou antes do fim':''))}
+console.log(ruins?`\n${ruins} com problema`:fotos?'\nFotos em zDocs/fotos':'\nTudo certo');process.exit(ruins?1:0);

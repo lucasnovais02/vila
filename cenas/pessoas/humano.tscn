@@ -1,0 +1,117 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/pessoas/humano.gd" id="humano"]
+[ext_resource type="Script" path="res://scripts/pessoas/animador_humano.gd" id="animador"]
+[ext_resource type="Script" path="res://scripts/pessoas/cabeca.gd" id="cabeca"]
+[ext_resource type="Script" path="res://scripts/pessoas/carregador.gd" id="carregador"]
+[ext_resource type="Script" path="res://scripts/pessoas/interator.gd" id="interator"]
+[ext_resource type="Script" path="res://scripts/interacao/conversa.gd" id="conversa"]
+[ext_resource type="Script" path="res://scripts/pessoas/fala.gd" id="fala"]
+[ext_resource type="Script" path="res://scripts/pessoas/ocupacao.gd" id="ocupacao"]
+[ext_resource type="Script" path="res://scripts/pessoas/pernas.gd" id="pernas"]
+
+[sub_resource type="CapsuleShape3D" id="corpo"]
+radius = 0.22
+height = 1.76
+
+[sub_resource type="BoxShape3D" id="carga"]
+size = Vector3(0.33, 0.3, 0.33)
+
+[sub_resource type="CylinderShape3D" id="alcance"]
+height = 1.6
+radius = 0.9
+
+[sub_resource type="CylinderShape3D" id="conversa"]
+height = 1.6
+radius = 0.3
+
+[node name="Humano" type="CharacterBody3D"]
+floor_max_angle = 0.8726646
+floor_snap_length = 0.15
+script = ExtResource("humano")
+
+[node name="Corpo" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.88, 0)
+shape = SubResource("corpo")
+
+[node name="FormaCarga" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.13, 0.31)
+shape = SubResource("carga")
+disabled = true
+
+[node name="Animador" type="Node" parent="."]
+script = ExtResource("animador")
+
+[node name="Cabeca" type="Node" parent="." node_paths=PackedStringArray("humano", "pernas")]
+script = ExtResource("cabeca")
+humano = NodePath("..")
+pernas = NodePath("../Pernas")
+
+[node name="Pernas" type="Node" parent="." node_paths=PackedStringArray("humano", "caminho")]
+script = ExtResource("pernas")
+humano = NodePath("..")
+caminho = NodePath("../Caminho")
+
+[node name="Ocupacao" type="Node" parent="." node_paths=PackedStringArray("humano")]
+script = ExtResource("ocupacao")
+humano = NodePath("..")
+
+[node name="Caminho" type="NavigationAgent3D" parent="."]
+path_desired_distance = 0.4
+target_desired_distance = 0.2
+path_max_distance = 1.5
+avoidance_enabled = true
+height = 1.76
+radius = 0.35
+neighbor_distance = 3.0
+max_neighbors = 8
+time_horizon_agents = 1.2
+max_speed = 4.0
+avoidance_priority = 1.0
+
+[node name="Carregador" type="Node" parent="." node_paths=PackedStringArray("dono", "forma_carga")]
+script = ExtResource("carregador")
+dono = NodePath("..")
+forma_carga = NodePath("../FormaCarga")
+
+[node name="Interator" type="Area3D" parent="." node_paths=PackedStringArray("dono")]
+collision_layer = 0
+collision_mask = 4
+monitorable = false
+script = ExtResource("interator")
+dono = NodePath("..")
+
+[node name="Alcance" type="CollisionShape3D" parent="Interator"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("alcance")
+
+[node name="Conversa" type="Area3D" parent="." node_paths=PackedStringArray("dono")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+script = ExtResource("conversa")
+dono = NodePath("..")
+acao = "Falar"
+distancia_de_uso = 1.0
+
+[node name="Forma" type="CollisionShape3D" parent="Conversa"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.7, 0)
+shape = SubResource("conversa")
+
+[node name="Fala" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.25, 0)
+visible = false
+vertical_alignment = 2
+billboard = 1
+no_depth_test = true
+render_priority = 10
+outline_render_priority = 9
+font_size = 40
+outline_size = 14
+script = ExtResource("fala")
+
+[node name="Tempo" type="Timer" parent="Fala"]
+one_shot = true
+
+[connection signal="timeout" from="Fala/Tempo" to="Fala" method="hide"]

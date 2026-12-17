@@ -16,9 +16,9 @@ Jogo 3D em voxel com câmera isométrica, para um jogador, feito na Godot. "Vila
 | W A S D | Andar |
 | Shift | Correr, segurando junto com a direção |
 | Espaço | Pular |
-| G | Acenar |
+| G | Acenar. Segurando, mostra mais gestos |
 | E | Pegar e soltar |
-| F | Usar: sentar, encher o balde, falar. Sentado, levanta |
+| F | Usar: sentar, encher o balde, falar. Segurando, mostra mais opções |
 | Roda do mouse | Aproximar e afastar a câmera |
 | Esc | Menu de pausa, com a lista de controles |
 | F1 | Modo Editor, para arrumar o mapa (só ao rodar pela Godot) |
@@ -28,9 +28,10 @@ Jogo 3D em voxel com câmera isométrica, para um jogador, feito na Godot. "Vila
 | Pasta | Conteúdo |
 |---|---|
 | `cenas/` | Cenas da Godot. A principal é `principal.tscn` |
-| `dados/` | O mapa: lugar de cada objeto e personagem |
+| `dados/` | O mapa e as tabelas de pessoas |
 | `scripts/` | Código do jogo, em GDScript |
 | `shaders/` | Efeito visual do chão |
+| `testes/` | Testes automáticos. Rodar com `node testes/rodar.mjs` |
 | `vila_modelos/` | Personagens, objetos e cenário em `.glb`, e o script que os gera |
 | `zDocs/` | Anotações do projeto, ideias e planejamento |
 

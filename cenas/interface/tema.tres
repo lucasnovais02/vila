@@ -1,0 +1,80 @@
+[gd_resource type="Theme" format=3]
+
+[sub_resource type="StyleBoxFlat" id="painel"]
+content_margin_left = 20.0
+content_margin_top = 10.0
+content_margin_right = 20.0
+content_margin_bottom = 10.0
+bg_color = Color(0.13, 0.11, 0.1, 0.96)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.42, 0.33, 0.25, 1)
+
+[sub_resource type="StyleBoxFlat" id="normal"]
+content_margin_left = 20.0
+content_margin_top = 10.0
+content_margin_right = 20.0
+content_margin_bottom = 10.0
+bg_color = Color(0.23, 0.19, 0.16, 1)
+
+[sub_resource type="StyleBoxFlat" id="sobre"]
+content_margin_left = 20.0
+content_margin_top = 10.0
+content_margin_right = 20.0
+content_margin_bottom = 10.0
+bg_color = Color(0.36, 0.28, 0.21, 1)
+
+[sub_resource type="StyleBoxFlat" id="apertado"]
+content_margin_left = 20.0
+content_margin_top = 10.0
+content_margin_right = 20.0
+content_margin_bottom = 10.0
+bg_color = Color(0.17, 0.14, 0.12, 1)
+
+[sub_resource type="StyleBoxFlat" id="apagado"]
+content_margin_left = 20.0
+content_margin_top = 10.0
+content_margin_right = 20.0
+content_margin_bottom = 10.0
+bg_color = Color(0.17, 0.15, 0.14, 1)
+
+[sub_resource type="StyleBoxFlat" id="foco"]
+draw_center = false
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.85, 0.35, 1)
+
+[sub_resource type="StyleBoxFlat" id="faixa"]
+content_margin_left = 16.0
+content_margin_top = 8.0
+content_margin_right = 16.0
+content_margin_bottom = 8.0
+bg_color = Color(0.1, 0.09, 0.08, 0.8)
+
+[resource]
+default_font_size = 18
+Button/colors/font_color = Color(0.93, 0.88, 0.8, 1)
+Button/colors/font_disabled_color = Color(0.5, 0.46, 0.42, 1)
+Button/styles/disabled = SubResource("apagado")
+Button/styles/focus = SubResource("foco")
+Button/styles/hover = SubResource("sobre")
+Button/styles/normal = SubResource("normal")
+Button/styles/pressed = SubResource("apertado")
+Faixa/base_type = &"PanelContainer"
+Faixa/styles/panel = SubResource("faixa")
+ItemList/colors/font_color = Color(0.93, 0.88, 0.8, 1)
+ItemList/colors/font_disabled_color = Color(1, 0.85, 0.35, 1)
+ItemList/font_sizes/font_size = 15
+Label/colors/font_color = Color(0.93, 0.88, 0.8, 1)
+PanelContainer/styles/panel = SubResource("painel")
+Roda/colors/fatia = Color(0.13, 0.11, 0.1, 0.86)
+Roda/colors/fatia_escolhida = Color(0.5, 0.37, 0.22, 0.95)
+Tecla/base_type = &"Label"
+Tecla/colors/font_color = Color(1, 0.85, 0.35, 1)
+Titulo/base_type = &"Label"
+Titulo/colors/font_color = Color(1, 0.85, 0.35, 1)
+Titulo/font_sizes/font_size = 28

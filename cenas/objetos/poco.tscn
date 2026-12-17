@@ -65,6 +65,7 @@ script = ExtResource("agua")
 acao = "Encher o balde"
 exige = "balde"
 aviso = "Preciso de um balde"
+distancia_de_uso = 1.25
 
 [node name="Forma" type="CollisionShape3D" parent="Agua"]
 shape = SubResource("forma")

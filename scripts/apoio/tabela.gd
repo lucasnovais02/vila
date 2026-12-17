@@ -1,0 +1,43 @@
+@tool
+class_name Tabela
+## Lê e grava as tabelas de dados/, em que cada linha tem um nome e seus valores.
+
+
+static func ler(caminho: String) -> Dictionary:
+	# Sem cache, para sempre ver o que está no disco agora.
+	var arquivo := ResourceLoader.load(caminho, "", ResourceLoader.CACHE_MODE_IGNORE) as JSON
+	if arquivo == null or not arquivo.data is Dictionary:
+		push_error("Não consegui ler a tabela %s" % caminho)
+		return {}
+	return arquivo.data
+
+
+## Uma linha por item, para o Git mostrar só o que mudou.
+static func gravar(caminho: String, linhas: Dictionary) -> bool:
+	var textos := PackedStringArray()
+	for nome: String in linhas:
+		textos.append("\t%s: %s" % [JSON.stringify(nome), JSON.stringify(linhas[nome], "", false)])
+	return gravar_texto(caminho, "{\n" + ",\n".join(textos) + "\n}\n")
+
+
+## Grava primeiro em um arquivo ao lado, para uma falha no meio não estragar o que já existia.
+static func gravar_texto(caminho: String, texto: String) -> bool:
+	var provisorio := caminho + ".tmp"
+	var arquivo := FileAccess.open(provisorio, FileAccess.WRITE)
+	var gravou := arquivo != null and arquivo.store_string(texto)
+	if arquivo != null:
+		arquivo.close()
+	if not gravou or DirAccess.rename_absolute(provisorio, caminho) != OK:
+		push_error("Não consegui gravar %s" % caminho)
+		return false
+	return true
+
+
+## Passa os valores de uma linha para as propriedades de mesmo nome do objeto.
+## Coluna nova na tabela funciona sozinha, desde que a propriedade exista.
+static func aplicar(valores: Dictionary, objeto: Object) -> void:
+	for nome: String in valores:
+		if nome in objeto:
+			objeto.set(nome, valores[nome])
+		else:
+			push_error("A tabela tem uma coluna desconhecida: %s" % nome)

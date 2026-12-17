@@ -1,3 +1,10 @@
 # Godot 4+ specific ignores
 .godot/
 /android/
+
+# Fotos tiradas pelos testes
+/zDocs/fotos/
+
+
+# Pasta de arquivos, modelos, arquivo morto, de lixo a reutilizavel
+/zOutros

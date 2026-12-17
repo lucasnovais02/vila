@@ -11,17 +11,21 @@ const RESERVAS := {
 	"andar": "parado",
 	"carregar_andar": "andar",
 	"carregar_parado": "parado",
+	"segurar": "carregar_parado",
 	"sentado": "parado",
 	"pular": "parado",
 }
-const REPETEM := ["parado", "andar", "correr", "carregar_parado", "carregar_andar", "sentado"]
+const REPETEM := ["parado", "andar", "correr", "carregar_parado", "carregar_andar", "segurar", "sentado"]
+## Camada de desenho das pessoas, para a luz que é só delas.
+const CAMADA_DAS_PESSOAS := 2
 const PONTO_DE_CARGA_PADRAO := Vector3(0.0, 1.02, 0.3)
 
 @export_group("Modelo de fora")
 ## Nome da animação no modelo para cada ação do jogo. Exemplo: "andar" → "Walking_A".
 @export var nomes: Dictionary[String, String] = {}
-## Nós ou ossos que o aceno mexe. O resto do corpo continua andando.
-@export var partes_do_aceno: PackedStringArray = ["braco_d", "antebraco_d", "cabeca"]
+## Os gestos que o modelo sabe fazer e os nós ou ossos que cada um mexe. O resto do corpo continua
+## o que estava fazendo. Exemplo: "acenar" → ["ArmR"]. Os nossos modelos já trazem isto.
+@export var gestos: Dictionary = {}
 ## Velocidades em que o pé não desliza, em m/s. O modelo pode trazer as dele.
 @export var passo_andando := 1.5
 @export var passo_correndo := 3.4
@@ -45,6 +49,8 @@ func _ready() -> void:
 	for acao: String in REPETEM:
 		if _tem(acao):
 			animacoes.get_animation(_nome(acao)).loop_mode = Animation.LOOP_LINEAR
+	for malha: VisualInstance3D in find_children("*", "VisualInstance3D", true, false):
+		malha.set_layer_mask_value(CAMADA_DAS_PESSOAS, true)
 	_ler_medidas()
 
 
@@ -70,10 +76,10 @@ func _achar(nome: String, tipo: String) -> Node:
 	return null if achados.is_empty() else achados[0]
 
 
-## Os modelos de gerar_modelos.mjs trazem as velocidades do passo gravadas dentro.
+## Os modelos de gerar_modelos.mjs trazem as velocidades do passo e os gestos gravados dentro.
 func _ler_medidas() -> void:
 	for no in find_children("*", "Node3D", true, false):
 		var medidas: Dictionary = no.get_meta("extras", {})
 		for nome: String in medidas:
-			if nome.begins_with("passo_"):
+			if nome == "gestos" or nome.begins_with("passo_"):
 				set(nome, medidas[nome])

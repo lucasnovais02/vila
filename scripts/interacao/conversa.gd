@@ -1,5 +1,5 @@
 extends Interagivel
-## Interação com uma pessoa. Por enquanto as duas só se viram uma para a outra.
+## Falar com uma pessoa: ela para o que fazia, se vira e responde.
 
 @export var dono: Humano
 
@@ -8,6 +8,19 @@ func aceita(_quem: Humano) -> bool:
 	return true # dá para falar com as mãos ocupadas
 
 
-func interagir(quem: Humano) -> void:
+func interagir(quem: Humano) -> bool:
 	quem.olhar_para(dono.global_position)
-	dono.olhar_para(quem.global_position)
+	dono.cabeca.dar_atencao(quem)
+	dono.fala.responder(dono.falas)
+	return true
+
+
+func opcoes(quem: Humano) -> Array[Opcao]:
+	var todas := super(quem)
+	todas.append_array(Pedidos.para_pessoa(dono, quem, dono.cabeca.obedecer))
+	return todas
+
+
+## A fala aparece no mesmo lugar do texto.
+func mostra_dica() -> bool:
+	return not dono.fala.ativa()

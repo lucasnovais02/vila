@@ -1,0 +1,87 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/interacao/carga_pesada.gd" id="carga"]
+[ext_resource type="Script" path="res://scripts/interacao/alca.gd" id="alca"]
+[ext_resource type="PackedScene" path="res://vila_modelos/objetos/caixa_grande.glb" id="modelo"]
+
+[sub_resource type="BoxShape3D" id="forma"]
+size = Vector3(1.045, 0.7425, 1.045)
+
+[sub_resource type="SphereShape3D" id="alcance"]
+radius = 0.3
+
+[node name="CaixaGrande" type="CharacterBody3D" node_paths=PackedStringArray("o_que_sobe")]
+floor_max_angle = 0.8726646
+floor_snap_length = 0.15
+script = ExtResource("carga")
+o_que_sobe = [NodePath("Modelo"), NodePath("Forma")]
+
+[node name="Modelo" parent="." instance=ExtResource("modelo")]
+physics_interpolation_mode = 2
+
+[node name="Forma" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.37125, 0)
+shape = SubResource("forma")
+
+[node name="Desviar" type="NavigationObstacle3D" parent="."]
+radius = 0.75
+
+[node name="Norte" type="Area3D" parent="." node_paths=PackedStringArray("carga")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.83)
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+script = ExtResource("alca")
+modo = 1
+acao = "Segurar"
+distancia_de_uso = 0.6
+carga = NodePath("..")
+
+[node name="Alcance" type="CollisionShape3D" parent="Norte"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+shape = SubResource("alcance")
+
+[node name="Sul" type="Area3D" parent="." node_paths=PackedStringArray("carga")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0.83)
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+script = ExtResource("alca")
+modo = 1
+acao = "Segurar"
+distancia_de_uso = 0.6
+carga = NodePath("..")
+
+[node name="Alcance" type="CollisionShape3D" parent="Sul"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+shape = SubResource("alcance")
+
+[node name="Leste" type="Area3D" parent="." node_paths=PackedStringArray("carga")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0.83, 0, 0)
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+script = ExtResource("alca")
+modo = 1
+acao = "Segurar"
+distancia_de_uso = 0.6
+carga = NodePath("..")
+
+[node name="Alcance" type="CollisionShape3D" parent="Leste"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+shape = SubResource("alcance")
+
+[node name="Oeste" type="Area3D" parent="." node_paths=PackedStringArray("carga")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -0.83, 0, 0)
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+script = ExtResource("alca")
+modo = 1
+acao = "Segurar"
+distancia_de_uso = 0.6
+carga = NodePath("..")
+
+[node name="Alcance" type="CollisionShape3D" parent="Oeste"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+shape = SubResource("alcance")

@@ -1,0 +1,82 @@
+extends "res://testes/base.gd"
+
+var roda: Roda
+
+
+func testar() -> void:
+	roda = controle.get_node("%Roda")
+	var quem := pessoa(2)
+	quem.cabeca.definir_rotina("")
+	await por(quem, Vector3(14, 0, 14))
+	await por(jogador, Vector3(15, 0, 14), quem.global_position)
+
+	# gestos
+	await teclar(KEY_G)
+	await esperar(0.3)
+	conferir("tocar em G acena, sem abrir a roda", not roda.aberta and jogador.animador.is_processing())
+	await esperar(2.0)
+	await segurar(KEY_G)
+	await esperar(0.4)
+	conferir("segurar G abre a roda de gestos", roda.aberta and opcoes_da_roda() == ["Acenar", "Chamar", "Apontar", "Comemorar", "Sim", "Não"], opcoes_da_roda())
+	await mirar_na_roda("Comemorar")
+	await soltar(KEY_G)
+	await esperar(0.4)
+	var braco: Node3D = jogador.find_child("braco_e", true, false)
+	conferir("soltar faz o gesto escolhido", not roda.aberta and braco.rotation.z > 1.5, braco.rotation.z)
+	await esperar(2.0)
+	await segurar(KEY_G)
+	await esperar(0.4)
+	await soltar(KEY_G)
+	await esperar(0.2)
+	conferir("soltar no centro cancela", not roda.aberta and not jogador.animador.is_processing())
+	await segurar(KEY_G)
+	await esperar(0.4)
+	await teclar(KEY_ESCAPE)
+	conferir("Esc cancela sem abrir o menu", not roda.aberta and not menu.visible)
+	await soltar(KEY_G)
+	await esperar(0.2)
+	conferir("e soltar depois não faz nada", not jogador.animador.is_processing())
+
+	# pessoa
+	await teclar(KEY_F)
+	conferir("tocar em F fala", quem.fala.visible and not roda.aberta, quem.fala.text)
+	await segurar(KEY_F)
+	await esperar(0.4)
+	conferir("segurar F mostra o que dá para fazer com a pessoa", opcoes_da_roda() == ["Falar", "Siga-me", "Espere aqui", "Espere em...", "Leve caixas...", "Caixa grande...", "Dê um recado..."], opcoes_da_roda())
+	await mirar_na_roda("Siga-me")
+	await soltar(KEY_F)
+	conferir("siga-me", quem.cabeca.esta_seguindo(jogador))
+	await segurar(KEY_F)
+	await esperar(0.4)
+	conferir("a opção muda para parar", "Pare de me seguir" in opcoes_da_roda(), opcoes_da_roda())
+	await mirar_na_roda("Espere aqui")
+	await soltar(KEY_F)
+	conferir("esperar troca a ordem anterior", quem.cabeca.esta_esperando() and not quem.cabeca.esta_seguindo(jogador))
+
+	# mãos ocupadas
+	await por(quem, Vector3(20, 0, 20))
+	await por_objeto(objeto("caixa"), Vector3(15.6, 0, 14))
+	jogador.carregador.pegar(objeto("caixa"))
+	await esperar(0.5)
+	await segurar(KEY_G)
+	await esperar(0.4)
+	await mirar_na_roda("Acenar")
+	await soltar(KEY_G)
+	await esperar(0.2)
+	var acenou := jogador.animador.is_processing()
+	await segurar(KEY_G)
+	await esperar(0.4)
+	await mirar_na_roda("Sim")
+	await soltar(KEY_G)
+	await esperar(0.2)
+	conferir("carregando, só os gestos de cabeça", not acenou and jogador.animador.is_processing())
+	jogador.carregador.soltar()
+
+	# banco só tem uma opção: age na hora
+	var banco := objeto("banco")
+	await por(jogador, banco.global_position + banco.global_basis.z * 0.75 - banco.global_basis.x * 0.42, banco.global_position)
+	await segurar(KEY_F)
+	await esperar(0.4)
+	conferir("com uma opção só, age na hora e sem roda", jogador.ocupacao.ativa() and not roda.aberta)
+	await soltar(KEY_F)
+

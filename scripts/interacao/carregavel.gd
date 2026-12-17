@@ -5,6 +5,8 @@ extends RigidBody3D
 ## Nome usado por quem exige este objeto, como o poço exige "balde".
 @export var tipo := "caixa"
 
+const GRUPO := "carregaveis"
+const TEMPO_PARA_POUSAR := 0.4
 const TEMPO_PARA_SUBIR := 0.25
 ## Ao soltar, o objeto vai um pouco à frente para não cair no pé de quem solta.
 const AVANCO_AO_SOLTAR := 0.17
@@ -14,43 +16,81 @@ const DISTANCIA_LIVRE := 0.46
 const VELOCIDADE_MAXIMA := 4.5
 const GIRO_MAXIMO := 8.0
 
+## Quem está carregando. É o objeto que sabe, para duas pessoas nunca ficarem com ele.
+var dono: CharacterBody3D
+
 var _pai_original: Node
 var _quem_soltou: CharacterBody3D
 var _movimento: Tween
 
 @onready var _forma: CollisionShape3D = $Forma
-@onready var _pegar: Interagivel = $Pegar
+## A interação que deixa alguém pegar este objeto.
+@onready var pegar: Interagivel = $Pegar
+## Faz os NPCs desviarem do objeto. Desligado nas mãos, senão quem carrega desviaria dele mesmo.
+@onready var _desviar: NavigationObstacle3D = $Desviar
+
+
+func _enter_tree() -> void:
+	add_to_group(GRUPO)
 
 
 func _ready() -> void:
 	set_physics_process(false)
 
 
-func ser_pego(ponto: Node3D) -> void:
+## Devolve falso se já está nas mãos de alguém.
+func ser_pego(por_quem: CharacterBody3D, ponto: Node3D) -> bool:
+	if dono != null:
+		return false
+	dono = por_quem
 	_esquecer_quem_soltou()
 	_pai_original = get_parent()
 	freeze = true
 	_forma.disabled = true
-	_pegar.set_deferred("monitorable", false)
+	pegar.set_deferred("monitorable", false)
+	_desviar.avoidance_enabled = false
 	reparent(ponto)
 	_movimento = create_tween()
 	_movimento.tween_property(self, "transform", Transform3D.IDENTITY, TEMPO_PARA_SUBIR) \
 			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	return true
 
 
-func ser_solto(quem: CharacterBody3D) -> void:
+## Larga o objeto logo à frente, e ele cai.
+func ser_solto() -> void:
+	_sair_das_maos()
+	global_position += _avanco_possivel(dono)
+	_voltar_a_fisica(dono.velocity)
+
+
+## Coloca o objeto com cuidado em um ponto do chão. Até chegar lá, ainda é de quem o carregava.
+func ser_pousado(ponto: Vector3) -> void:
+	_sair_das_maos()
+	_movimento = create_tween().set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_movimento.tween_property(self, "global_position", ponto + Vector3.UP * 0.01, TEMPO_PARA_POUSAR)
+	_movimento.tween_property(self, "global_rotation", Vector3(0.0, global_rotation.y, 0.0), TEMPO_PARA_POUSAR)
+	_movimento.chain().tween_callback(_voltar_a_fisica.bind(Vector3.ZERO))
+
+
+func _sair_das_maos() -> void:
 	if _movimento != null:
 		_movimento.kill()
 	reparent(_pai_original)
+	reset_physics_interpolation()
+
+
+func _voltar_a_fisica(velocidade: Vector3) -> void:
+	_quem_soltou = dono if is_instance_valid(dono) else null
+	dono = null
 	_forma.disabled = false
-	_pegar.set_deferred("monitorable", true)
-	global_position += _avanco_possivel(quem)
-	_quem_soltou = quem
-	add_collision_exception_with(quem)
-	set_physics_process(true)
+	pegar.set_deferred("monitorable", true)
+	_desviar.avoidance_enabled = true
+	if _quem_soltou != null:
+		add_collision_exception_with(_quem_soltou)
+		set_physics_process(true)
 	reset_physics_interpolation()
 	freeze = false
-	linear_velocity = quem.velocity
+	linear_velocity = velocidade
 	angular_velocity = Vector3.ZERO
 
 
@@ -60,6 +100,14 @@ func ao_ser_posicionado() -> void:
 	angular_velocity = Vector3.ZERO
 	sleeping = false
 	_esquecer_quem_soltou()
+
+
+func guardar() -> Dictionary:
+	return {"lugar": Posicao.para_lista(global_transform)}
+
+
+func restaurar(estado: Dictionary, mundo: Mundo) -> void:
+	mundo.mostrar_em(self, Posicao.de_lista(estado.lugar))
 
 
 func _integrate_forces(estado: PhysicsDirectBodyState3D) -> void:

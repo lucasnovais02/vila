@@ -124,10 +124,25 @@ function pouso(m,s){const{r,set,perna}=quadro(m);
 function sentado(m,s){const{r,set,perna}=quadro(m),v=Math.sin(s*2*Math.PI),Y=.44/(CUBO*m.alt)+2.6;
  perna(m.L,15.5,3,0,Y);perna(m.R,14,3,0,Y);set(m.hip);set(m.up,m.curva*.6-.04+.008*v);
  for(const[a,d]of[[m.aL,-1],[m.aR,1]]){set(a.a,-.42,0,d*(.1+.006*v));set(a.f,-.85,0,-d*.12)}set(m.H,-m.curva*.5+.04+.012*v);return{r,y:Y}}
-// Aceno: só o braço direito e a cabeça, para valer parado, andando ou correndo
-function aceno(m,s){const{r,set}=quadro(m),v=Math.sin(s*2*Math.PI*3);set(m.aL.a,-.25,0,-2.35-.07*v);set(m.aL.f,-.12,0,-.45+.42*v);set(m.H,-m.curva*.7-.06,0,-.07);return{r}}
+// Fazendo força em algo pesado que está no chão: pernas firmes, corpo para a frente e as mãos nele
+function segurar(m,s){const{r,set,perna}=quadro(m),t=Math.sin(s*2*Math.PI),f=Math.sin(s*2*Math.PI*6)*.012,Y=27.5-.5*t;
+ perna(m.L,3.5,3,0,Y);perna(m.R,-6,3.6,.12,Y);set(m.hip);set(m.up,m.curva*.5+.5+.03*t+f);
+ for(const[a,d]of[[m.aL,-1],[m.aR,1]]){set(a.a,-1.25-.03*t,0,d*.12);set(a.f,-.22+f*2,0,0)}set(m.H,-m.curva*.5-.32+f);return{r,y:Y}}
+// Gestos: mexem só nas partes que aparecem aqui, para valer parado, andando ou sentado.
+// Cada um diz a duração e a pose no momento s, de 0 a 1. Gesto novo entra aqui e já aparece na roda do jogo.
+const onda=(s,vezes)=>Math.sin(s*2*Math.PI*vezes);
+const GESTOS={
+ acenar:[1.5,(m,s,set)=>{const v=onda(s,3);set(m.aL.a,-.25,0,-2.35-.07*v);set(m.aL.f,-.12,0,-.45+.42*v);set(m.H,-m.curva*.7-.06,0,-.07)}],
+ chamar:[1.5,(m,s,set)=>{const v=onda(s,3);set(m.aL.a,-1.25,0,-.25);set(m.aL.f,-1.15-.65*v,0,0);set(m.H,-m.curva*.7+.05*v)}],
+ apontar:[1.6,(m,s,set)=>{set(m.aL.a,-1.5,0,-.05);set(m.aL.f,-.04);set(m.H,-m.curva*.7-.04)}],
+ concordar:[1.1,(m,s,set)=>set(m.H,-m.curva*.7+.14+.24*onda(s,2))],
+ negar:[1.2,(m,s,set)=>set(m.H,-m.curva*.7+.04,.5*onda(s,2))],
+ comemorar:[1.5,(m,s,set)=>{const v=onda(s,4);for(const[b,d]of[[m.aL,-1],[m.aR,1]]){set(b.a,-.1,0,d*(2.6+.18*v));set(b.f,-.15,0,d*(.25-.2*v))}set(m.H,-m.curva*.7-.18)}]};
+const poseDoGesto=(m,nome,s)=>{const{r,set}=quadro(m);GESTOS[nome][1](m,s,set);return{r}};
+// partes do corpo de cada gesto: vai dentro do modelo, para o jogo saber o que não mexer
+const partesDosGestos=m=>Object.fromEntries(Object.keys(GESTOS).map(n=>[n,[...poseDoGesto(m,n,0).r.keys()].map(p=>p.nome)]));
 // nome, duração e pose. As de uma vez só não repetem.
-const acoes=(m,o)=>[{nome:'correr',dur:o.ritmo,m,quadro:s=>corrida(m,o,2*Math.PI*s)},{nome:'sentado',dur:4,m,quadro:s=>sentado(m,s)},{nome:'pular',dur:.6,m,unica:1,quadro:s=>pulo(m,s)},{nome:'pousar',dur:.3,m,unica:1,quadro:s=>pouso(m,s)},{nome:'acenar',dur:1.5,m,unica:1,quadro:s=>aceno(m,s)}];
+const acoes=(m,o)=>[{nome:'correr',dur:o.ritmo,m,quadro:s=>corrida(m,o,2*Math.PI*s)},{nome:'sentado',dur:4,m,quadro:s=>sentado(m,s)},{nome:'segurar',dur:2.4,m,quadro:s=>segurar(m,s)},{nome:'pular',dur:.6,m,unica:1,quadro:s=>pulo(m,s)},{nome:'pousar',dur:.3,m,unica:1,quadro:s=>pouso(m,s)},...Object.entries(GESTOS).map(([nome,[dur]])=>({nome,dur,m,unica:1,quadro:s=>poseDoGesto(m,nome,s)}))];
 const quat=([x,y,z])=>{const[a,b,c]=[x,y,z].map(v=>Math.cos(v/2)),[s,t,u]=[x,y,z].map(v=>Math.sin(v/2));return[s*b*c+a*t*u,a*t*c-s*b*u,a*b*u+s*t*c,a*b*c-s*t*u]};
 // ---------- escrita do .glb
 function glb(arq,raiz,esc,anims=[]){const J={asset:{version:'2.0',generator:'gerar_modelos.mjs'},scene:0,scenes:[{nodes:[0]}],nodes:[],meshes:[],materials:[{name:'voxel',pbrMetallicRoughness:{baseColorFactor:[1,1,1,1],metallicFactor:0,roughnessFactor:1}}],accessors:[],bufferViews:[],buffers:[]},B=[];let off=0,tri=0;
@@ -149,6 +164,7 @@ for(const[i,o]of people.entries()){const m=npc(o,1);m.saia=o.saia;m.alt=o.alt||1
  m.root.extras={passo_andando:o.saia?1.1:1.5,passo_carregando:o.saia?.9:1,passo_correndo:+velocidadeCorrida(o).toFixed(2)};
  const n=(g,s)=>g.nome=s;n(m.root,o.nome);n(m.hip,'quadril');n(m.up,'tronco');n(m.H,'cabeca');n(m.carga,'ponto_carga');
  for(const[l,s]of[[m.L,'d'],[m.R,'e']]){n(l.t,'coxa_'+s);n(l.s,'canela_'+s);n(l.f,'pe_'+s)}for(const[a,s]of[[m.aL,'d'],[m.aR,'e']]){n(a.a,'braco_'+s);n(a.f,'antebraco_'+s)}
+ m.root.extras.gestos=partesDosGestos(m);
  glb(`personagens/${i+1}-${o.nome}.glb`,m.root,CUBO*(o.alt||1),[['parado',4,0,0],['andar',1,1,0],['carregar_parado',4,0,1],['carregar_andar',1.25,1,1]].map(([nome,dur,wf,cf])=>({nome,dur,wf,cf,m})).concat(acoes(m,o)));
  console.log('  corrida sem deslizar:',velocidadeCorrida(o).toFixed(2),'m/s')}
 const wd=cloth('#a3764a',.2),caixa={pos:[0,0,0],filhos:[],nome:'caixa',mesh:mesh(V(1).box(-6,0,-6,12,11,12,(x,y,z)=>{const n=[x+6,y,z+6].map((a,i)=>Math.min(a,(i==1?11:12)-a)).filter(a=>a<1.3).length;return n>1?'#6b4a30':Math.abs(y%2.75-.2)<.3&&n==1?'#7b5636':wd(x*2,y,z*2)}))};
@@ -220,6 +236,18 @@ function banco(){const v=V(1),ferro=(x,y,z)=>rnd(x,y,z)<.25?'#453a33':'#3b312b',
  for(const[i,z]of[[0,2],[1,-1],[2,-4]])v.box(-17,7,z,34,1,i?2:3,tab(i)); // três tábuas do assento, com fresta
  v.box(-17,10,-5,34,3,1,tab(3)).box(-17,14,-5,34,3,1,tab(0)); // duas tábuas do encosto
  return{pos:[0,0,0],nome:'raiz',filhos:[{pos:[0,0,0],nome:'banco',filhos:[],mesh:mesh(v)}]}}
+// Tapete que marca um lugar: 40 x 40 cubos, quase sem altura. Cinza, porque a cor vem do jogo
+function tapete(){const g={P:[],N:[],C:[],I:[]},H=20,alto=.35;
+ const quad=(o,u,v,n,c)=>{const b=g.P.length/3;for(const[s,t]of[[0,0],[1,0],[1,1],[0,1]]){for(let i=0;i<3;i++)g.P.push(o[i]+u[i]*s+v[i]*t);g.N.push(...n);g.C.push(c,c,c)}g.I.push(b,b+1,b+2,b,b+2,b+3)};
+ for(let x=-H;x<H;x++)for(let z=-H;z<H;z++){const d=Math.max(Math.abs(x+.5),Math.abs(z+.5)),trama=d>18?.6:d>16?1.2:d>15?.6:((x+z)&3)==0?.86:1;quad([x,alto,z],[0,0,1],[1,0,0],[0,1,0],trama*(.94+rnd(x,3,z)*.12)*.8)}
+ for(const[o,u,n]of[[[-H,0,H],[2*H,0,0],[0,0,1]],[[H,0,-H],[-2*H,0,0],[0,0,-1]],[[H,0,H],[0,0,-2*H],[1,0,0]],[[-H,0,-H],[0,0,2*H],[-1,0,0]]])quad(o,u,[0,alto,0],n,.45);
+ return{pos:[0,0,0],nome:'raiz',filhos:[{pos:[0,0,0],nome:'tapete',filhos:[],mesh:g}]}}
+// Caixa grande, para duas pessoas ou mais: tábuas, cantoneiras e uma alça de corda em cada lado
+function caixaGrande(){const v=V(1),R=19,A=27,md=cloth('#8f683f',.22),pe='#4f3a28',ferro='#5b534c';
+ v.box(-R,0,-R,2*R,A,2*R,(x,y,z)=>{const b=[x+R,y,z+R].map((a,i)=>Math.min(a,(i==1?A:2*R)-a)),n=b.filter(a=>a<3).length;
+  if(b.filter(a=>a<4.5).length==3&&n>1)return ferro;if(n>1)return pe;const face=b.indexOf(Math.min(...b)),lado=face==0?z:x;if(face!=1&&Math.abs(Math.abs(lado)/R-(y/A))<.07)return pe;return Math.abs(y%5.4-.4)<.5&&face!=1?'#6f4f30':md(x,y*2,z)});
+ for(let k=0;k<=20;k++){const g=Math.PI*k/20,x=Math.round(Math.cos(g)*6-.5),y=Math.round(17-Math.sin(g)*4);for(const e of[0,1])for(const[a,b]of[[x,R+e],[x,-R-1-e]]){v.put(a,y,b,'#c2a877');v.put(b,y,a,'#b59a6a')}}
+ return{pos:[0,0,0],nome:'caixa_grande',filhos:[],mesh:mesh(v)}}
 // Balde de madeira, na escala do que se carrega. A água é um nó à parte, que o jogo mostra ou esconde
 function balde(){const v=V(1),agua=V(1),md=cloth('#96704c',.25);
  v.fill(-7,7,0,11,-7,7,(x,y,z)=>{const r=Math.hypot(x,z),R=4.6+y*.1;if(r>R||(r<R-1.3&&y>1))return 0;return y>2&&y<3.1||y>8&&y<9.1?'#57504b':md(Math.round(Math.atan2(z,x)*3)*3,y*.4,0)});
@@ -238,3 +266,5 @@ glb('cenario/pedra_1.glb',pedra(17,19,14,1),CUBO_CENARIO);
 glb('cenario/pedra_2.glb',pedra(24,15,17,2),CUBO_CENARIO);
 glb('cenario/pedra_3.glb',pedra(13,27,12,3),CUBO_CENARIO);
 glb('objetos/balde.glb',balde(),CUBO);
+glb('cenario/tapete.glb',tapete(),CUBO_CENARIO);
+glb('objetos/caixa_grande.glb',caixaGrande(),CUBO);

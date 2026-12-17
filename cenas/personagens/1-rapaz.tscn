@@ -1,8 +1,0 @@
-[gd_scene format=3]
-
-[ext_resource type="PackedScene" path="res://cenas/personagens/humano.tscn" id="humano"]
-[ext_resource type="PackedScene" path="res://vila_modelos/personagens/1-rapaz.glb" id="modelo"]
-
-[node name="1-rapaz" instance=ExtResource("humano")]
-
-[node name="Modelo" parent="Aparencia" index="0" instance=ExtResource("modelo")]

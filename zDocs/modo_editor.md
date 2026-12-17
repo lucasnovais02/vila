@@ -12,8 +12,10 @@ Ferramenta do dono para arrumar a vila com o mouse, de dentro do jogo. No mercad
 | Clicar | Seleciona, e o objeto fica amarelo |
 | Arrastar | Move o objeto pelo chão |
 | Q / R | Gira 15 graus |
-| Ctrl + D | Duplica |
+| Clicar na lista | Coloca no meio da tela um objeto, uma pessoa que está fora do mapa ou uma pessoa nova |
+| Ctrl + D | Duplica. Uma pessoa duplicada é outra pessoa, com o próximo número |
 | Delete | Apaga |
+| T | Avança uma hora, para ver a luz |
 | J | Troca o jogador: a pessoa selecionada ou, sem seleção, a próxima do mapa |
 | Ctrl + Z / Ctrl + Y | Desfaz e refaz |
 | Ctrl + S | Salva o mapa |
@@ -22,17 +24,18 @@ A faixa no topo avisa quando há **mudanças não salvas**. Fechar o jogo sem sa
 
 ## O que dá para mexer
 
-Pedras, bancos, poço, caixa, balde e personagens. O jogador pode ser movido e girado, mas não apagado nem duplicado. Para isso, passe antes o controle para outra pessoa com J. Salvar o mapa guarda também quem é o jogador.
+Pedras, bancos, poço, caixa, balde e personagens. O jogador pode ser movido e girado, mas não apagado. Para isso, passe antes o controle para outra pessoa com J. Salvar o mapa guarda também quem é o jogador.
 
 O chão, as trilhas e a praça são um modelo só e não entram aqui. Quem muda é o Claude Code, em `gerar_modelos.mjs`.
 
 ## Como a permanência funciona
 
-- O mapa fica em `dados/mundo.json`, com um objeto por linha: tipo, posição e giro.
+- O mapa fica em `dados/mundo.json`, com um objeto por linha: número, tipo, posição e giro.
 - O jogo monta a vila a partir desse arquivo ao abrir. Ctrl + S grava por cima dele.
-- **Jogar não muda o mapa.** Se a caixa for levada para longe durante o jogo, ela volta ao lugar salvo na próxima vez. Só o que for mexido no Modo Editor é gravado.
+- **Jogar não muda o mapa.** Se a caixa for levada para longe, isso fica no progresso, em outro arquivo. Só o que for mexido aqui é gravado no mapa.
+- **O mapa vale mais.** Se você mudar um item de lugar aqui, na próxima vez ele aparece onde você pôs, mesmo que o progresso dissesse outra coisa.
+- **Recomeçar**, no menu do Esc, apaga o progresso e volta tudo ao que está no mapa.
 - Para voltar a um mapa antigo, basta recuperar esse arquivo de um commit anterior.
-- Salvar o progresso do jogador será outra coisa, em outro arquivo.
 
 ## Regras
 
@@ -44,6 +47,5 @@ O chão, as trilhas e a praça são um modelo só e não entram aqui. Quem muda 
 
 Nada aqui está decidido.
 
-- Paleta para colocar objetos novos. Hoje só dá para duplicar um que já exista no mapa.
 - Selecionar vários de uma vez.
 - Pincel para trilha, grama e pedrinhas.

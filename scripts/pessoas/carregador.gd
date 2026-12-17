@@ -18,18 +18,29 @@ func tipo_nas_maos() -> String:
 	return item.tipo if item != null else ""
 
 
-func pegar(novo: Carregavel) -> void:
-	if item != null:
-		return
+## Devolve se conseguiu. Falha com as mãos ocupadas ou se outra pessoa pegou antes.
+func pegar(novo: Carregavel) -> bool:
+	if item != null or not novo.ser_pego(dono, dono.aparencia.ponto_carga):
+		return false
 	item = novo
 	dono.olhar_para(novo.global_position)
-	novo.ser_pego(dono.aparencia.ponto_carga)
 	forma_carga.set_deferred("disabled", false)
+	return true
 
 
 func soltar() -> void:
-	if item == null:
-		return
-	forma_carga.set_deferred("disabled", true)
-	item.ser_solto(dono)
+	if item != null:
+		item.ser_solto()
+		_esvaziar()
+
+
+## Coloca o que está nas mãos em um ponto do chão.
+func pousar_em(ponto: Vector3) -> void:
+	if item != null:
+		item.ser_pousado(ponto)
+		_esvaziar()
+
+
+func _esvaziar() -> void:
 	item = null
+	forma_carga.set_deferred("disabled", true)

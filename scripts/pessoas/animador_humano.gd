@@ -4,22 +4,20 @@ extends Node
 ## e a Aparencia diz qual animação do modelo corresponde a cada uma.
 
 const MISTURA := 0.2
-const MISTURA_DO_ACENO := 0.18
+const MISTURA_DO_GESTO := 0.18
 ## Ações de passos. Ao trocar entre elas, a pessoa continua no mesmo pé.
 const PASSOS := ["andar", "correr", "carregar_andar"]
 
-@export var aparencia: Aparencia
-
 var acao := ""
+var aparencia: Aparencia
 
+var _animacoes: AnimationPlayer
 var _no_ar := false
-var _aceno: Animation
-## Segundos desde o começo do aceno. O _process só fica ligado enquanto ele dura.
-var _tempo_do_aceno := 0.0
-## Partes do corpo que o aceno mexe: número da trilha e como girar a parte.
-var _partes_do_aceno: Dictionary[int, ParteDoCorpo] = {}
-
-@onready var _animacoes: AnimationPlayer = aparencia.animacoes
+var _gesto: Animation
+## Segundos desde o começo do gesto. O _process só fica ligado enquanto ele dura.
+var _tempo_do_gesto := 0.0
+## Partes do corpo que o gesto atual mexe: número da trilha e como girar a parte.
+var _partes: Dictionary[int, ParteDoCorpo] = {}
 
 
 ## Um pedaço do modelo que gira: um nó solto ou um osso de esqueleto.
@@ -37,29 +35,31 @@ class ParteDoCorpo:
 
 func _ready() -> void:
 	set_process(false)
-	# Para o aceno entrar por cima da animação do corpo, depois que ela foi aplicada.
+
+
+## Chamada pelo Humano, quando a aparência dele já está pronta.
+func preparar(nova: Aparencia) -> void:
+	aparencia = nova
+	_animacoes = nova.animacoes
+	# Para o gesto entrar por cima da animação do corpo, depois que ela foi aplicada.
 	process_priority = _animacoes.process_priority + 1
-	var nome := aparencia.animacao("acenar")
-	if nome != "":
-		_aceno = _animacoes.get_animation(nome)
-		_achar_partes_do_aceno()
 
 
 func _process(delta: float) -> void:
-	_tempo_do_aceno += delta
-	var falta := _aceno.length - _tempo_do_aceno
+	_tempo_do_gesto += delta
+	var falta := _gesto.length - _tempo_do_gesto
 	if falta <= 0.0:
 		set_process(false)
 		return
-	var peso := smoothstep(0.0, 1.0, minf(_tempo_do_aceno, falta) / MISTURA_DO_ACENO)
-	for trilha in _partes_do_aceno:
-		_partes_do_aceno[trilha].misturar(_aceno.rotation_track_interpolate(trilha, _tempo_do_aceno), peso)
+	var peso := smoothstep(0.0, 1.0, minf(_tempo_do_gesto, falta) / MISTURA_DO_GESTO)
+	for trilha in _partes:
+		_partes[trilha].misturar(_gesto.rotation_track_interpolate(trilha, _tempo_do_gesto), peso)
 
 
 ## Chamada a cada passo da física, com a velocidade em m/s.
 func mover(rapidez: float, carregando: bool) -> void:
-	if carregando:
-		set_process(false)
+	if carregando and _partes.size() > 1:
+		set_process(false) # as mãos ocupadas interrompem o gesto
 	if _no_ar:
 		return
 	if rapidez <= 0.15:
@@ -86,18 +86,20 @@ func pousar() -> void:
 	_tocar("pousar", 1.0, 0.06)
 
 
-func sentar() -> void:
-	_tocar("sentado", 1.0, 0.3)
+## Mostra a ação de um posto, como "sentado". A rapidez, em m/s, só importa nas de andar.
+func ficar(nova: String, rapidez := 0.0) -> void:
+	var ritmo := rapidez / aparencia.passo_carregando if nova == "carregar_andar" else 1.0
+	_tocar(nova, ritmo, 0.3)
 
 
-func levantar() -> void:
-	_tocar("parado", 1.0, 0.3)
-
-
-func acenar() -> void:
-	if _aceno != null and not is_processing():
-		_tempo_do_aceno = 0.0
-		set_process(true)
+func gesticular(nome: String) -> void:
+	var animacao := aparencia.animacao(nome)
+	if is_processing() or animacao == "":
+		return
+	_gesto = _animacoes.get_animation(animacao)
+	_partes = _partes_do_gesto(aparencia.gestos.get(nome, []))
+	_tempo_do_gesto = 0.0
+	set_process(true)
 
 
 func _tocar(nova: String, ritmo := 1.0, mistura := MISTURA) -> void:
@@ -121,12 +123,13 @@ func _limite_para_correr() -> float:
 	return meio - 0.3 if acao == "correr" else meio
 
 
-func _achar_partes_do_aceno() -> void:
+func _partes_do_gesto(nomes: Array) -> Dictionary[int, ParteDoCorpo]:
+	var partes: Dictionary[int, ParteDoCorpo] = {}
 	var raiz := _animacoes.get_node(_animacoes.root_node)
-	for trilha in _aceno.get_track_count():
-		if _aceno.track_get_type(trilha) != Animation.TYPE_ROTATION_3D:
+	for trilha in _gesto.get_track_count():
+		if _gesto.track_get_type(trilha) != Animation.TYPE_ROTATION_3D:
 			continue
-		var caminho := _aceno.track_get_path(trilha)
+		var caminho := _gesto.track_get_path(trilha)
 		var parte := ParteDoCorpo.new()
 		parte.no = raiz.get_node_or_null(NodePath(caminho.get_concatenated_names())) as Node3D
 		if parte.no == null:
@@ -135,5 +138,6 @@ func _achar_partes_do_aceno() -> void:
 		if caminho.get_subname_count() > 0 and parte.no is Skeleton3D:
 			nome = caminho.get_subname(0)
 			parte.osso = (parte.no as Skeleton3D).find_bone(nome)
-		if nome in aparencia.partes_do_aceno:
-			_partes_do_aceno[trilha] = parte
+		if nome in nomes:
+			partes[trilha] = parte
+	return partes

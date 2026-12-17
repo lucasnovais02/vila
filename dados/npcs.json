@@ -1,0 +1,5 @@
+{
+	"npc01": {"molde":"rapaz"},
+	"npc02": {"molde":"moca","falas":["Bom dia!","Gosto de sentar aqui na praça."]},
+	"npc03": {"molde":"velho","falas":["Olá, jovem.","Essa caixa não é leve, não."]}
+}

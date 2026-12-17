@@ -4,36 +4,90 @@ Como o projeto é montado, para criar coisas novas sem mexer no que já funciona
 
 ## A ideia
 
-O código trata de **corpos** e **ações**. O visual é uma camada por cima, que pode ser trocada a qualquer momento.
+O código trata de **corpos** e **ações**. O visual é uma camada por cima, e os dados ficam em tabelas.
 
 | Peça | Faz | Não sabe |
 |---|---|---|
-| Humano | Anda, corre, pula, senta, carrega | Quem manda nele, nem como ele aparece |
-| Controle | Decide o que o Humano faz. Hoje é o teclado, depois a cabeça do NPC | Como o Humano se mexe |
-| Aparência | Mostra o modelo e diz qual animação serve para cada ação | Regras do jogo |
-| Interagível | Diz o que acontece quando alguém usa ou pega algo | Quem é a pessoa |
+| Humano | O corpo: anda, corre, pula e faz gestos | Quem manda nele, nem como ele aparece |
+| Ocupacao | Prende o Humano a um Posto, e cuida de entrar e sair | Se é um banco ou uma alça |
+| Fala | Mostra o que a pessoa diz | Por que ela disse |
+| ControleJogador | Passa o teclado para um Humano | Como o Humano se mexe |
+| Cabeca | Decide e obedece, quando o teclado não manda na pessoa | Como se chega a um lugar |
+| Pernas | Leva a pessoa até um lugar, sem ficar presa | Por que está indo |
+| Rotina | O que a pessoa está fazendo, por conta própria ou a pedido | Como cada passo é cumprido |
+| Aparencia | Mostra o modelo e diz qual animação serve para cada ação | Regras do jogo |
+| Interagivel | Diz o que acontece quando alguém usa ou pega algo, e quais opções aparecem na roda | Se é jogador ou NPC |
+| Posto | Prende uma pessoa a um lugar de um objeto: um assento, uma alça | O que o objeto faz com ela |
+| CargaPesada | Junta a força de quem segura as alças, sobe e leva o grupo | Quem são as pessoas, nem por que ajudam |
+| Roda | Mostra opções e faz a escolhida | O que as opções são |
+| Pedidos | Monta a lista do que se pode pedir a uma pessoa | Quem vai entregar a ordem |
+| Lugar | Um ponto do mapa com nome, e as vagas dentro dele | O que fazem com ele |
+| Pessoas | Monta uma pessoa a partir das tabelas | Onde ela está no mapa |
 | Mundo | Monta e salva o mapa | O que cada objeto faz |
+| Caminhos | Calcula por onde dá para andar, sozinho ou em grupo | Quem vai andar |
+| Relogio | Conta a hora e o dia | O que muda com a hora |
+| Progresso | Guarda e devolve o que mudou no jogo | O que cada peça guarda |
+
+## Pastas
+
+| Pasta | Conteúdo |
+|---|---|
+| `cenas/aparencias/` | Um modelo pronto para vestir por arquivo |
+| `cenas/interface/` | Menus, textos e o tema com as cores |
+| `cenas/objetos/` | Um objeto do mapa por arquivo |
+| `cenas/pessoas/` | O corpo padrão |
+| `dados/` | As tabelas e o mapa |
+| `scripts/apoio/` | Ferramentas usadas por várias peças: tabelas, medidas e lugares |
+| `scripts/interacao/` | O que se usa e o que se carrega |
+| `scripts/interface/` | Câmera, menu, Modo Editor e textos |
+| `scripts/mundo/` | Mapa, caminhos, hora, céu e progresso |
+| `scripts/pessoas/` | Corpo, cabeça, aparência e teclado |
+| `scripts/rotinas/` | Uma atividade por arquivo: `ajudar`, `avisar`, `esperar`, `levar`, `passear`, `chamar_ajuda`, `levar_pesada`, `recado`, `seguir`, `tentar_erguer`. `falar_com` é a base de quem procura alguém para dizer algo |
+| `testes/` | Confere tudo de uma vez |
+
+## Tabelas
+
+**`dados/moldes.json`** diz como a pessoa é: rapaz, moca, velho.
+**`dados/npcs.json`** diz quem ela é: npc01, npc02, npc03. Cada um aponta para um molde, e o que estiver na linha dele vale por cima.
+**`dados/mundo.json`** diz onde cada coisa começa. Quem arruma é o dono, pelo Modo Editor.
+
+| Coluna | Para que serve |
+|---|---|
+| `molde` | Qual molde o NPC usa. Só em `npcs.json` |
+| `aparencia` | Nome de um arquivo de `cenas/aparencias/` |
+| `nome` | Como os outros a chamam. Sem nome próprio, usa o do molde com o número |
+| `falas` | O que responde, uma frase por vez |
+| `rotina` | Nome de um arquivo de `scripts/rotinas/`, ou vazio para ficar parado |
+| `velocidade_...` | `andando`, `carregando` e `correndo`, em metros por segundo |
+
+Qualquer propriedade de `humano.gd` pode virar coluna, sem mudar código.
+
+Linhas de `npcs.json` nunca são apagadas, e todo item do mapa tem um `id`. Os números nunca são reaproveitados, porque o progresso salvo depende deles.
 
 ## Receitas
 
-### Trocar a aparência de uma pessoa
+### Trocar como uma pessoa é
 
-1. Abrir a cena dela, por exemplo `cenas/personagens/2-moca.tscn`.
-2. Dentro de `Aparencia`, trocar o modelo. A frente precisa olhar para +Z e os pés ficam no chão. Girar e mudar o tamanho do modelo ali é permitido.
-3. Se ele não foi feito pelo nosso gerador, preencher `Modelo de fora` no nó `Aparencia`:
-   - `nomes`: qual animação do modelo serve para cada ação, como `andar` → `Walking_A`
-   - `partes_do_aceno`: nomes do braço e da cabeça no modelo
-   - `passo_...`: velocidade em que o pé não desliza
-
-Ações possíveis: `parado`, `andar`, `correr`, `carregar_parado`, `carregar_andar`, `sentado`, `pular`, `pousar`, `acenar`. O que faltar é trocado pela mais parecida ou pulado, sem quebrar nada. Serve modelo de partes soltas ou com esqueleto.
+Mudar o `molde` dela em `npcs.json`. Ela continua sendo a mesma pessoa.
 
 ### Criar uma pessoa
 
-Copiar `2-moca.tscn` com outro nome, na mesma pasta, e trocar o modelo.
+No Modo Editor, escolher um molde em PESSOA NOVA. Ou acrescentar uma linha em `npcs.json`: ela aparece na lista, em FORA DO MAPA.
+
+### Criar uma aparência
+
+1. Copiar um arquivo de `cenas/aparencias/` e trocar o modelo. A frente olha para +Z e os pés ficam no chão. Girar e mudar o tamanho do modelo ali é permitido.
+2. Se ele não foi feito pelo nosso gerador, preencher `Modelo de fora` no nó principal:
+   - `nomes`: qual animação serve para cada ação, como `andar` → `Walking_A`
+   - `gestos`: os que o modelo sabe e as partes que cada um mexe, como `acenar` → `["ArmR"]`
+   - `passo_...`: velocidade em que o pé não desliza
+3. Usar o nome do arquivo na coluna `aparencia` de um molde.
+
+Ações possíveis: `andar`, `carregar_andar`, `carregar_parado`, `correr`, `parado`, `pousar`, `pular`, `segurar`, `sentado`. O que faltar é trocado pela mais parecida ou pulado, sem quebrar nada. Serve modelo de partes soltas ou com esqueleto.
 
 ### Criar um objeto
 
-Salvar a cena em `cenas/objetos/`. O nome do arquivo vira o tipo usado em `dados/mundo.json`, e nenhum código precisa mudar. Se tiver interação, a colisão fica na cena, não no modelo 3D, para o visual poder ser trocado. Pedras e chão, que são só cenário, podem trazer a colisão no modelo.
+Salvar a cena em `cenas/objetos/`. Ele já aparece na lista do Modo Editor. Se tiver interação, a colisão fica na cena, não no modelo 3D, para o visual poder ser trocado. Cenário simples, como pedras, pode trazer a colisão no modelo.
 
 ### Dar uma interação ao objeto
 
@@ -45,18 +99,97 @@ Pôr um nó `Area3D` na camada `interagiveis`, com um script que estende `Intera
 | `acao` | O texto na tela, como "Abrir" |
 | `exige` | O que precisa estar nas mãos, como `balde` |
 | `aviso` | O que a pessoa diz quando falta o que é exigido |
+| `distancia_de_uso` | De quão perto um NPC consegue usar |
 
-O script só escreve o que acontece em `interagir`. Para sentar, já existe `assento.gd`: um nó por lugar.
+O script escreve o que acontece em `interagir` e devolve se deu certo. Com isso, jogador e NPC já sabem usar. Para sentar, já existe `assento.gd`: um nó por lugar.
+
+### Criar um posto
+
+Serve para tudo que prende a pessoa enquanto ela usa: assento, alça e, no futuro, cama, bancada ou alavanca. Ao conferir se alguém está usando algo, perguntar **qual** posto, e não só se está em um: sentar e segurar são a mesma peça. Um script que estende `Posto` e diz a `animacao`, se `sai_andando` e para onde é a `saida`. Um nó por pessoa. Entrar, sair, salvar e o Modo Editor já vêm prontos.
+
+### Criar algo pesado
+
+Copiar `caixa_grande.tscn`. Em `pessoas_necessarias` vai quantas são precisas, e cada lado que dá para segurar é um nó `Alca`. Quem dá a direção é o jogador, se estiver segurando, ou o NPC com a ordem de levar. O grupo usa os caminhos largos, que deixam folga para a carga e as pessoas.
+
+### Pôr uma opção na roda
+
+A roda abre ao segurar F ou G, e quem traz as opções é o alvo. Em um script que estende `Interagivel`, acrescentar em `opcoes` um `Opcao.new("Nome", o_que_faz)`. O terceiro valor é o motivo de não dar agora, e deixa a opção apagada. Com `Opcao.com_roda`, a escolha abre outra roda. Até 8 por roda, sempre na mesma ordem. Com uma opção só, a ação sai na hora.
+
+### Criar um gesto
+
+Em `gerar_modelos.mjs`, acrescentar em `GESTOS` e rodar. Para aparecer na roda, uma linha em `GESTOS` no `controle_jogador.gd`.
+
+### Mandar um NPC fazer algo
+
+`cabeca.ir_ate(lugar)` ou `cabeca.usar(alvo)`. Uma ordem por vez. O sinal `terminou` diz se fez, se não achou caminho, se foi recusado ou interrompido.
+
+Isso é um passo. Uma atividade inteira é uma rotina: `cabeca.obedecer(rotina)` troca o que ela está fazendo, e `cabeca.liberar()` devolve a rotina de sempre.
+
+### Criar um pedido
+
+Toda ordem é montada com as mesmas peças: quem, o quê e onde.
+
+1. Um arquivo em `scripts/rotinas/` que estende `Rotina`. Em `decidir` vai o próximo passo, e em `pedido` e `resposta` o que se fala.
+2. Uma linha em `pedidos.gd`, para aparecer na roda.
+
+Uma rotina pode estender outra ou juntar outras: `chamar_ajuda` é um recado seguido da própria parte do serviço.
+
+Com isso o pedido também funciona como recado, levado de um NPC a outro, sem mais nada. `guardar` e `restaurar` fazem a ordem continuar depois de fechar o jogo.
+
+### Quando vários querem a mesma coisa
+
+É o problema do semáforo. Quatro regras evitam que duas pessoas disputem o mesmo recurso ou fiquem presas nele:
+
+- **Reservar antes de ir.** Caixa, vaga de tapete, assento e alça têm `reservar` e `liberar`. Quem chega depois escolhe outro.
+- **O recurso sabe quem é o dono**, e não a pessoa. Assim nunca há dois donos.
+- **Sempre liberar ao sair**, em `ao_sair` da rotina, inclusive quando a ordem é interrompida.
+
+- **Não esperar para sempre.** Quem depende de outro tem paciência limitada, e depois larga e avisa. Ver `tentar_erguer.gd`.
+
+O jogador não reserva: ele chega e usa, e o NPC se adapta.
+
+### Criar um lugar
+
+No Modo Editor, colocar um `lugar` ou duplicar um que existe. Ele recebe a próxima letra e uma cor, e já aparece nas rodas. Para trocar o nome ou a cor, mudar `nome` e `cor` na linha dele em `mundo.json`. Cada um tem 9 vagas, para caixas ou pessoas.
+
+Para não ficar preso, o NPC recalcula o caminho, vai pelos lados e pula o que é baixo. Quem está parado sai da frente de quem esbarra nele. Só ao seguir alguém, e só fora da tela, ele reaparece perto.
+
+### Criar uma rotina
+
+Um arquivo em `scripts/rotinas/` que estende `Rotina` e dá a próxima ordem em `decidir`. O nome dele vai na coluna `rotina`.
+
+### Guardar algo no progresso
+
+Escrever no script do objeto as funções `guardar` e `restaurar`. O resto é automático. Se ele depende de outro item, como quem segura uma caixa, refazer a ligação em `religar`, que é chamada depois que tudo voltou ao lugar.
+
+### Reagir à hora
+
+Escutar o sinal `hora_cheia` do `Relogio`, ou ler `hora`. As cores do céu são uma tabela em `ceu.gd`. À noite, uma luz fraca ilumina só as pessoas.
 
 ### Mudar quem é o jogador
 
-No Modo Editor, selecionar a pessoa e apertar J. No código, é `definir_jogador`, no `Mundo`, que avisa o teclado e a câmera.
+No Modo Editor, selecionar a pessoa e apertar J. No código, é `definir_jogador`, no `Mundo`. O teclado desliga a Cabeca de quem ele controla.
 
 ### Criar um comando de teclado
 
 1. Cadastrar a tecla em Projeto > Configurações do Projeto > Mapa de Entrada.
 2. Usar em `controle_jogador.gd`.
 3. Acrescentar uma linha em `CONTROLES`, no `menu_pausa.gd`. O nome da tecla aparece sozinho.
+
+## Testes
+
+```
+node testes/rodar.mjs          confere tudo
+node testes/rodar.mjs 08       só o teste 08
+node testes/rodar.mjs fotos    tira fotos, em zDocs/fotos
+node testes/rodar.mjs medir    mede o peso com 100 pessoas
+```
+
+Rodam em uma cópia, sem tocar no mapa nem no progresso do dono. Coisa nova ganha teste no arquivo do assunto, ou em um novo com o próximo número.
+
+- **Defeito relatado vira teste antes de ser corrigido.** Assim há certeza da causa, e ele não volta.
+- **Toda ordem nova entra no `15`**, que confere se ela funciona com a pessoa sentada ou de mãos ocupadas.
+- **O `16` é a bagunça:** ordens ao acaso para várias pessoas, vigiando se algo trava ou fica impossível. É o que acha os defeitos de combinação.
 
 ## Medidas que todos respeitam
 

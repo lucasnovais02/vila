@@ -47,6 +47,7 @@ collision_mask = 0
 monitoring = false
 script = ExtResource("assento")
 acao = "Sentar"
+distancia_de_uso = 0.25
 
 [node name="Forma" type="CollisionShape3D" parent="Assento1"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0.25)
@@ -59,6 +60,7 @@ collision_mask = 0
 monitoring = false
 script = ExtResource("assento")
 acao = "Sentar"
+distancia_de_uso = 0.25
 
 [node name="Forma" type="CollisionShape3D" parent="Assento2"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0.25)

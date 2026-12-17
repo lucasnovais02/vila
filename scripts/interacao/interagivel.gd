@@ -7,6 +7,8 @@ extends Area3D
 ## São botões separados, para a pessoa não pegar um balde quando queria sentar.
 enum Modo { USAR, PEGAR }
 
+const GRUPO := "interagiveis"
+
 @export var modo := Modo.USAR
 ## O que aparece para o jogador, por exemplo "Sentar".
 @export var acao := "Usar"
@@ -14,6 +16,15 @@ enum Modo { USAR, PEGAR }
 @export var exige := ""
 ## O que a pessoa diz quando falta o que o objeto exige.
 @export var aviso := ""
+## A que distância de "lugar_de_uso" a pessoa já consegue usar.
+@export var distancia_de_uso := 0.65
+
+## Quem já está a caminho. Só os NPCs respeitam: o jogador chega e usa.
+var _reservado_por: Humano
+
+
+func _enter_tree() -> void:
+	add_to_group(GRUPO)
 
 
 func aceita(quem: Humano) -> bool:
@@ -25,5 +36,37 @@ func falta_algo(quem: Humano) -> bool:
 	return aviso != "" and quem.carregador.tipo_nas_maos() != exige
 
 
-func interagir(_quem: Humano) -> void:
-	pass
+## O que a roda mostra para este alvo, sempre na mesma ordem. Com uma opção só, a roda nem abre.
+func opcoes(quem: Humano) -> Array[Opcao]:
+	return [Opcao.new(acao, interagir.bind(quem))]
+
+
+## Falso esconde o texto do botão, mas o botão continua funcionando.
+func mostra_dica() -> bool:
+	return true
+
+
+## Devolve se deu certo.
+func interagir(_quem: Humano) -> bool:
+	return false
+
+
+## Até onde ir para usar. Pode ser o centro do objeto: a pessoa para na beira.
+func lugar_de_uso() -> Vector3:
+	return global_position
+
+
+func esta_livre(para_quem: Humano) -> bool:
+	return not is_instance_valid(_reservado_por) or _reservado_por == para_quem
+
+
+func reservar(quem: Humano) -> bool:
+	if not esta_livre(quem):
+		return false
+	_reservado_por = quem
+	return true
+
+
+func liberar(quem: Humano) -> void:
+	if _reservado_por == quem:
+		_reservado_por = null

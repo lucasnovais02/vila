@@ -14,3 +14,12 @@ extends Carregavel
 func _ready() -> void:
 	super()
 	agua.visible = cheio
+
+
+func guardar() -> Dictionary:
+	return super().merged({"cheio": cheio})
+
+
+func restaurar(estado: Dictionary, mundo: Mundo) -> void:
+	super(estado, mundo)
+	cheio = estado.cheio
