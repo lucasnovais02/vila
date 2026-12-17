@@ -32,8 +32,12 @@ func _ready() -> void:
 ## Passa a seguir outra pessoa ou objeto. O primeiro alvo já aparece no centro da tela.
 func seguir(novo: Node3D) -> void:
 	if alvo == null:
-		_foco = novo.global_position + Vector3.UP * altura_do_foco
+		centralizar(novo)
 	alvo = novo
+
+
+func centralizar(o_que: Node3D) -> void:
+	_foco = o_que.global_position + Vector3.UP * altura_do_foco
 
 
 ## Direção das teclas de andar, no plano do chão e em relação ao que aparece na tela.
@@ -53,6 +57,9 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(evento: InputEvent) -> void:
+	# Com o menu aberto a roda do mouse não mexe no zoom.
+	if get_tree().paused and not livre:
+		return
 	if evento.is_action_pressed("zoom_aproximar"):
 		_zoom_alvo = maxf(_zoom_alvo / zoom_passo, zoom_perto)
 	elif evento.is_action_pressed("zoom_afastar"):

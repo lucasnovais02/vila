@@ -20,6 +20,7 @@ Jogo 3D em voxel com câmera isométrica, para um jogador, feito na Godot. "Vila
 | E | Pegar e soltar |
 | F | Usar: sentar, encher o balde, falar. Sentado, levanta |
 | Roda do mouse | Aproximar e afastar a câmera |
+| Esc | Menu de pausa, com a lista de controles |
 | F1 | Modo Editor, para arrumar o mapa (só ao rodar pela Godot) |
 
 ## Pastas

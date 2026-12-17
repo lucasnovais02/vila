@@ -58,6 +58,12 @@ func mostrar_em(item: Node3D, lugar: Transform3D) -> void:
 	item.reset_physics_interpolation()
 
 
+## Muda quem o teclado controla. Vale na hora e fica no mapa ao salvar.
+func definir_jogador(humano: Humano) -> void:
+	jogador = humano
+	jogador_definido.emit(humano)
+
+
 func planta_de(item: Node3D) -> Transform3D:
 	return item.get_meta("planta")
 
@@ -105,8 +111,7 @@ func _carregar() -> void:
 		var item := criar(dados.tipo, planta)
 		adicionar(item)
 		if dados.get("jogador", false) and not Engine.is_editor_hint():
-			jogador = item
-			jogador_definido.emit(item)
+			definir_jogador(item)
 	_carregou = true
 
 

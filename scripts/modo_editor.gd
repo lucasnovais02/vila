@@ -8,7 +8,7 @@ const PASSO_DO_GIRO := 15.0
 const AFASTAMENTO_DA_COPIA := 0.66
 ## Até onde dá para pôr objetos, a partir do centro do mapa.
 const LIMITE := 44.0
-const AJUDA := "WASD câmera  ·  roda zoom  ·  arrastar move  ·  Q/R gira  ·  Ctrl+D duplica  ·  Delete apaga  ·  Ctrl+Z desfaz  ·  Ctrl+Y refaz  ·  Ctrl+S salva  ·  F1 sai"
+const AJUDA := "WASD câmera  ·  roda zoom  ·  arrastar move  ·  Q/R gira  ·  Ctrl+D duplica  ·  Delete apaga  ·  J troca o jogador  ·  Ctrl+Z desfaz  ·  Ctrl+Y refaz  ·  Ctrl+S salva  ·  F1 ou Esc sai"
 
 @export var mundo: Mundo
 @export var camera: CameraIsometrica
@@ -52,7 +52,7 @@ func _exit_tree() -> void:
 
 func _unhandled_input(evento: InputEvent) -> void:
 	var tecla := evento as InputEventKey
-	if tecla != null and tecla.pressed and not tecla.echo and tecla.keycode == KEY_F1:
+	if tecla != null and tecla.pressed and not tecla.echo and _liga_ou_desliga(tecla.keycode):
 		_alternar()
 		get_viewport().set_input_as_handled()
 	elif not ativo:
@@ -66,6 +66,13 @@ func _unhandled_input(evento: InputEvent) -> void:
 			_terminar_arrasto()
 	elif evento is InputEventMouseMotion and _arrastando:
 		_arrastar(evento.position)
+
+
+func _liga_ou_desliga(tecla: Key) -> bool:
+	if ativo:
+		return tecla == KEY_F1 or tecla == KEY_ESCAPE
+	# Com o menu aberto o jogo já está pausado, e o Modo Editor espera.
+	return tecla == KEY_F1 and not get_tree().paused
 
 
 func _alternar() -> void:
@@ -104,6 +111,8 @@ func _usar_tecla(tecla: InputEventKey) -> void:
 			_girar(-PASSO_DO_GIRO)
 		KEY_DELETE:
 			_apagar()
+		KEY_J when not tecla.echo:
+			_trocar_jogador()
 
 
 func _selecionar(item: Node3D) -> void:
@@ -205,6 +214,30 @@ func _apagar() -> void:
 	_atualizar_titulo()
 
 
+# ---------- jogador
+
+## A pessoa selecionada vira o jogador. Sem outra pessoa selecionada, passa para a próxima do mapa.
+func _trocar_jogador() -> void:
+	var novo := _selecionado as Humano
+	if novo == null or novo == mundo.jogador:
+		novo = _proxima_pessoa()
+	if novo == mundo.jogador:
+		_atualizar_titulo("Não há outra pessoa no mapa")
+		return
+	_historico.create_action("trocar jogador")
+	_historico.add_do_method(mundo.definir_jogador.bind(novo))
+	_historico.add_undo_method(mundo.definir_jogador.bind(mundo.jogador))
+	_historico.commit_action()
+	camera.centralizar(novo)
+	_selecionar(novo)
+	_atualizar_titulo("agora é o jogador")
+
+
+func _proxima_pessoa() -> Humano:
+	var pessoas := mundo.itens.filter(func(item: Node3D) -> bool: return item is Humano)
+	return pessoas[(pessoas.find(mundo.jogador) + 1) % pessoas.size()]
+
+
 func _desfazer() -> void:
 	_selecionar(null)
 	_atualizar_titulo("" if _historico.undo() else "Nada para desfazer")
@@ -288,6 +321,8 @@ func _atualizar_titulo(aviso := "") -> void:
 		texto += "  ·  mudanças não salvas"
 	if _selecionado != null:
 		texto += "  ·  " + mundo.tipo_de(_selecionado)
+		if _selecionado == mundo.jogador:
+			texto += " (jogador)"
 	if aviso != "":
 		texto += "  ·  " + aviso
 	_titulo.text = texto

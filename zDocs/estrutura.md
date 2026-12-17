@@ -50,7 +50,13 @@ O script só escreve o que acontece em `interagir`. Para sentar, já existe `ass
 
 ### Mudar quem é o jogador
 
-Em `dados/mundo.json`, passar o `"jogador":true` para outra pessoa. Com o jogo rodando, o código faz isso com `assumir`, no `ControleJogador`, e `seguir`, na câmera.
+No Modo Editor, selecionar a pessoa e apertar J. No código, é `definir_jogador`, no `Mundo`, que avisa o teclado e a câmera.
+
+### Criar um comando de teclado
+
+1. Cadastrar a tecla em Projeto > Configurações do Projeto > Mapa de Entrada.
+2. Usar em `controle_jogador.gd`.
+3. Acrescentar uma linha em `CONTROLES`, no `menu_pausa.gd`. O nome da tecla aparece sozinho.
 
 ## Medidas que todos respeitam
 

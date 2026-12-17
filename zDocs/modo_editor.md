@@ -6,7 +6,7 @@ Ferramenta do dono para arrumar a vila com o mouse, de dentro do jogo. No mercad
 
 | Comando | O que faz |
 |---|---|
-| F1 | Liga e desliga. Ligado, o jogo fica pausado |
+| F1 | Liga e desliga. Ligado, o jogo fica pausado. Esc também sai |
 | W A S D | Move a câmera |
 | Roda do mouse | Zoom |
 | Clicar | Seleciona, e o objeto fica amarelo |
@@ -14,6 +14,7 @@ Ferramenta do dono para arrumar a vila com o mouse, de dentro do jogo. No mercad
 | Q / R | Gira 15 graus |
 | Ctrl + D | Duplica |
 | Delete | Apaga |
+| J | Troca o jogador: a pessoa selecionada ou, sem seleção, a próxima do mapa |
 | Ctrl + Z / Ctrl + Y | Desfaz e refaz |
 | Ctrl + S | Salva o mapa |
 
@@ -21,7 +22,7 @@ A faixa no topo avisa quando há **mudanças não salvas**. Fechar o jogo sem sa
 
 ## O que dá para mexer
 
-Pedras, bancos, poço, caixa, balde e personagens. O jogador pode ser movido e girado, mas não apagado nem duplicado.
+Pedras, bancos, poço, caixa, balde e personagens. O jogador pode ser movido e girado, mas não apagado nem duplicado. Para isso, passe antes o controle para outra pessoa com J. Salvar o mapa guarda também quem é o jogador.
 
 O chão, as trilhas e a praça são um modelo só e não entram aqui. Quem muda é o Claude Code, em `gerar_modelos.mjs`.
 

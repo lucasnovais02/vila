@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://scripts/camera_isometrica.gd" id="camera"]
 [ext_resource type="Script" path="res://scripts/mundo.gd" id="mundo"]
 [ext_resource type="PackedScene" path="res://cenas/modo_editor.tscn" id="modo_editor"]
+[ext_resource type="PackedScene" path="res://cenas/menu_pausa.tscn" id="menu"]
 [ext_resource type="Shader" path="res://shaders/chao_voxel.gdshader" id="shader_chao"]
 
 [sub_resource type="Environment" id="ambiente"]
@@ -112,6 +113,8 @@ camera = NodePath("../Camera")
 mundo = NodePath("../Mundo")
 camera = NodePath("../Camera")
 pisos = [NodePath("../Cenario/Chao/raiz/chao"), NodePath("../Cenario/Chao/raiz/praca")]
+
+[node name="MenuPausa" parent="." instance=ExtResource("menu")]
 
 [connection signal="jogador_definido" from="Mundo" to="Camera" method="seguir"]
 [connection signal="jogador_definido" from="Mundo" to="ControleJogador" method="assumir"]

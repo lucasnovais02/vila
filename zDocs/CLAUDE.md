@@ -17,8 +17,8 @@ O foco atual é a estrutura, reaproveitável em outros jogos de voxel. Personage
 - Ao mudar a estrutura, atualizar o `estrutura.md`.
 
 ## Pastas
-- `cenas/`: `principal.tscn` (a que abre com F5), `controle_jogador.tscn` e `modo_editor.tscn`. Em `personagens/`, `humano.tscn` é o corpo padrão, e `1-rapaz`, `2-moca` e `3-velho` só acrescentam o modelo. Em `objetos/`, um arquivo por tipo de objeto.
-- `scripts/`: `mundo.gd`, `modo_editor.gd`, `camera_isometrica.gd`, `enfeites.gd` (monta o capim ao abrir) e `rotulo.gd` (texto no mundo). `pessoas/` e `interacao/` são as peças descritas no `estrutura.md`.
+- `cenas/`: `principal.tscn` (a que abre com F5), `controle_jogador.tscn`, `menu_pausa.tscn` (Esc) e `modo_editor.tscn`. Em `personagens/`, `humano.tscn` é o corpo padrão, e `1-rapaz`, `2-moca` e `3-velho` só acrescentam o modelo. Em `objetos/`, um arquivo por tipo de objeto.
+- `scripts/`: `mundo.gd`, `modo_editor.gd`, `camera_isometrica.gd`, `enfeites.gd` (monta o capim ao abrir), `menu_pausa.gd`, `teclas.gd` (nome das teclas) e `rotulo.gd` (texto no mundo). `pessoas/` e `interacao/` são as peças descritas no `estrutura.md`.
 - `dados/mundo.json`: o mapa. É o dono que arruma, pelo Modo Editor (F1, ver `zDocs/modo_editor.md`). Não sobrescrever, e não colocar esses objetos direto na `principal.tscn`.
 - `vila_modelos/`: modelos e o script que os gera.
 - `zDocs/regras_do_jogo.md`: regras já decididas. Ler antes de mudar o jogo.

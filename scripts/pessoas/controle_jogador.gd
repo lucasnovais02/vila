@@ -13,9 +13,8 @@ var humano: Humano
 
 @onready var _dica_pegar: Label3D = $DicaPegar
 @onready var _dica_usar: Label3D = $DicaUsar
-# As teclas vêm das configurações do projeto, para o texto acompanhar se elas mudarem.
-@onready var _tecla_pegar := _tecla_de("pegar")
-@onready var _tecla_usar := _tecla_de("usar")
+@onready var _tecla_pegar := Teclas.nome("pegar")
+@onready var _tecla_usar := Teclas.nome("usar")
 
 
 func assumir(novo: Humano) -> void:
@@ -62,8 +61,3 @@ func _mostrar_dica(dica: Label3D, tecla: String, modo: Interagivel.Modo) -> void
 	if alvo != null:
 		dica.text = "%s  %s" % [tecla, alvo.acao]
 		dica.global_position = alvo.global_position + Vector3.UP * ALTURA_DA_DICA
-
-
-func _tecla_de(comando: String) -> String:
-	var tecla := InputMap.action_get_events(comando)[0] as InputEventKey
-	return OS.get_keycode_string(tecla.physical_keycode)
