@@ -1,0 +1,40 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/interacao/carregavel.gd" id="script"]
+[ext_resource type="Script" path="res://scripts/interacao/pegar.gd" id="pegar"]
+[ext_resource type="PackedScene" path="res://vila_modelos/objetos/caixa.glb" id="modelo"]
+
+[sub_resource type="PhysicsMaterial" id="madeira"]
+friction = 0.8
+bounce = 0.05
+
+[sub_resource type="BoxShape3D" id="forma"]
+size = Vector3(0.33, 0.3025, 0.33)
+
+[sub_resource type="SphereShape3D" id="pegar"]
+radius = 0.2
+
+[node name="Caixa" type="RigidBody3D"]
+collision_layer = 3
+mass = 8.0
+physics_material_override = SubResource("madeira")
+script = ExtResource("script")
+tipo = "caixa"
+
+[node name="Modelo" parent="." instance=ExtResource("modelo")]
+
+[node name="Forma" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15125, 0)
+shape = SubResource("forma")
+
+[node name="Pegar" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15125, 0)
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+script = ExtResource("pegar")
+modo = 1
+acao = "Pegar"
+
+[node name="Forma" type="CollisionShape3D" parent="Pegar"]
+shape = SubResource("pegar")

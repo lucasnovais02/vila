@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://cb2pvwxku0j2v"
-path="res://.godot/imported/rapaz.glb-b01d579352aac91d70a6e4facdad731c.scn"
+uid="uid://ckthx2imm1305"
+path="res://.godot/imported/banco.glb-c96b5ce66554fba9bcd76c06d47a5b67.scn"
 
 [deps]
 
-source_file="res://vila_modelos/personagens/rapaz.glb"
-dest_files=["res://.godot/imported/rapaz.glb-b01d579352aac91d70a6e4facdad731c.scn"]
+source_file="res://vila_modelos/cenario/banco.glb"
+dest_files=["res://.godot/imported/banco.glb-c96b5ce66554fba9bcd76c06d47a5b67.scn"]
 
 [params]
 
@@ -25,7 +25,7 @@ nodes/import_as_skeleton_bones=false
 nodes/use_name_suffixes=true
 nodes/use_node_type_suffixes=true
 meshes/ensure_tangents=true
-meshes/generate_lods=true
+meshes/generate_lods=false
 meshes/create_shadow_meshes=true
 meshes/light_baking=1
 meshes/lightmap_texel_size=0.2

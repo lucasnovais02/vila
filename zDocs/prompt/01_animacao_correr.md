@@ -1,6 +1,6 @@
 # Para o Claude Web: animação de correr
 
-**EM PAUSA. O dono decidiu deixar a corrida para depois. Não fazer ainda.**
+**FEITO pelo Claude Code, a pedido do dono. Nada a fazer aqui. O texto abaixo é só histórico.**
 
 ## Estado do projeto
 - A cena principal funciona: andar, zoom, pegar e soltar a caixa. Moça e velho estão parados, só com colisão.

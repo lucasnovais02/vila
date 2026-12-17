@@ -14,14 +14,20 @@ Jogo 3D em voxel com câmera isométrica, para um jogador, feito na Godot. "Vila
 | Comando | Ação |
 |---|---|
 | W A S D | Andar |
-| E | Pegar a caixa, quando estiver perto, e soltar |
+| Shift | Correr, segurando junto com a direção |
+| Espaço | Pular |
+| G | Acenar |
+| E | Pegar e soltar |
+| F | Usar: sentar, encher o balde, falar. Sentado, levanta |
 | Roda do mouse | Aproximar e afastar a câmera |
+| F1 | Modo Editor, para arrumar o mapa (só ao rodar pela Godot) |
 
 ## Pastas
 
 | Pasta | Conteúdo |
 |---|---|
 | `cenas/` | Cenas da Godot. A principal é `principal.tscn` |
+| `dados/` | O mapa: lugar de cada objeto e personagem |
 | `scripts/` | Código do jogo, em GDScript |
 | `shaders/` | Efeito visual do chão |
 | `vila_modelos/` | Personagens, objetos e cenário em `.glb`, e o script que os gera |

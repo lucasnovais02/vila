@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/pessoas/controle_jogador.gd" id="controle"]
+[ext_resource type="Script" path="res://scripts/rotulo.gd" id="rotulo"]
+
+[node name="ControleJogador" type="Node"]
+script = ExtResource("controle")
+
+[node name="DicaPegar" type="Label3D" parent="."]
+visible = false
+physics_interpolation_mode = 2
+modulate = Color(1, 0.9, 0.55, 1)
+billboard = 1
+no_depth_test = true
+render_priority = 10
+outline_render_priority = 9
+font_size = 40
+outline_size = 14
+script = ExtResource("rotulo")
+
+[node name="DicaUsar" type="Label3D" parent="."]
+visible = false
+physics_interpolation_mode = 2
+modulate = Color(0.65, 0.9, 1, 1)
+billboard = 1
+no_depth_test = true
+render_priority = 10
+outline_render_priority = 9
+font_size = 40
+outline_size = 14
+script = ExtResource("rotulo")

@@ -1,0 +1,70 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://vila_modelos/cenario/poco.glb" id="modelo"]
+[ext_resource type="Script" path="res://scripts/interacao/agua_do_poco.gd" id="agua"]
+
+[sub_resource type="CylinderShape3D" id="forma"]
+height = 0.8
+radius = 0.75
+
+[sub_resource type="CylinderShape3D" id="fundo"]
+height = 0.44
+radius = 0.781
+
+[sub_resource type="BoxShape3D" id="borda"]
+size = Vector3(0.24, 0.77, 0.647)
+
+[node name="Poco" type="Node3D"]
+
+[node name="Modelo" parent="." instance=ExtResource("modelo")]
+
+[node name="Solido" type="StaticBody3D" parent="."]
+
+[node name="Fundo" type="CollisionShape3D" parent="Solido"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.22, 0)
+shape = SubResource("fundo")
+
+[node name="Borda1" type="CollisionShape3D" parent="Solido"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.671, 0.385, 0)
+shape = SubResource("borda")
+
+[node name="Borda2" type="CollisionShape3D" parent="Solido"]
+transform = Transform3D(0.70711, 0, 0.70711, 0, 1, 0, -0.70711, 0, 0.70711, 0.47447, 0.385, -0.47447)
+shape = SubResource("borda")
+
+[node name="Borda3" type="CollisionShape3D" parent="Solido"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, 0.385, -0.671)
+shape = SubResource("borda")
+
+[node name="Borda4" type="CollisionShape3D" parent="Solido"]
+transform = Transform3D(-0.70711, 0, 0.70711, 0, 1, 0, -0.70711, 0, -0.70711, -0.47447, 0.385, -0.47447)
+shape = SubResource("borda")
+
+[node name="Borda5" type="CollisionShape3D" parent="Solido"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -0.671, 0.385, 0)
+shape = SubResource("borda")
+
+[node name="Borda6" type="CollisionShape3D" parent="Solido"]
+transform = Transform3D(-0.70711, 0, -0.70711, 0, 1, 0, 0.70711, 0, -0.70711, -0.47447, 0.385, 0.47447)
+shape = SubResource("borda")
+
+[node name="Borda7" type="CollisionShape3D" parent="Solido"]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0, 0.385, 0.671)
+shape = SubResource("borda")
+
+[node name="Borda8" type="CollisionShape3D" parent="Solido"]
+transform = Transform3D(0.70711, 0, -0.70711, 0, 1, 0, 0.70711, 0, 0.70711, 0.47447, 0.385, 0.47447)
+shape = SubResource("borda")
+
+[node name="Agua" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+script = ExtResource("agua")
+acao = "Encher o balde"
+exige = "balde"
+aviso = "Preciso de um balde"
+
+[node name="Forma" type="CollisionShape3D" parent="Agua"]
+shape = SubResource("forma")

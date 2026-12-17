@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://b4q8lcqjmby6w"
-path="res://.godot/imported/moca.glb-29f77ff25e427e7eee2af4ddb9588eff.scn"
+uid="uid://cxbr7gj12ioxx"
+path="res://.godot/imported/balde.glb-0b04f04942caf126b02187d6dc4505cc.scn"
 
 [deps]
 
-source_file="res://vila_modelos/personagens/moca.glb"
-dest_files=["res://.godot/imported/moca.glb-29f77ff25e427e7eee2af4ddb9588eff.scn"]
+source_file="res://vila_modelos/objetos/balde.glb"
+dest_files=["res://.godot/imported/balde.glb-0b04f04942caf126b02187d6dc4505cc.scn"]
 
 [params]
 

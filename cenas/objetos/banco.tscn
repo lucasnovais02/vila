@@ -1,0 +1,65 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://vila_modelos/cenario/banco.glb" id="modelo"]
+[ext_resource type="Script" path="res://scripts/interacao/assento.gd" id="assento"]
+
+[sub_resource type="SphereShape3D" id="forma"]
+radius = 0.25
+
+[sub_resource type="BoxShape3D" id="Assento"]
+size = Vector3(1.87, 0.44, 0.55)
+
+[sub_resource type="BoxShape3D" id="Encosto"]
+size = Vector3(1.87, 0.55, 0.11)
+
+[sub_resource type="BoxShape3D" id="BracoA"]
+size = Vector3(0.11, 0.275, 0.44)
+
+[sub_resource type="BoxShape3D" id="BracoB"]
+size = Vector3(0.11, 0.275, 0.44)
+
+[node name="Banco" type="Node3D"]
+
+[node name="Modelo" parent="." instance=ExtResource("modelo")]
+
+[node name="Solido" type="StaticBody3D" parent="."]
+
+[node name="Assento" type="CollisionShape3D" parent="Solido"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.22, 0)
+shape = SubResource("Assento")
+
+[node name="Encosto" type="CollisionShape3D" parent="Solido"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.715, -0.275)
+shape = SubResource("Encosto")
+
+[node name="BracoA" type="CollisionShape3D" parent="Solido"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.825, 0.5775, 0)
+shape = SubResource("BracoA")
+
+[node name="BracoB" type="CollisionShape3D" parent="Solido"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.825, 0.5775, 0)
+shape = SubResource("BracoB")
+
+[node name="Assento1" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.42, 0, -0.06)
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+script = ExtResource("assento")
+acao = "Sentar"
+
+[node name="Forma" type="CollisionShape3D" parent="Assento1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0.25)
+shape = SubResource("forma")
+
+[node name="Assento2" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.42, 0, -0.06)
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+script = ExtResource("assento")
+acao = "Sentar"
+
+[node name="Forma" type="CollisionShape3D" parent="Assento2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0.25)
+shape = SubResource("forma")

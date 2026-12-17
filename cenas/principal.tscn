@@ -1,14 +1,12 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://vila_modelos/cenario/chao.glb" id="chao"]
-[ext_resource type="PackedScene" path="res://vila_modelos/cenario/pedra_1.glb" id="pedra_1"]
-[ext_resource type="PackedScene" path="res://vila_modelos/cenario/pedra_2.glb" id="pedra_2"]
-[ext_resource type="PackedScene" path="res://vila_modelos/cenario/pedra_3.glb" id="pedra_3"]
-[ext_resource type="PackedScene" path="res://cenas/jogador.tscn" id="jogador"]
-[ext_resource type="PackedScene" path="res://cenas/moca.tscn" id="moca"]
-[ext_resource type="PackedScene" path="res://cenas/velho.tscn" id="velho"]
-[ext_resource type="PackedScene" path="res://cenas/caixa.tscn" id="caixa"]
+[ext_resource type="PackedScene" path="res://cenas/controle_jogador.tscn" id="controle"]
+[ext_resource type="Script" path="res://scripts/enfeites.gd" id="enfeites"]
+[ext_resource type="JSON" path="res://vila_modelos/cenario/enfeites.json" id="dados_enfeites"]
 [ext_resource type="Script" path="res://scripts/camera_isometrica.gd" id="camera"]
+[ext_resource type="Script" path="res://scripts/mundo.gd" id="mundo"]
+[ext_resource type="PackedScene" path="res://cenas/modo_editor.tscn" id="modo_editor"]
 [ext_resource type="Shader" path="res://shaders/chao_voxel.gdshader" id="shader_chao"]
 
 [sub_resource type="Environment" id="ambiente"]
@@ -25,20 +23,25 @@ ssao_intensity = 1.5
 [sub_resource type="ShaderMaterial" id="material_chao"]
 shader = ExtResource("shader_chao")
 
+[sub_resource type="ShaderMaterial" id="material_praca"]
+shader = ExtResource("shader_chao")
+shader_parameter/variacao = 0.07
+shader_parameter/manchas = 0.0
+
 [sub_resource type="WorldBoundaryShape3D" id="Oeste"]
-plane = Plane(1, 0, 0, -14.8)
+plane = Plane(1, 0, 0, -44.8)
 
 [sub_resource type="WorldBoundaryShape3D" id="Leste"]
-plane = Plane(-1, 0, 0, -14.8)
+plane = Plane(-1, 0, 0, -44.8)
 
 [sub_resource type="WorldBoundaryShape3D" id="Norte"]
-plane = Plane(0, 0, 1, -14.8)
+plane = Plane(0, 0, 1, -44.8)
 
 [sub_resource type="WorldBoundaryShape3D" id="Sul"]
-plane = Plane(0, 0, -1, -14.8)
+plane = Plane(0, 0, -1, -44.8)
 
 [sub_resource type="BoxShape3D" id="piso"]
-size = Vector3(32, 2, 32)
+size = Vector3(92, 2, 92)
 
 [node name="Principal" type="Node3D"]
 
@@ -56,16 +59,19 @@ shadow_blur = 0.5
 directional_shadow_mode = 0
 directional_shadow_max_distance = 55.0
 
-[node name="Camera" type="Camera3D" parent="." node_paths=PackedStringArray("alvo")]
+[node name="Mundo" type="Node3D" parent="."]
+script = ExtResource("mundo")
+
+[node name="Camera" type="Camera3D" parent="."]
+process_mode = 3
 physics_interpolation_mode = 2
-transform = Transform3D(0.707107, -0.408248, 0.57735, 0, 0.816496, 0.57735, -0.707107, -0.408248, 0.57735, 14.4, 15.3, 15.1)
+transform = Transform3D(0.707107, -0.408248, 0.57735, 0, 0.816496, 0.57735, -0.707107, -0.408248, 0.57735, 15.9, 15.3, 15.9)
 projection = 1
 current = true
 size = 7.0
 near = 0.1
 far = 70.0
 script = ExtResource("camera")
-alvo = NodePath("../Jogador")
 
 [node name="Cenario" type="Node3D" parent="."]
 
@@ -74,31 +80,12 @@ alvo = NodePath("../Jogador")
 [node name="chao" parent="Cenario/Chao/raiz" index="0"]
 surface_material_override/0 = SubResource("material_chao")
 
-[node name="Pedras" type="Node3D" parent="Cenario"]
+[node name="praca" parent="Cenario/Chao/raiz" index="1"]
+surface_material_override/0 = SubResource("material_praca")
 
-[node name="Pedra1" parent="Cenario/Pedras" instance=ExtResource("pedra_2")]
-transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, -4.5, 0, 3.5)
-
-[node name="Pedra2" parent="Cenario/Pedras" instance=ExtResource("pedra_1")]
-transform = Transform3D(0.866025, 0, -0.5, 0, 1, 0, 0.5, 0, 0.866025, 5, 0, 4.9)
-
-[node name="Pedra3" parent="Cenario/Pedras" instance=ExtResource("pedra_3")]
-transform = Transform3D(0.984808, 0, 0.173648, 0, 1, 0, -0.173648, 0, 0.984808, 2, 0, -5)
-
-[node name="Pedra4" parent="Cenario/Pedras" instance=ExtResource("pedra_2")]
-transform = Transform3D(0.258819, 0, 0.965926, 0, 1, 0, -0.965926, 0, 0.258819, -7.5, 0, -5.4)
-
-[node name="Pedra5" parent="Cenario/Pedras" instance=ExtResource("pedra_1")]
-transform = Transform3D(-0.766044, 0, 0.642788, 0, 1, 0, -0.642788, 0, -0.766044, 9, 0, -3.5)
-
-[node name="Pedra6" parent="Cenario/Pedras" instance=ExtResource("pedra_3")]
-transform = Transform3D(0.642788, 0, -0.766044, 0, 1, 0, 0.766044, 0, 0.642788, 8, 0, 9)
-
-[node name="Pedra7" parent="Cenario/Pedras" instance=ExtResource("pedra_1")]
-transform = Transform3D(0.5, 0, 0.866025, 0, 1, 0, -0.866025, 0, 0.5, -3, 0, -10)
-
-[node name="Pedra8" parent="Cenario/Pedras" instance=ExtResource("pedra_2")]
-transform = Transform3D(0.939693, 0, -0.34202, 0, 1, 0, 0.34202, 0, 0.939693, -6.5, 0, 9.5)
+[node name="Enfeites" type="Node3D" parent="Cenario"]
+script = ExtResource("enfeites")
+dados = ExtResource("dados_enfeites")
 
 [node name="Limites" type="StaticBody3D" parent="Cenario"]
 
@@ -118,16 +105,15 @@ shape = SubResource("Norte")
 [node name="Sul" type="CollisionShape3D" parent="Cenario/Limites"]
 shape = SubResource("Sul")
 
-[node name="Moca" parent="." instance=ExtResource("moca")]
-transform = Transform3D(0.5, 0, 0.866025, 0, 1, 0, -0.866025, 0, 0.5, -1.8, 0, 0.2)
+[node name="ControleJogador" parent="." node_paths=PackedStringArray("camera") instance=ExtResource("controle")]
+camera = NodePath("../Camera")
 
-[node name="Velho" parent="." instance=ExtResource("velho")]
-transform = Transform3D(0.984808, 0, 0.173648, 0, 1, 0, -0.173648, 0, 0.984808, 3.2, 0, 0.2)
+[node name="ModoEditor" parent="." node_paths=PackedStringArray("mundo", "camera", "pisos") instance=ExtResource("modo_editor")]
+mundo = NodePath("../Mundo")
+camera = NodePath("../Camera")
+pisos = [NodePath("../Cenario/Chao/raiz/chao"), NodePath("../Cenario/Chao/raiz/praca")]
 
-[node name="Caixa" parent="." instance=ExtResource("caixa")]
-transform = Transform3D(0.965926, 0, 0.258819, 0, 1, 0, -0.258819, 0, 0.965926, 1.2, 0.02, 0.3)
-
-[node name="Jogador" parent="." instance=ExtResource("jogador")]
-transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, 0, -0.05, 0.7)
+[connection signal="jogador_definido" from="Mundo" to="Camera" method="seguir"]
+[connection signal="jogador_definido" from="Mundo" to="ControleJogador" method="assumir"]
 
 [editable path="Cenario/Chao"]
