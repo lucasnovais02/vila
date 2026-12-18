@@ -20,6 +20,7 @@ func testar() -> void:
 	await _tres()
 	await _levar_os_dois()
 	await _progresso_e_editor()
+	await _espera_sem_fim()
 
 
 func _sozinho() -> void:
@@ -227,6 +228,39 @@ func _levar_os_dois() -> void:
 	await ate(grande.erguida, 40)
 	conferir("com um lado bloqueado, seguram por outro", grande.erguida())
 	conferir("com os pés no chão, mesmo com ela apoiada em outra caixa", absf(moca.global_position.y) < 0.08 and absf(velho.global_position.y) < 0.08, [moca.global_position.y, velho.global_position.y])
+
+
+## O abraço da morte: duas caixas, uma pessoa em cada, as duas esperando ajuda.
+func _espera_sem_fim() -> void:
+	seed(5)
+	await abrir()
+	await esperar_caminhos()
+	grande = objeto("caixa_grande") as CargaPesada
+	moca = pessoa(2)
+	velho = pessoa(3)
+	for quem: Humano in [moca, velho]:
+		quem.cabeca.definir_rotina("")
+	await por(jogador, Vector3(-20, 0, -20))
+	await por_objeto(grande, Vector3(14, 0, 14))
+	var outra := mundo.criar("caixa_grande", Transform3D(Basis.IDENTITY, Vector3(22, 0, 14))) as CargaPesada
+	mundo.adicionar(outra)
+	for par: Array in [[moca, grande], [velho, outra]]:
+		await por(par[0], par[1].global_position + Vector3(0, 0, 3))
+		var ordem := Rotina.criar("ajudar")
+		ordem.carga = par[1]
+		par[0].cabeca.obedecer(ordem)
+	await ate(func() -> bool: return grande.espera_ajuda() and outra.espera_ajuda(), 20)
+	conferir("cada um fica preso na sua", grande.espera_ajuda() and outra.espera_ajuda())
+	await ate(func() -> bool: return grande.erguida() or outra.erguida(), 60)
+	conferir("um cansa, larga a dele e vai ajudar o outro", grande.erguida() or outra.erguida())
+	mundo.retirar(outra)
+	outra.queue_free()
+	await por_objeto(grande, Vector3(14, 0, 14))
+	velho.cabeca.definir_rotina("")
+	moca.cabeca.definir_rotina("")
+	moca.cabeca.obedecer(_ordem_de_ajudar())
+	await ate(func() -> bool: return moca.fala.text == "Cansei de esperar.", 60)
+	conferir("sem outra caixa, cansa e vai embora", moca.fala.text == "Cansei de esperar." and not moca.ocupacao.ativa(), moca.fala.text)
 
 
 func _progresso_e_editor() -> void:

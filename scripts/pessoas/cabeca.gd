@@ -70,7 +70,7 @@ func dar_atencao(a_quem: Humano) -> void:
 
 ## Sai da frente de quem vem andando, para ninguém ficar preso atrás de um NPC parado.
 func dar_passagem(rumo: Vector3) -> void:
-	if not ligada or _fazendo != Fazendo.NADA or humano.ocupacao.ativa():
+	if not ligada or _fazendo != Fazendo.NADA or humano.ocupacao.ativa() or humano.carregador.de_mao_dada() != null:
 		return
 	var lado := rumo.cross(Vector3.UP).normalized() * 0.9
 	for passo: Vector3 in [lado, -lado, rumo.normalized() * 1.6]:
@@ -91,7 +91,8 @@ func definir_rotina(nome: String) -> void:
 func obedecer(ordem: Rotina) -> void:
 	_atencao = 0.0
 	passar_para(ordem)
-	humano.fala.dizer(ordem.resposta())
+	if ordem.resposta() != "":
+		humano.fala.dizer(ordem.resposta())
 
 
 ## Passa para outra atividade, sem responder a ninguém.

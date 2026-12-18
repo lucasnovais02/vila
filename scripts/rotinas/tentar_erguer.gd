@@ -2,25 +2,15 @@ extends "res://scripts/rotinas/ajudar.gd"
 ## Tenta erguer uma carga pesada sem saber se alguém vem ajudar. Se ninguém vier, larga
 ## e procura quem pediu para contar. É isto que evita esperar para sempre.
 
-const PACIENCIA := 4.0
-
 var quem_pediu: Humano
-## Com ajuda combinada, vale esperar mais: a outra pessoa está a caminho.
-var paciencia := PACIENCIA
-
-var _tentando_ha := 0.0
 
 
-func decidir(cabeca: Cabeca) -> void:
-	if _segurando(cabeca) and cabeca.humano.ocupacao.chegou() and not carga.erguida() and not _ja_subiu:
-		_tentando_ha += TEMPO_ENTRE_DECISOES
-		if _tentando_ha > paciencia:
-			_contar(cabeca)
-			return
-	super(cabeca)
+## Sem ajuda combinada, percebe logo que não dá.
+func _init() -> void:
+	paciencia = 4.0
 
 
-func _contar(cabeca: Cabeca) -> void:
+func cansar(cabeca: Cabeca) -> void:
 	if not is_instance_valid(quem_pediu) or quem_pediu == cabeca.humano:
 		cabeca.desistir("Não consigo sem ajuda.")
 		return

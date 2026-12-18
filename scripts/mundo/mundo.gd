@@ -65,6 +65,14 @@ func definir_jogador(humano: Humano) -> void:
 	jogador_definido.emit(humano)
 
 
+## Troca o visual da vila inteira, com o jogo aberto, e lembra para a próxima vez.
+func mudar_colecao(colecao: String) -> void:
+	Pessoas.mudar_colecao(colecao)
+	for item in itens:
+		if item is Humano:
+			item.vestir(Pessoas.aparencia_de(tipo_de(item)))
+
+
 func planta_de(item: Node3D) -> Transform3D:
 	return item.get_meta("planta")
 

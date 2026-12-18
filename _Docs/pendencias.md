@@ -18,21 +18,9 @@ Os números não mudam quando a ordem muda. Tarefa nova recebe o próximo númer
 | Nº | Tarefa | Pronta quando | Falta o dono decidir |
 |---|---|---|---|
 | 12 | **Cooperação: trabalho em grupo**, segunda parte. O treino com a caixa grande está feito | Um obstáculo que só sai com mais de uma pessoa, e o caminho abre | Pedra fechando uma trilha? |
-| 15 | Teste de animação pronta: um personagem com esqueleto usando uma corrida gratuita, ao lado do atual | O dono compara os dois por fotos. Ver `prompt/06_animacoes` | Pode ser o pacote do Quaternius? |
-| 16 | Coleções de modelos, para trocar o visual da vila inteira de uma vez | Trocar a coleção no Modo Editor muda todos, e o que faltar usa o visual atual. Ver `prompt/06_animacoes` | Com qual pacote testar |
-| 17 | **Cooperação: dar as mãos.** O jogador segura a mão de um NPC e o leva junto | Os dois andam de mãos dadas, e soltar é fácil (detalhes abaixo) | O NPC pode se recusar ou soltar? |
-| 21 | Espera sem fim: só com "Ajude a erguer", que espera sem limite, e duas caixas grandes ou mais | Alguém larga a sua e vai ajudar a outra. Com "Pegue" já está resolvido: a pessoa desiste e avisa | Quem foi chamado para ajudar também deve cansar de esperar? |
-| 13 | Rotina por hora: dormir, trabalhar, passear | O NPC muda de atividade conforme a hora | |
+| 15 | Teste de animação pronta: feito com o rapaz, ao lado do atual. Ver `zDocs/comparacoes/` | O dono escolhe uma das três: ficar com as nossas, trocar pelas prontas ou misturar | Em espera: o dono vai comparar no PC |
+| 16 | Coleções de modelos: a troca está pronta, com `vanilla` e `prontas` | Testar um pacote de personagens voxel com proporção de gente. **Chibi não**, por decisão do dono | Em espera: o dono vai dizer a temática do jogo |
 | 19 | Som ao falar, diferente por tipo de pessoa (detalhes abaixo) | Cada tipo tem a sua voz | Só anotado, ainda é cedo |
-
-A 17 vem depois da 15 porque a pose de mãos dadas depende de como os braços vão funcionar.
-
-### Detalhes da 17: dar as mãos
-
-- A referência clássica é o jogo Ico, em que o menino leva a menina pela mão.
-- Quem é levado anda na velocidade de quem puxa, um passo atrás e ao lado.
-- Solta sozinho se ficar longe demais, ao pular ou ao pegar algo com as duas mãos.
-- A dúvida de como a pessoa reage, se gosta, resiste ou confia, é regra de jogo e fica para depois.
 
 ### Detalhes da 19: a voz das pessoas
 
@@ -40,7 +28,10 @@ A 17 vem depois da 15 porque a pose de mãos dadas depende de como os braços v�
 - Muda conforme o tipo: homem, mulher, idoso, criança, monstro.
 - Cabe em uma coluna `voz` na tabela de moldes, sem mudar mais nada.
 
-Por último, por decisão do dono: as características físicas detalhadas das pessoas.
+**Bem mais para a frente**, por decisão do dono:
+
+- 13: rotina por hora, com dormir, trabalhar e passear
+- As características físicas detalhadas das pessoas
 
 ## Conferir no PC
 
@@ -56,6 +47,8 @@ Feitas e testadas pelo Claude Code. Falta o dono jogar.
 | 7 | Progresso salvo | Levar a caixa para longe, sair pelo menu, abrir de novo. Testar também Recomeçar |
 | 8 | Dia e hora | F1 e T várias vezes. A noite está escura demais? O dia de 24 minutos está bom? |
 | 9 | Sair | Esc, Sair |
+| 15 e 16 | Trocar entre as nossas animações e as prontas | F1 e V. Sair com F1 e ver a vila andando com cada uma |
+| 21 | Cansar de esperar | "Ajude a erguer" em uma pessoa só, sem ninguém ir ajudar. Em até 40 segundos ela larga e diz "Cansei de esperar." |
 | 25 | Pedidos a quem está sentado ou de mãos ocupadas | Com a moça sentada, mandar o velho chamá-la para levar a caixa grande |
 | 24 | Dois NPCs levam a caixa grande sozinhos | Segurar F na moça, "Caixa grande...", "Chame alguém e leve...", escolher o velho e o lugar |
 | 22 | Arrumação do código das pessoas | Nada deve ter mudado no jogo |
@@ -66,6 +59,7 @@ Feitas e testadas pelo Claude Code. Falta o dono jogar.
 | 18 | Siga-me | Chamar a moça e o velho e passear: correr, passar entre os bancos, dar a volta no poço, pôr uma caixa no caminho |
 | 14 | Luz do dia e da noite | Pôr do sol e noite, com F1 e T. O texto "F Falar" some durante a fala |
 | 10 | Tabelas | Em `dados/npcs.json`, trocar `rapaz` por `moca` no npc01 e apertar F5 |
+| 17 | Puxar uma pessoa | Chegar perto de alguém e apertar E ("Puxar"). Andar e correr: ela vem atrás, puxada pela mão. Virar de repente. Soltar com E, pulando ou indo para longe. Sentada, ela levanta. Na coleção `prontas` os braços ainda não fazem a pose. A pessoa pode se recusar, gostar ou resistir? Fica para depois |
 
 Escolhas do Claude Code que o dono pode mudar:
 

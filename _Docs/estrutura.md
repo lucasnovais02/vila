@@ -32,7 +32,7 @@ O código trata de **corpos** e **ações**. O visual é uma camada por cima, e 
 
 | Pasta | Conteúdo |
 |---|---|
-| `cenas/aparencias/` | Um modelo pronto para vestir por arquivo |
+| `cenas/aparencias/` | Uma pasta por coleção, e nela um arquivo por aparência |
 | `cenas/interface/` | Menus, textos e o tema com as cores |
 | `cenas/objetos/` | Um objeto do mapa por arquivo |
 | `cenas/pessoas/` | O corpo padrão |
@@ -42,7 +42,7 @@ O código trata de **corpos** e **ações**. O visual é uma camada por cima, e 
 | `scripts/interface/` | Câmera, menu, Modo Editor e textos |
 | `scripts/mundo/` | Mapa, caminhos, hora, céu e progresso |
 | `scripts/pessoas/` | Corpo, cabeça, aparência e teclado |
-| `scripts/rotinas/` | Uma atividade por arquivo: `ajudar`, `avisar`, `esperar`, `levar`, `passear`, `chamar_ajuda`, `levar_pesada`, `recado`, `seguir`, `tentar_erguer`. `falar_com` é a base de quem procura alguém para dizer algo |
+| `scripts/rotinas/` | Uma atividade por arquivo: `ajudar`, `avisar`, `esperar`, `levar`, `passear`, `chamar_ajuda`, `ir_pela_mao`, `levar_pesada`, `recado`, `seguir`, `tentar_erguer`. `falar_com` é a base de quem procura alguém para dizer algo |
 | `testes/` | Confere tudo de uma vez |
 
 ## Tabelas
@@ -54,7 +54,8 @@ O código trata de **corpos** e **ações**. O visual é uma camada por cima, e 
 | Coluna | Para que serve |
 |---|---|
 | `molde` | Qual molde o NPC usa. Só em `npcs.json` |
-| `aparencia` | Nome de um arquivo de `cenas/aparencias/` |
+| `aparencia` | Nome de um arquivo da coleção |
+| `colecao` | Só se esta pessoa for exceção |
 | `nome` | Como os outros a chamam. Sem nome próprio, usa o do molde com o número |
 | `falas` | O que responde, uma frase por vez |
 | `rotina` | Nome de um arquivo de `scripts/rotinas/`, ou vazio para ficar parado |
@@ -74,14 +75,28 @@ Mudar o `molde` dela em `npcs.json`. Ela continua sendo a mesma pessoa.
 
 No Modo Editor, escolher um molde em PESSOA NOVA. Ou acrescentar uma linha em `npcs.json`: ela aparece na lista, em FORA DO MAPA.
 
+### Trocar o visual da vila inteira
+
+Cada pasta de `cenas/aparencias/` é uma **coleção**: o mesmo elenco com outro visual. Hoje há `vanilla`, a nossa, e `prontas`, com as animações do Quaternius.
+
+- **Pelo jogo:** no Modo Editor, V passa para a próxima.
+- **Pelo arquivo:** mudar a palavra em `dados/visual.json`.
+- **Só uma pessoa:** coluna `colecao` em `npcs.json` ou `moldes.json`.
+
+Coleção nova é uma pasta nova, com arquivos de mesmo nome. O que faltar usa o `vanilla`. Nada mais muda: lugar, ordens e o que a pessoa carrega continuam.
+
 ### Criar uma aparência
 
-1. Copiar um arquivo de `cenas/aparencias/` e trocar o modelo. A frente olha para +Z e os pés ficam no chão. Girar e mudar o tamanho do modelo ali é permitido.
+1. Copiar um arquivo de `cenas/aparencias/vanilla/` e trocar o modelo. A frente olha para +Z e os pés ficam no chão. Girar e mudar o tamanho do modelo ali é permitido.
 2. Se ele não foi feito pelo nosso gerador, preencher `Modelo de fora` no nó principal:
    - `nomes`: qual animação serve para cada ação, como `andar` → `Walking_A`
    - `gestos`: os que o modelo sabe e as partes que cada um mexe, como `acenar` → `["ArmR"]`
    - `passo_...`: velocidade em que o pé não desliza
 3. Usar o nome do arquivo na coluna `aparencia` de um molde.
+
+### Usar animações prontas em um modelo nosso
+
+`node vila_modelos/ferramentas/vestir_esqueleto.mjs 1-rapaz` cria `1-rapaz-esqueleto.glb`, usado na coleção `prontas`: as mesmas peças de cubos, presas a um esqueleto igual ao da Universal Animation Library, do Quaternius (CC0), com as nossas proporções. A tabela `ANIMACOES`, no começo do arquivo, diz qual animação do pacote vira cada ação nossa. O modelo original não muda.
 
 Ações possíveis: `andar`, `carregar_andar`, `carregar_parado`, `correr`, `parado`, `pousar`, `pular`, `segurar`, `sentado`. O que faltar é trocado pela mais parecida ou pulado, sem quebrar nada. Serve modelo de partes soltas ou com esqueleto.
 
@@ -115,6 +130,16 @@ Copiar `caixa_grande.tscn`. Em `pessoas_necessarias` vai quantas são precisas, 
 
 A roda abre ao segurar F ou G, e quem traz as opções é o alvo. Em um script que estende `Interagivel`, acrescentar em `opcoes` um `Opcao.new("Nome", o_que_faz)`. O terceiro valor é o motivo de não dar agora, e deixa a opção apagada. Com `Opcao.com_roda`, a escolha abre outra roda. Até 8 por roda, sempre na mesma ordem. Com uma opção só, a ação sai na hora.
 
+### Pose que fica
+
+Como o braço de quem está de mão dada: um gesto parado, que vai por cima do que o corpo faz até ser solto. Em `gerar_modelos.mjs` é um gesto como os outros, feito com `lados`, que cria a pose de cada braço: `_direita` e `_esquerda`. No jogo, `animador.manter(nome)` e `animador.soltar_pose()`. O modelo que não tiver a pose só fica sem ela.
+
+### Levar alguém pela mão
+
+Toda pessoa tem um nó `Mao`, no botão E, com o texto "Puxar". As mãos são do `Carregador`: `dar_a_mao`, `soltar_mao` e `de_mao_dada`. Segurando uma mão, `tipo_nas_maos` diz `mao`, e assim tudo o que pede mãos livres já recusa sem código novo. Quem é levado faz a rotina `ir_pela_mao`, que solta sozinha se algo der errado.
+
+Os jeitos de levar são uma tabela, `JEITOS`, em `ir_pela_mao.gd`: onde a pessoa vai e a pose de cada braço. Hoje há `puxar`, o padrão, e `mao_dada`, guardado para quando as pessoas tiverem características. O campo `jeito` do nó `Mao` escolhe.
+
 ### Criar um gesto
 
 Em `gerar_modelos.mjs`, acrescentar em `GESTOS` e rodar. Para aparecer na roda, uma linha em `GESTOS` no `controle_jogador.gd`.
@@ -144,7 +169,7 @@ Com isso o pedido também funciona como recado, levado de um NPC a outro, sem ma
 - **O recurso sabe quem é o dono**, e não a pessoa. Assim nunca há dois donos.
 - **Sempre liberar ao sair**, em `ao_sair` da rotina, inclusive quando a ordem é interrompida.
 
-- **Não esperar para sempre.** Quem depende de outro tem paciência limitada, e depois larga e avisa. Ver `tentar_erguer.gd`.
+- **Não esperar para sempre.** Quem depende de outro tem paciência limitada, e **sorteada**: se fosse igual, duas pessoas presas uma na outra desistiriam juntas e travariam de novo. Ver `ajudar.gd`.
 
 O jogador não reserva: ele chega e usa, e o NPC se adapta.
 

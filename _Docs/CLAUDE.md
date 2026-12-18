@@ -6,7 +6,7 @@ O dono do projeto não é programador. Explique em português simples, sem despe
 
 ## Técnico
 - Godot 4.8 versão padrão, GDScript com tipos, Forward+. Física Jolt.
-- Só ferramentas e assets gratuitos. Conferir a licença antes de usar.
+- Só ferramentas e assets gratuitos. O projeto é hobby, sem venda: licença não impede testar nem se inspirar. Anotar autor e origem, e avisar o dono só se um arquivo de terceiros que não permite redistribuir for entrar no Git.
 - Código simples e separado por responsabilidade, sem arquitetura antecipada.
 - Testar rodando a Godot pelo terminal antes de dizer que terminou.
 
@@ -32,10 +32,12 @@ Dizer ao dono, em poucas linhas, o que foi limpo. Se a melhoria for grande, não
 ## Pastas
 - A lista de pastas e peças está no `zDocs/estrutura.md`. A cena que abre com F5 é `cenas/principal.tscn`.
 - `dados/mundo.json` é o mapa, e o dono arruma pelo Modo Editor (F1, ver `zDocs/modo_editor.md`). Não sobrescrever, e não colocar esses itens direto na `principal.tscn`.
-- `testes/`: rodar `node testes/rodar.mjs` ao terminar qualquer mudança. Não entregar com teste falhando.
+- `testes/`: rodar `node testes/rodar.mjs` uma vez, ao terminar uma mudança no jogo. Não entregar com teste falhando.
 - `vila_modelos/`: modelos e o script que os gera.
 - `zDocs/regras_do_jogo.md`: regras já decididas. Ler antes de mudar o jogo.
-- A Godot ignora `testes/` e `zDocs/`. O `.claude/CLAUDE.md` só aponta para este arquivo: não apagar.
+- `zOutros/`: pacotes baixados e coisas guardadas pelo dono, fora do Git. Serve também de backup: **só ler, nunca alterar o que já existe lá**. O que for usado é copiado para dentro do projeto, com autor e licença anotados. O nosso visual está guardado em `Biblioteca de animacoes/00 - Vanilla`.
+- `zArquivo/`: ainda não existe. Criar só se um dia for preciso mexer em um arquivo do `zOutros/`: copiar para lá e alterar a cópia.
+- A Godot ignora `testes/`, `zDocs/` e `zOutros/`, por causa do arquivo `.gdignore` em cada uma. O `.claude/CLAUDE.md` só aponta para este arquivo: não apagar.
 
 ## Espaço em disco
 - Manter o jogo pequeno: guardar em arquivo só o necessário e montar por código o que se repete.
@@ -65,11 +67,23 @@ Quem cuida do Git é o dono. Regras para o Claude:
 - Não criar branch sem permissão do dono.
 - Este projeto não pode usar a conta institucional do dono, só a pessoal.
 
+## Uso eficiente de tokens
+Pedido do dono. Gastar no que muda o jogo, não em repetição:
+- Ler só o trecho de que precisa, e não reler o que já está na conversa.
+- Pedir aos comandos só a parte útil da resposta, sem listas longas.
+- Juntar mudanças pequenas e testar de uma vez.
+- Resposta curta: o que mudou, o que conferir e o que falta decidir.
+- Durante o trabalho, rodar só o teste do assunto. A suíte inteira, uma vez, no fim.
+- Não repetir um teste que passou, a não ser que o defeito seja do tipo que aparece às vezes.
+- Tirar e olhar fotos só quando algo visual mudou, e só as que mudaram. No máximo duas ou três.
+- `medir` e sementes extras da bagunça, só quando a mudança pode afetar isso ou o dono pedir.
+- Mudança só em texto ou documento não precisa de teste.
+
 ## Trabalho pelo celular
 O dono costuma acompanhar pelo celular, com o PC ligado, sem poder jogar na hora.
 - A lista de tarefas é `zDocs/pendencias.md`. Seguir o "Como funciona" de lá e manter a lista em dia.
 - Uma tarefa por vez, a não ser que o dono peça várias seguidas.
-- Rodar os testes e mandar as fotos de `node testes/rodar.mjs fotos` para ele ver o resultado. Dizer o que só dá para conferir jogando.
+- Se algo visual mudou, mandar as fotos de `node testes/rodar.mjs fotos` para ele ver o resultado. Dizer o que só dá para conferir jogando.
 - Os testes já rodam em uma cópia. Não rodar o jogo de verdade para testar, porque isso grava no progresso dele.
 
 ## Quem faz o quê

@@ -18,6 +18,8 @@ var _gesto: Animation
 var _tempo_do_gesto := 0.0
 ## Partes do corpo que o gesto atual mexe: número da trilha e como girar a parte.
 var _partes: Dictionary[int, ParteDoCorpo] = {}
+## Pose que fica até ser solta, como o braço de quem está de mão dada. Vazio se não há.
+var _pose := ""
 
 
 ## Um pedaço do modelo que gira: um nó solto ou um osso de esqueleto.
@@ -41,12 +43,23 @@ func _ready() -> void:
 func preparar(nova: Aparencia) -> void:
 	aparencia = nova
 	_animacoes = nova.animacoes
+	set_process(false) # um gesto no meio era do modelo antigo
+	var pose := _pose
+	_pose = ""
+	var atual := acao
+	acao = ""
+	if atual != "":
+		_tocar(atual, 1.0, 0.0)
+	if pose != "":
+		manter(pose)
 	# Para o gesto entrar por cima da animação do corpo, depois que ela foi aplicada.
 	process_priority = _animacoes.process_priority + 1
 
 
 func _process(delta: float) -> void:
 	_tempo_do_gesto += delta
+	if _pose != "": # a pose para no meio e fica
+		_tempo_do_gesto = minf(_tempo_do_gesto, _gesto.length * 0.5)
 	var falta := _gesto.length - _tempo_do_gesto
 	if falta <= 0.0:
 		set_process(false)
@@ -93,13 +106,33 @@ func ficar(nova: String, rapidez := 0.0) -> void:
 
 
 func gesticular(nome: String) -> void:
+	if not is_processing():
+		_comecar_gesto(nome)
+
+
+## Faz a pose e a mantém, por cima do que o corpo estiver fazendo, até "soltar_pose".
+func manter(nome: String) -> void:
+	if _comecar_gesto(nome):
+		_pose = nome
+
+
+## A pose sai suave, como o fim de um gesto.
+func soltar_pose() -> void:
+	if _pose != "":
+		_pose = ""
+		_tempo_do_gesto = maxf(_tempo_do_gesto, _gesto.length - MISTURA_DO_GESTO)
+
+
+func _comecar_gesto(nome: String) -> bool:
 	var animacao := aparencia.animacao(nome)
-	if is_processing() or animacao == "":
-		return
+	if animacao == "":
+		return false
+	_pose = ""
 	_gesto = _animacoes.get_animation(animacao)
 	_partes = _partes_do_gesto(aparencia.gestos.get(nome, []))
 	_tempo_do_gesto = 0.0
 	set_process(true)
+	return true
 
 
 func _tocar(nova: String, ritmo := 1.0, mistura := MISTURA) -> void:

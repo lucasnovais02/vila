@@ -97,6 +97,7 @@ func _process(delta: float) -> void:
 func pular() -> void:
 	if not pode_interagir() or carregador.esta_carregando():
 		return
+	carregador.soltar_mao()
 	var gravidade := get_gravity().length()
 	velocity.y = sqrt(2.0 * altura_do_pulo * gravidade)
 	_pulou = true
@@ -113,10 +114,12 @@ func pode_gesticular(nome: String) -> bool:
 	return not carregador.esta_carregando() or aparencia.gestos.get(nome, []).size() == 1
 
 
-## Pega o que está ao alcance. Com algo nas mãos, sempre solta.
+## Pega o que está ao alcance. Com algo nas mãos, sempre solta, inclusive a mão de alguém.
 func pegar_ou_soltar() -> void:
 	if carregador.esta_carregando():
 		carregador.soltar()
+	elif carregador.de_mao_dada() != null:
+		carregador.soltar_mao()
 	elif ocupacao.presa_por(Interagivel.Modo.PEGAR):
 		ocupacao.deixar()
 	elif pode_interagir():
@@ -150,10 +153,23 @@ func fixar_giro(angulo: float) -> void:
 
 # ---------- quando algo de fora muda a pessoa
 
-## Solta o que carrega e sai do posto na hora, sem animação.
+## Troca o visual sem mexer em mais nada: lugar, ordens e o que carrega continuam.
+func vestir(nova: Aparencia) -> void:
+	var antiga := aparencia
+	antiga.name = "AparenciaAntiga"
+	add_child(nova)
+	aparencia = nova
+	if carregador.esta_carregando():
+		carregador.item.reparent(nova.ponto_carga, false)
+	animador.preparar(nova)
+	antiga.queue_free()
+
+
+## Solta o que carrega, solta a mão e sai do posto na hora, sem animação.
 func parar_tudo() -> void:
 	cabeca.parar()
 	carregador.soltar()
+	carregador.soltar_mao()
 	ocupacao.soltar_e_afastar()
 
 

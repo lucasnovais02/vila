@@ -32,7 +32,7 @@ for(const a of arquivos){
  if(!solto)fs.cpSync(path.join(RAIZ,'testes/dados'),path.join(COPIA,'dados'),{recursive:true});
  const t0=Date.now(),{saida,estourou}=godot(...(solto?[]:['--headless','--fixed-fps','60']),'-s','res://testes/'+a,'--',FOTOS);
  const maus=problemas(saida),fim=/^FIM (\d+)/m.exec(saida),ok=fim&&!maus.length&&!estourou;if(!ok)ruins++;
- console.log(`${ok?'PASSOU':'FALHOU'}  ${a.padEnd(24)} ${fim?.[1]??0} conferências, ${((Date.now()-t0)/1000).toFixed(0)} s`);
+ if(!ok||arquivos.length==1)console.log(`${ok?'PASSOU':'FALHOU'}  ${a.padEnd(24)} ${fim?.[1]??0} conferências, ${((Date.now()-t0)/1000).toFixed(0)} s`);
  for(const l of saida.split('\n'))if(l.startsWith('MEDIDA'))console.log('        '+l);
  if(!ok)console.log([...new Set(maus)].slice(0,12).map(l=>'        '+l).join('\n')+(estourou?'\n        passou do tempo':!fim?'\n        parou antes do fim':''))}
-console.log(ruins?`\n${ruins} com problema`:fotos?'\nFotos em zDocs/fotos':'\nTudo certo');process.exit(ruins?1:0);
+console.log(ruins?`\n${ruins} com problema`:fotos?'\nFotos em zDocs/fotos':`Tudo certo, ${arquivos.length} teste(s)`);process.exit(ruins?1:0);

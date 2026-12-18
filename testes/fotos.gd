@@ -56,6 +56,7 @@ func testar() -> void:
 	jogador.direcao = Vector3.ZERO
 	teclado(true)
 
+	await _puxar(quem)
 	await _pedidos(quem)
 	await _caixa_grande(quem)
 	await _desistir_e_avisar(quem)
@@ -65,6 +66,31 @@ func testar() -> void:
 	await teclar(KEY_F1)
 	await teclar(KEY_ESCAPE)
 	await foto("8_menu")
+
+
+func _puxar(quem: Humano) -> void:
+	quem.cabeca.definir_rotina("")
+	pessoa(3).cabeca.definir_rotina("")
+	await por(pessoa(3), Vector3(8, 0, -8))
+	await por(quem, Vector3(-3, 0, 2.6))
+	await por(jogador, Vector3(-3, 0, 1.8), quem.global_position)
+	await teclar(KEY_E)
+	teclado(false)
+	await andar(jogador, Vector3(1, 0, 1), 3.0)
+	jogador.direcao = Vector3(1, 0, 1).normalized()
+	await esperar(0.5)
+	camera.centralizar(jogador)
+	camera.size = 4.0
+	camera._zoom_alvo = 4.0
+	await quadros()
+	await foto("26_puxar_andando")
+	jogador.direcao = Vector3.ZERO
+	await esperar(1.5)
+	await foto("27_puxar_parados")
+	camera.size = 7.0
+	camera._zoom_alvo = 7.0
+	jogador.carregador.soltar_mao()
+	teclado(true)
 
 
 ## Segura a tecla, aponta para a fatia e fotografa antes de soltar.

@@ -7,16 +7,22 @@ class_name Pessoas
 const MOLDES := "res://dados/moldes.json"
 const NPCS := "res://dados/npcs.json"
 const CORPO := "res://cenas/pessoas/humano.tscn"
-const APARENCIAS := "res://cenas/aparencias/%s.tscn"
+## Cada pasta daqui é uma coleção: o mesmo elenco com outro visual. Trocar a palavra em visual.json troca a vila toda.
+const COLECOES := "res://cenas/aparencias/"
+const VISUAL := "res://dados/visual.json"
+## Completa as outras: o que faltar em uma coleção usa o visual daqui.
+const COLECAO_BASE := "vanilla"
 
 static var moldes: Dictionary = {}
 static var npcs: Dictionary = {}
+static var colecao := COLECAO_BASE
 
 
 ## Lê as tabelas de novo. O Mundo chama ao abrir.
 static func carregar() -> void:
 	moldes = Tabela.ler(MOLDES)
 	npcs = Tabela.ler(NPCS)
+	colecao = Tabela.ler(VISUAL).get("colecao", COLECAO_BASE)
 
 
 static func gravar() -> bool:
@@ -27,20 +33,45 @@ static func existe(npc: String) -> bool:
 	return npcs.has(npc)
 
 
+static func colecoes() -> PackedStringArray:
+	var nomes := PackedStringArray()
+	for pasta in ResourceLoader.list_directory(COLECOES):
+		if pasta.ends_with("/"):
+			nomes.append(pasta.trim_suffix("/"))
+	nomes.sort()
+	return nomes
+
+
+static func mudar_colecao(nova: String) -> bool:
+	colecao = nova
+	return Tabela.gravar(VISUAL, {"colecao": nova})
+
+
+## A aparência da pessoa na coleção atual. A coluna "colecao" da tabela faz uma exceção só para ela.
+static func aparencia_de(npc: String) -> Node3D:
+	var dados := dados_de(npc)
+	for pasta: String in [dados.get("colecao", colecao), COLECAO_BASE]:
+		var caminho := "%s%s/%s.tscn" % [COLECOES, pasta, dados.get("aparencia", "")]
+		if ResourceLoader.exists(caminho):
+			var aparencia := (load(caminho) as PackedScene).instantiate() as Node3D
+			aparencia.name = "Aparencia"
+			return aparencia
+	push_error("%s está sem aparência" % npc)
+	return null
+
+
 ## Corpo, molde e aparência, pronto para entrar no mapa.
 static func criar(npc: String) -> Node3D:
 	var dados := dados_de(npc)
-	var cena := load(APARENCIAS % dados.get("aparencia", "")) as PackedScene
-	if cena == null:
-		push_error("%s está sem aparência" % npc)
+	var aparencia := aparencia_de(npc)
+	if aparencia == null:
 		return null
 	var corpo := (load(CORPO) as PackedScene).instantiate() as Node3D
 	corpo.name = npc
-	var aparencia := cena.instantiate()
-	aparencia.name = "Aparencia"
 	corpo.add_child(aparencia)
 	if not Engine.is_editor_hint():
 		dados.erase("aparencia")
+		dados.erase("colecao")
 		dados.erase("molde")
 		Tabela.aplicar(dados, corpo)
 	return corpo

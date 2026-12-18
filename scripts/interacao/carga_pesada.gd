@@ -76,6 +76,11 @@ func quem_manda() -> Humano:
 	return guia if guia in pessoas else pessoas[0]
 
 
+## Alguém segura, mas não é gente bastante.
+func espera_ajuda() -> bool:
+	return not _ocupadas().is_empty() and falta_gente() > 0
+
+
 func falta_gente() -> int:
 	return maxi(0, pessoas_necessarias - _ocupadas().size())
 

@@ -129,14 +129,21 @@ function segurar(m,s){const{r,set,perna}=quadro(m),t=Math.sin(s*2*Math.PI),f=Mat
  perna(m.L,3.5,3,0,Y);perna(m.R,-6,3.6,.12,Y);set(m.hip);set(m.up,m.curva*.5+.5+.03*t+f);
  for(const[a,d]of[[m.aL,-1],[m.aR,1]]){set(a.a,-1.25-.03*t,0,d*.12);set(a.f,-.22+f*2,0,0)}set(m.H,-m.curva*.5-.32+f);return{r,y:Y}}
 // Gestos: mexem só nas partes que aparecem aqui, para valer parado, andando ou sentado.
+// As de _direita e _esquerda são poses paradas: o jogo as mantém enquanto uma pessoa leva a outra pela mão.
 // Cada um diz a duração e a pose no momento s, de 0 a 1. Gesto novo entra aqui e já aparece na roda do jogo.
 const onda=(s,vezes)=>Math.sin(s*2*Math.PI*vezes);
+// Uma pose para cada braço: _direita é o aL, que fica em -X, porque a frente é +Z.
+const lados=(nome,pose)=>({[nome+'_direita']:[1,(m,s,set)=>pose(m.aL,-1,set)],[nome+'_esquerda']:[1,(m,s,set)=>pose(m.aR,1,set)]});
 const GESTOS={
  acenar:[1.5,(m,s,set)=>{const v=onda(s,3);set(m.aL.a,-.25,0,-2.35-.07*v);set(m.aL.f,-.12,0,-.45+.42*v);set(m.H,-m.curva*.7-.06,0,-.07)}],
  chamar:[1.5,(m,s,set)=>{const v=onda(s,3);set(m.aL.a,-1.25,0,-.25);set(m.aL.f,-1.15-.65*v,0,0);set(m.H,-m.curva*.7+.05*v)}],
  apontar:[1.6,(m,s,set)=>{set(m.aL.a,-1.5,0,-.05);set(m.aL.f,-.04);set(m.H,-m.curva*.7-.04)}],
  concordar:[1.1,(m,s,set)=>set(m.H,-m.curva*.7+.14+.24*onda(s,2))],
  negar:[1.2,(m,s,set)=>set(m.H,-m.curva*.7+.04,.5*onda(s,2))],
+ // poses de levar alguém pela mão: o braço do lado de quem está junto. d diz para que lado é fora.
+ ...lados('mao',(b,d,set)=>{set(b.a,.06,0,d*.24);set(b.f,-.3,0,-d*.05)}),
+ ...lados('puxar',(b,d,set)=>{set(b.a,.55,0,d*.12);set(b.f,-.15)}),
+ ...lados('ser_puxado',(b,d,set)=>{set(b.a,-.9,0,-d*.1);set(b.f,-.25)}),
  comemorar:[1.5,(m,s,set)=>{const v=onda(s,4);for(const[b,d]of[[m.aL,-1],[m.aR,1]]){set(b.a,-.1,0,d*(2.6+.18*v));set(b.f,-.15,0,d*(.25-.2*v))}set(m.H,-m.curva*.7-.18)}]};
 const poseDoGesto=(m,nome,s)=>{const{r,set}=quadro(m);GESTOS[nome][1](m,s,set);return{r}};
 // partes do corpo de cada gesto: vai dentro do modelo, para o jogo saber o que não mexer

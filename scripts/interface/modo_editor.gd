@@ -8,7 +8,7 @@ signal mapa_mudou
 
 const PASSO_DO_GIRO := 15.0
 const AFASTAMENTO_DA_COPIA := 0.66
-const AJUDA := "lista à esquerda coloca  ·  WASD câmera  ·  roda zoom  ·  arrastar move  ·  Q/R gira  ·  Ctrl+D duplica  ·  Delete apaga  ·  J troca o jogador  ·  T avança uma hora  ·  Ctrl+Z desfaz  ·  Ctrl+Y refaz  ·  Ctrl+S salva  ·  F1 ou Esc sai"
+const AJUDA := "lista à esquerda coloca  ·  WASD câmera  ·  roda zoom  ·  arrastar move  ·  Q/R gira  ·  Ctrl+D duplica  ·  Delete apaga  ·  J troca o jogador  ·  T avança uma hora  ·  V troca o visual  ·  Ctrl+Z desfaz  ·  Ctrl+Y refaz  ·  Ctrl+S salva  ·  F1 ou Esc sai"
 
 @export var mundo: Mundo
 @export var camera: CameraIsometrica
@@ -128,6 +128,8 @@ func _usar_tecla(tecla: InputEventKey) -> void:
 		KEY_T:
 			relogio.avancar(1.0)
 			_atualizar_titulo(relogio.texto())
+		KEY_V when not tecla.echo:
+			_trocar_visual()
 		KEY_J when not tecla.echo:
 			_trocar_jogador()
 
@@ -289,6 +291,14 @@ func _trocar_jogador() -> void:
 func _proxima_pessoa() -> Humano:
 	var pessoas := mundo.itens.filter(func(item: Node3D) -> bool: return item is Humano)
 	return pessoas[(pessoas.find(mundo.jogador) + 1) % pessoas.size()]
+
+
+## Passa para a próxima coleção de aparências.
+func _trocar_visual() -> void:
+	var colecoes := Pessoas.colecoes()
+	_selecionar(null)
+	mundo.mudar_colecao(colecoes[(colecoes.find(Pessoas.colecao) + 1) % colecoes.size()])
+	_atualizar_titulo("visual: " + Pessoas.colecao)
 
 
 func _desfazer() -> void:

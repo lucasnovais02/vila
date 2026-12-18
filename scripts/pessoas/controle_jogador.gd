@@ -28,8 +28,11 @@ var _opcoes: Array[Opcao] = []
 @onready var _tecla_usar := Teclas.nome("usar")
 
 
+## Quem troca de corpo larga a mão de quem levava.
 func assumir(novo: Humano) -> void:
+	novo.carregador.soltar_mao()
 	if humano != null:
+		humano.carregador.soltar_mao()
 		humano.direcao = Vector3.ZERO
 		humano.correndo = false
 		humano.cabeca.ligada = true
@@ -105,7 +108,10 @@ func _tocar(comando: String) -> void:
 	if comando == "usar":
 		humano.usar()
 	else:
-		humano.gesticular(GESTOS.keys()[0])
+		for gesto: String in GESTOS: # o primeiro que o modelo souber
+			if humano.aparencia.gestos.has(gesto):
+				humano.gesticular(gesto)
+				return
 
 
 func _opcoes_do_alvo() -> Array[Opcao]:

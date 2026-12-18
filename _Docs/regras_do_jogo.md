@@ -12,7 +12,7 @@ A ideia central são os moradores. O jogador não é mais forte nem mais rápido
 
 - pedir ajuda a alguém (feito: esperar em um lugar, levar caixas e dar recado)
 - chamar uma pessoa para seguir o jogador (feito)
-- segurar a mão de uma pessoa e levá-la junto
+- puxar uma pessoa pela mão e levá-la junto (feito)
 - fazer em grupo o que uma pessoa sozinha não consegue
 
 Por enquanto os NPCs são robóticos e obedientes, para facilitar os testes. Sempre aceitam.
@@ -43,7 +43,7 @@ Dois botões, separados pelo que a pessoa faz, para ninguém pegar um balde quan
 
 | Botão | Regra | Exemplos |
 |---|---|---|
-| E, mãos | Pegar e soltar. Com algo nas mãos, sempre solta | Caixa, balde |
+| E, mãos | Pegar e soltar. Com algo nas mãos, sempre solta | Caixa, balde, puxar uma pessoa |
 | F, usar | Interagir sem tirar do lugar | Sentar, encher o balde, abrir porta, falar |
 
 **Rodas de opções.** Uma tecla para cada ação não escala, então os botões têm dois usos:
@@ -62,9 +62,20 @@ Um objeto pode aceitar os dois. Cada um responde do seu jeito:
 - Mandar uma pessoa só pegar a caixa grande: ela tenta, desiste, procura quem pediu, para na frente dele e conta que não consegue sem ajuda. Se a ajuda chegar a tempo, ela não desiste.
 - Mandar alguém chamar ajuda e levar a caixa grande a um lugar: os dois fazem tudo sozinhos. Se o jogador segurar junto, a direção passa a ser dele.
 - Poço: exige um balde nas mãos.
+- Puxar uma pessoa: o jogador pega a mão dela e a leva, com ela um pouco atrás, no ritmo dele. É puxar, e não andar de mãos dadas como namorados. Solta com E, ao pular, se ficar longe ou se ela receber outra ordem. Puxando, não dá para pegar nem sentar. Sentada, ela levanta. Fechar o jogo solta. O jeito de mãos dadas fica guardado no código, para quando as pessoas tiverem características.
 - Pessoas: ela para o que fazia, se vira e responde com uma fala curta. Foi escolha do Claude Code, e o dono ainda vai confirmar.
 
 O pulo alcança o assento de um banco.
+
+## Estilo visual
+
+**Não é chibi.** O estilo cabeçudo não combina com a temática do jogo. Vale para personagens, objetos e cenário. Por enquanto vale o atual: voxel com proporção de gente.
+
+O dono gostou do estilo da imagem em `zOutros/Referencias`: voxel anime, cabeça maior, corpo alongado, cores chapadas. É inspiração, porque o autor ainda é desconhecido.
+
+**Também não é o low poly de jeito realista**, como o Modular Character Outfits do Quaternius. O dono está procurando algo entre anime e gente, voxel ou low poly facetado, de cores chapadas.
+
+**O que o visual escolhido precisa permitir:** criar muitos NPCs diferentes de verdade a partir da mesma base. Trocar só a cor do cabelo não conta como NPC novo.
 
 ## Mapa
 

@@ -15,6 +15,7 @@ Ferramenta do dono para arrumar a vila com o mouse, de dentro do jogo. No mercad
 | Clicar na lista | Coloca no meio da tela um objeto, uma pessoa que está fora do mapa ou uma pessoa nova |
 | Ctrl + D | Duplica. Uma pessoa duplicada é outra pessoa, com o próximo número |
 | Delete | Apaga |
+| V | Troca o visual da vila: passa para a próxima coleção |
 | T | Avança uma hora, para ver a luz |
 | J | Troca o jogador: a pessoa selecionada ou, sem seleção, a próxima do mapa |
 | Ctrl + Z / Ctrl + Y | Desfaz e refaz |

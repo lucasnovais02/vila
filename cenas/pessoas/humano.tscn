@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://scripts/pessoas/carregador.gd" id="carregador"]
 [ext_resource type="Script" path="res://scripts/pessoas/interator.gd" id="interator"]
 [ext_resource type="Script" path="res://scripts/interacao/conversa.gd" id="conversa"]
+[ext_resource type="Script" path="res://scripts/interacao/mao.gd" id="mao"]
 [ext_resource type="Script" path="res://scripts/pessoas/fala.gd" id="fala"]
 [ext_resource type="Script" path="res://scripts/pessoas/ocupacao.gd" id="ocupacao"]
 [ext_resource type="Script" path="res://scripts/pessoas/pernas.gd" id="pernas"]
@@ -96,6 +97,21 @@ acao = "Falar"
 distancia_de_uso = 1.0
 
 [node name="Forma" type="CollisionShape3D" parent="Conversa"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.7, 0)
+shape = SubResource("conversa")
+
+[node name="Mao" type="Area3D" parent="." node_paths=PackedStringArray("dono")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+script = ExtResource("mao")
+dono = NodePath("..")
+modo = 1
+acao = "Puxar"
+distancia_de_uso = 1.0
+
+[node name="Forma" type="CollisionShape3D" parent="Mao"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.7, 0)
 shape = SubResource("conversa")
 

@@ -49,6 +49,71 @@ func testar() -> void:
 	mudo.pular()
 	await esperar(1.0)
 	conferir("modelo sem animação anda e pula", mudo.global_position.z > 17.0, mudo.global_position)
+	await _todas_do_jogo()
+	await _trocar_colecao()
+
+
+
+## Trocar a vila inteira com o jogo aberto não pode mudar mais nada.
+func _trocar_colecao() -> void:
+	var caixa := objeto("caixa") as Carregavel
+	await por(jogador, Vector3(10, 0, 10))
+	jogador.carregador.pegar(caixa)
+	pessoa(2).ocupacao.ocupar(objeto("banco").get_node("Assento2"))
+	await esperar(0.8)
+	var onde := jogador.global_position
+	mundo.mudar_colecao("prontas")
+	await esperar(0.3)
+	conferir("troca com a caixa nas mãos, sem soltar nem sair do lugar", jogador.carregador.item == caixa and caixa.global_position.y > 0.6
+			and jogador.global_position.distance_to(onde) < 0.05 and animacao(jogador).begins_with("carregar_parado"), [animacao(jogador), caixa.global_position])
+	conferir("quem estava sentado continua", pessoa(2).ocupacao.ativa() and animacao(pessoa(2)).begins_with("sentado"))
+	mundo.mudar_colecao("vanilla")
+	await teclar(KEY_F1)
+	await teclar(KEY_V)
+	conferir("V troca para a próxima coleção", Pessoas.colecao != "vanilla" or Pessoas.colecoes().size() == 1, Pessoas.colecao)
+	mundo.mudar_colecao("prontas")
+	await teclar(KEY_F1)
+	await esperar(0.5)
+	conferir("o visual muda", _modelo(jogador).contains("esqueleto") and _modelo(pessoa(3)).contains("esqueleto"), _modelo(jogador))
+	await abrir()
+	conferir("ao reabrir, lembra a coleção", _modelo(jogador).contains("esqueleto"))
+	mundo.mudar_colecao("não existe")
+	conferir("coleção sem o modelo usa o vanilla", not _modelo(jogador).contains("esqueleto"))
+	mundo.mudar_colecao("vanilla")
+
+
+func _modelo(quem: Humano) -> String:
+	return quem.aparencia.get_child(0).scene_file_path
+
+
+## Toda aparência de cenas/aparencias precisa saber o básico.
+func _todas_do_jogo() -> void:
+	var banco := objeto("banco")
+	var arquivos := []
+	for colecao in Pessoas.colecoes():
+		for arquivo in ResourceLoader.list_directory(Pessoas.COLECOES + colecao):
+			arquivos.append(colecao + "/" + arquivo)
+	for arquivo: String in arquivos:
+		var quem: Humano = load(Pessoas.CORPO).instantiate()
+		var aparencia: Aparencia = load(Pessoas.COLECOES + arquivo).instantiate()
+		aparencia.name = "Aparencia"
+		quem.add_child(aparencia)
+		cena.add_child(quem)
+		await por(quem, Vector3(25, 0, 14))
+		quem.direcao = Vector3.BACK
+		await esperar(0.6)
+		var andou := animacao(quem).begins_with("andar")
+		quem.correndo = true
+		await esperar(0.8)
+		var correu := animacao(quem).begins_with("correr")
+		quem.direcao = Vector3.ZERO
+		await esperar(0.6)
+		quem.ocupacao.ocupar(banco.get_node("Assento1"))
+		await esperar(0.8)
+		var sentou := animacao(quem).begins_with("sentado")
+		conferir("aparência %s: anda, corre, senta e tem gestos" % arquivo.get_basename(), andou and correu and sentou and not aparencia.gestos.is_empty())
+		quem.ocupacao.soltar()
+		quem.queue_free()
 
 
 func de_fora(com_animacao: bool) -> Humano:

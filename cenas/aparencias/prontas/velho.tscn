@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/pessoas/aparencia.gd" id="aparencia"]
+[ext_resource type="PackedScene" path="res://vila_modelos/personagens/3-velho-esqueleto.glb" id="modelo"]
+
+[node name="Aparencia" type="Node3D"]
+physics_interpolation_mode = 2
+script = ExtResource("aparencia")
+
+[node name="Modelo" parent="." instance=ExtResource("modelo")]
