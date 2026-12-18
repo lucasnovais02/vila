@@ -1,94 +1,95 @@
 # Vila (nome provisório)
 
-Jogo 3D voxel, câmera isométrica, single player, projeto de hobby. O foco são os NPCs. O jogador não é mais forte nem mais rápido que eles e depende deles para fazer as coisas.
+Jogo 3D voxel, câmera isométrica, um jogador, feito na Godot. Projeto de hobby, sem venda.
 
-O dono do projeto não é programador. Explique em português simples, sem despejar código na conversa, e diga sempre como testar.
+**A ideia do jogo:** cooperar com os moradores (NPCs). O jogador não é mais forte nem mais rápido que eles, e depende deles para fazer as coisas.
 
-## Técnico
-- Godot 4.8 versão padrão, GDScript com tipos, Forward+. Física Jolt.
-- Só ferramentas e assets gratuitos. O projeto é hobby, sem venda: licença não impede testar nem se inspirar. Anotar autor e origem, e avisar o dono só se um arquivo de terceiros que não permite redistribuir for entrar no Git.
-- Código simples e separado por responsabilidade, sem arquitetura antecipada.
-- Testar rodando a Godot pelo terminal antes de dizer que terminou.
+**O foco de hoje:** a infraestrutura, reaproveitável em outros jogos de voxel. Pessoas, objetos e mapa atuais são provisórios e existem para testar.
 
-## Estrutura
-O foco atual é a estrutura, reaproveitável em outros jogos de voxel. Personagens e objetos de hoje são provisórios.
-- **Ler `zDocs/estrutura.md` antes de criar ou mudar pessoa, objeto ou interação.** Lá estão as peças, as receitas e as medidas padrão.
-- Nenhum código pode depender do visual: nada de nome de personagem, nem de procurar nós dentro do modelo fora de `aparencia.gd`. O que um modelo precisar informar fica na cena dele.
-- Ao mudar a estrutura, atualizar o `estrutura.md`.
+**O dono** decide tudo e não é programador. Muitas vezes acompanha pelo celular, sem poder jogar na hora.
 
-## Limpeza e organização
-Regra do dono. Ao terminar cada tarefa, antes de entregar, rever o código que mudou e o que está em volta:
-1. **Limpar.** Tirar o que não é mais usado: código, arquivos, nomes antigos e anotações vencidas.
-2. **Procurar um jeito mais inteligente** de fazer a mesma coisa, com menos código e menos espaço:
-   - **Componente:** o que se repete em dois lugares vira uma peça só.
-   - **Token:** valor usado em mais de um lugar, como medida, cor ou tempo, ganha um nome e fica em um lugar só.
-   - **Tabela genérica:** coisas do mesmo tipo viram linhas de dados, com um código só que lê todas.
-3. **Numerar e classificar.** Pastas e tabelas separadas por utilidade. Dentro de cada grupo, ordem numérica para o que tem número e alfabética para o resto. Número é fixo e nunca é reaproveitado. A ordem só muda quando ela tem função, como a de uso em um menu.
-4. **Pensar em escala.** Perguntar se funciona com 100 no lugar de 3. Preparar o formato para crescer, sem criar sistema que ainda não tem uso.
-5. **Testar de novo.** A limpeza não pode mudar o que o jogo faz.
+## Onde está cada coisa
 
-Dizer ao dono, em poucas linhas, o que foi limpo. Se a melhoria for grande, não fazer junto: pôr em `zDocs/pendencias.md`.
+Ler só o que a tarefa pede.
 
-## Pastas
-- A lista de pastas e peças está no `zDocs/estrutura.md`. A cena que abre com F5 é `cenas/principal.tscn`.
-- `dados/mundo.json` é o mapa, e o dono arruma pelo Modo Editor (F1, ver `zDocs/modo_editor.md`). Não sobrescrever, e não colocar esses itens direto na `principal.tscn`.
-- `testes/`: rodar `node testes/rodar.mjs` uma vez, ao terminar uma mudança no jogo. Não entregar com teste falhando.
-- `vila_modelos/`: modelos e o script que os gera.
-- `zDocs/regras_do_jogo.md`: regras já decididas. Ler antes de mudar o jogo.
-- `zOutros/`: pacotes baixados e coisas guardadas pelo dono, fora do Git. Serve também de backup: **só ler, nunca alterar o que já existe lá**. O que for usado é copiado para dentro do projeto, com autor e licença anotados. O nosso visual está guardado em `Biblioteca de animacoes/00 - Vanilla`.
-- `zArquivo/`: ainda não existe. Criar só se um dia for preciso mexer em um arquivo do `zOutros/`: copiar para lá e alterar a cópia.
-- A Godot ignora `testes/`, `zDocs/` e `zOutros/`, por causa do arquivo `.gdignore` em cada uma. O `.claude/CLAUDE.md` só aponta para este arquivo: não apagar.
+| Arquivo | Conteúdo | Quando ler |
+|---|---|---|
+| `_Docs/regras_do_jogo.md` | O que o dono já decidiu sobre o jogo e o visual | Antes de mudar como o jogo funciona ou aparece |
+| `_Docs/estrutura.md` | Peças do código, pastas, tabelas, receitas, modelos, medidas e testes | Antes de mexer em código, cena, dados ou modelo |
+| `_Docs/pendencias.md` | Tarefas numeradas e o que falta o dono conferir | Ao começar e ao terminar uma tarefa |
+| `_Docs/modo_editor.md` | Manual do editor de mapa (F1) | Ao mexer no editor ou no mapa |
+| `_Docs/ideias e sugestoes.md` | Ideias não aprovadas | Só se o dono citar |
+| `_Docs/prompt/` | Recados entre o Claude Code e o Claude Web. É histórico: pode estar vencido | Só se o dono citar |
 
-## Espaço em disco
-- Manter o jogo pequeno: guardar em arquivo só o necessário e montar por código o que se repete.
-- Cubos iguais do chão são unidos em retângulos. Para mudar o tamanho do mapa: `MAPA` no script e, em `principal.tscn`, as paredes e o piso de `Limites`.
-- O limite de 100 MB por arquivo do GitHub não deve limitar o jogo. Se chegar perto, propor ao dono outra forma de guardar.
+Se dois arquivos discordarem sobre uma decisão do jogo, vale o `regras_do_jogo.md`. Se um texto discordar do código, vale o código: corrigir o texto e avisar.
 
-## Escala
-- 1 unidade = 1 metro.
-- Personagens e objetos que eles carregam: cubo de 0,0275 m (64 cubos = 1,76 m).
-- Cenário: cubo de 0,055 m (2x). Fundo distante: 0,11 m (4x).
+## Nunca
 
-## Modelos
-- Em `vila_modelos/`: `personagens/`, `objetos/` e `cenario/`. O número do personagem é a posição na lista `people` do script: novo entra no fim.
-- A frente dos modelos é +Z, o contrário do padrão da Godot (-Z).
-- Origem do personagem no chão, entre os pés. Origem da caixa no centro da base.
-- Cor por vértice, sem textura.
-- Animações, já em loop: `parado`, `andar`, `correr`, `carregar_parado`, `carregar_andar`, `sentado`. De uma vez só: `pular`, `pousar` e `acenar` (só braço direito e cabeça, vai por cima das outras).
-- A velocidade em que o pé não desliza é calculada pelo script e vai gravada no .glb. O jogo ajusta o ritmo sozinho.
-- Os .glb são gerados por `node vila_modelos/ferramentas/gerar_modelos.mjs`, a partir da raiz do projeto (Node, sem dependências). Para mudar ou criar modelo, editar o script e rodar, nunca editar o .glb.
+- **Git:** fazer commit, push, pull request ou merge. Criar branch, só com permissão. O dono cuida de tudo isso: não lembrar, não cobrar e não segurar tarefa por causa de commit. O projeto usa só a conta pessoal do dono, nunca a institucional.
+- **`_Outros/`:** alterar ou apagar o que já está lá. É backup e biblioteca de assets, fora do Git. Só ler, ou acrescentar em pasta nova. Para usar algo, copiar para dentro do projeto. Para modificar sem usar no jogo, copiar para `_Arquivo/`, que ainda não existe.
+- **`dados/mundo.json`:** sobrescrever. É o mapa que o dono arruma pelo Modo Editor.
+- **Arquivos `.glb` de `vila_modelos/`:** editar direto. São gerados por script.
+- **O jogo de verdade:** rodar para testar, porque grava no progresso do dono. Os testes usam uma cópia.
 
-## Git
-Quem cuida do Git é o dono. Regras para o Claude:
-- Nunca fazer commit.
-- Não lembrar nem cobrar o dono sobre commit, e não segurar tarefa por causa disso. Ele cuida.
-- Nunca publicar nem enviar nada para a internet (push).
-- Nunca fazer pull request nem merge.
-- Não criar branch sem permissão do dono.
-- Este projeto não pode usar a conta institucional do dono, só a pessoal.
+## Como trabalhar
 
-## Uso eficiente de tokens
-Pedido do dono. Gastar no que muda o jogo, não em repetição:
-- Ler só o trecho de que precisa, e não reler o que já está na conversa.
-- Pedir aos comandos só a parte útil da resposta, sem listas longas.
-- Juntar mudanças pequenas e testar de uma vez.
-- Resposta curta: o que mudou, o que conferir e o que falta decidir.
-- Durante o trabalho, rodar só o teste do assunto. A suíte inteira, uma vez, no fim.
-- Não repetir um teste que passou, a não ser que o defeito seja do tipo que aparece às vezes.
-- Tirar e olhar fotos só quando algo visual mudou, e só as que mudaram. No máximo duas ou três.
-- `medir` e sementes extras da bagunça, só quando a mudança pode afetar isso ou o dono pedir.
-- Mudança só em texto ou documento não precisa de teste.
+- Fazer uma tarefa por vez, e só o que foi pedido. Uma pergunta se responde sem mudar nada.
+- Código simples, em GDScript com tipos. Nada de sistema sem uso agora.
+- O código não depende do visual. Só `aparencia.gd` procura coisas dentro de um modelo.
+- Defeito relatado pelo dono vira teste antes de ser corrigido.
 
-## Trabalho pelo celular
-O dono costuma acompanhar pelo celular, com o PC ligado, sem poder jogar na hora.
-- A lista de tarefas é `zDocs/pendencias.md`. Seguir o "Como funciona" de lá e manter a lista em dia.
-- Uma tarefa por vez, a não ser que o dono peça várias seguidas.
-- Se algo visual mudou, mandar as fotos de `node testes/rodar.mjs fotos` para ele ver o resultado. Dizer o que só dá para conferir jogando.
-- Os testes já rodam em uma cópia. Não rodar o jogo de verdade para testar, porque isso grava no progresso dele.
+**Assets:** só gratuitos. Nada de pagar ou doar. Testar, adaptar e transformar personagens existentes é permitido. Revender, não. Anotar o link de origem quando houver e não levantar o assunto licença.
+
+## Uso consciente de tokens
+
+O plano do dono tem limite. Economizar no que se repete, nunca no que evita erro: refazer um trabalho errado custa mais que um teste.
+
+**A conferência é do tamanho do risco:**
+
+| O que mudou | O que rodar |
+|---|---|
+| Só texto ou documento | Nada do jogo |
+| Uma peça, sem efeito nas outras | O teste do assunto, e a suíte inteira uma vez no fim |
+| Peça que muitas usam: `humano`, `cabeca`, `carregador`, `mundo`, progresso | O mesmo, mais um teste novo para o caso |
+| Algo que aparece na tela | O mesmo, mais as fotos, uma vez no fim |
+| Desempenho ou muitas pessoas | O mesmo, mais `medir` |
+
+- **Testes:** juntar as mudanças e testar de uma vez. Não repetir o que passou, se nada mudou depois. Exceção: defeito que só aparece às vezes.
+- **Fotos:** abrir só as que mostram a mudança, no máximo três. Posição, distância e estado se conferem por teste, não por foto.
+- **Leitura:** procurar antes de abrir, ler só o trecho e não reler o que está na conversa. Nunca listar ou vasculhar o `_Outros/` inteiro.
+- **Comandos:** juntar em um só o que for possível e mostrar só a parte útil da resposta.
+- **Sem loop:** se a mesma correção falhar duas vezes, parar, achar a causa e mudar de caminho. Se a terceira falhar, contar ao dono o que se sabe e perguntar.
+- **Agentes, pesquisa na internet e downloads:** só quando o dono pedir.
+- **Pedido grande ou ambíguo:** perguntar antes de fazer, se a resposta mudar o trabalho.
+
+## Antes de entregar
+
+1. **Limpar.** Tirar código, arquivo, nome e anotação que não servem mais.
+2. **Simplificar.** O que se repete vira uma peça. Valor usado em mais de um lugar ganha um nome. Coisas do mesmo tipo viram linhas de tabela.
+3. **Organizar.** Ordem numérica para o que tem número e alfabética para o resto, a não ser que a ordem tenha função, como a de um menu. Número é fixo e nunca é reaproveitado.
+4. **Pensar em escala.** Funcionaria com 100 no lugar de 3?
+5. **Conferir,** conforme a tabela acima. Um assunto: `node testes/rodar.mjs 08`. Todos: `node testes/rodar.mjs`. Fotos: `node testes/rodar.mjs fotos`, e mandar ao dono as que importam. Não entregar com teste falhando.
+6. **Atualizar os documentos** que a mudança deixou vencidos, e o `pendencias.md`.
+
+Melhoria grande não entra junto: vai para o `pendencias.md`.
+
+## Como falar com o dono
+
+- Português simples e curto, sem código na conversa.
+- Dizer o que mudou, como testar, o que só dá para conferir jogando, o que falta decidir e, em poucas linhas, o que foi limpo.
+- Se uma cena ou um script mudou, lembrar de recarregar na Godot: Projeto > Recarregar Projeto Atual.
+
+## Como escrever os documentos
+
+- Cada assunto mora em um arquivo só. Os outros apontam para ele.
+- Frases curtas e nomes exatos de arquivos, teclas e peças.
+- Escrever o que vale hoje. O que já passou sai, porque o Git guarda.
+- Separar o que o dono decidiu do que é escolha do Claude ou ideia.
 
 ## Quem faz o quê
-- Claude Code: é o único que mexe no código, nas cenas, nos modelos e neste arquivo. Também testa na Godot.
-- Claude Web: ideias, revisão e prompts. Pode ler a pasta toda, mas só escreve em `zDocs/prompt/`, em .md.
-- O dono decide. Um arquivo em `zDocs/prompt/` é proposta: o Claude Code só executa quando o dono pedir.
-- Para passar algo ao Claude Web, o Claude Code grava o próximo arquivo numerado em `zDocs/prompt/` e diz ao dono só "deixei um prompt pro Claude Web". Não escrever na conversa um texto para o dono copiar. O de maior número é o mais recente.
-- As regras de Git acima valem para os dois.
+
+- **Claude Code:** mexe em código, cenas, modelos e documentos, e testa na Godot.
+- **Outros assistentes** (Codex, Copilot, Antigravity): fazem tarefas simples que o dono delegar. As instruções deles estão no `AGENTS.md`, na raiz. Só um assistente mexe no projeto por vez. Ao encontrar mudança que não é sua, não desfazer: pode ser deles ou do dono.
+- **Para delegar,** a tarefa precisa ter resultado fácil de conferir, e o `pendencias.md` precisa dizer quais arquivos mudar e como saber que deu certo. Sugerir ao dono quando uma tarefa servir para isso.
+- **Claude Web:** dá ideias e revisa. Lê tudo, mas só escreve em `_Docs/prompt/`. O que está lá é proposta: só executar quando o dono pedir.
+- Para avisar o Claude Web, gravar o próximo arquivo numerado em `_Docs/prompt/` e dizer ao dono só "deixei um prompt pro Claude Web".

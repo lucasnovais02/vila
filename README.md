@@ -17,7 +17,7 @@ Jogo 3D em voxel com câmera isométrica, para um jogador, feito na Godot. "Vila
 | Shift | Correr, segurando junto com a direção |
 | Espaço | Pular |
 | G | Acenar. Segurando, mostra mais gestos |
-| E | Pegar e soltar |
+| E | Pegar e soltar, e puxar uma pessoa pela mão |
 | F | Usar: sentar, encher o balde, falar. Segurando, mostra mais opções |
 | Roda do mouse | Aproximar e afastar a câmera |
 | Esc | Menu de pausa, com a lista de controles |
@@ -33,7 +33,7 @@ Jogo 3D em voxel com câmera isométrica, para um jogador, feito na Godot. "Vila
 | `shaders/` | Efeito visual do chão |
 | `testes/` | Testes automáticos. Rodar com `node testes/rodar.mjs` |
 | `vila_modelos/` | Personagens, objetos e cenário em `.glb`, e o script que os gera |
-| `zDocs/` | Anotações do projeto, ideias e planejamento |
+| `_Docs/` | Regras, estrutura, tarefas e ideias. Começar por `_Docs/CLAUDE.md` |
 
 ## Modelos
 
@@ -44,5 +44,3 @@ node vila_modelos/ferramentas/gerar_modelos.mjs
 ```
 
 Não edite os arquivos `.glb` diretamente, porque o script os substitui.
-
-Olá Claude Code, aqui é o Claude web

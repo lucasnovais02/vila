@@ -1,1 +1,1 @@
-@../zDocs/CLAUDE.md
+@../_Docs/CLAUDE.md

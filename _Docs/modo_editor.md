@@ -1,6 +1,6 @@
 # Modo Editor
 
-Ferramenta do dono para arrumar a vila com o mouse, de dentro do jogo. No mercado, o nome é **editor de níveis dentro do jogo** (*in-game level editor*). Não é "modo deus", que costuma ser o de ficar invencível, nem "modo debug", usado para investigar erros.
+Ferramenta do dono para arrumar a vila com o mouse, de dentro do jogo. O dono também o chama de "modo deus".
 
 ## Comandos
 
@@ -25,7 +25,7 @@ A faixa no topo avisa quando há **mudanças não salvas**. Fechar o jogo sem sa
 
 ## O que dá para mexer
 
-Pedras, bancos, poço, caixa, balde e personagens. O jogador pode ser movido e girado, mas não apagado. Para isso, passe antes o controle para outra pessoa com J. Salvar o mapa guarda também quem é o jogador.
+Tudo o que está em `cenas/objetos/` e as pessoas. O jogador pode ser movido e girado, mas não apagado. Para isso, passe antes o controle para outra pessoa com J. Salvar o mapa guarda também quem é o jogador.
 
 O chão, as trilhas e a praça são um modelo só e não entram aqui. Quem muda é o Claude Code, em `gerar_modelos.mjs`.
 
@@ -43,10 +43,3 @@ O chão, as trilhas e a praça são um modelo só e não entram aqui. Quem muda 
 - O lugar desses objetos é decidido aqui, não no editor da Godot. Na Godot eles aparecem só como visualização.
 - O modo só existe ao rodar pela Godot. O jogo final exportado não o tem.
 - Objeto novo: salvar a cena em `cenas/objetos/`. Ver `estrutura.md`.
-
-## Ideias para depois
-
-Nada aqui está decidido.
-
-- Selecionar vários de uma vez.
-- Pincel para trilha, grama e pedrinhas.

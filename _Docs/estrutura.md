@@ -1,6 +1,10 @@
 # Estrutura
 
-Como o projeto é montado, para criar coisas novas sem mexer no que já funciona. Os personagens e objetos atuais são provisórios: o que importa aqui são as regras entre as peças.
+Como o projeto é montado, para criar coisas novas sem mexer no que já funciona.
+
+Nesta ordem: peças, pastas, tabelas, receitas, modelos, testes e medidas.
+
+**Técnico:** Godot 4.8 versão padrão, GDScript com tipos, Forward+, física Jolt. A cena que abre com F5 é `cenas/principal.tscn`.
 
 ## A ideia
 
@@ -9,12 +13,15 @@ O código trata de **corpos** e **ações**. O visual é uma camada por cima, e 
 | Peça | Faz | Não sabe |
 |---|---|---|
 | Humano | O corpo: anda, corre, pula e faz gestos | Quem manda nele, nem como ele aparece |
+| Carregador | As mãos: segura um objeto ou a mão de alguém | O que será feito com ele |
+| Interator | Acha o que está ao alcance e escolhe o melhor alvo | O que acontece ao usar |
 | Ocupacao | Prende o Humano a um Posto, e cuida de entrar e sair | Se é um banco ou uma alça |
 | Fala | Mostra o que a pessoa diz | Por que ela disse |
 | ControleJogador | Passa o teclado para um Humano | Como o Humano se mexe |
 | Cabeca | Decide e obedece, quando o teclado não manda na pessoa | Como se chega a um lugar |
 | Pernas | Leva a pessoa até um lugar, sem ficar presa | Por que está indo |
 | Rotina | O que a pessoa está fazendo, por conta própria ou a pedido | Como cada passo é cumprido |
+| AnimadorHumano | Escolhe e mistura as animações, os gestos e as poses | O nome das animações no modelo |
 | Aparencia | Mostra o modelo e diz qual animação serve para cada ação | Regras do jogo |
 | Interagivel | Diz o que acontece quando alguém usa ou pega algo, e quais opções aparecem na roda | Se é jogador ou NPC |
 | Posto | Prende uma pessoa a um lugar de um objeto: um assento, uma alça | O que o objeto faz com ela |
@@ -43,7 +50,13 @@ O código trata de **corpos** e **ações**. O visual é uma camada por cima, e 
 | `scripts/mundo/` | Mapa, caminhos, hora, céu e progresso |
 | `scripts/pessoas/` | Corpo, cabeça, aparência e teclado |
 | `scripts/rotinas/` | Uma atividade por arquivo: `ajudar`, `avisar`, `esperar`, `levar`, `passear`, `chamar_ajuda`, `ir_pela_mao`, `levar_pesada`, `recado`, `seguir`, `tentar_erguer`. `falar_com` é a base de quem procura alguém para dizer algo |
+| `shaders/` | O efeito visual do chão |
 | `testes/` | Confere tudo de uma vez |
+| `vila_modelos/` | Os modelos e os scripts que os geram |
+| `_Docs/` | Os documentos |
+| `_Outros/` | Assets baixados e backup do dono, fora do Git |
+
+A Godot ignora `testes/`, `_Docs/` e `_Outros/`, por causa do arquivo `.gdignore` em cada uma.
 
 ## Tabelas
 
@@ -142,7 +155,7 @@ Os jeitos de levar são uma tabela, `JEITOS`, em `ir_pela_mao.gd`: onde a pessoa
 
 ### Criar um gesto
 
-Em `gerar_modelos.mjs`, acrescentar em `GESTOS` e rodar. Para aparecer na roda, uma linha em `GESTOS` no `controle_jogador.gd`.
+Em `gerar_modelos.mjs`, acrescentar em `GESTOS` e rodar o script. Para aparecer na roda, uma linha em `GESTOS` no `controle_jogador.gd`.
 
 ### Mandar um NPC fazer algo
 
@@ -168,7 +181,6 @@ Com isso o pedido também funciona como recado, levado de um NPC a outro, sem ma
 - **Reservar antes de ir.** Caixa, vaga de tapete, assento e alça têm `reservar` e `liberar`. Quem chega depois escolhe outro.
 - **O recurso sabe quem é o dono**, e não a pessoa. Assim nunca há dois donos.
 - **Sempre liberar ao sair**, em `ao_sair` da rotina, inclusive quando a ordem é interrompida.
-
 - **Não esperar para sempre.** Quem depende de outro tem paciência limitada, e **sorteada**: se fosse igual, duas pessoas presas uma na outra desistiriam juntas e travariam de novo. Ver `ajudar.gd`.
 
 O jogador não reserva: ele chega e usa, e o NPC se adapta.
@@ -201,12 +213,34 @@ No Modo Editor, selecionar a pessoa e apertar J. No código, é `definir_jogador
 2. Usar em `controle_jogador.gd`.
 3. Acrescentar uma linha em `CONTROLES`, no `menu_pausa.gd`. O nome da tecla aparece sozinho.
 
+## Modelos
+
+### Os nossos, gerados por código
+
+`node vila_modelos/ferramentas/gerar_modelos.mjs`, na raiz do projeto, cria todos os `.glb`. Precisa só do Node. Para mudar ou criar um modelo, editar o script e rodar: o que for mudado direto no `.glb` se perde.
+
+- Cada personagem é uma receita na lista `people`: cabelo, largura, altura, barriga, roupa e cores. O número do arquivo é a posição na lista, então novo entra no fim.
+- A frente é +Z, o contrário do padrão da Godot. Por isso a esquerda da pessoa é +X.
+- A origem do personagem fica no chão, entre os pés. A da caixa, no centro da base.
+- A cor é por vértice, sem textura.
+- A velocidade em que o pé não desliza e os gestos vão gravados no `.glb`, e o jogo lê sozinho.
+
+### Os de fora
+
+A fonte fica em `_Outros/`, que a Godot não enxerga. Para usar um modelo no jogo, copiar o `.glb` para dentro do projeto e seguir "Criar uma aparência". Não precisa ser voxel, nem ter cor por vértice. Conferir se tem esqueleto, qual é a altura e para onde olha.
+
+### O chão e o tamanho
+
+- Para mudar o tamanho do mapa: `MAPA` em `gerar_modelos.mjs` e, em `principal.tscn`, as paredes e o piso de `Limites`.
+- Manter o jogo leve: cubos iguais do chão são unidos em retângulos, e o que se repete é montado por código.
+- O GitHub aceita até 100 MB por arquivo. Se um chegar perto, propor outra forma ao dono.
+
 ## Testes
 
 ```
 node testes/rodar.mjs          confere tudo
 node testes/rodar.mjs 08       só o teste 08
-node testes/rodar.mjs fotos    tira fotos, em zDocs/fotos
+node testes/rodar.mjs fotos    tira as fotos para o dono
 node testes/rodar.mjs medir    mede o peso com 100 pessoas
 ```
 
@@ -218,8 +252,13 @@ Rodam em uma cópia, sem tocar no mapa nem no progresso do dono. Coisa nova ganh
 
 ## Medidas que todos respeitam
 
+1 unidade da Godot é 1 metro.
+
 | O que | Medida |
 |---|---|
+| Cubo de personagem e do que ele carrega | 0,0275 m, 64 cubos em 1,76 m |
+| Cubo do cenário | 0,055 m |
+| Cubo do fundo distante | 0,11 m |
 | Corpo de qualquer pessoa | 0,44 m de largura por 1,76 m de altura |
 | Vão de porta | Pelo menos 1,0 m por 2,1 m |
 | Altura de assento | 0,44 m |

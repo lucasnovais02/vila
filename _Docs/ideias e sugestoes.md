@@ -1,9 +1,12 @@
 # Ideias e sugestões
 
-Guardadas para depois. **Nada aqui é tarefa nem regra do jogo.** Quando o dono aprovar uma, ela vai para `pendencias.md` ou `regras_do_jogo.md` e sai daqui.
+**Nada aqui é tarefa nem regra do jogo.** Quando o dono aprovar uma, ela vai para `pendencias.md` ou `regras_do_jogo.md` e sai daqui.
 
-| Ideia | De quem | Situação |
-|---|---|---|
-| Duplicar uma pessoa no Modo Editor cria um NPC novo, com o próximo número e o mesmo molde. Ligada à tarefa 10 | Claude Web | O dono gostou, guardada |
-| Guardar as fotos dos testes em uma pasta fixa, como `zDocs/fotos/`, para o Claude Web ajudar a conferir pelo celular. Ligada à tarefa 1 | Claude Web | Guardada |
-| Trabalho em grupo: várias pessoas tirando pedras de uma entrada ou levando algo pesado | Dono | Guardada, ver `prompt/04_revisao_infraestrutura.md` |
+| Ideia | De quem |
+|---|---|
+| A pessoa puxada pesa, resiste ou tropeça, e pode recusar | Claude Code |
+| Cada pessoa tem o seu jeito de ir junto: puxada ou de mãos dadas | Dono |
+| Fazer um personagem de teste no estilo da imagem de referência, com o nosso gerador | Claude Code |
+| Pessoas montadas com peças que se encaixam no mesmo esqueleto: corpo, cabelo, roupa e acessório | Dono |
+| Modo Editor: selecionar vários de uma vez | Claude Code |
+| Modo Editor: pincel para trilha, grama e pedrinhas | Claude Code |
