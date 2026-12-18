@@ -1,6 +1,6 @@
 class_name ModoEditor
 extends CanvasLayer
-## Editor de mapa dentro do jogo. F1 liga e desliga. Ver zDocs/modo_editor.md.
+## Editor de mapa dentro do jogo. F1 liga e desliga. Ver _Docs/modo_editor.md.
 ## Só existe ao rodar pela Godot: o jogo final exportado não tem este modo.
 
 ## Avisa, ao sair do modo, que algo mudou de lugar.

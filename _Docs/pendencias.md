@@ -8,7 +8,7 @@ O que falta fazer e o que falta o dono conferir.
 2. O Claude Code faz, testa e passa a tarefa para **Conferir no PC**, com o que testar.
 3. Se o dono aprovar, a tarefa sai da lista. Se não, volta para **A fazer**.
 
-O número é fixo e nunca é reaproveitado. A próxima tarefa nova é a **28**.
+O número é fixo e nunca é reaproveitado. A próxima tarefa nova é a **29**.
 
 ## A fazer
 
@@ -18,22 +18,7 @@ O número é fixo e nunca é reaproveitado. A próxima tarefa nova é a **28**.
 | 15 | Escolher as animações | O dono escolhe: as nossas, as prontas do Quaternius ou uma mistura | **Em espera.** O dono gostou das prontas, mas quer antes um corpo melhor para vê-las. Comparação em `comparacoes/` |
 | 16 | Escolher o visual das pessoas. A troca por coleções está pronta | Um modelo novo anda no jogo como coleção | **Em espera.** O dono está juntando modelos em `_Outros/`. O estilo procurado está no `regras_do_jogo.md` |
 | 19 | Som curto ao falar, como em Zelda, diferente para homem, mulher, idoso, criança e monstro | Cada tipo tem a sua voz, em uma coluna `voz` dos moldes | Só anotada, ainda é cedo |
-| 26 | Trocar o nome antigo das pastas nos scripts: `zDocs` e `zOutros` viraram `_Docs` e `_Outros` | `testes/rodar.mjs`, `vestir_esqueleto.mjs`, `modo_editor.gd` e `.gitignore` usam os nomes novos | **Autorizada, para delegar ao Codex** (detalhes abaixo). Até lá, as fotos dos testes saem em `zDocs/fotos`, e `vestir_esqueleto.mjs` não acha as animações |
 | 27 | Tirar só as fotos pedidas, como `rodar.mjs fotos 26`. Hoje tira as 28 de uma vez | Pedir um número tira só aquela foto | **Falta o dono autorizar.** Economiza tempo e tokens |
-
-### Detalhes da 26, para quem for fazer
-
-Trocar `zDocs` por `_Docs` e `zOutros` por `_Outros`, só nestes arquivos:
-
-- `testes/rodar.mjs`: 3 lugares, no comentário do topo, em `FOTOS` e na mensagem final
-- `vila_modelos/ferramentas/vestir_esqueleto.mjs`: 2 lugares, no comentário e em `PACOTES`
-- `scripts/interface/modo_editor.gd`: 1 lugar, no comentário do topo
-- `.gitignore`: 1 lugar, em `/zDocs/fotos/`
-
-Não mexer em `_Docs/prompt/`, que é histórico, nem em `_Outros/`. Não rodar `vestir_esqueleto.mjs`.
-
-Deu certo se a busca por `zDocs` e `zOutros` não achar mais nada nesses quatro arquivos, e se `node testes/rodar.mjs` terminar com "Tudo certo".
-
 **Se a 15 der nas prontas, falta acertar:** a corrida parece câmera lenta, as mãos não encaixam na caixa, os gestos são só "sim" e "não", e o braço não faz a pose de puxar.
 
 **Bem mais para a frente**, por decisão do dono: rotina por hora, com dormir, trabalhar e passear (13), e as características físicas das pessoas.
@@ -63,8 +48,9 @@ Feitas e testadas pelo Claude Code. Falta o dono jogar. O 12, o 15 e o 16 aparec
 | 23 | Pedir a caixa grande a uma pessoa só | Segurar F na moça, "Caixa grande..." e "Pegue". Sair de perto e ver se ela te acha para contar |
 | 24 | Dois NPCs levam a caixa grande sozinhos | Segurar F na moça, "Caixa grande...", "Chame alguém e leve...", escolher o velho e o lugar |
 | 25 | Pedidos a quem está sentado ou de mãos ocupadas | Com a moça sentada, mandar o velho chamá-la para levar a caixa grande |
+| 28 | Lista dos assets guardados em `_Outros/` | Em `_Docs/assets.md`, preencher os links que faltam: cenários 02, 03 e 04 |
 
-As tarefas 1 (testes) e 22 (arrumação do código) não têm o que conferir.
+As tarefas 1 (testes), 22 (arrumação do código) e 26 (nomes das pastas) não têm o que conferir.
 
 ## Escolhas do Claude Code que o dono pode mudar
 

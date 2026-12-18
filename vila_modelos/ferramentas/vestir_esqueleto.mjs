@@ -1,10 +1,10 @@
 // Dá a um personagem nosso um esqueleto igual ao da Universal Animation Library, com as nossas proporções,
 // e copia para dentro dele as animações escolhidas. Cada peça de cubos fica presa inteira a um osso, então nada entorta.
 // Uso, a partir da raiz do projeto: node vila_modelos/ferramentas/vestir_esqueleto.mjs 1-rapaz
-// Animações: Quaternius, licença CC0. Os pacotes ficam em zOutros e só são lidos.
+// Animações: Quaternius, licença CC0. Os pacotes ficam em _Outros e só são lidos.
 import fs from 'node:fs';import path from 'node:path';import{fileURLToPath}from'node:url';
 const RAIZ=path.join(path.dirname(fileURLToPath(import.meta.url)),'../..');
-const PACOTES=path.join(RAIZ,'zOutros/Biblioteca de animacoes');
+const PACOTES=path.join(RAIZ,'_Outros/Biblioteca de animacoes');
 const UAL1=path.join(PACOTES,'01 - Universal Animation Library[Standard]/Unreal-Godot/UAL1_Standard.glb');
 const UAL2=path.join(PACOTES,'02 - Universal Animation Library 2[Standard]/Unreal-Godot/UAL2_Standard.glb');
 let U=.0275; // cubo dos personagens, em metros. Muda com a altura de cada um

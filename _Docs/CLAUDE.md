@@ -26,7 +26,7 @@ Se dois arquivos discordarem sobre uma decisão do jogo, vale o `regras_do_jogo.
 ## Nunca
 
 - **Git:** fazer commit, push, pull request ou merge. Criar branch, só com permissão. O dono cuida de tudo isso: não lembrar, não cobrar e não segurar tarefa por causa de commit. O projeto usa só a conta pessoal do dono, nunca a institucional.
-- **`_Outros/`:** alterar ou apagar o que já está lá. É backup e biblioteca de assets, fora do Git. Só ler, ou acrescentar em pasta nova. Para usar algo, copiar para dentro do projeto. Para modificar sem usar no jogo, copiar para `_Arquivo/`, que ainda não existe.
+- **`_Outros/`:** alterar, apagar, renomear, mover ou descompactar o que está lá. É o backup do dono, fora do Git: cada arquivo fica exatamente como foi baixado. É só para leitura. Para mudar qualquer coisa, **copiar antes** e mexer só na cópia: dentro do projeto, se for para o jogo, ou em `_Arquivo/` (criar quando precisar), se for experiência. Baixar algo novo, só a pedido do dono e em pasta nova.
 - **`dados/mundo.json`:** sobrescrever. É o mapa que o dono arruma pelo Modo Editor.
 - **Arquivos `.glb` de `vila_modelos/`:** editar direto. São gerados por script.
 - **O jogo de verdade:** rodar para testar, porque grava no progresso do dono. Os testes usam uma cópia.

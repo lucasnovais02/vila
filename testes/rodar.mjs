@@ -2,13 +2,13 @@
 // Uso, a partir da raiz do projeto:
 //   node testes/rodar.mjs            todos os testes
 //   node testes/rodar.mjs 03         só os que começam com 03
-//   node testes/rodar.mjs fotos      tira as fotos, em zDocs/fotos
+//   node testes/rodar.mjs fotos      tira as fotos, em _Docs/fotos
 //   node testes/rodar.mjs medir      mede o peso do jogo com muita gente
 // Se a Godot estiver em outro lugar, informar na variável de ambiente GODOT.
 import fs from 'node:fs';import os from 'node:os';import path from 'node:path';import{spawnSync}from'node:child_process';import{fileURLToPath}from'node:url';
 const RAIZ=path.join(path.dirname(fileURLToPath(import.meta.url)),'..');
 const GODOT=process.env.GODOT||'C:/Godot_v4.8/Godot_v4.8-stable_win64_console.exe';
-const COPIA=path.join(os.tmpdir(),'vila_testes'),FOTOS=path.join(RAIZ,'zDocs/fotos');
+const COPIA=path.join(os.tmpdir(),'vila_testes'),FOTOS=path.join(RAIZ,'_Docs/fotos');
 const LIMITE=240_000; // ms por teste
 const filtro=process.argv[2]??'',fotos=filtro=='fotos',solto=fotos||filtro=='medir'; // os soltos abrem janela e usam o mapa do dono
 
@@ -35,4 +35,4 @@ for(const a of arquivos){
  if(!ok||arquivos.length==1)console.log(`${ok?'PASSOU':'FALHOU'}  ${a.padEnd(24)} ${fim?.[1]??0} conferências, ${((Date.now()-t0)/1000).toFixed(0)} s`);
  for(const l of saida.split('\n'))if(l.startsWith('MEDIDA'))console.log('        '+l);
  if(!ok)console.log([...new Set(maus)].slice(0,12).map(l=>'        '+l).join('\n')+(estourou?'\n        passou do tempo':!fim?'\n        parou antes do fim':''))}
-console.log(ruins?`\n${ruins} com problema`:fotos?'\nFotos em zDocs/fotos':`Tudo certo, ${arquivos.length} teste(s)`);process.exit(ruins?1:0);
+console.log(ruins?`\n${ruins} com problema`:fotos?'\nFotos em _Docs/fotos':`Tudo certo, ${arquivos.length} teste(s)`);process.exit(ruins?1:0);
