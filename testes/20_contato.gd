@@ -8,13 +8,15 @@ const PASTA := "res://cenas/aparencias/vault/"
 func testar() -> void:
 	teclado(false)
 	for arquivo in ResourceLoader.list_directory(PASTA):
-		await _conferir_modelo(arquivo)
+		await _conferir_modelo(arquivo.get_basename(), (load(PASTA + arquivo) as PackedScene).instantiate())
+	for arquivo in ResourceLoader.list_directory("res://vila_modelos/pessoas/"):
+		if arquivo.ends_with(".glb"):
+			var corpo := arquivo.get_basename()
+			await _conferir_modelo("peças, corpo " + corpo, Montagem.montar({"cabeca": "cargo_pants_girl", "corpo": corpo}))
 
 
-func _conferir_modelo(arquivo: String) -> void:
-	var nome := arquivo.get_basename()
+func _conferir_modelo(nome: String, aparencia: Node) -> void:
 	var quem := (load(Pessoas.CORPO) as PackedScene).instantiate() as Humano
-	var aparencia := (load(PASTA + arquivo) as PackedScene).instantiate()
 	aparencia.name = "Aparencia"
 	quem.add_child(aparencia)
 	mundo.add_child(quem)

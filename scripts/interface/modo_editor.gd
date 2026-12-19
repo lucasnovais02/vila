@@ -8,7 +8,7 @@ signal mapa_mudou
 
 const PASSO_DO_GIRO := 15.0
 const AFASTAMENTO_DA_COPIA := 0.66
-const AJUDA := "lista à esquerda coloca  ·  WASD câmera  ·  roda zoom  ·  arrastar move  ·  Q/R gira  ·  Ctrl+D duplica  ·  Delete apaga  ·  J troca o jogador  ·  T avança uma hora  ·  V troca o visual  ·  Ctrl+Z desfaz  ·  Ctrl+Y refaz  ·  Ctrl+S salva  ·  F1 ou Esc sai"
+const AJUDA := "lista à esquerda coloca  ·  WASD câmera  ·  roda zoom  ·  arrastar move  ·  Q/R gira  ·  Ctrl+D duplica  ·  Delete apaga  ·  J troca o jogador  ·  M anda ou fica parado  ·  T avança uma hora  ·  V troca o visual  ·  Ctrl+Z desfaz  ·  Ctrl+Y refaz  ·  Ctrl+S salva  ·  F1 ou Esc sai"
 
 @export var mundo: Mundo
 @export var camera: CameraIsometrica
@@ -33,7 +33,7 @@ var _triangulos: Dictionary[Mesh, TriangleMesh] = {}
 
 @onready var _titulo: Label = %Titulo
 @onready var _ajuda: Label = %Ajuda
-@onready var _lista: ItemList = %Lista
+@onready var _lista: ListaDoEditor = %Lista
 
 
 func _ready() -> void:
@@ -43,7 +43,9 @@ func _ready() -> void:
 		return
 	_versao_salva = _historico.get_version()
 	_ajuda.text = AJUDA
-	_lista.item_selected.connect(_colocar_da_lista)
+	_lista.colocar.connect(_colocar_da_lista)
+	_lista.achar.connect(_achar)
+	_lista.mudar_movimento.connect(_mudar_movimento)
 	_destaque.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_destaque.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	_destaque.albedo_color = Color(1.0, 0.85, 0.2, 0.4)
@@ -97,7 +99,7 @@ func _alternar() -> void:
 	get_tree().paused = ativo
 	camera.livre = ativo
 	if ativo:
-		_montar_lista()
+		_lista.montar(mundo)
 		_versao_ao_abrir = _historico.get_version()
 	elif _historico.get_version() != _versao_ao_abrir:
 		mapa_mudou.emit()
@@ -130,6 +132,8 @@ func _usar_tecla(tecla: InputEventKey) -> void:
 			_atualizar_titulo(relogio.texto())
 		KEY_V when not tecla.echo:
 			_trocar_visual()
+		KEY_M when not tecla.echo:
+			_alternar_movimento()
 		KEY_J when not tecla.echo:
 			_trocar_jogador()
 
@@ -198,37 +202,48 @@ func _registrar_movimento(nome: String, nova: Transform3D) -> void:
 	_atualizar_titulo()
 
 
-# ---------- criar e apagar
-
-## Tudo o que dá para colocar no mapa: pessoas que estão fora dele, pessoas novas e objetos. Os objetos vêm por
-## último porque são muitos.
-## Cada linha guarda a função que devolve o tipo a colocar.
-func _montar_lista() -> void:
-	_lista.clear()
-	var no_mapa := mundo.itens.map(mundo.tipo_de)
-	var fora := Pessoas.npcs.keys().filter(func(npc: String) -> bool: return not npc in no_mapa)
-	_acrescentar_grupo("FORA DO MAPA", fora, func(npc: String) -> String: return npc)
-	_acrescentar_grupo("PESSOA NOVA", Pessoas.moldes.keys(),
-			func(molde: String) -> String: return Pessoas.nova({"molde": molde}))
-	_acrescentar_grupo("OBJETOS", mundo.tipos_de_objeto(), func(tipo: String) -> String: return tipo)
-
-
-func _acrescentar_grupo(titulo: String, nomes: Array, tipo_de: Callable) -> void:
-	if nomes.is_empty():
-		return
-	var i := _lista.add_item(titulo, null, false)
-	_lista.set_item_disabled(i, true)
-	for nome: String in nomes:
-		i = _lista.add_item("   " + nome.replace("_", " "))
-		_lista.set_item_metadata(i, tipo_de.bind(nome))
-
+# ---------- o que a lista pede
 
 ## Coloca no meio da tela, já selecionado para arrastar.
-func _colocar_da_lista(linha: int) -> void:
-	var tipo: String = (_lista.get_item_metadata(linha) as Callable).call()
+func _colocar_da_lista(tipo_de: Callable) -> void:
 	var meio := _ponto_no_plano(get_viewport().get_visible_rect().get_center())
-	_colocar(tipo, Transform3D(Basis.IDENTITY, _encaixar(meio)))
+	_colocar(tipo_de.call(), Transform3D(Basis.IDENTITY, _encaixar(meio)))
 
+
+func _achar(quem: Humano) -> void:
+	camera.centralizar(quem)
+	_selecionar(quem)
+
+
+# ---------- andar ou ficar parado
+
+## Com alguém selecionado, vale só para essa pessoa. Sem ninguém, vale para todas.
+func _alternar_movimento() -> void:
+	var quem: Array[Humano] = []
+	if _selecionado is Humano:
+		quem.append(_selecionado)
+	elif _selecionado == null:
+		quem.assign(mundo.itens.filter(func(item: Node3D) -> bool: return item is Humano))
+	_mudar_movimento(quem, not quem.any(func(um: Humano) -> bool: return um.anda_sozinho()))
+
+
+func _mudar_movimento(quem: Array[Humano], anda: bool) -> void:
+	_historico.create_action("movimento")
+	for um in quem:
+		var npc := mundo.tipo_de(um)
+		_historico.add_do_method(_dar_rotina.bind(um, npc, Pessoas.rotina_de(npc, anda)))
+		_historico.add_undo_method(_dar_rotina.bind(um, npc, um.rotina))
+	_historico.commit_action()
+	_lista.montar(mundo)
+	_atualizar_titulo("%s: %s" % [mundo.tipo_de(quem[0]) if quem.size() == 1 else "Todos", "anda" if anda else "parado"])
+
+
+func _dar_rotina(quem: Humano, npc: String, rotina: String) -> void:
+	Pessoas.mudar_rotina(npc, rotina)
+	quem.mudar_rotina(rotina)
+
+
+# ---------- criar e apagar
 
 func _duplicar() -> void:
 	if _selecionado == null:
@@ -250,7 +265,7 @@ func _colocar(tipo: String, planta: Transform3D) -> void:
 	_historico.add_undo_method(mundo.retirar.bind(novo))
 	_historico.commit_action()
 	_selecionar(novo)
-	_montar_lista()
+	_lista.montar(mundo)
 
 
 func _apagar() -> void:
@@ -266,7 +281,7 @@ func _apagar() -> void:
 	_historico.add_undo_method(mundo.adicionar.bind(item))
 	_historico.add_undo_reference(item)
 	_historico.commit_action()
-	_montar_lista()
+	_lista.montar(mundo)
 	_atualizar_titulo()
 
 
@@ -305,13 +320,13 @@ func _trocar_visual() -> void:
 func _desfazer() -> void:
 	_selecionar(null)
 	_atualizar_titulo("" if _historico.undo() else "Nada para desfazer")
-	_montar_lista()
+	_lista.montar(mundo)
 
 
 func _refazer() -> void:
 	_selecionar(null)
 	_atualizar_titulo("" if _historico.redo() else "Nada para refazer")
-	_montar_lista()
+	_lista.montar(mundo)
 
 
 func _salvar() -> void:

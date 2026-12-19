@@ -1,31 +1,17 @@
 // Dá as animações prontas, os nossos gestos e a nossa altura a um personagem feito por outra pessoa, que já tenha esqueleto.
 // O original fica em _Arquivo e só é lido. O resultado vai para vila_modelos/de_fora/.
 // Uso, a partir da raiz do projeto: node vila_modelos/ferramentas/animar_de_fora.mjs cargo_pants_girl
-// Um segundo nome, no fim, experimenta outro conjunto de MOVIMENTOS.
-// Modelo novo é uma linha em MODELOS. Só precisa de uma tabela em ESQUELETOS se os ossos tiverem outros nomes.
+// Um segundo nome, no fim, experimenta outro conjunto de animações, de tabelas/animacoes.json.
+// Modelo novo é uma linha em tabelas/inteiros.json. Só precisa de uma tabela em ESQUELETOS se os ossos tiverem outros nomes.
 import fs from 'node:fs';import path from 'node:path';
-import{RAIZ,UAL1,UAL2,ANIMACOES,mul,inv,rot,som,sub,esc,ler,passo}from'./animacoes_prontas.mjs';import{gravar}from'./glb.mjs';import{mixamo}from'./mixamo.mjs';import{adaptarHomem,CABECA}from'./adaptar_homem.mjs';import{darEsqueleto}from'./dar_esqueleto.mjs';import{separarChapeu}from'./separar_chapeu.mjs';
+import{RAIZ,BIBLIOTECA,tabela}from'./tabelas.mjs';import{PACOTES,CONJUNTOS,mul,inv,rot,som,sub,esc,ler,passo}from'./animacoes_prontas.mjs';import{gravar}from'./glb.mjs';import{mixamo}from'./mixamo.mjs';import{adaptarHomem}from'./adaptar_homem.mjs';import{darEsqueleto}from'./dar_esqueleto.mjs';import{separarChapeu,PADRAO}from'./separar_chapeu.mjs';
 
-const ALTURA=1.76,QUADROS=30; // metros, e poses gravadas por segundo
-const VAULT='_Arquivo/Biblioteca de modelos personagens/02 - Vault Models Low Poly Style - Stylized 3D/';
-// "adaptar" muda o modelo antes de animar. O original não é tocado. "altura" é para quem usa chapéu, que entra na medida.
-// "chapeu" separa o chapéu em um objeto. "topo" é onde um chapéu assenta em quem não tem um, na escala do modelo
-const MODELOS={
- cargo_pants_girl:{arquivo:VAULT+'02 - Cargo_pants_girl/cargo_pants_girl.glb',esqueleto:'vault',topo:[0,.945,-.02]},
- fazendeira:{arquivo:VAULT+'07 - Straw_hat_farmer/straw_hat_farmer.glb',esqueleto:'vault',altura:1.87,chapeu:{objeto:'chapeu_aba_larga',cabelo:[92,60,46]}},
- fazendeiro:{arquivo:VAULT+'07 - Straw_hat_farmer/straw_hat_farmer.glb',esqueleto:'vault',adaptar:adaptarHomem,altura:1.91,postura:'firme',chapeu:{objeto:'chapeu_aba_curta',cabelo:[62,48,42],cabeca:CABECA}},
- guild_tailor:{arquivo:VAULT+'10 - Guild_tailor/guild_tailor.glb',esqueleto:'vault',adaptar:arq=>darEsqueleto(arq,path.join(RAIZ,VAULT+'01 - Freckled_corset_girl/freckled_corset_girl.glb'),{saia:{cor:([r,g])=>r>g*1.55,topo:.56,barra:.1,largura:y=>.1+.28*(.56-y)}})},
- hard_hat_builder:{arquivo:VAULT+'03 - Hard_hat_builder/hard_hat_builder.glb',esqueleto:'vault'}};
-
-// De onde vem cada ação. O que um conjunto não diz vem do Quaternius. [pacote, animação, repete], e 'm' é o Mixamo.
-// O nome do arquivo do Mixamo engana: o que cada um é de verdade está em _Docs/assets.md
-const CAIXA='Carregando Objeto Pessoa/';
-const MOVIMENTOS={quaternius:{},
- mixamo:{parado:['m','Breathing Idle',1],correr:['m','Treadmill Running',1],carregar_parado:['m',CAIXA+'Carrying',1],carregar_andar:['m',CAIXA+'Walking_with_box',1]}};
-
-// Onde o corpo encontra os objetos, em metros, para ninguém atravessar nada. São as medidas padrão de estrutura.md:
-// o quadril de quem senta, a meia largura da caixa pequena, o lugar mais perto do corpo em que ela cabe, e as mãos na caixa grande
-const CONTATO={quadril_sentado:[.54,.1],meia_caixa:.165,carga_z:.32,maos_na_grande:[.19,.6,.28],ombros_na_grande:-.05};
+const QUADROS=30; // poses gravadas por segundo
+const ALTURA=tabela('encaixe').altura_da_pessoa,MODELOS=tabela('inteiros'),CHAPEUS=tabela('chapeus'),POSTURAS=tabela('posturas');
+// Onde o corpo encontra os objetos, em metros, para ninguém atravessar nada
+const CONTATO=tabela('contatos');
+// O que muda no modelo antes de animar. O original não é tocado
+const preparar=(arq,m)=>m.homem?adaptarHomem(arq,{...m.homem,cabeca:CHAPEUS[m.chapeu]?.cabeca??1}):m.esqueleto_de?darEsqueleto(arq,path.join(BIBLIOTECA,m.esqueleto_de),m.saia):arq;
 
 // osso do modelo → [osso do pacote de animações, para onde ele aponta no modelo, e no pacote]
 // Sem o segundo par, as duas poses de repouso já combinam.
@@ -43,11 +29,8 @@ const unir=v=>{const n=Math.hypot(...v);return v.map(x=>x/n)};
 const arco=(a,b)=>{a=unir(a);b=unir(b);const d=a[0]*b[0]+a[1]*b[1]+a[2]*b[2];return unir([a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0],1+d])};
 const meio=(a,b,u)=>{const s=a.length==4&&a.reduce((r,x,i)=>r+x*b[i],0)<0?-1:1,v=a.map((x,i)=>x+(s*b[i]-x)*u);return a.length==4?unir(v):v};
 const PARADO=[0,0,0,1],BAIXO=[0,-1,0];
-// giro a mais de um osso, em radianos, em um eixo: 0 é x, 1 é y e 2 é z
-const giro=(a,eixo)=>{const q=[0,0,0,Math.cos(a/2)];q[eixo]=Math.sin(a/2);return q};
-// postura: o que cada um muda nas animações do pacote. Todas olham uns 13 graus para baixo, então a cabeça sobe
-const POSTURAS={comum:{Head:giro(-.22,0)},
- firme:{Head:giro(-.24,0),Chest:giro(-.16,0),Spine:giro(-.08,0),'UpperArm.L':giro(.2,2),'UpperArm.R':giro(-.2,2),'Forearm.L':giro(.1,2),'Forearm.R':giro(-.1,2)}};
+// giro a mais de um osso, em radianos: [eixo, quanto]
+const giro=([eixo,a])=>{const q=[0,0,0,Math.cos(a/2)];q['xyz'.indexOf(eixo)]=Math.sin(a/2);return q};
 
 // ---------- leitura das animações
 function canais(pac,nome){const a=pac.j.animations.find(a=>a.name.replace('-loop','')==nome);if(!a)throw Error('não achei '+nome);const r={};let dur=0;
@@ -81,13 +64,14 @@ function gesto(nosso,nome,partes,M){const an=canais(nosso,nome),n=Math.round(an.
  return{t,giros}}
 
 // ---------- vai
-const nome=process.argv[2];if(!MODELOS[nome])throw Error('modelos: '+Object.keys(MODELOS).join(', '));
-const original=path.join(RAIZ,MODELOS[nome].arquivo),arq=MODELOS[nome].adaptar?.(original)??original,M=ler(arq),J=M.j,e=M.e=ESQUELETOS[MODELOS[nome].esqueleto],pac={1:ler(UAL1),2:ler(UAL2)},nosso=ler(path.join(RAIZ,'vila_modelos/personagens/1-rapaz.glb'));
-M.pai=pais(M);M.postura=POSTURAS[MODELOS[nome].postura??'comum'];M.lista=Object.entries(e.ossos);
-const caixas=J.meshes.flatMap(m=>m.primitives.map(p=>J.accessors[p.attributes.POSITION])),pe=Math.min(...caixas.map(a=>a.min[1])),escala=(MODELOS[nome].altura??ALTURA)/(Math.max(...caixas.map(a=>a.max[1]))-pe);
+// "pessoas/nome" anima, no próprio arquivo, as peças feitas por fazer_pecas.mjs, que já estão em metros
+const inteiro=!process.argv[2]?.startsWith('pessoas/'),nome=process.argv[2]?.replace('pessoas/','');if(!inteiro)MODELOS[nome]={postura:process.argv[3]};if(!MODELOS[nome])throw Error('modelos: '+Object.keys(MODELOS).join(', '));
+const modelo=MODELOS[nome],original=inteiro?path.join(BIBLIOTECA,modelo.arquivo):path.join(RAIZ,`vila_modelos/pessoas/${nome}.glb`),arq=preparar(original,modelo),M=ler(arq),J=M.j,e=M.e=ESQUELETOS[modelo.esqueleto??'vault'],pac={1:ler(PACOTES[1]),2:ler(PACOTES[2])},nosso=ler(path.join(RAIZ,'vila_modelos/personagens/1-rapaz.glb'));
+M.pai=pais(M);M.postura=Object.fromEntries(Object.entries(POSTURAS[modelo.postura??'comum']).map(([o,g])=>[o,giro(g)]));M.lista=Object.entries(e.ossos);
+const caixas=J.meshes.flatMap(m=>m.primitives.map(p=>J.accessors[p.attributes.POSITION])),pe=Math.min(...caixas.map(a=>a.min[1])),escala=(modelo.altura??ALTURA)/(Math.max(...caixas.map(a=>a.max[1]))-pe);
 
-const movimentos={...ANIMACOES,...MOVIMENTOS[process.argv[3]??MODELOS[nome].movimentos??'mixamo']};
-const anims={};for(const[n,[p,orig,repete]]of Object.entries(movimentos))if(!nosso.no.rapaz.n.extras.gestos[n]){M.acao=n;anims[n]={...(p=='m'?traduzir(mixamo(orig),'mixamo_com',M,repete):traduzir(pac[p],orig,M,repete)),repete}}
+const movimentos={...CONJUNTOS.quaternius,...CONJUNTOS[(inteiro?process.argv[3]:null)??modelo.movimentos??'mixamo']};
+const anims={};for(const[n,[p,orig,repete]]of Object.entries(movimentos))if(!nosso.no.rapaz.n.extras.gestos[n]){M.acao=n;anims[n]={...(p=='mixamo'?traduzir(mixamo(orig),'mixamo_com',M,repete):traduzir(pac[p],orig,M,repete)),repete}}
 // parado com a carga: corpo da parada, braços da de carregar
 if(!anims.carregar_parado){const a=anims.parado,b=anims.carregar_andar;anims.carregar_parado={t:a.t,repete:1,giros:Object.fromEntries(Object.entries(a.giros).map(([o,v])=>[o,/Arm|arm|Hand|Clavicle/.test(o)?a.t.flatMap(()=>b.giros[o].slice(0,4)):v]))}}
 const gestos={};for(const[n,partes]of Object.entries(nosso.no.rapaz.n.extras.gestos)){anims[n]=gesto(nosso,n,partes,M);gestos[n]=partes.map(p=>e.gestos[p][0])}
@@ -111,15 +95,16 @@ const acc=(v,type,k)=>{const b=Buffer.from(new Float32Array(v).buffer);J.bufferV
  const a={bufferView:J.bufferViews.length-1,componentType:5126,count:v.length/k,type};if(k==1){a.min=[v[0]];a.max=[v.at(-1)]}return J.accessors.push(a)-1};
 J.animations=Object.entries(anims).map(([n,a])=>{const A={name:n+(a.repete?'-loop':''),samplers:[],channels:[]},input=acc(a.t,'SCALAR',1);
  for(const[o,v]of Object.entries(a.giros)){const sobe=o=='sobe';A.samplers.push({input,output:acc(v,sobe?'VEC3':'VEC4',sobe?3:4),interpolation:'LINEAR'});A.channels.push({sampler:A.samplers.length-1,target:{node:M.no[sobe?e.quadril:o].i,path:sobe?'translation':'rotation'}})}return A});
-const K=proporcao(M,pac[1])*escala,vel=a=>movimentos[a][0]=='m'?+(anims[a].rapidez*escala).toFixed(2):passo([UAL1,UAL2][movimentos[a][0]-1],movimentos[a][1],K),extras={gestos,passo_andando:vel('andar'),passo_correndo:vel('correr'),passo_carregando:vel('carregar_andar')};
+const K=proporcao(M,pac[1])*escala,vel=a=>movimentos[a][0]=='mixamo'?+(anims[a].rapidez*escala).toFixed(2):passo(PACOTES[movimentos[a][0]],movimentos[a][1],K),extras={gestos,passo_andando:vel('andar'),passo_correndo:vel('correr'),passo_carregando:vel('carregar_andar')};
 const raizes=J.scenes[0].nodes;for(const r of raizes){J.nodes[r].scale=[escala,escala,escala];J.nodes[r].translation=[0,-pe*escala,0]}
 // o que fica preso ao osso da cabeça: onde o chapéu assenta, e o cabelo que aparece sem ele
 const preso=(nome,ponto,tamanho,mais={})=>{const c=M.no.Head,q=inv(c.Q);(c.n.children??=[]).push(J.nodes.length);J.nodes.push({name:nome,translation:rot(q,sub(ponto,c.P)),rotation:q,scale:[tamanho,tamanho,tamanho],...mais})};
-if(MODELOS[nome].chapeu){const s=separarChapeu(M,B[0],MODELOS[nome].chapeu),mesh=J.meshes.length;preso('ponto_cabeca',s.assento,s.tamanho);
+if(modelo.chapeu){const s=separarChapeu(M,B[0],modelo.chapeu),mesh=J.meshes.length;preso('ponto_cabeca',s.assento,s.tamanho);
  const b=Buffer.from(new Uint32Array(s.ficam).buffer);J.bufferViews.push({buffer:0,byteOffset:fim,byteLength:b.length});B.push(b);fim+=b.length;J.meshes[0].primitives[0].indices=J.accessors.push({bufferView:J.bufferViews.length-1,componentType:5125,count:s.ficam.length,type:'SCALAR'})-1;
  const f=v=>{const i=acc(v.flat(),'VEC3',3),l=k=>v.map(p=>Math.fround(p[k]));J.accessors[i].min=[0,1,2].map(k=>Math.min(...l(k)));J.accessors[i].max=[0,1,2].map(k=>Math.max(...l(k)));return i};
  J.materials.push({name:'cabelo',pbrMetallicRoughness:{metallicFactor:0,roughnessFactor:1}});J.meshes.push({name:'sem_chapeu',primitives:[{attributes:{POSITION:f(s.cabelo.P),NORMAL:f(s.cabelo.N),COLOR_0:f(s.cabelo.C)},material:J.materials.length-1}]});preso('sem_chapeu',[0,0,0],1,{mesh})}
-else preso('ponto_cabeca',MODELOS[nome].topo??[0,.93,-.018],1/1.87);
+else if(!inteiro)preso('ponto_cabeca',som(M.no.Head.P,[0,.21,-.06]),1); // o osso fica no mesmo ponto do pescoço em todos
+else preso('ponto_cabeca',modelo.topo??[0,.93,-.018],1/PADRAO);
 J.nodes.push({name:'ponto_carga',translation:carga});J.nodes.push({name:nome,children:[...raizes,J.nodes.length-1],extras});J.scenes[0].nodes=[J.nodes.length-1];
-const saida=`vila_modelos/de_fora/${nome}.glb`,tam=gravar(path.join(RAIZ,saida),J,B);
+const saida=`vila_modelos/${inteiro?'de_fora':'pessoas'}/${nome}.glb`,tam=gravar(path.join(RAIZ,saida),J,B);
 console.log(saida,(tam/1e6).toFixed(2)+' MB,',Object.keys(anims).length,'animações, escala',escala.toFixed(2),'frente',M.no['Toe.L'].P[2]>M.no['Foot.L'].P[2]?'+Z':'-Z','passos',extras.passo_andando,extras.passo_correndo,extras.passo_carregando,'carga',carga.map(v=>v.toFixed(2)).join(' '));

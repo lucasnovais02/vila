@@ -1,0 +1,14 @@
+{
+	"pessoas": [
+		{"nome":"rapaz","tipo":"curto","pele":"#d9a27c","cabelo":"#7a4326","olho":"#33231d","camisa":"#d8ccb4","calca":"#6a5546","bota":"#4a3226","cinto":"#3d291e","colete":"#59634a","lenco":"#94453a","passada":28,"ritmo":0.66},
+		{"nome":"moca","tipo":"longo","pele":"#94603f","cabelo":"#2c2020","olho":"#1d1412","camisa":"#99483c","manga":1,"calca":"#84735c","bota":"#54382a","cinto":"#46302a","saia":1,"fita":"#d8b565","larg":0.88,"alt":0.95,"passada":25.5,"ritmo":0.64,"garra":0.95},
+		{"nome":"velho","tipo":"careca","pele":"#dcae93","cabelo":"#c9c5bb","olho":"#33404a","camisa":"#b3a688","manga":1,"calca":"#565547","bota":"#3b2d26","cinto":"#33251f","colete":"#5d4a3a","casaco":7,"barriga":1.5,"curva":0.16,"alt":0.96,"passada":19,"ritmo":0.7,"garra":0.6}
+	],
+	"chao": {
+		"cores": ["#687b3a","#8e6d49","#7d7468","#a99c88","#a09380","#b1a590","#988b79","#746a5c"],
+		"cores_dos_enfeites": ["#74883f","#7f9346","#687c38","#e3c765","#e8dfcb","#c9705a","#a39a88","#8d8678"],
+		"lado_do_mapa": 1636,
+		"raio_da_praca": 112,
+		"meia_largura_da_estrada": 32
+	}
+}

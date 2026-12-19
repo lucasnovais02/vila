@@ -154,6 +154,15 @@ func fixar_giro(angulo: float) -> void:
 
 # ---------- quando algo de fora muda a pessoa
 
+## O que ela faz por conta própria. Vazio é ficar parada.
+func mudar_rotina(nova: String) -> void:
+	rotina = nova
+	cabeca.definir_rotina(nova)
+
+
+func anda_sozinho() -> bool:
+	return rotina != ""
+
 ## Troca o visual sem mexer em mais nada: lugar, ordens e o que carrega continuam.
 func vestir(nova: Aparencia) -> void:
 	var antiga := aparencia

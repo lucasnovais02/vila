@@ -6,5 +6,10 @@
 	"npc05": {"molde":"moca","colecao":"vault","aparencia":"hard_hat_builder"},
 	"npc06": {"molde":"rapaz","colecao":"vault","aparencia":"fazendeiro","rotina":""},
 	"npc07": {"molde":"moca","colecao":"vault","aparencia":"fazendeira","rotina":""},
-	"npc08": {"molde":"moca","colecao":"vault","aparencia":"guild_tailor"}
+	"npc08": {"molde":"moca","colecao":"vault","aparencia":"guild_tailor"},
+	"npc09": {"molde":"feminino","pecas":{"cabeca":"guild_tailor"},"cores":{"cabelo":"#8a3f24","blusa":"#3c5a4a","calca":"#5b4a38"}},
+	"npc10": {"molde":"feminino","pecas":{"corpo":"guild_tailor"},"cores":{"saia":"#3f5f7a"},"medidas":{"peso":0.8}},
+	"npc11": {"molde":"feminino","pecas":{"cabeca":"golden_oracle","corpo":"guild_tailor"},"cores":{"saia":"#4d6b3c","camisa":"#c98f5a"}},
+	"npc12": {"molde":"masculino","cores":{"cabelo":"#a5672e","camisa":"#dcd2bd","macacao":"#3d5573"},"medidas":{"altura":1.06,"peso":-0.3}},
+	"npc13": {"molde":"masculino","nome":"Velho 13","cores":{"cabelo":"#b9b4ad","camisa":"#4d6b3c","macacao":"#4a4038"},"medidas":{"altura":0.96,"peso":0.5,"barriga":0.8}}
 }

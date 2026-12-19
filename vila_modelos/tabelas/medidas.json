@@ -1,0 +1,21 @@
+{
+	"peso": {
+		"afasta_a_carga": 0.05,
+		"engrossa": {"Hips":[0.4,0.45], "Spine":[0.62,0.75], "Chest":[0.26,0.34], "UpperArm":[0.42,0.42], "Forearm":[0.22,0.22], "Thigh":[0.36,0.36], "Shin":[0.2,0.2]},
+		"volumes": [{"lugar":[0,-0.37,0.1], "raio":[0.26,0.24,0.2], "cresce":0.05}]
+	},
+	"barriga": {
+		"afasta_a_carga": 0.07,
+		"engrossa": {"Spine":[0.16,0.2]},
+		"volumes": [{"lugar":[0,-0.36,0.1], "raio":[0.26,0.25,0.22], "cresce":0.15}]
+	},
+	"busto": {
+		"volumes": [{"lugar":[0.085,-0.24,0.12], "raio":[0.11,0.11,0.12], "cresce":0.06}, {"lugar":[-0.085,-0.24,0.12], "raio":[0.11,0.11,0.12], "cresce":0.06}]
+	},
+	"quadril": {
+		"engrossa": {"Hips":[0.32,0.22], "Thigh":[0.2,0.2]}
+	},
+	"forca": {
+		"engrossa": {"Chest":[0.16,0.14], "UpperArm":[0.45,0.45], "Forearm":[0.34,0.34], "Clavicle":[0.15,0.15], "Thigh":[0.14,0.14]}
+	}
+}

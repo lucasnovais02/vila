@@ -1,0 +1,25 @@
+{
+	"pacotes": {
+		"1": "_Arquivo/Biblioteca de animacoes/01 - Universal Animation Library[Standard]/Unreal-Godot/UAL1_Standard.glb",
+		"2": "_Arquivo/Biblioteca de animacoes/02 - Universal Animation Library 2[Standard]/Unreal-Godot/UAL2_Standard.glb",
+		"mixamo": "_Arquivo/Biblioteca de animacoes/00 - Mixamo"
+	},
+	"quaternius": {
+		"parado": [1,"Idle_Loop",true],
+		"andar": [1,"Walk_Loop",true],
+		"correr": [1,"Jog_Fwd_Loop",true],
+		"carregar_andar": [2,"Walk_Carry_Loop",true],
+		"sentado": [1,"Sitting_Idle_Loop",true],
+		"segurar": [1,"Push_Loop",true],
+		"pular": [1,"Jump_Start",false],
+		"pousar": [1,"Jump_Land",false],
+		"concordar": [2,"Yes",false],
+		"negar": [2,"Idle_No_Loop",false]
+	},
+	"mixamo": {
+		"parado": ["mixamo","Breathing Idle",true],
+		"correr": ["mixamo","Treadmill Running",true],
+		"carregar_parado": ["mixamo","Carregando Objeto Pessoa/Carrying",true],
+		"carregar_andar": ["mixamo","Carregando Objeto Pessoa/Walking_with_box",true]
+	}
+}

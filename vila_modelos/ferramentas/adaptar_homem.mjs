@@ -3,9 +3,6 @@
 import fs from 'node:fs';import os from 'node:os';import path from 'node:path';
 import{inv,rot,ler}from'./animacoes_prontas.mjs';import{gravar}from'./glb.mjs';import{abrir,fechar}from'./png.mjs';
 
-// quanto a cabeça encolhe. O chapéu separado desconta isto, para servir em qualquer um
-export const CABECA=.9;
-const OMBRO=.03,OLHO=[.028,.8415],COR={camisa:[150,78,58],cabelo:[62,48,42],calca:[104,84,62]};
 const entre=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)},faixa=(a,b,c,d,x)=>entre(a,b,x)*(1-entre(c,d,x));
 
 // ---------- o que cada cor é
@@ -13,7 +10,8 @@ const pele=([r,g,b])=>r>165&&g>105&&g<222&&b>70&&r-b>35&&r-b<130&&g-b>10,fio=([r
  // a mecha solta, só do lado direito do rosto
  mechaLaranja=([r,g,b],x,y)=>x<-.042&&y<.848&&r>110&&r-b>75&&g<r*.69,palha=([r,g,b])=>r>150&&g>r*.66&&b<g*.75&&!(b>90&&g<r*.8);
 
-export function adaptarHomem(arq){const m=ler(arq),J=m.j,pr=J.meshes[0].primitives[0],A=pr.attributes,P0=m.dados(A.POSITION),T=m.dados(A.TEXCOORD_0),W=m.dados(A.WEIGHTS_0),Jo=m.dados(A.JOINTS_0),I=m.dados(pr.indices),n=P0.length/3,ossos=J.skins[0].joints.map(i=>J.nodes[i].name);
+// ombro: quanto ele sai para o lado. olho: onde fica. cabeca: quanto ela encolhe, e o chapéu separado desconta isto
+export function adaptarHomem(arq,{ombro:OMBRO,olho:OLHO,cores:COR,cabeca:CABECA}){const m=ler(arq),J=m.j,pr=J.meshes[0].primitives[0],A=pr.attributes,P0=m.dados(A.POSITION),T=m.dados(A.TEXCOORD_0),W=m.dados(A.WEIGHTS_0),Jo=m.dados(A.JOINTS_0),I=m.dados(pr.indices),n=P0.length/3,ossos=J.skins[0].joints.map(i=>J.nodes[i].name);
  const bruto=fs.readFileSync(arq),bin=bruto.subarray(28+bruto.readUInt32LE(12)),bi=J.bufferViews[J.images[0].bufferView],img=abrir(bin.subarray(bi.byteOffset??0,(bi.byteOffset??0)+bi.byteLength)),{w,h,rgb}=img;
  const em=(u,v)=>{const i=(Math.min(h-1,Math.max(0,v*h|0))*w+Math.min(w-1,Math.max(0,u*w|0)))*3;return[rgb[i],rgb[i+1],rgb[i+2]]};
  const peso=(i,re)=>{let s=0;for(let k=0;k<4;k++)if(re.test(ossos[Jo[i*4+k]]))s+=W[i*4+k];return s};

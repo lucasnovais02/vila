@@ -1,51 +1,15 @@
 // Traz peças de cenário feitas por outras pessoas: centraliza, põe no chão, dá tamanho e colisão, e cria a cena em cenas/objetos/.
 // Os originais ficam em _Arquivo e só são lidos. O resultado vai para vila_modelos/de_fora/cenario/.
 // Uso, a partir da raiz do projeto: node vila_modelos/ferramentas/trazer_cenario.mjs        (todas, ou só os nomes informados)
-// Peça nova é uma linha em PECAS. A cena que já existe não é refeita.
+// Peça nova é uma linha em tabelas/cenario.json. A cena que já existe não é refeita.
 import fs from 'node:fs';import path from 'node:path';
-import{RAIZ,ler,rot,som}from'./animacoes_prontas.mjs';import{gravar}from'./glb.mjs';
+import{RAIZ,tabela}from'./tabelas.mjs';import{ler,rot,som}from'./animacoes_prontas.mjs';import{gravar}from'./glb.mjs';
 
-const NATUREZA='_Arquivo/Biblioteca de cenarios/05 - Voxel_Nature_Kit_150_Trees_Plants_Rocks_Terrain_Free_CC0_Core_Biomes_Seasons_Add_on/GLB/';
-// Colisão: "malha" segue a forma exata, "caixa" é um bloco do tamanho da peça, "tronco" é um bloco só no pé, "" é de atravessar.
-// nome: [arquivo ou arquivos, colisão, aumento]. As plantas pequenas do pacote vêm grandes demais perto das pessoas
-const PECAS={
- arbusto:['bush_round','caixa'],
- arbusto_amoras:['bush_berry','caixa'],
- arbusto_florido:['bush_flowering','caixa'],
- arvore_betula:['birch_tall','tronco'],
- arvore_betula_outono:['birch_medium_autumn','tronco'],
- arvore_carvalho:['oak_medium','tronco'],
- arvore_carvalho_grande:['oak_large','tronco'],
- arvore_carvalho_pequeno:['oak_small','tronco'],
- arvore_choupo:['poplar','tronco'],
- arvore_choupo_outono:['poplar_autumn','tronco'],
- arvore_cipreste:['cypress_tall','tronco'],
- arvore_muda:['sapling','tronco'],
- arvore_pinheiro:['pine_tall','tronco'],
- arvore_pinheiro_medio:['pine_medium','tronco'],
- arvore_pinheiro_pequeno:['pine_small','tronco'],
- arvore_salgueiro:['willow','tronco'],
- arvore_seca:['dead_tree_large','tronco'],
- cogumelos:['mushroom_cluster','',0.35],
- cogumelos_vermelhos:['mushroom_toadstool','',0.35],
- flores_girassois:['flowers_sunflowers','',0.75],
- flores_lavanda:['flowers_lavender','',0.55],
- flores_margaridas:['flowers_daisies','',0.5],
- flores_papoulas:['flowers_poppies','',0.5],
- flores_silvestres:['flowers_wild_mix','',0.5],
- flores_tulipas:['flowers_tulips','',0.45],
- folhas_caidas:['fallen_leaves','',0.6],
- junco:['reeds','',0.75],
- rocha_grande:['rock_large','malha'],
- rocha_media:['rock_medium','malha'],
- rocha_pequena:['rock_small','caixa'],
- samambaia:['fern_large','',0.6],
- toco:['stump','caixa'],
- tronco_caido:['log_long_mossy','caixa'],
- tronco_oco:['log_hollow','caixa']};
+// Cada peça é uma linha em vila_modelos/tabelas/cenario.json. As colunas estão em _Docs/estrutura.md
+const{pasta:PASTA,pecas:PECAS}=tabela('cenario');
 
 // ---------- leitura: o mesmo formato para os dois tipos de arquivo
-const achar=f=>f.includes('/')?f:NATUREZA+f+'.glb'; // só o nome quer dizer o pacote de natureza
+const achar=f=>f.includes('/')?f:PASTA+f+'.glb'; // só o nome quer dizer a pasta de sempre
 // cada parte é uma lista solta de triângulos, com a imagem que a colore
 function partes(f){const abs=path.join(RAIZ,f);
  if(f.endsWith('.obj')){const v=[],vt=[],vn=[],P=[],N=[],T=[];for(const l of fs.readFileSync(abs,'utf8').split('\n')){const[t,...r]=l.trim().split(/\s+/);
@@ -62,7 +26,7 @@ const limites=P=>[0,1,2].map(k=>P.reduce(([a,b],v)=>[Math.min(a,v[k]),Math.max(b
 // um bloco fechado, só para a colisão
 const bloco=l=>{const c=[...Array(8)].map((_,i)=>l.map((m,k)=>m[i>>k&1]));return{P:c,I:[0,2,1,1,2,3,4,5,6,5,7,6,0,1,4,1,5,4,2,6,3,3,6,7,0,4,2,2,4,6,1,3,5,3,7,5]}};
 
-function trazer(nome){const[arqs,colisao,aumento=1]=PECAS[nome],ps=[arqs].flat().flatMap(f=>partes(achar(f)));
+function trazer(nome){const{arquivo,colisao='',aumento=1}=PECAS[nome],ps=[arquivo].flat().flatMap(f=>partes(achar(f)));
  for(const p of ps)p.P=p.P.map(v=>v.map(x=>x*aumento));
  const tudo=ps.flatMap(p=>p.P),l=limites(tudo),meio=[(l[0][0]+l[0][1])/2,l[1][0],(l[2][0]+l[2][1])/2];for(const p of ps)p.P=p.P.map(v=>v.map((x,k)=>x-meio[k]));
  const J={asset:{version:'2.0',generator:'trazer_cenario.mjs'},scene:0,scenes:[{nodes:[0]}],nodes:[{name:nome,children:[1]},{name:'modelo',mesh:0}],meshes:[{name:nome,primitives:[]}],materials:[],textures:[],images:[],samplers:[{magFilter:9728,minFilter:9986},{magFilter:9729,minFilter:9987}],accessors:[],bufferViews:[]},B=[];let fim=0;

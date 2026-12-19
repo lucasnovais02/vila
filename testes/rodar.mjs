@@ -2,15 +2,16 @@
 // Uso, a partir da raiz do projeto:
 //   node testes/rodar.mjs            todos os testes
 //   node testes/rodar.mjs 03         só os que começam com 03
+//   node testes/rodar.mjs 0          só os de 01 a 09. Com 0, 1 e 2 ao mesmo tempo, cada parte usa a sua cópia
 //   node testes/rodar.mjs fotos      tira as fotos, em _Docs/fotos
 //   node testes/rodar.mjs medir      mede o peso do jogo com muita gente
 // Se a Godot estiver em outro lugar, informar na variável de ambiente GODOT.
 import fs from 'node:fs';import os from 'node:os';import path from 'node:path';import{spawnSync}from'node:child_process';import{fileURLToPath}from'node:url';
 const RAIZ=path.join(path.dirname(fileURLToPath(import.meta.url)),'..');
 const GODOT=process.env.GODOT||'C:/Godot_v4.8/Godot_v4.8-stable_win64_console.exe';
-const COPIA=path.join(os.tmpdir(),'vila_testes'),FOTOS=path.join(RAIZ,'_Docs/fotos');
 const LIMITE=240_000; // ms por teste
 const filtro=process.argv[2]??'',fotos=filtro=='fotos',solto=fotos||filtro=='medir'; // os soltos abrem janela e usam o mapa do dono
+const PARTE=/^\d$/.test(filtro)?'_'+filtro:'',COPIA=path.join(os.tmpdir(),'vila_testes'+PARTE),FOTOS=path.join(RAIZ,'_Docs/fotos');
 
 const godot=(...args)=>{const r=spawnSync(GODOT,['--path',COPIA,...args],{encoding:'utf8',timeout:LIMITE,maxBuffer:1<<26});return{saida:(r.stdout??'')+(r.stderr??''),estourou:r.error?.code=='ETIMEDOUT'}};
 // O aviso da Jolt aparece só porque o teste roda mais rápido que o tempo real.
@@ -19,7 +20,9 @@ const problemas=t=>t.split('\n').filter(l=>/^(FALHA|ERROR|SCRIPT ERROR|WARNING)/
 fs.rmSync(COPIA,{recursive:true,force:true});fs.mkdirSync(COPIA,{recursive:true});
 for(const p of['.godot','cenas','dados','scripts','shaders','testes','vila_modelos','icon.svg','icon.svg.import'])if(fs.existsSync(path.join(RAIZ,p)))fs.cpSync(path.join(RAIZ,p),path.join(COPIA,p),{recursive:true});
 // outro nome de jogo, para o progresso salvo ficar em outra pasta
-fs.writeFileSync(path.join(COPIA,'project.godot'),fs.readFileSync(path.join(RAIZ,'project.godot'),'utf8').replace(/config\/name="[^"]*"/,'config/name="Vila testes"'));
+fs.writeFileSync(path.join(COPIA,'project.godot'),fs.readFileSync(path.join(RAIZ,'project.godot'),'utf8').replace(/config\/name="[^"]*"/,'config/name="Vila testes'+PARTE+'"'));
+// as tabelas de verdade, para conferir se todas as pessoas do jogo podem ser criadas
+fs.cpSync(path.join(RAIZ,'dados'),path.join(COPIA,'dados_do_jogo'),{recursive:true});
 const importar=problemas(godot('--headless','--import').saida);
 if(importar.length){console.log('Erro ao importar o projeto:\n'+importar.join('\n'));process.exit(1)}
 

@@ -1,8 +1,8 @@
 // Gera os personagens e a caixa em .glb, sem dependências.
 // Uso, a partir da raiz do projeto: node vila_modelos/ferramentas/gerar_modelos.mjs
-// Para criar um NPC novo, acrescente um item no fim de "people" e rode de novo.
+// Para criar um NPC novo, acrescente um item no fim de "pessoas", em tabelas/voxel.json, e rode de novo.
 // A posição na lista é o número do personagem: 1-rapaz, 2-moca, 3-velho.
-import fs from 'node:fs';import path from 'node:path';import{fileURLToPath}from'node:url';
+import fs from 'node:fs';import path from 'node:path';import{fileURLToPath}from'node:url';import{tabela}from'./tabelas.mjs';
 const RAIZ=path.join(path.dirname(fileURLToPath(import.meta.url)),'..');
 const CUBO=.0275; // metros. 64 cubos = 1,76 m. O cenário usa o dobro, 0,055
 const D=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
@@ -73,10 +73,7 @@ function npc(o,q){const root={pos:[0,0,0],filhos:[],mesh:null},hip=part(root,0,0
  eyes();const H=part(up,h,0,20,0);
  const carga=part(up,null,0,4.2,11.2),topo=part(H,null,0,9.6,-.3); // onde assenta um chapéu
  return{root,hip,up,L,R,aL,aR,H,carga,topo,curva:o.curva||0}}
-const people=[
- {nome:'rapaz',tipo:'curto',pele:'#d9a27c',cabelo:'#7a4326',olho:'#33231d',camisa:'#d8ccb4',calca:'#6a5546',bota:'#4a3226',cinto:'#3d291e',colete:'#59634a',lenco:'#94453a',passada:28,ritmo:.66},
- {nome:'moca',tipo:'longo',pele:'#94603f',cabelo:'#2c2020',olho:'#1d1412',camisa:'#99483c',manga:1,calca:'#84735c',bota:'#54382a',cinto:'#46302a',saia:1,fita:'#d8b565',larg:.88,alt:.95,passada:25.5,ritmo:.64,garra:.95},
- {nome:'velho',tipo:'careca',pele:'#dcae93',cabelo:'#c9c5bb',olho:'#33404a',camisa:'#b3a688',manga:1,calca:'#565547',bota:'#3b2d26',cinto:'#33251f',colete:'#5d4a3a',casaco:7,barriga:1.5,curva:.16,alt:.96,passada:19,ritmo:.7,garra:.6}];
+const{pessoas:PESSOAS,chao:CHAO}=tabela('voxel');
 
 // ---------- poses. wf = andando, cf = carregando, ph = fase do passo, br = respiração
 function pose(m,wf,cf,ph,br){const A=(m.saia?.38:cf?.4:.5)*wf,r=new Map(),set=(n,x=0,y=0,z=0)=>r.set(n,[x,y,z]);let up=0;
@@ -166,7 +163,7 @@ function glb(arq,raiz,esc,anims=[]){const J={asset:{version:'2.0',generator:'ger
  J.buffers=[{byteLength:off}];let j=Buffer.from(JSON.stringify(J));j=Buffer.concat([j,Buffer.alloc((4-j.length%4)%4,32)]);const b=Buffer.concat(B),h=Buffer.alloc(20),c=Buffer.alloc(8);
  h.write('glTF',0);h.writeUInt32LE(2,4);h.writeUInt32LE(28+j.length+b.length,8);h.writeUInt32LE(j.length,12);h.writeUInt32LE(0x4E4F534A,16);c.writeUInt32LE(b.length,0);c.writeUInt32LE(0x004E4942,4);
  const p=path.join(RAIZ,arq);fs.mkdirSync(path.dirname(p),{recursive:true});fs.writeFileSync(p,Buffer.concat([h,j,c,b]));console.log(arq,(tri/1000).toFixed(1)+' mil triângulos')}
-for(const[i,o]of people.entries()){const m=npc(o,1);m.saia=o.saia;m.alt=o.alt||1;
+for(const[i,o]of PESSOAS.entries()){const m=npc(o,1);m.saia=o.saia;m.alt=o.alt||1;
  // velocidades em que o pé não desliza: vão dentro do modelo, para o jogo se ajustar sozinho ao trocar a aparência
  m.root.extras={passo_andando:o.saia?1.1:1.5,passo_carregando:o.saia?.9:1,passo_correndo:+velocidadeCorrida(o).toFixed(2)};
  const n=(g,s)=>g.nome=s;n(m.root,o.nome);n(m.hip,'quadril');n(m.up,'tronco');n(m.H,'cabeca');n(m.carga,'ponto_carga');n(m.topo,'ponto_cabeca');
@@ -183,7 +180,7 @@ const CUBO_CENARIO=CUBO*2;
 // ---------- terreno: 90 x 90 m. Topo da grama em y=0, trilhas um cubo abaixo, praça no centro
 // O arquivo guarda só a forma, com cubos iguais unidos em retângulos. As manchas de cor são feitas em chao_voxel.gdshader
 // e o capim, as flores e as pedrinhas vão para enfeites.json, que enfeites.gd monta quando o jogo abre.
-const MAPA=1636,META=MAPA/2,FUNDO=-18,PRACA=112,ESTRADA=32; // em cubos. PRACA é o raio, e ESTRADA é a meia largura da estrada pavimentada
+const MAPA=CHAO.lado_do_mapa,META=MAPA/2,FUNDO=-18,PRACA=CHAO.raio_da_praca,ESTRADA=CHAO.meia_largura_da_estrada; // em cubos. PRACA é o raio, e ESTRADA é a meia largura da estrada pavimentada
 const trilhaX=x=>55*Math.sin(x*.0137)+16*Math.sin(x*.036+1),trilhaZ=z=>60*Math.sin(z*.0112+2.6)+14*Math.sin(z*.031)-31;
 // distância até a borda da trilha mais próxima, negativa dentro dela
 const ateTrilha=(x,z)=>{const d=(f,p,q)=>Math.abs(q-f(p))/Math.hypot(1,(f(p+1)-f(p-1))/2);return Math.min(d(trilhaX,x,z),d(trilhaZ,z,x))-12-sm(x*.09,3,z*.09)*7};
@@ -193,7 +190,7 @@ const atePraca=(x,z)=>Math.hypot(x+.5,z+.5)-PRACA;
 const aoLado=(x,z)=>(x-z)*Math.SQRT1_2,aoNorte=(x,z)=>-(x+z+1)*Math.SQRT1_2;
 const ateEstrada=(x,z)=>aoNorte(x,z)>0?Math.abs(aoLado(x,z))-ESTRADA:1/0;
 // tipos de cubo: 0 grama, 1 terra, 2 borda da praça e da estrada, 3 a 6 lajes, 7 vão entre lajes
-const TONS=['#687b3a','#8e6d49','#7d7468','#a99c88','#a09380','#b1a590','#988b79','#746a5c'];
+const TONS=CHAO.cores;
 function tipo(x,z){const p=atePraca(x,z),e=ateEstrada(x,z);
  if(p<0||e<0){if(p<0?p>-7:e>-4)return 2;const L=14,C=9,naPraca=p<0,a=naPraca?x:aoLado(x,z),b=naPraca?z:aoNorte(x,z),vao=naPraca?1:1.3,f=Math.floor(b/C),u=a+(f&1?L/2:0),c=Math.floor(u/L);return u-c*L<vao||b-f*C<vao?7:3+(rnd(c,17,f)*4|0)}
  return ateTrilha(x,z)<0?1:0}
@@ -221,7 +218,7 @@ function terreno(){const T=MAPA,H=META,tons=TONS.map(c=>rgb(c).map(lin)),terra=r
  const no=(nome,mesh)=>({pos:[0,0,0],nome,filhos:[],mesh});
  return{pos:[0,0,0],nome:'raiz',filhos:[no('chao-col',chao),no('praca-col',praca)]}}
 // enfeites sem colisão, 5 bytes cada: x, y, z dentro do bloco, altura e cor
-function enfeites(){const BLOCO=164,cores=['#74883f','#7f9346','#687c38','#e3c765','#e8dfcb','#c9705a','#a39a88','#8d8678'],blocos=new Map();let total=0;
+function enfeites(){const BLOCO=164,cores=CHAO.cores_dos_enfeites,blocos=new Map();let total=0;
  const por=(x,y,z,a,c)=>{const X=x+META,Z=z+META,bx=X/BLOCO|0,bz=Z/BLOCO|0,k=bx+','+bz;if(!blocos.has(k))blocos.set(k,{x:bx*BLOCO-META,z:bz*BLOCO-META,d:[]});blocos.get(k).d.push(X%BLOCO,y+1,Z%BLOCO,a,c);total++};
  for(let z=-META+2;z<META-2;z++)for(let x=-META+2;x<META-2;x++){const r=rnd(x,11,z);if(r>=.1||Math.min(atePraca(x,z),ateEstrada(x,z))<1)continue;const b=ateTrilha(x,z),t=rnd(x,23,z);
   if(b<-2){if(r<.006)por(x,-1,z,1,6+(t*2|0));continue}

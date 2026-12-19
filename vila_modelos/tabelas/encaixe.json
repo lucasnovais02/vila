@@ -1,0 +1,10 @@
+{
+	"referencia": "cargo_pants_girl",
+	"altura_da_pessoa": 1.76,
+	"pescoco_meia_largura": 0.036,
+	"pescoco_meia_fundura": 0.044,
+	"distancia_ate_voltar_ao_normal": 0.05,
+	"osso_do_pescoco_abaixo_do_corte": 0.07,
+	"corpo_entra_na_cabeca": 0.02,
+	"lado_da_imagem": 1024
+}

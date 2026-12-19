@@ -2,7 +2,7 @@
 // e copia para dentro dele as animações escolhidas. Cada peça de cubos fica presa inteira a um osso, então nada entorta.
 // Uso, a partir da raiz do projeto: node vila_modelos/ferramentas/vestir_esqueleto.mjs 1-rapaz
 import path from 'node:path';
-import{RAIZ,UAL1,UAL2,ANIMACOES,mul,inv,rot,som,sub,esc,matriz,ler,passo}from'./animacoes_prontas.mjs';import{gravar}from'./glb.mjs';
+import{RAIZ}from'./tabelas.mjs';import{PACOTES,CONJUNTOS,mul,inv,rot,som,sub,esc,matriz,ler,passo}from'./animacoes_prontas.mjs';import{gravar}from'./glb.mjs';
 let U=.0275; // cubo dos personagens, em metros. Muda com a altura de cada um
 
 const GESTOS={concordar:['neck_01','Head'],negar:['neck_01','Head']};
@@ -72,13 +72,13 @@ function escrever(arq,nome,E,M,anims,extras,carga){const J={asset:{version:'2.0'
  return gravar(arq,J,B)}
 
 // ---------- vai
-const nome=process.argv[2]??'1-rapaz',nosso=ler(path.join(RAIZ,`vila_modelos/personagens/${nome}.glb`)),pac={1:ler(UAL1),2:ler(UAL2)};
+const nome=process.argv[2]??'1-rapaz',nosso=ler(path.join(RAIZ,`vila_modelos/personagens/${nome}.glb`)),pac={1:ler(PACOTES[1]),2:ler(PACOTES[2])};
 U*=nosso.no.quadril.P[1]/(32*U);
 const E=esqueleto(pac[1],nosso);E.pai={};E.local={};E.giro={};
 for(const o of OSSOS){const filho=pac[1].no[o].i,p=OSSOS.find(x=>(pac[1].no[x].n.children??[]).includes(filho));E.pai[o]=p;const q=p?E.Q[p]:[0,0,0,1],b=p?E.P[p]:[0,0,0];E.local[o]=rot(inv(q),sub(E.P[o],b));E.giro[o]=mul(inv(q),E.Q[o])}
-const anims={};for(const[n,[p,orig,repete]]of Object.entries(ANIMACOES))anims[n]={an:animacao(pac[p],orig,E),repete};
+const anims={};for(const[n,[p,orig,repete]]of Object.entries(CONJUNTOS.quaternius))anims[n]={an:animacao(pac[p],orig,E),repete};
 anims.carregar_parado={an:juntar(anims.parado.an,anims.carregar_andar.an),repete:1};
-const extras={gestos:GESTOS,...Object.fromEntries([['passo_andando','andar'],['passo_correndo','correr'],['passo_carregando','carregar_andar']].map(([n,a])=>[n,passo([UAL1,UAL2][ANIMACOES[a][0]-1],ANIMACOES[a][1],E.k)]))};
+const extras={gestos:GESTOS,...Object.fromEntries([['passo_andando','andar'],['passo_correndo','correr'],['passo_carregando','carregar_andar']].map(([n,a])=>[n,passo(PACOTES[CONJUNTOS.quaternius[a][0]],CONJUNTOS.quaternius[a][1],E.k)]))};
 const m=pose(anims.carregar_parado.an,E,0),carga=[0,(m.hand_l.P[1]+m.hand_r.P[1])/2-.12,(m.hand_l.P[2]+m.hand_r.P[2])/2+.06];
 const arq=`vila_modelos/personagens/${nome}-esqueleto.glb`,tam=escrever(path.join(RAIZ,arq),nome,E,malha(nosso,E),anims,extras,carga);
 console.log(arq,(tam/1e6).toFixed(2)+' MB,',OSSOS.length,'ossos,',Object.keys(anims).length,'animações');console.log('  passo:',JSON.stringify(extras),'carga',carga.map(v=>v.toFixed(2)).join(' '));

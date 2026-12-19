@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/interface/modo_editor.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/interface/lista_do_editor.gd" id="lista"]
 [ext_resource type="Theme" path="res://cenas/interface/tema.tres" id="tema"]
 
 [node name="ModoEditor" type="CanvasLayer"]
@@ -11,18 +12,19 @@ script = ExtResource("1")
 anchors_preset = 9
 anchor_bottom = 1.0
 offset_top = 100.0
-offset_right = 210.0
+offset_right = 270.0
 offset_bottom = -12.0
 grow_vertical = 2
 mouse_force_pass_scroll_events = false
 theme = ExtResource("tema")
 theme_type_variation = &"Faixa"
 
-[node name="Lista" type="ItemList" parent="Painel"]
+[node name="Lista" type="Tree" parent="Painel"]
 unique_name_in_owner = true
 layout_mode = 2
 focus_mode = 0
 mouse_force_pass_scroll_events = false
+script = ExtResource("lista")
 
 [node name="Faixa" type="PanelContainer" parent="."]
 anchors_preset = 10

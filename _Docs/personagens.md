@@ -66,6 +66,23 @@ O material dos modelos do Vault se chama "tripo". É bem possível que eles tenh
 
 Este caminho ainda não foi testado do começo ao fim.
 
+## Os dois tipos de corpo
+
+**Decisão do dono:** há dois tipos, **masculino** e **feminino**, cada um com a sua linha em uma tabela, e nada disso fixo no código.
+
+O que varia dentro de cada tipo, como ser gordinho, peituda, alto ou forte, não vira um tipo novo. Vira um número, que vale para qualquer pessoa.
+
+| Medida | Mulher | Homem |
+|---|---|---|
+| Altura | 0,92 a 1,06 | 0,92 a 1,08 |
+| Peso | -0,5 a 1 | -0,5 a 1 |
+| Barriga | 0 a 1 | 0 a 1 |
+| Busto | -1 a 1 | 0 a 0,3 |
+| Quadril | -0,6 a 1 | -0,6 a 0,4 |
+| Força | -0,4 a 1 | -0,6 a 1 |
+
+Zero é como o modelo veio. Os limites são escolha do Claude Code, e estão em `corpos.json`.
+
 ## As partes do corpo
 
 **Ideia do dono:** classificar e organizar as partes, como na tela de criação de personagem de outros jogos. Um NPC passa a ser uma escolha de peças, feitas com o material que já existe, com o Tripo e com o ChatGPT.
@@ -87,6 +104,18 @@ Este caminho ainda não foi testado do começo ao fim.
 
 As cores não são uma parte: pele, cabelo e tecido mudam de cor em qualquer peça.
 
+### Três tabelas, e não uma
+
+Usam os mesmos nomes de partes, mas não podem se misturar. Senão, trocar a bota curaria o pé.
+
+| Tabela | O que guarda | Exemplo |
+|---|---|---|
+| **Região do corpo** | O que acontece com a pessoa. É dela, e não muda com a roupa | O pé machucado em uma armadilha, ou ao cair de uma árvore |
+| **Roupa** | O que a pessoa veste, e que regiões cobre | A bota cobre os pés. O macacão cobre tronco e pernas |
+| **Desenho** | Que modelo aparece para cada roupa ou parte | Bota marrom, modelo 07 |
+
+Dano, proteção e características são exemplos do dono para o futuro. Nada disso existe ainda. A regra para não virar bola de neve: **provar uma parte de cada vez, no menor teste possível, antes de criar a próxima.**
+
 ### Para as peças se encaixarem
 
 - **O mesmo esqueleto** em todas.
@@ -98,4 +127,30 @@ As cores não são uma parte: pele, cabelo e tecido mudam de cor em qualquer pe�
 
 - Os modelos do Vault são uma malha só. Embaixo da roupa e do chapéu não há corpo: ao tirar uma peça, aparece um buraco.
 - Dá para cortar e fechar o buraco. Foi feito com o chapéu dos fazendeiros.
-- Vários têm a mesma altura e quase o mesmo esqueleto. A troca mais fácil para começar é a da **cabeça inteira**, com cabelo, cortando no pescoço.
+- **A troca de cabeça está no jogo.** Hoje há oito modelos, um deles masculino, que dão 64 pessoas, antes de mudar as cores. Como fazer está em "Montar uma pessoa por peças", em `estrutura.md`.
+- Corpo de gola fechada sai mais limpo que decote e alça.
+- A `gothic_nun` e a `forest_elf` têm a gola colada no pescoço e capa. Precisam de um corte próprio.
+- A `sunny_tail_girl` tinha a cabeça grande demais para o estilo, e foi reduzida para 75%, em `modelos.json`.
+
+### O que evita a bola de neve
+
+1. **Tomada padrão.** Cada modelo é preparado uma vez, para a mesma medida. O décimo modelo dá o mesmo trabalho que o primeiro, e combina com os nove anteriores.
+2. **Nada é gravado já misturado.** Cada modelo tem um arquivo de uns 1,9 MB, já com os movimentos, e o jogo junta as peças na hora. Os oito somam 16 MB.
+3. **Imagem do tamanho que a tela mostra.** A imagem era 70% do peso, com o triplo do detalhe visível no zoom mais perto.
+4. **Cor é número, e não imagem nova.** Vale para a pele, o cabelo e dois tecidos de cada corpo.
+5. **Os movimentos são do corpo.** Foi testado um conjunto só para todos, e a mão de quem tem braço curto não chegava na caixa.
+
+### Como os jogos pequenos conseguem
+
+Foi a pergunta do dono: há jogos de poucos megas com ótima montagem de personagem. Não é um truque só, são vários juntos. Os quatro primeiros já usamos.
+
+| Truque | Aqui |
+|---|---|
+| Peças que se encaixam, em vez de pessoas prontas | Sim, cabeça e corpo |
+| Cor aplicada na hora | Sim, na pele, no cabelo e em dois tecidos |
+| Um esqueleto igual para todos | Sim |
+| Imagem pequena | Sim |
+| Uma roupa só, que se ajusta ao corpo | Ainda não |
+| Medidas que esticam e encolhem, como altura e peso | Sim, no corpo. Falta no rosto |
+
+A próxima parte só começa quando a anterior estiver aprovada pelo dono.

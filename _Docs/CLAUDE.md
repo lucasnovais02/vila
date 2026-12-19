@@ -36,6 +36,7 @@ Se dois arquivos discordarem sobre uma decisão do jogo, vale o `regras_do_jogo.
 
 - Fazer uma tarefa por vez, e só o que foi pedido. Uma pergunta se responde sem mudar nada.
 - Código simples, em GDScript com tipos. Nada de sistema sem uso agora.
+- **Nada fixo no código que seja dado.** Nome de modelo, cor, medida de um caso ou lista que cresce vai para uma tabela: `dados/`, para o jogo, e `vila_modelos/tabelas/`, para os modelos. Pedido do dono.
 - O código não depende do visual. Só `aparencia.gd` procura coisas dentro de um modelo.
 - Defeito relatado pelo dono vira teste antes de ser corrigido.
 

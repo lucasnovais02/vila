@@ -12,6 +12,9 @@ const COLECOES := "res://cenas/aparencias/"
 const VISUAL := "res://dados/visual.json"
 ## Completa as outras: o que faltar em uma coleção usa o visual daqui.
 const COLECAO_BASE := "vanilla"
+const ROTINA_COMUM := "passear"
+## Colunas que dizem como a pessoa é por fora. As outras são propriedades do corpo, em humano.gd.
+const DO_VISUAL: Array[String] = ["aparencia", "colecao", "cores", "medidas", "molde", "pecas"]
 
 static var moldes: Dictionary = {}
 static var npcs: Dictionary = {}
@@ -37,7 +40,7 @@ static func existe(npc: String) -> bool:
 static func colecoes() -> PackedStringArray:
 	var nomes := PackedStringArray()
 	for pasta in ResourceLoader.list_directory(COLECOES):
-		if moldes.values().any(func(molde: Dictionary) -> bool: return ResourceLoader.exists("%s%s%s.tscn" % [COLECOES, pasta, molde.aparencia])):
+		if moldes.values().any(func(molde: Dictionary) -> bool: return molde.has("aparencia") and ResourceLoader.exists("%s%s%s.tscn" % [COLECOES, pasta, molde.aparencia])):
 			nomes.append(pasta.trim_suffix("/"))
 	nomes.sort()
 	return nomes
@@ -48,9 +51,14 @@ static func mudar_colecao(nova: String) -> bool:
 	return Tabela.gravar(VISUAL, {"colecao": nova})
 
 
-## A aparência da pessoa na coleção atual. A coluna "colecao" da tabela faz uma exceção só para ela.
+## A aparência da pessoa na coleção atual. A coluna "colecao" da tabela faz uma exceção só para ela, e a coluna "pecas"
+## monta a pessoa com partes de modelos diferentes.
 static func aparencia_de(npc: String) -> Node3D:
 	var dados := dados_de(npc)
+	if dados.has("pecas"):
+		var montada := Montagem.montar(dados.pecas, dados.get("cores", {}), dados.get("medidas", {}))
+		montada.name = "Aparencia"
+		return montada
 	for pasta: String in [dados.get("colecao", colecao), COLECAO_BASE]:
 		var caminho := "%s%s/%s.tscn" % [COLECOES, pasta, dados.get("aparencia", "")]
 		if ResourceLoader.exists(caminho):
@@ -71,23 +79,41 @@ static func criar(npc: String) -> Node3D:
 	corpo.name = npc
 	corpo.add_child(aparencia)
 	if not Engine.is_editor_hint():
-		dados.erase("aparencia")
-		dados.erase("colecao")
-		dados.erase("molde")
+		for coluna in DO_VISUAL:
+			dados.erase(coluna)
 		Tabela.aplicar(dados, corpo)
 	return corpo
 
 
-## Os valores do molde, com os da pessoa por cima. Quem não tem nome próprio usa o do molde com o número.
+## Os valores do molde, com os da pessoa por cima. Em peças, cores e medidas, ela diz só o que muda, e o resto vem do molde. Quem não tem nome próprio usa o do molde com o número.
 static func dados_de(npc: String) -> Dictionary:
 	var proprios: Dictionary = npcs[npc]
 	if not moldes.has(proprios.molde):
 		push_error("%s usa um molde que não existe: %s" % [npc, proprios.molde])
 		return {}
 	var dados := (moldes[proprios.molde] as Dictionary).merged(proprios, true)
+	for coluna: String in proprios:
+		var do_molde: Variant = moldes[proprios.molde].get(coluna)
+		if do_molde is Dictionary and proprios[coluna] is Dictionary:
+			dados[coluna] = (do_molde as Dictionary).merged(proprios[coluna], true)
 	if not proprios.has("nome"):
 		dados["nome"] = "%s %s" % [dados.get("nome", "Pessoa"), npc.trim_prefix("npc")]
 	return dados
+
+
+## A rotina de quem anda por conta própria, ou vazio para ficar parado. Quem nunca teve uma passeia.
+static func rotina_de(npc: String, anda: bool) -> String:
+	if not anda:
+		return ""
+	var do_molde: String = moldes[npcs[npc].molde].get("rotina", "")
+	return do_molde if do_molde != "" else ROTINA_COMUM
+
+
+## Só escreve na linha da pessoa o que for diferente do molde.
+static func mudar_rotina(npc: String, rotina: String) -> void:
+	npcs[npc].erase("rotina")
+	if rotina != moldes[npcs[npc].molde].get("rotina", ""):
+		npcs[npc]["rotina"] = rotina
 
 
 ## Acrescenta uma pessoa nova à tabela e devolve o nome dela.

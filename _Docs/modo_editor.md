@@ -12,7 +12,10 @@ Ferramenta do dono para arrumar a vila com o mouse, de dentro do jogo. O dono ta
 | Clicar | Seleciona, e o objeto fica amarelo |
 | Arrastar | Move o objeto pelo chão |
 | Q / R | Gira 15 graus |
-| Clicar na lista | Coloca no meio da tela um objeto, uma pessoa que está fora do mapa ou uma pessoa nova |
+| Clicar em um grupo da lista | Abre ou fecha. Ele lembra como ficou |
+| Clicar em NO MAPA, no nome de alguém | Leva a câmera até a pessoa e a seleciona |
+| Clicar no resto da lista | Coloca no meio da tela um objeto, uma pessoa que está fora do mapa ou uma pessoa nova |
+| M, ou a caixinha "Anda" | A pessoa fica parada ou volta a andar por conta própria. Com M e ninguém selecionado, ou na caixinha do grupo, vale para todos. Fica guardado ao salvar |
 | Ctrl + D | Duplica. Uma pessoa duplicada é outra pessoa, com o próximo número |
 | Delete | Apaga |
 | V | Troca o visual da vila: passa para a próxima coleção |
@@ -42,4 +45,5 @@ O chão, as trilhas e a praça são um modelo só e não entram aqui. Quem muda 
 
 - O lugar desses objetos é decidido aqui, não no editor da Godot. Na Godot eles aparecem só como visualização.
 - O modo só existe ao rodar pela Godot. O jogo final exportado não o tem.
+- O grupo de cada objeto na lista vem de `dados/grupos_de_objetos.json`, pelo começo do nome.
 - Objeto novo: salvar a cena em `cenas/objetos/`. Ver `estrutura.md`.

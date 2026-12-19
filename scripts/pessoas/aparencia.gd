@@ -32,6 +32,9 @@ const PONTO_DA_CABECA_PADRAO := Vector3(0.0, 1.68, 0.0)
 @export var passo_correndo := 3.4
 @export var passo_carregando := 1.0
 
+## Aumenta ou diminui a pessoa inteira. O corpo que esbarra nas coisas continua igual para todos.
+@export var altura := 1.0
+
 var animacoes: AnimationPlayer
 ## Onde fica o que a pessoa carrega.
 var ponto_carga: Node3D
@@ -56,6 +59,8 @@ func _ready() -> void:
 	for malha: VisualInstance3D in find_children("*", "VisualInstance3D", true, false):
 		malha.set_layer_mask_value(CAMADA_DAS_PESSOAS, true)
 	_ler_medidas()
+	if altura != 1.0:
+		_mudar_altura()
 
 
 ## Nome da animação que mostra esta ação, ou vazio se não há nenhuma que sirva.
@@ -65,6 +70,16 @@ func animacao(acao: String) -> String:
 			return ""
 		acao = RESERVAS[acao]
 	return _nome(acao)
+
+
+## O passo acompanha a perna. O que está nas mãos não muda de tamanho.
+func _mudar_altura() -> void:
+	for filho in get_children():
+		if filho is Node3D:
+			filho.scale *= altura
+	ponto_carga.scale /= altura
+	for passo: String in ["passo_andando", "passo_correndo", "passo_carregando"]:
+		set(passo, get(passo) * altura)
 
 
 func cobrir_cabeca(coberta: bool) -> void:

@@ -4,7 +4,9 @@ extends "res://testes/base.gd"
 func testar() -> void:
 	await teclar(KEY_F1)
 	var lista := editor._lista
-	var textos := range(lista.item_count).map(func(i: int) -> String: return lista.get_item_text(i).strip_edges())
+	var textos := []
+	for grupo in lista.get_root().get_children():
+		textos.append_array(grupo.get_children().map(func(linha: TreeItem) -> String: return linha.get_meta("nome")))
 	conferir("a lista traz objetos e moldes", "banco" in textos and "poco" in textos and "velho" in textos, textos)
 
 	# apagar o único poço e colocar outro
@@ -14,16 +16,40 @@ func testar() -> void:
 	var poco := objeto("poco")
 	conferir("coloca um objeto que não existia mais", editor._selecionado == poco and mundo.id_de(poco) > 60, poco.global_position)
 	var zoom := camera._zoom_alvo
-	await botao_do_mouse(_centro_da_linha("caixa"), true, MOUSE_BUTTON_WHEEL_DOWN)
-	await botao_do_mouse(_centro_da_linha("caixa"), false, MOUSE_BUTTON_WHEEL_DOWN)
+	await botao_do_mouse(await _centro_da_linha("caixa"), true, MOUSE_BUTTON_WHEEL_DOWN)
+	await botao_do_mouse(await _centro_da_linha("caixa"), false, MOUSE_BUTTON_WHEEL_DOWN)
 	conferir("rolar a lista não mexe no zoom", camera._zoom_alvo == zoom)
+
+	# grupos que abrem e fecham, e lembram como ficaram
+	var arvores := _linha("arvore_pinheiro").get_parent()
+	conferir("objetos em grupos, pela tabela", arvores.get_meta("titulo") == "ÁRVORES" and _linha("banco").get_parent().get_meta("titulo") == "MÓVEIS")
+	arvores.collapsed = true
+	await teclar(KEY_F1)
+	await teclar(KEY_F1)
+	conferir("o grupo fechado continua fechado", _grupo("ÁRVORES").collapsed and not _grupo("NO MAPA").collapsed)
+
+	# andar ou ficar parado. Aqui os moldes não têm rotina, então todos começam parados
+	var moca := pessoa(2)
+	editor._selecionar(null)
+	await teclar(KEY_M)
+	conferir("sem ninguém selecionado, M vale para todos", moca.anda_sozinho() and pessoa(3).anda_sozinho() and Pessoas.npcs.npc02.rotina == "passear")
+	editor._selecionar(moca)
+	await teclar(KEY_M)
+	conferir("com uma pessoa, só para ela, e a tabela não guarda o que é igual ao molde", not moca.anda_sozinho() and pessoa(3).anda_sozinho()
+			and not Pessoas.npcs.npc02.has("rotina"))
+	await clicar(await _centro_da_linha("npc02", 1))
+	conferir("a caixinha da lista faz o mesmo", moca.anda_sozinho())
+	await teclar(KEY_Z, true)
+	conferir("e dá para desfazer", not moca.anda_sozinho() and pessoa(3).anda_sozinho())
+	await _clicar_na_lista("npc03")
+	conferir("clicar no nome acha a pessoa no mapa", editor._selecionado == pessoa(3))
 
 	# pessoa fora do mapa e pessoa nova
 	editor._selecionar(pessoa(2))
 	await teclar(KEY_DELETE)
-	conferir("quem sai do mapa vai para a lista", _linha("npc02") >= 0)
+	conferir("quem sai do mapa vai para a lista", _linha("npc02").get_parent().get_meta("titulo") == "FORA DO MAPA")
 	await _clicar_na_lista("npc02")
-	conferir("e volta sendo a mesma pessoa", mundo.tipo_de(editor._selecionado) == "npc02" and _linha("npc02") < 0)
+	conferir("e volta sendo a mesma pessoa", mundo.tipo_de(editor._selecionado) == "npc02" and _linha("npc02").get_parent().get_meta("titulo") == "NO MAPA")
 	camera.centralizar(objeto("pedra_2"))
 	await quadros()
 	await _clicar_na_lista("velho")
@@ -62,19 +88,29 @@ func testar() -> void:
 	conferir("para para conversar e depois segue", parou and quem.global_position.z > 17.0, quem.global_position)
 
 
-func _linha(texto: String) -> int:
-	for i in editor._lista.item_count:
-		if editor._lista.get_item_text(i).strip_edges() == texto:
-			return i
-	return -1
+## A linha com este nome. Abre o grupo dela, se estiver fechado.
+func _linha(texto: String) -> TreeItem:
+	for grupo in editor._lista.get_root().get_children():
+		for linha in grupo.get_children():
+			if linha.get_meta("nome") == texto:
+				grupo.collapsed = false
+				return linha
+	return null
 
 
-func _centro_da_linha(texto: String) -> Vector2:
+func _centro_da_linha(texto: String, coluna := 0) -> Vector2:
 	var lista := editor._lista
-	lista.get_v_scroll_bar().value = lista.get_item_rect(_linha(texto)).position.y - 100.0 # a lista é comprida
-	return lista.global_position + lista.get_item_rect(_linha(texto)).get_center() - Vector2(0, lista.get_v_scroll_bar().value)
+	var linha := _linha(texto)
+	await quadros()
+	lista.scroll_to_item(linha)
+	await quadros()
+	return lista.global_position + lista.get_item_area_rect(linha, coluna).get_center() - lista.get_scroll()
 
 
 func _clicar_na_lista(texto: String) -> void:
 	await quadros()
-	await clicar(_centro_da_linha(texto))
+	await clicar(await _centro_da_linha(texto))
+
+
+func _grupo(titulo: String) -> TreeItem:
+	return editor._lista.get_root().get_children().filter(func(grupo: TreeItem) -> bool: return grupo.get_meta("titulo") == titulo)[0]

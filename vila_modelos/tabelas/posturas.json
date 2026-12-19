@@ -1,0 +1,4 @@
+{
+	"comum": {"Head":["x",-0.22]},
+	"firme": {"Head":["x",-0.24],"Chest":["x",-0.16],"Spine":["x",-0.08],"UpperArm.L":["z",0.2],"UpperArm.R":["z",-0.2],"Forearm.L":["z",0.1],"Forearm.R":["z",-0.1]}
+}

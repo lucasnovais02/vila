@@ -1,13 +1,9 @@
-// O que os scripts de esqueleto têm em comum: onde estão as animações prontas, quais usamos, contas e leitura de .glb.
+// O que os scripts de esqueleto têm em comum: as animações prontas, contas e leitura de .glb.
 // Animações: Quaternius, Universal Animation Library. Os pacotes ficam em _Arquivo e só são lidos.
-import fs from 'node:fs';import path from 'node:path';import{fileURLToPath}from'node:url';
-export const RAIZ=path.join(path.dirname(fileURLToPath(import.meta.url)),'../..');
-const PACOTES=path.join(RAIZ,'_Arquivo/Biblioteca de animacoes');
-export const UAL1=path.join(PACOTES,'01 - Universal Animation Library[Standard]/Unreal-Godot/UAL1_Standard.glb');
-export const UAL2=path.join(PACOTES,'02 - Universal Animation Library 2[Standard]/Unreal-Godot/UAL2_Standard.glb');
+import fs from 'node:fs';import path from 'node:path';import{RAIZ,tabela}from'./tabelas.mjs';
 
-// nossa ação → [pacote, animação, repete]
-export const ANIMACOES={parado:[1,'Idle_Loop',1],andar:[1,'Walk_Loop',1],correr:[1,'Jog_Fwd_Loop',1],carregar_andar:[2,'Walk_Carry_Loop',1],sentado:[1,'Sitting_Idle_Loop',1],segurar:[1,'Push_Loop',1],pular:[1,'Jump_Start',0],pousar:[1,'Jump_Land',0],concordar:[2,'Yes',0],negar:[2,'Idle_No_Loop',0]};
+// ação do jogo → [pacote, animação, repete]. "quaternius" é o conjunto completo, e os outros dizem só o que trocam
+export const{pacotes:PACOTES,...CONJUNTOS}=tabela('animacoes');for(const p in PACOTES)PACOTES[p]=path.join(RAIZ,PACOTES[p]);
 
 // ---------- contas
 export const mul=(a,b)=>[a[3]*b[0]+a[0]*b[3]+a[1]*b[2]-a[2]*b[1],a[3]*b[1]-a[0]*b[2]+a[1]*b[3]+a[2]*b[0],a[3]*b[2]+a[0]*b[1]-a[1]*b[0]+a[2]*b[3],a[3]*b[3]-a[0]*b[0]-a[1]*b[1]-a[2]*b[2]];

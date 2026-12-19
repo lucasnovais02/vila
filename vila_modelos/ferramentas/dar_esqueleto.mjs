@@ -7,15 +7,15 @@ import{ler}from'./animacoes_prontas.mjs';import{gravar}from'./glb.mjs';import{ab
 const VIZINHOS=6,ALISAR=4,GROSSURA=.05; // pontos do outro modelo que cada um escuta, quantas vezes a malha é alisada, e até onde um braço manda
 const entre=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)};
 
-// saia: {cor: reconhece o tecido, largura: até onde ele vai para o lado em cada altura, topo e barra: alturas na escala do modelo, que tem 1 de altura}
-export function darEsqueleto(arq,doador,{saia}={}){const m=ler(arq),d=ler(doador),J=m.j,A=J.meshes[0].primitives[0].attributes,DA=d.j.meshes[0].primitives[0].attributes;
+// saia: o tecido se reconhece por quanto o vermelho passa do verde. topo e barra são alturas, e largura é a do topo e quanto ela abre até o chão
+export function darEsqueleto(arq,doador,saia){const vermelho=([r,g])=>r>g*saia.vermelho_sobre_verde,m=ler(arq),d=ler(doador),J=m.j,A=J.meshes[0].primitives[0].attributes,DA=d.j.meshes[0].primitives[0].attributes;
  const tres=v=>[...Array(v.length/3)].map((_,i)=>v.slice(i*3,i*3+3)),P=tres(m.dados(A.POSITION)),Q=tres(d.dados(DA.POSITION)),Nm=tres(m.dados(A.NORMAL)),Nd=tres(d.dados(DA.NORMAL)),Jo=d.dados(DA.JOINTS_0),W=d.dados(DA.WEIGHTS_0),I=m.dados(J.meshes[0].primitives[0].indices);
  const ossos=d.j.skins[0].joints.map(i=>d.j.nodes[i].name),id=o=>ossos.indexOf(o),n=ossos.length;
  const bruto=fs.readFileSync(arq),bin=bruto.subarray(28+bruto.readUInt32LE(12)),T=m.dados(A.TEXCOORD_0),bv=J.bufferViews[J.images[0].bufferView],{w,h,rgb}=abrir(bin.subarray(bv.byteOffset??0,(bv.byteOffset??0)+bv.byteLength));
  const cor=i=>{const k=(Math.min(h-1,Math.max(0,T[i*2+1]*h|0))*w+Math.min(w-1,Math.max(0,T[i*2]*w|0)))*3;return[rgb[k],rgb[k+1],rgb[k+2]]};
  // pontos no mesmo lugar têm de se mexer juntos, senão a malha abre na emenda
  const lugar=new Map(),dono=P.map(p=>{const k=p.map(v=>v.toFixed(4)).join();if(!lugar.has(k))lugar.set(k,lugar.size);return lugar.get(k)}),S=[...Array(lugar.size)].map(()=>({p:null,nor:[0,0,0],saia:0,de:0,viz:new Set()}));
- P.forEach((p,i)=>{const s=S[dono[i]];s.p=p;s.nor=s.nor.map((v,k)=>v+Nm[i][k]);s.de++;if(saia&&p[1]<saia.topo&&p[1]>saia.barra&&Math.abs(p[0])<saia.largura(p[1])&&saia.cor(cor(i)))s.saia++});
+ P.forEach((p,i)=>{const s=S[dono[i]];s.p=p;s.nor=s.nor.map((v,k)=>v+Nm[i][k]);s.de++;if(saia&&p[1]<saia.topo&&p[1]>saia.barra&&Math.abs(p[0])<saia.largura[0]+saia.largura[1]*(saia.topo-p[1])&&vermelho(cor(i)))s.saia++});
  for(let i=0;i<I.length;i+=3)for(const[a,b]of[[0,1],[1,2],[2,0]]){S[dono[I[i+a]]].viz.add(dono[I[i+b]]);S[dono[I[i+b]]].viz.add(dono[I[i+a]])}
  const coxa=s=>[id('Thigh.'+s),id('Shin.'+s)];
  for(const s of S){s.w=new Float64Array(n);s.saia=s.saia/s.de>.4;

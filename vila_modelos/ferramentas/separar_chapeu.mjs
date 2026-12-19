@@ -1,17 +1,18 @@
 // Tira o chapéu de um modelo em que ele faz parte do corpo. O chapéu vira um objeto, e a cabeça, que é oca embaixo dele, ganha cabelo.
 // É usado pelo animar_de_fora.mjs. Os recortes da imagem com mais palha e fita do que outra coisa são o chapéu.
-import path from 'node:path';import{RAIZ}from'./animacoes_prontas.mjs';import{gravar}from'./glb.mjs';import{abrir}from'./png.mjs';
+import path from 'node:path';import{RAIZ,tabela}from'./tabelas.mjs';import{gravar}from'./glb.mjs';import{abrir}from'./png.mjs';
 
 // Onde o chapéu assenta, e o osso da cabeça, na escala do modelo. PADRAO é quanto aumentar para o tamanho que serve em todos
-const ASSENTO=[0,.885,0],PADRAO=1.87;
+export const PADRAO=1.87;
+const ASSENTO=[0,.885,0],CHAPEUS=tabela('chapeus');
 const lin=c=>{c/=255;return c<=.04045?c/12.92:((c+.055)/1.055)**2.4};
 const palha=([r,g,b])=>r>105&&g>r*.6&&b<g*.62,fita=([r,g,b])=>b>=r&&b<110;
 
 function malha(P,N,C,nome){const B=[],J={accessors:[],bufferViews:[]};let fim=0;for(const v of[P,N,C]){const b=Buffer.from(new Float32Array(v.flat()).buffer);J.bufferViews.push({buffer:0,byteOffset:fim,byteLength:b.length,target:34962});fim+=b.length;B.push(b);const f=v.map(p=>p.map(Math.fround));J.accessors.push({bufferView:J.bufferViews.length-1,componentType:5126,count:v.length,type:'VEC3',min:[0,1,2].map(k=>f.reduce((a,p)=>Math.min(a,p[k]),1/0)),max:[0,1,2].map(k=>f.reduce((a,p)=>Math.max(a,p[k]),-1/0))})}return{J,B,nome}}
 const normal=([a,b,c])=>{const e=b.map((v,k)=>v-a[k]),f=c.map((v,k)=>v-a[k]),n=[e[1]*f[2]-e[2]*f[1],e[2]*f[0]-e[0]*f[2],e[0]*f[1]-e[1]*f[0]],t=Math.hypot(...n)||1;return n.map(v=>v/t)};
 
-// M: o modelo lido. Devolve os triângulos que ficam, o ponto da cabeça e a malha do cabelo, na escala do modelo
-export function separarChapeu(M,bin,{objeto,cabelo,cabeca=1}){const J=M.j,pr=J.meshes[0].primitives[0],P=M.dados(pr.attributes.POSITION),T=M.dados(pr.attributes.TEXCOORD_0),I=M.dados(pr.indices),bv=J.bufferViews[J.images[0].bufferView],{w,h,rgb}=abrir(bin.subarray(bv.byteOffset??0,(bv.byteOffset??0)+bv.byteLength));
+// M: o modelo lido. objeto: uma linha de tabelas/chapeus.json. Devolve os triângulos que ficam, o ponto da cabeça e a malha do cabelo, na escala do modelo
+export function separarChapeu(M,bin,objeto){const{cabelo,cabeca}=CHAPEUS[objeto],J=M.j,pr=J.meshes[0].primitives[0],P=M.dados(pr.attributes.POSITION),T=M.dados(pr.attributes.TEXCOORD_0),I=M.dados(pr.indices),bv=J.bufferViews[J.images[0].bufferView],{w,h,rgb}=abrir(bin.subarray(bv.byteOffset??0,(bv.byteOffset??0)+bv.byteLength));
  const cor=(u,v)=>{const k=(Math.min(h-1,Math.max(0,v*h|0))*w+Math.min(w-1,Math.max(0,u*w|0)))*3;return[rgb[k],rgb[k+1],rgb[k+2]]},ponto=(a,k,v)=>v.slice(a*k,a*k+k);
  const grupo=[...Array(P.length/3).keys()],dono=x=>{while(grupo[x]!=x)x=grupo[x]=grupo[grupo[x]];return x};for(let i=0;i<I.length;i+=3){grupo[dono(I[i])]=dono(I[i+1]);grupo[dono(I[i])]=dono(I[i+2])}
  const conta={};for(let i=0;i<I.length;i+=3){const v=[I[i],I[i+1],I[i+2]],y=v.reduce((s,a)=>s+P[a*3+1],0)/3,q=conta[dono(v[0])]??=[0,0];if(y<.8)q[0]+=9;const c=cor(...[0,1].map(k=>v.reduce((s,a)=>s+T[a*2+k],0)/3));q[0]++;if(palha(c)||fita(c))q[1]++}

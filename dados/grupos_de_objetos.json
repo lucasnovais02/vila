@@ -1,0 +1,9 @@
+{
+	"ÁRVORES": ["arvore_"],
+	"PLANTAS": ["arbusto", "cogumelos", "flores_", "folhas_", "junco", "samambaia", "toco", "tronco_"],
+	"PEDRAS": ["pedra_", "rocha_"],
+	"CONSTRUÇÕES": ["casinha_", "poco"],
+	"MÓVEIS": ["banco", "mesa_"],
+	"PARA CARREGAR": ["balde", "caixa", "chapeu_"],
+	"TESTES": ["lugar"]
+}

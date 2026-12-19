@@ -8,7 +8,7 @@ O que falta fazer e o que falta o dono conferir.
 2. O Claude Code faz, testa e passa a tarefa para **Conferir no PC**.
 3. O dono joga o roteiro e diz os números que falharam. Os outros contam como aprovados e saem da lista.
 
-O número é fixo e nunca é reaproveitado. A próxima tarefa nova é a **44**.
+O número é fixo e nunca é reaproveitado. A próxima tarefa nova é a **53**.
 
 ## Prontas para começar
 
@@ -20,8 +20,9 @@ O foco é a estrutura. Aqui a ordem é a sugerida pelo Claude Code, e não a dos
 | 31 | **O grupo com a caixa grande gira e desvia.** Hoje ele só anda sem girar e para em caixas pequenas | Grupos andam por lugares com casas e muros. Mais útil quando houver mais casas | O grupo dá a volta em uma caixa pequena no caminho |
 | 32 | **Ver quem está atrás de uma casa.** Com casas altas, a câmera perde o jogador de vista | O cenário alto não atrapalha mais, seja qual for o modelo | Ao passar atrás de uma casa, ela fica transparente ou o contorno da pessoa aparece |
 | 33 | **Entrar em casas.** As de hoje são maciças. Os NPCs não sobem degrau maior que 0,1 m. O pacote 04 traz um quarto mobiliado que pode servir de base: o dono está avaliando | Porta e interior que servem para qualquer casa | Jogador e NPC entram e saem. O dono decide se o interior é no mesmo lugar ou em outra cena |
-| 42 | **Pessoas montadas por partes, primeiro teste.** Trocar a cabeça inteira, com cabelo, entre modelos que já temos, cortando no pescoço | A prova de que qualquer cabeça serve em qualquer corpo, e a medida padrão do corte | Três cabeças em três corpos dão nove pessoas, que andam e carregam sem mostrar a emenda |
-| 43 | **Pessoas montadas por partes, completo.** As dez partes propostas em `personagens.md`, e uma tabela dizendo quais cada NPC usa | Pessoa nova vira uma linha de escolhas | Depende da 42 e de o dono aprovar a lista de partes |
+| 49 | **Separar roupa e pele.** Hoje são a mesma malha, e embaixo da roupa é oco. Estudar como fazer, talvez com um programa como o Blender | Roupa vira item de vestir, como já é o chapéu | O dono e o Claude Code escolhem o caminho, com um teste de uma peça só |
+| 47 | **Arrumar o que sobrou:** a `gothic_nun` e a `forest_elf`, de gola colada. E trocar do npc04 ao npc08 por peças, para não guardar o mesmo modelo duas vezes | Menos arquivos | A pasta `de_fora` só tem cenário |
+| 45 | **A segunda troca: cortar na cintura.** Tronco e pernas passam a ser peças separadas | A prova de que a tomada padrão vale para outra parte do corpo | Duas pessoas com o mesmo tronco e pernas diferentes |
 
 ## Em espera
 
@@ -69,6 +70,9 @@ Feitas e testadas pelo Claude Code. Falta o dono jogar. Dá para fazer uma parte
 - [ ] **8 e 14:** T várias vezes. A noite está escura demais? O dia de 24 minutos está bom?
 - [ ] **15 e 16:** V troca as animações. Sair com F1 e ver a vila andando
 
+- [ ] **51:** a lista tem grupos que abrem e fecham, com rolagem. Na caixinha "Anda", ou com M, deixar uma pessoa parada, e depois todas. Salvar, reabrir e ver se continuam assim
+- [ ] **52:** em PESSOA NOVA, clicar em `feminino` e em `masculino`. Nascem os dois corpos padrão. São esses os modelos que você quer de base?
+
 - [ ] **29:** o npc04 e o npc05 estão na praça. F1 e J para jogar com um deles. Andar, correr, sentar, levar caixa, acenar e puxar.
 
 - [ ] **30:** F1 e olhar a lista: há 21 peças novas de natureza, como árvores de outono, ciprestes, flores e cogumelos. Colocar algumas e dizer quais ficam
@@ -83,6 +87,8 @@ Feitas e testadas pelo Claude Code. Falta o dono jogar. Dá para fazer uma parte
 
 - [ ] **39:** com alguém do npc04 em diante, levar uma caixa, segurar a caixa grande e sentar. Alguma mão ou perna atravessa?
 
+- [ ] **43, 44, 46 e 48:** na lista, em FORA DO MAPA, colocar do npc09 ao npc13: misturas de cabeça, corpo, cor e peso, com dois homens. Andar, correr, sentar, levar caixa e pôr chapéu. Dá para ver a emenda no pescoço?
+
 **6. Sair e voltar**
 
 - [ ] **7 e 9:** levar uma caixa para longe, Esc, Sair e abrir de novo. Ela ficou lá? Testar também Recomeçar
@@ -94,6 +100,8 @@ Feitas e testadas pelo Claude Code. Falta o dono jogar. Dá para fazer uma parte
 
 ## Escolhas do Claude Code que o dono pode mudar
 
+- Os corpos padrão: `cargo_pants_girl` no feminino e `fazendeiro` no masculino, o único homem que temos
+- Os limites de cada medida do corpo, como até onde alguém pode ser gordo ou alto
 - Falar mostra uma frase curta, sem opções
 - O jogo começa às 8 h, e um dia dura 24 minutos
 - Sair não pergunta nada, porque o progresso é salvo. Só avisa se o mapa tiver mudança não salva
