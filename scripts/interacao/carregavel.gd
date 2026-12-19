@@ -49,11 +49,18 @@ func ser_pego(por_quem: CharacterBody3D, ponto: Node3D) -> bool:
 	_forma.disabled = true
 	pegar.set_deferred("monitorable", false)
 	_desviar.avoidance_enabled = false
+	mudar_de_ponto(ponto)
+	return true
+
+
+## Vai da mão para a cabeça, por exemplo, sem deixar de ser da mesma pessoa.
+func mudar_de_ponto(ponto: Node3D) -> void:
+	if _movimento != null:
+		_movimento.kill()
 	reparent(ponto)
 	_movimento = create_tween()
 	_movimento.tween_property(self, "transform", Transform3D.IDENTITY, TEMPO_PARA_SUBIR) \
 			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	return true
 
 
 ## Larga o objeto logo à frente, e ele cai.
@@ -76,6 +83,7 @@ func _sair_das_maos() -> void:
 	if _movimento != null:
 		_movimento.kill()
 	reparent(_pai_original)
+	global_transform = global_transform.orthonormalized() # na cabeça, o tamanho pode ser outro
 	reset_physics_interpolation()
 
 

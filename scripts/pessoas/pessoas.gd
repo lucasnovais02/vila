@@ -33,10 +33,11 @@ static func existe(npc: String) -> bool:
 	return npcs.has(npc)
 
 
+## As coleções que vestem a vila: têm o visual de algum molde. As outras pastas são de pessoas avulsas.
 static func colecoes() -> PackedStringArray:
 	var nomes := PackedStringArray()
 	for pasta in ResourceLoader.list_directory(COLECOES):
-		if pasta.ends_with("/"):
+		if moldes.values().any(func(molde: Dictionary) -> bool: return ResourceLoader.exists("%s%s%s.tscn" % [COLECOES, pasta, molde.aparencia])):
 			nomes.append(pasta.trim_suffix("/"))
 	nomes.sort()
 	return nomes

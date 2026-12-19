@@ -33,16 +33,16 @@ shader = ExtResource("shader_chao")
 shader_parameter/variacao = 0.07
 shader_parameter/manchas = 0.0
 
-[sub_resource type="WorldBoundaryShape3D" id="Oeste"]
+[sub_resource type="WorldBoundaryShape3D" id="Noroeste"]
 plane = Plane(1, 0, 0, -44.8)
 
-[sub_resource type="WorldBoundaryShape3D" id="Leste"]
+[sub_resource type="WorldBoundaryShape3D" id="Sudeste"]
 plane = Plane(-1, 0, 0, -44.8)
 
-[sub_resource type="WorldBoundaryShape3D" id="Norte"]
+[sub_resource type="WorldBoundaryShape3D" id="Nordeste"]
 plane = Plane(0, 0, 1, -44.8)
 
-[sub_resource type="WorldBoundaryShape3D" id="Sul"]
+[sub_resource type="WorldBoundaryShape3D" id="Sudoeste"]
 plane = Plane(0, 0, -1, -44.8)
 
 [sub_resource type="BoxShape3D" id="piso"]
@@ -120,17 +120,17 @@ origens = [NodePath("../Cenario/Chao"), NodePath("../Mundo")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.06, 0)
 shape = SubResource("piso")
 
-[node name="Oeste" type="CollisionShape3D" parent="Cenario/Limites"]
-shape = SubResource("Oeste")
+[node name="Noroeste" type="CollisionShape3D" parent="Cenario/Limites"]
+shape = SubResource("Noroeste")
 
-[node name="Leste" type="CollisionShape3D" parent="Cenario/Limites"]
-shape = SubResource("Leste")
+[node name="Sudeste" type="CollisionShape3D" parent="Cenario/Limites"]
+shape = SubResource("Sudeste")
 
-[node name="Norte" type="CollisionShape3D" parent="Cenario/Limites"]
-shape = SubResource("Norte")
+[node name="Nordeste" type="CollisionShape3D" parent="Cenario/Limites"]
+shape = SubResource("Nordeste")
 
-[node name="Sul" type="CollisionShape3D" parent="Cenario/Limites"]
-shape = SubResource("Sul")
+[node name="Sudoeste" type="CollisionShape3D" parent="Cenario/Limites"]
+shape = SubResource("Sudoeste")
 
 [node name="ControleJogador" parent="." node_paths=PackedStringArray("camera") instance=ExtResource("controle")]
 camera = NodePath("../Camera")

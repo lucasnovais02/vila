@@ -166,7 +166,8 @@ func _montar(dados: Dictionary, planta: Transform3D) -> Node3D:
 	else:
 		push_error("O mapa tem um tipo desconhecido: %s" % dados.tipo)
 	if item != null:
-		if item.has_method("dados_do_mapa"):
+		# No editor da Godot, só os scripts de ferramenta respondem.
+		if item.has_method("dados_do_mapa") and (not Engine.is_editor_hint() or (item.get_script() as Script).is_tool()):
 			for coluna: String in item.call("dados_do_mapa"):
 				item.set(coluna, dados.get(coluna, item.get(coluna)))
 		item.set_meta("dados", dados)

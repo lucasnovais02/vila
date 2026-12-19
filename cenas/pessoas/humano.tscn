@@ -10,6 +10,7 @@
 [ext_resource type="Script" path="res://scripts/pessoas/fala.gd" id="fala"]
 [ext_resource type="Script" path="res://scripts/pessoas/ocupacao.gd" id="ocupacao"]
 [ext_resource type="Script" path="res://scripts/pessoas/pernas.gd" id="pernas"]
+[ext_resource type="Script" path="res://scripts/pessoas/vestuario.gd" id="vestuario"]
 
 [sub_resource type="CapsuleShape3D" id="corpo"]
 radius = 0.22
@@ -74,6 +75,10 @@ avoidance_priority = 1.0
 script = ExtResource("carregador")
 dono = NodePath("..")
 forma_carga = NodePath("../FormaCarga")
+
+[node name="Vestuario" type="Node" parent="." node_paths=PackedStringArray("dono")]
+script = ExtResource("vestuario")
+dono = NodePath("..")
 
 [node name="Interator" type="Area3D" parent="." node_paths=PackedStringArray("dono")]
 collision_layer = 0

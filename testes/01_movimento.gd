@@ -2,6 +2,11 @@ extends "res://testes/base.gd"
 
 
 func testar() -> void:
+	var meio := camera.unproject_position(jogador.global_position)
+	var norte := camera.unproject_position(jogador.global_position + Medidas.NORTE) - meio
+	var leste := camera.unproject_position(jogador.global_position + Medidas.LESTE) - meio
+	conferir("norte é para cima na tela, e leste para a direita", absf(norte.x) < 1.0 and norte.y < -10.0 and absf(leste.y) < 1.0 and leste.x > 10.0, [norte, leste])
+
 	var quem := jogador
 	await por(quem, Vector3(14, 0, 14))
 	conferir("começa parado", animacao(quem) == "parado")

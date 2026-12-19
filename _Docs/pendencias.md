@@ -5,52 +5,92 @@ O que falta fazer e o que falta o dono conferir.
 ## Como funciona
 
 1. O dono escolhe uma tarefa pelo número.
-2. O Claude Code faz, testa e passa a tarefa para **Conferir no PC**, com o que testar.
-3. Se o dono aprovar, a tarefa sai da lista. Se não, volta para **A fazer**.
+2. O Claude Code faz, testa e passa a tarefa para **Conferir no PC**.
+3. O dono joga o roteiro e diz os números que falharam. Os outros contam como aprovados e saem da lista.
 
-O número é fixo e nunca é reaproveitado. A próxima tarefa nova é a **29**.
+O número é fixo e nunca é reaproveitado. A próxima tarefa nova é a **44**.
 
-## A fazer
+## Prontas para começar
 
-| Nº | Tarefa | Pronta quando | Situação |
+O foco é a estrutura. Aqui a ordem é a sugerida pelo Claude Code, e não a dos números.
+
+| Nº | Tarefa | O que a estrutura ganha | Pronta quando |
 |---|---|---|---|
-| 12 | Abrir caminho em grupo. A primeira parte, com a caixa grande, está feita | Um obstáculo só sai com mais de uma pessoa | **Em espera, por ordem do dono.** Antes, ele quer um teste com duas barreiras: uma baixa, que se passa pulando, e outra que só se passa dando a volta |
-| 15 | Escolher as animações | O dono escolhe: as nossas, as prontas do Quaternius ou uma mistura | **Em espera.** O dono gostou das prontas, mas quer antes um corpo melhor para vê-las. Comparação em `comparacoes/` |
-| 16 | Escolher o visual das pessoas. A troca por coleções está pronta | Um modelo novo anda no jogo como coleção | **Em espera.** O dono está juntando modelos em `_Outros/`. O estilo procurado está no `regras_do_jogo.md` |
+| 27 | **Testes mais práticos.** Tirar só a foto pedida, como `rodar.mjs fotos 26`, e um arquivo de clique duplo que roda os testes e grava o resultado | Conferir gasta menos tempo e tokens | Pedir um número tira só aquela foto, e o clique duplo grava o resultado em um texto |
+| 31 | **O grupo com a caixa grande gira e desvia.** Hoje ele só anda sem girar e para em caixas pequenas | Grupos andam por lugares com casas e muros. Mais útil quando houver mais casas | O grupo dá a volta em uma caixa pequena no caminho |
+| 32 | **Ver quem está atrás de uma casa.** Com casas altas, a câmera perde o jogador de vista | O cenário alto não atrapalha mais, seja qual for o modelo | Ao passar atrás de uma casa, ela fica transparente ou o contorno da pessoa aparece |
+| 33 | **Entrar em casas.** As de hoje são maciças. Os NPCs não sobem degrau maior que 0,1 m. O pacote 04 traz um quarto mobiliado que pode servir de base: o dono está avaliando | Porta e interior que servem para qualquer casa | Jogador e NPC entram e saem. O dono decide se o interior é no mesmo lugar ou em outra cena |
+| 42 | **Pessoas montadas por partes, primeiro teste.** Trocar a cabeça inteira, com cabelo, entre modelos que já temos, cortando no pescoço | A prova de que qualquer cabeça serve em qualquer corpo, e a medida padrão do corte | Três cabeças em três corpos dão nove pessoas, que andam e carregam sem mostrar a emenda |
+| 43 | **Pessoas montadas por partes, completo.** As dez partes propostas em `personagens.md`, e uma tabela dizendo quais cada NPC usa | Pessoa nova vira uma linha de escolhas | Depende da 42 e de o dono aprovar a lista de partes |
+
+## Em espera
+
+| Nº | Tarefa | Pronta quando | O que falta |
+|---|---|---|---|
+| 12 | Abrir caminho em grupo. A primeira parte, com a caixa grande, está feita | Um obstáculo só sai com mais de uma pessoa | **O dono mandou esperar.** Antes, ele quer um teste com duas barreiras: uma baixa, que se passa pulando, e outra que só se passa dando a volta |
+| 15 | Escolher as animações | O dono escolhe, para cada ação: as nossas, as do Quaternius ou as do Mixamo | As pessoas do npc04 em diante já usam as do Mixamo em parado, correr e levar caixa. Andar, sentar e pular ainda são do Quaternius. O dono dizer se ficam |
 | 19 | Som curto ao falar, como em Zelda, diferente para homem, mulher, idoso, criança e monstro | Cada tipo tem a sua voz, em uma coluna `voz` dos moldes | Só anotada, ainda é cedo |
-| 27 | Tirar só as fotos pedidas, como `rodar.mjs fotos 26`. Hoje tira as 28 de uma vez | Pedir um número tira só aquela foto | **Falta o dono autorizar.** Economiza tempo e tokens |
-**Se a 15 der nas prontas, falta acertar:** a corrida parece câmera lenta, as mãos não encaixam na caixa, os gestos são só "sim" e "não", e o braço não faz a pose de puxar.
+| 34 | Escolher o estilo das construções e dos móveis. Ideia do dono, ainda em aberto: chão e ambiente em voxel; pessoas, construções e móveis em low poly | A escolha está no `regras_do_jogo.md` | O dono ver as duas casinhas no jogo. A voxel tem 113 mil triângulos e a low poly, 18 mil. Se a voxel ganhar, precisa emagrecer |
+| 36 | Versões alternativas de cada modelo do Vault, da pasta `02`, guardadas na pasta `03 - Vault Models Low Poly Style - Versao alternativas` com o mesmo número | Cada modelo tem pelo menos uma versão | **Sem prioridade, por decisão do dono.** Prontas: 07, fazendeiro, e 10, que ganhou esqueleto. Melhor começar por quem tem roupa larga e cabelo curto |
+| 40 | Mãos que se ajustam sozinhas a objetos de qualquer tamanho, calculadas na hora | Um objeto novo marca onde as mãos vão, e qualquer pessoa acerta | Ainda é cedo. Vale a pena quando houver muitos objetos de tamanhos diferentes |
 
 **Bem mais para a frente**, por decisão do dono: rotina por hora, com dormir, trabalhar e passear (13), e as características físicas das pessoas.
 
 ## Conferir no PC
 
-Feitas e testadas pelo Claude Code. Falta o dono jogar. O 12, o 15 e o 16 aparecem aqui pela parte que já está pronta.
+Feitas e testadas pelo Claude Code. Falta o dono jogar. Dá para fazer uma parte por dia.
 
-| Nº | Tarefa | O que conferir |
-|---|---|---|
-| 2 e 3 | NPCs andam sozinhos e usam objetos | Deixar o jogo aberto uns minutos. A moça e o velho passeiam, desviam e sentam. O jeito de andar parece natural? |
-| 4 | Lista de objetos no Modo Editor | F1, clicar em um item da lista, arrastar |
-| 5 | Falar | F perto de alguém, mais de uma vez |
-| 6 | Pessoa nova | F1, escolher em PESSOA NOVA, salvar com Ctrl + S, reabrir |
-| 7 | Progresso salvo | Levar a caixa para longe, sair pelo menu, abrir de novo. Testar também Recomeçar |
-| 8 | Dia e hora | F1 e T várias vezes. A noite está escura demais? O dia de 24 minutos está bom? |
-| 9 | Sair | Esc, Sair |
-| 10 | Tabelas | Em `dados/npcs.json`, trocar `rapaz` por `moca` no npc01 e apertar F5 |
-| 11 | Pedidos | Segurar F na moça: "Espere em...", "Leve caixas..." de X para Y, e "Dê um recado..." ao velho. Dar a mesma ordem aos dois e ver se dividem as caixas |
-| 12 | Treino em grupo, com a caixa grande | Ela fica abaixo e à direita da praça. Segurar com E sozinho, soltar com E. Depois, segurar F em alguém, "Caixa grande...", "Ajude a erguer", e os dois andarem com ela |
-| 14 | Luz do dia e da noite | Pôr do sol e noite, com F1 e T. O texto "F Falar" some durante a fala |
-| 15 e 16 | Trocar entre as nossas animações e as prontas | F1 e V. Sair com F1 e ver a vila andando com cada uma |
-| 17 | Puxar uma pessoa | Chegar perto de alguém e apertar E ("Puxar"). Andar e correr: ela vem atrás, puxada pela mão. Virar de repente. Soltar com E, pulando ou indo para longe. Sentada, ela levanta. Na coleção `prontas` os braços ainda não fazem a pose. |
-| 18 | Siga-me | Chamar a moça e o velho e passear: correr, passar entre os bancos, dar a volta no poço, pôr uma caixa no caminho |
-| 20 | Rodas de opções | Segurar F perto de alguém e segurar G. Soltar no meio cancela. O tempo de segurar está bom? |
-| 21 | Cansar de esperar | "Ajude a erguer" em uma pessoa só, sem ninguém ir ajudar. Em até 40 segundos ela larga e diz "Cansei de esperar." |
-| 23 | Pedir a caixa grande a uma pessoa só | Segurar F na moça, "Caixa grande..." e "Pegue". Sair de perto e ver se ela te acha para contar |
-| 24 | Dois NPCs levam a caixa grande sozinhos | Segurar F na moça, "Caixa grande...", "Chame alguém e leve...", escolher o velho e o lugar |
-| 25 | Pedidos a quem está sentado ou de mãos ocupadas | Com a moça sentada, mandar o velho chamá-la para levar a caixa grande |
-| 28 | Lista dos assets guardados em `_Outros/` | Em `_Docs/assets.md`, preencher os links que faltam: cenários 02, 03 e 04 |
+**1. Só olhar**, sem tocar em nada por uns minutos
 
-As tarefas 1 (testes), 22 (arrumação do código) e 26 (nomes das pastas) não têm o que conferir.
+- [ ] **2 e 3:** a moça e o velho passeiam, desviam e sentam. O jeito de andar parece natural?
+
+**2. Uma pessoa**
+
+- [ ] **5:** F perto de alguém, mais de uma vez. Ela se vira e responde
+- [ ] **20:** segurar F perto de alguém, e segurar G. Soltar no meio cancela. O tempo de segurar está bom?
+- [ ] **17:** E perto de alguém ("Puxar"). Andar, correr e virar de repente. Solta com E, pulando ou indo para longe. Sentada, ela levanta
+- [ ] **18:** "Siga-me" na moça e no velho. Correr, passar entre os bancos e dar a volta no poço
+
+**3. Ordens**, segurando F na moça
+
+- [ ] **11:** "Espere em...", "Leve caixas..." de X para Y e "Dê um recado..." ao velho. Com a mesma ordem, os dois dividem as caixas
+
+**4. Caixa grande**, abaixo e à direita da praça
+
+- [ ] **12:** segurar sozinho com E, e soltar. Depois, "Caixa grande...", "Ajude a erguer", e andar com ela
+- [ ] **23:** "Caixa grande...", "Pegue". Sair de perto e ver se ela te acha para contar que não consegue
+- [ ] **24:** "Caixa grande...", "Chame alguém e leve...", escolher o velho e o lugar
+- [ ] **25:** o mesmo que o 24, com a pessoa chamada sentada
+- [ ] **21:** "Ajude a erguer" e não ir ajudar. Em até 40 segundos ela larga e diz "Cansei de esperar."
+
+**5. Modo Editor**, com F1
+
+- [ ] **4 e 6:** clicar em um objeto da lista e arrastar. Escolher em PESSOA NOVA, salvar com Ctrl + S e reabrir
+- [ ] **8 e 14:** T várias vezes. A noite está escura demais? O dia de 24 minutos está bom?
+- [ ] **15 e 16:** V troca as animações. Sair com F1 e ver a vila andando
+
+- [ ] **29:** o npc04 e o npc05 estão na praça. F1 e J para jogar com um deles. Andar, correr, sentar, levar caixa, acenar e puxar.
+
+- [ ] **30:** F1 e olhar a lista: há 21 peças novas de natureza, como árvores de outono, ciprestes, flores e cogumelos. Colocar algumas e dizer quais ficam
+- [ ] **41:** andar pela estrada reta, para cima na tela, até a ponta norte do mapa
+- [ ] **34:** as duas casinhas e as duas mesas ao norte, a oeste da estrada: low poly à esquerda, voxel à direita. Qual combina mais com as pessoas?
+
+- [ ] **35:** ver o npc06, o fazendeiro, ao lado do npc07, a personagem original, em frente às casinhas. F1 e J para jogar com ele. Andar, correr, levar caixa e puxar. Convence como homem?
+
+- [ ] **37:** chegar perto de um chapéu no chão, E para pegar, R para pôr e tirar. Para tirar o dos fazendeiros: F1, selecionar um deles, J, F1 e R. Passar o chapéu de uma pessoa para outra, fechar e abrir o jogo
+
+- [ ] **38:** na lista, em FORA DO MAPA, clicar no npc08, a alfaiate que ganhou esqueleto. Andar, correr e sentar. A saia convence?
+
+- [ ] **39:** com alguém do npc04 em diante, levar uma caixa, segurar a caixa grande e sentar. Alguma mão ou perna atravessa?
+
+**6. Sair e voltar**
+
+- [ ] **7 e 9:** levar uma caixa para longe, Esc, Sair e abrir de novo. Ela ficou lá? Testar também Recomeçar
+
+**7. Nos arquivos**
+
+- [ ] **10:** em `dados/npcs.json`, trocar `rapaz` por `moca` no npc01 e apertar F5. Depois, desfazer
+- [ ] **28:** em `_Docs/assets.md`, preencher o link que falta: cenário 04
 
 ## Escolhas do Claude Code que o dono pode mudar
 
@@ -65,10 +105,6 @@ As tarefas 1 (testes), 22 (arrumação do código) e 26 (nomes das pastas) não 
 - No recado, quem o leva só entrega e vai embora
 - Duplicar uma pessoa cria outra, com o próximo número
 - Com quem se fala, a pessoa para o que fazia, se vira e responde
-
-## Limites conhecidos
-
-- O grupo com a caixa grande não desvia de caixas pequenas: diz "A caixa ficou presa"
 
 ## Com o dono
 

@@ -19,6 +19,7 @@ const REPETEM := ["parado", "andar", "correr", "carregar_parado", "carregar_anda
 ## Camada de desenho das pessoas, para a luz que é só delas.
 const CAMADA_DAS_PESSOAS := 2
 const PONTO_DE_CARGA_PADRAO := Vector3(0.0, 1.02, 0.3)
+const PONTO_DA_CABECA_PADRAO := Vector3(0.0, 1.68, 0.0)
 
 @export_group("Modelo de fora")
 ## Nome da animação no modelo para cada ação do jogo. Exemplo: "andar" → "Walking_A".
@@ -34,6 +35,11 @@ const PONTO_DE_CARGA_PADRAO := Vector3(0.0, 1.02, 0.3)
 var animacoes: AnimationPlayer
 ## Onde fica o que a pessoa carrega.
 var ponto_carga: Node3D
+## Onde assenta um chapéu.
+var ponto_cabeca: Node3D
+
+## O cabelo que o chapéu esconde. Pode não haver.
+var _sem_chapeu: Node3D
 
 
 func _ready() -> void:
@@ -41,11 +47,9 @@ func _ready() -> void:
 	if animacoes == null:
 		animacoes = AnimationPlayer.new()
 		add_child(animacoes)
-	ponto_carga = _achar("ponto_carga", "Node3D") as Node3D
-	if ponto_carga == null:
-		ponto_carga = Node3D.new()
-		ponto_carga.position = PONTO_DE_CARGA_PADRAO
-		add_child(ponto_carga)
+	ponto_carga = _ponto("ponto_carga", PONTO_DE_CARGA_PADRAO)
+	ponto_cabeca = _ponto("ponto_cabeca", PONTO_DA_CABECA_PADRAO)
+	_sem_chapeu = _achar("sem_chapeu", "VisualInstance3D") as Node3D
 	for acao: String in REPETEM:
 		if _tem(acao):
 			animacoes.get_animation(_nome(acao)).loop_mode = Animation.LOOP_LINEAR
@@ -61,6 +65,21 @@ func animacao(acao: String) -> String:
 			return ""
 		acao = RESERVAS[acao]
 	return _nome(acao)
+
+
+func cobrir_cabeca(coberta: bool) -> void:
+	if _sem_chapeu != null:
+		_sem_chapeu.visible = not coberta
+
+
+## Um lugar marcado no modelo. Se ele não tiver, vale o padrão.
+func _ponto(nome: String, padrao: Vector3) -> Node3D:
+	var achado := _achar(nome, "Node3D") as Node3D
+	if achado == null:
+		achado = Node3D.new()
+		achado.position = padrao
+		add_child(achado)
+	return achado
 
 
 func _nome(acao: String) -> String:

@@ -1,33 +1,14 @@
 // Dá a um personagem nosso um esqueleto igual ao da Universal Animation Library, com as nossas proporções,
 // e copia para dentro dele as animações escolhidas. Cada peça de cubos fica presa inteira a um osso, então nada entorta.
 // Uso, a partir da raiz do projeto: node vila_modelos/ferramentas/vestir_esqueleto.mjs 1-rapaz
-// Animações: Quaternius, licença CC0. Os pacotes ficam em _Outros e só são lidos.
-import fs from 'node:fs';import path from 'node:path';import{fileURLToPath}from'node:url';
-const RAIZ=path.join(path.dirname(fileURLToPath(import.meta.url)),'../..');
-const PACOTES=path.join(RAIZ,'_Outros/Biblioteca de animacoes');
-const UAL1=path.join(PACOTES,'01 - Universal Animation Library[Standard]/Unreal-Godot/UAL1_Standard.glb');
-const UAL2=path.join(PACOTES,'02 - Universal Animation Library 2[Standard]/Unreal-Godot/UAL2_Standard.glb');
+import path from 'node:path';
+import{RAIZ,UAL1,UAL2,ANIMACOES,mul,inv,rot,som,sub,esc,matriz,ler,passo}from'./animacoes_prontas.mjs';import{gravar}from'./glb.mjs';
 let U=.0275; // cubo dos personagens, em metros. Muda com a altura de cada um
 
-// nossa ação → [pacote, animação, repete]
-const ANIMACOES={parado:[1,'Idle_Loop',1],andar:[1,'Walk_Loop',1],correr:[1,'Jog_Fwd_Loop',1],carregar_andar:[2,'Walk_Carry_Loop',1],sentado:[1,'Sitting_Idle_Loop',1],segurar:[1,'Push_Loop',1],pular:[1,'Jump_Start',0],pousar:[1,'Jump_Land',0],concordar:[2,'Yes',0],negar:[2,'Idle_No_Loop',0]};
 const GESTOS={concordar:['neck_01','Head'],negar:['neck_01','Head']};
 // ossos que usamos. Dedos ficam de fora: as nossas mãos são uma peça só
 const LADOS=s=>['clavicle','upperarm','lowerarm','hand','thigh','calf','foot','ball'].map(o=>o+'_'+s);
 const OSSOS=['root','pelvis','spine_01','spine_02','spine_03','neck_01','Head',...LADOS('l'),...LADOS('r')];
-
-// ---------- contas
-const mul=(a,b)=>[a[3]*b[0]+a[0]*b[3]+a[1]*b[2]-a[2]*b[1],a[3]*b[1]-a[0]*b[2]+a[1]*b[3]+a[2]*b[0],a[3]*b[2]+a[0]*b[1]-a[1]*b[0]+a[2]*b[3],a[3]*b[3]-a[0]*b[0]-a[1]*b[1]-a[2]*b[2]];
-const inv=q=>[-q[0],-q[1],-q[2],q[3]],rot=(q,v)=>mul(mul(q,[...v,0]),inv(q)).slice(0,3);
-const som=(a,b)=>a.map((v,i)=>v+b[i]),sub=(a,b)=>a.map((v,i)=>v-b[i]),esc=(a,k)=>a.map(v=>v*k);
-const matriz=(q,p)=>{const c=[[1,0,0],[0,1,0],[0,0,1]].map(e=>rot(q,e));return[...c[0],0,...c[1],0,...c[2],0,...p,1]};
-
-// ---------- leitura de .glb
-function ler(arq){const b=fs.readFileSync(arq),n=b.readUInt32LE(12),j=JSON.parse(b.subarray(20,20+n)),d=b.subarray(28+n);
- const dados=i=>{const a=j.accessors[i],v=j.bufferViews[a.bufferView],k={SCALAR:1,VEC2:2,VEC3:3,VEC4:4,MAT4:16}[a.type],T={5126:[4,'readFloatLE'],5125:[4,'readUInt32LE'],5123:[2,'readUInt16LE'],5121:[1,'readUInt8']}[a.componentType];
-  const passo=v.byteStride||k*T[0],ini=(v.byteOffset||0)+(a.byteOffset||0),r=[];for(let x=0;x<a.count;x++)for(let c=0;c<k;c++)r.push(d[T[1]](ini+x*passo+c*T[0]));return r};
- const no={},anda=(i,P,Q)=>{const n=j.nodes[i],p=som(P,rot(Q,n.translation??[0,0,0])),q=mul(Q,n.rotation??[0,0,0,1]);no[n.name]={i,n,P:p,Q:q,local:n.translation??[0,0,0]};for(const c of n.children??[])anda(c,p,q)};
- for(const r of j.scenes[0].nodes)anda(r,[0,0,0],[0,0,0,1]);return{j,dados,no}}
 
 // ---------- esqueleto: orientação dos ossos igual à do pacote, posições nossas
 function esqueleto(ual,nosso){const O=ual.no,N=n=>nosso.no[n].P,P={},quadril=N('quadril'),k=quadril[1]/O.thigh_l.P[1];
@@ -73,10 +54,6 @@ const juntar=(corpo,bracos)=>{const b=o=>/clavicle|upperarm|lowerarm|hand/.test(
 // onde cada osso está em um momento da animação
 function pose(an,E,quando){const L={};for(const c of an.canais){const k=c.via=='rotation'?4:3;let i=0;while(i<c.t.length-1&&c.t[i+1]<=quando)i++;(L[c.osso]??={})[c.via]=c.v.slice(i*k,i*k+k)}
  const G={};for(const o of OSSOS){const p=E.pai[o],g=p?G[p]:{P:[0,0,0],Q:[0,0,0,1]};G[o]={P:som(g.P,rot(g.Q,L[o]?.translation??E.local[o])),Q:mul(g.Q,L[o]?.rotation??E.giro[o])}}return G}
-// velocidade em que o pé não desliza: os arquivos _RM do pacote trazem o deslocamento gravado na raiz
-function passo(arq,nome,k){const pac=ler(arq.replace('.glb','_RM.glb')),a=pac.j.animations.find(a=>a.name==nome),c=a.channels.find(c=>pac.j.nodes[c.target.node].name=='root'&&c.target.path=='translation'),s=a.samplers[c.sampler],t=pac.dados(s.input),v=pac.dados(s.output),u=v.length-3;
- return+(Math.hypot(v[u]-v[0],v[u+1]-v[1],v[u+2]-v[2])/t[t.length-1]*k).toFixed(2)}
-
 // ---------- escrita
 function escrever(arq,nome,E,M,anims,extras,carga){const J={asset:{version:'2.0',generator:'vestir_esqueleto.mjs'},scene:0,scenes:[{nodes:[0]}],nodes:[],meshes:[],skins:[],materials:[{name:'voxel',pbrMetallicRoughness:{baseColorFactor:[1,1,1,1],metallicFactor:0,roughnessFactor:1}}],accessors:[],bufferViews:[],buffers:[],animations:[]},B=[];let off=0;
  const acc=(arr,type,k,ct=5126,target,norm)=>{const b=Buffer.from((ct==5126?new Float32Array(arr):ct==5125?new Uint32Array(arr):new Uint8Array(arr)).buffer),f=b.length%4?Buffer.concat([b,Buffer.alloc(4-b.length%4)]):b;
@@ -86,14 +63,13 @@ function escrever(arq,nome,E,M,anims,extras,carga){const J={asset:{version:'2.0'
  J.nodes.push({name:nome,children:[1,2,3],extras},{name:'corpo',mesh:0,skin:0},{name:'ponto_carga',translation:carga});
  const id=Object.fromEntries(OSSOS.map((o,i)=>[o,i+3]));
  for(const o of OSSOS){const f=OSSOS.filter(x=>E.pai[x]==o).map(x=>id[x]);J.nodes.push({name:o,translation:E.local[o],rotation:E.giro[o],...(f.length?{children:f}:{})})}
+ {const q=inv(E.Q.Head);(J.nodes[id.Head].children??=[]).push(J.nodes.length);J.nodes.push({name:'ponto_cabeca',translation:rot(q,nosso.no.ponto_cabeca.local),rotation:q})}
  J.meshes.push({name:'corpo',primitives:[{attributes:{POSITION:acc(M.P,'VEC3',3,5126,34962),NORMAL:acc(M.N,'VEC3',3,5126,34962),COLOR_0:acc(M.C,'VEC3',3,5126,34962),JOINTS_0:acc(M.J,'VEC4',4,5121,34962),WEIGHTS_0:acc(M.J.map((_,i)=>i%4?0:255),'VEC4',4,5121,34962,true)},indices:acc(M.I,'SCALAR',1,5125,34963),material:0}]});
  J.skins.push({skeleton:id.root,joints:OSSOS.map(o=>id[o]),inverseBindMatrices:acc(OSSOS.flatMap(o=>{const q=inv(E.Q[o]);return matriz(q,esc(rot(q,E.P[o]),-1))}),'MAT4',16)});
  for(const[n,{an,repete}]of Object.entries(anims)){const A={name:n+(repete?'-loop':''),samplers:[],channels:[]},tempos=new Map();
   for(const c of an.canais){const ch=c.t.join();if(!tempos.has(ch))tempos.set(ch,acc(c.t,'SCALAR',1));A.samplers.push({input:tempos.get(ch),output:acc(c.v,c.via=='rotation'?'VEC4':'VEC3',c.via=='rotation'?4:3),interpolation:'LINEAR'});A.channels.push({sampler:A.samplers.length-1,target:{node:id[c.osso],path:c.via}})}
   J.animations.push(A)}
- J.buffers=[{byteLength:off}];let j=Buffer.from(JSON.stringify(J));j=Buffer.concat([j,Buffer.alloc((4-j.length%4)%4,32)]);const b=Buffer.concat(B),h=Buffer.alloc(20),c=Buffer.alloc(8);
- h.write('glTF',0);h.writeUInt32LE(2,4);h.writeUInt32LE(28+j.length+b.length,8);h.writeUInt32LE(j.length,12);h.writeUInt32LE(0x4E4F534A,16);c.writeUInt32LE(b.length,0);c.writeUInt32LE(0x004E4942,4);
- fs.mkdirSync(path.dirname(arq),{recursive:true});fs.writeFileSync(arq,Buffer.concat([h,j,c,b]));return 28+j.length+b.length}
+ return gravar(arq,J,B)}
 
 // ---------- vai
 const nome=process.argv[2]??'1-rapaz',nosso=ler(path.join(RAIZ,`vila_modelos/personagens/${nome}.glb`)),pac={1:ler(UAL1),2:ler(UAL2)};

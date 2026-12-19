@@ -17,6 +17,7 @@ Jogo 3D em voxel com câmera isométrica, para um jogador, feito na Godot. "Vila
 | Shift | Correr, segurando junto com a direção |
 | Espaço | Pular |
 | G | Acenar. Segurando, mostra mais gestos |
+| R | Pôr e tirar o chapéu |
 | E | Pegar e soltar, e puxar uma pessoa pela mão |
 | F | Usar: sentar, encher o balde, falar. Segurando, mostra mais opções |
 | Roda do mouse | Aproximar e afastar a câmera |

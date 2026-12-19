@@ -71,7 +71,7 @@ func _linha(texto: String) -> int:
 
 func _centro_da_linha(texto: String) -> Vector2:
 	var lista := editor._lista
-	lista.ensure_current_is_visible()
+	lista.get_v_scroll_bar().value = lista.get_item_rect(_linha(texto)).position.y - 100.0 # a lista é comprida
 	return lista.global_position + lista.get_item_rect(_linha(texto)).get_center() - Vector2(0, lista.get_v_scroll_bar().value)
 
 

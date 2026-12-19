@@ -50,6 +50,7 @@ var _descansando := 0
 @onready var fala: Fala = $Fala
 @onready var interator: Interator = $Interator
 @onready var ocupacao: Ocupacao = $Ocupacao
+@onready var vestuario: Vestuario = $Vestuario
 @onready var _corpo: CollisionShape3D = $Corpo
 
 
@@ -161,6 +162,7 @@ func vestir(nova: Aparencia) -> void:
 	aparencia = nova
 	if carregador.esta_carregando():
 		carregador.item.reparent(nova.ponto_carga, false)
+	vestuario.ajustar()
 	animador.preparar(nova)
 	antiga.queue_free()
 
@@ -193,6 +195,7 @@ func guardar() -> Dictionary:
 	return {
 		"lugar": Posicao.para_lista(global_transform),
 		"cabeca": cabeca.guardar(mundo),
+		"chapeu": mundo.id_de(vestuario.chapeu) if vestuario.chapeu != null else 0,
 		"carrega": mundo.id_de(carregador.item) if carregador.esta_carregando() else 0,
 		"fala": fala.guardar(),
 		"posto": ocupacao.guardar(mundo),
@@ -208,6 +211,9 @@ func religar(estado: Dictionary, mundo: Mundo) -> void:
 	var item := mundo.item_de(int(estado.get("carrega", 0))) as Carregavel
 	if item != null:
 		carregador.pegar(item)
+	var chapeu := mundo.item_de(int(estado.get("chapeu", 0))) as Chapeu
+	if chapeu != null:
+		vestuario.vestir(chapeu)
 	ocupacao.restaurar(estado.get("posto", []), mundo)
 	cabeca.restaurar(estado.get("cabeca", {}), mundo)
 

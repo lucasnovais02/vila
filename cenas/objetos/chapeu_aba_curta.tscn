@@ -1,0 +1,40 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/interacao/chapeu.gd" id="script"]
+[ext_resource type="Script" path="res://scripts/interacao/pegar.gd" id="pegar"]
+[ext_resource type="PackedScene" path="res://vila_modelos/objetos/chapeu_aba_curta.glb" id="modelo"]
+
+[sub_resource type="CylinderShape3D" id="forma"]
+height = 0.18
+radius = 0.2
+
+[sub_resource type="SphereShape3D" id="pegar"]
+radius = 0.2
+
+[node name="ChapeuAbaCurta" type="RigidBody3D"]
+collision_layer = 3
+mass = 0.4
+script = ExtResource("script")
+tipo = "chapeu"
+
+[node name="Modelo" parent="." instance=ExtResource("modelo")]
+
+[node name="Forma" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0)
+shape = SubResource("forma")
+
+[node name="Pegar" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+script = ExtResource("pegar")
+modo = 1
+acao = "Pegar"
+distancia_de_uso = 0.75
+
+[node name="Forma" type="CollisionShape3D" parent="Pegar"]
+shape = SubResource("pegar")
+
+[node name="Desviar" type="NavigationObstacle3D" parent="."]
+radius = 0.3

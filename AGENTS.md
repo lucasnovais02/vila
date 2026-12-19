@@ -10,7 +10,7 @@ Você faz tarefas simples, uma por vez, que o dono delegar. Responda a ele em po
 
 - Faça só o que foi pedido. Não aproveite para melhorar outras partes.
 - Não faça commit, push, pull request, merge nem branch.
-- `_Outros/` é só para leitura: não crie, altere, apague, renomeie, mova nem descompacte nada lá. É o backup do dono, do jeito que foi baixado. Se uma tarefa exigir mudar um arquivo de lá, pare e avise.
+- `_Arquivo/` é só para leitura: não crie, altere, apague, renomeie, mova nem descompacte nada lá. É o backup do dono, do jeito que foi baixado. Se uma tarefa exigir mudar um arquivo de lá, pare e avise.
 - Não altere `dados/mundo.json`.
 - Não edite arquivos `.glb`.
 - Não instale nada e não baixe nada.
@@ -18,7 +18,7 @@ Você faz tarefas simples, uma por vez, que o dono delegar. Responda a ele em po
 ## Pare e devolva ao dono se
 
 - a tarefa exigir mudar arquivos que ela não cita
-- um teste falhar e a causa não for a sua mudança, ou a Godot não abrir no seu ambiente. Nesse caso, a tarefa fica em "A fazer", e o Claude Code testa
+- um teste falhar e a causa não for a sua mudança, ou a Godot não abrir no seu ambiente. Nesse caso, a tarefa fica onde estava na lista, e o Claude Code testa
 - a mesma correção falhar duas vezes
 - algo estiver ambíguo
 
@@ -36,6 +36,6 @@ Só entra o que aconteceu de verdade neste projeto. Quem descobrir uma limitaç�
 
 | Assistente | Fez bem | Limitação |
 |---|---|---|
-| Codex | Troca de nomes em vários arquivos (tarefa 26) e lista dos assets (tarefa 28): seguiu as regras, não mexeu no `_Outros/` e não inventou dados | A Godot não abriu no ambiente dele, então não rodou os testes. Na lista, deixou passar um link que estava no pacote |
+| Codex | Troca de nomes em vários arquivos (tarefa 26) e lista dos assets (tarefa 28): seguiu as regras, não mexeu no `_Arquivo/` e não inventou dados | A Godot não abriu no ambiente dele, então não rodou os testes. Na lista, deixou passar um link que estava no pacote |
 | Copilot | Ainda não usado | |
 | Antigravity | Ainda não usado | |

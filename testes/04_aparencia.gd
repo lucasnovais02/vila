@@ -70,6 +70,7 @@ func _trocar_colecao() -> void:
 	mundo.mudar_colecao("vanilla")
 	await teclar(KEY_F1)
 	await teclar(KEY_V)
+	conferir("V só mostra coleções com o elenco", not Pessoas.colecoes().has("vault") and Pessoas.colecoes().has("prontas"), Pessoas.colecoes())
 	conferir("V troca para a próxima coleção", Pessoas.colecao != "vanilla" or Pessoas.colecoes().size() == 1, Pessoas.colecao)
 	mundo.mudar_colecao("prontas")
 	await teclar(KEY_F1)
@@ -90,9 +91,9 @@ func _modelo(quem: Humano) -> String:
 func _todas_do_jogo() -> void:
 	var banco := objeto("banco")
 	var arquivos := []
-	for colecao in Pessoas.colecoes():
-		for arquivo in ResourceLoader.list_directory(Pessoas.COLECOES + colecao):
-			arquivos.append(colecao + "/" + arquivo)
+	for pasta in ResourceLoader.list_directory(Pessoas.COLECOES):
+		for arquivo in ResourceLoader.list_directory(Pessoas.COLECOES + pasta):
+			arquivos.append(pasta + arquivo)
 	for arquivo: String in arquivos:
 		var quem: Humano = load(Pessoas.CORPO).instantiate()
 		var aparencia: Aparencia = load(Pessoas.COLECOES + arquivo).instantiate()

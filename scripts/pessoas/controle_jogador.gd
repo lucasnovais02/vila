@@ -71,6 +71,8 @@ func _unhandled_input(evento: InputEvent) -> void:
 		_apertar("gestos", _opcoes_de_gestos())
 	elif _segurando != "" and evento.is_action_released(_segurando):
 		_soltar()
+	elif evento.is_action_pressed("chapeu"):
+		humano.vestuario.trocar_chapeu()
 	elif evento.is_action_pressed("pular"):
 		humano.pular()
 

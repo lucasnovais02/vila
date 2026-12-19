@@ -200,16 +200,17 @@ func _registrar_movimento(nome: String, nova: Transform3D) -> void:
 
 # ---------- criar e apagar
 
-## Tudo o que dá para colocar no mapa: objetos, pessoas que estão fora dele e pessoas novas.
+## Tudo o que dá para colocar no mapa: pessoas que estão fora dele, pessoas novas e objetos. Os objetos vêm por
+## último porque são muitos.
 ## Cada linha guarda a função que devolve o tipo a colocar.
 func _montar_lista() -> void:
 	_lista.clear()
-	_acrescentar_grupo("OBJETOS", mundo.tipos_de_objeto(), func(tipo: String) -> String: return tipo)
 	var no_mapa := mundo.itens.map(mundo.tipo_de)
 	var fora := Pessoas.npcs.keys().filter(func(npc: String) -> bool: return not npc in no_mapa)
 	_acrescentar_grupo("FORA DO MAPA", fora, func(npc: String) -> String: return npc)
 	_acrescentar_grupo("PESSOA NOVA", Pessoas.moldes.keys(),
 			func(molde: String) -> String: return Pessoas.nova({"molde": molde}))
+	_acrescentar_grupo("OBJETOS", mundo.tipos_de_objeto(), func(tipo: String) -> String: return tipo)
 
 
 func _acrescentar_grupo(titulo: String, nomes: Array, tipo_de: Callable) -> void:
@@ -330,6 +331,8 @@ func _item_sob(mouse: Vector2) -> Node3D:
 	var escolhido: Node3D = null
 	var menor := INF
 	for item in mundo.itens:
+		if item.get_parent() != mundo: # está com alguém, como um chapéu na cabeça: vale a pessoa
+			continue
 		for malha in _malhas_de(item):
 			var ponto: Variant = _toque(malha, origem, direcao)
 			if ponto != null and origem.distance_to(ponto) < menor:

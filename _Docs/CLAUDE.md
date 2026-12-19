@@ -16,6 +16,7 @@ Ler só o que a tarefa pede.
 |---|---|---|
 | `_Docs/regras_do_jogo.md` | O que o dono já decidiu sobre o jogo e o visual | Antes de mudar como o jogo funciona ou aparece |
 | `_Docs/estrutura.md` | Peças do código, pastas, tabelas, receitas, modelos, medidas e testes | Antes de mexer em código, cena, dados ou modelo |
+| `_Docs/personagens.md` | O estilo de arte das pessoas, como fazer uma nova e as partes do corpo | Antes de criar, adaptar ou escolher um personagem |
 | `_Docs/pendencias.md` | Tarefas numeradas e o que falta o dono conferir | Ao começar e ao terminar uma tarefa |
 | `_Docs/modo_editor.md` | Manual do editor de mapa (F1) | Ao mexer no editor ou no mapa |
 | `_Docs/ideias e sugestoes.md` | Ideias não aprovadas | Só se o dono citar |
@@ -26,7 +27,7 @@ Se dois arquivos discordarem sobre uma decisão do jogo, vale o `regras_do_jogo.
 ## Nunca
 
 - **Git:** fazer commit, push, pull request ou merge. Criar branch, só com permissão. O dono cuida de tudo isso: não lembrar, não cobrar e não segurar tarefa por causa de commit. O projeto usa só a conta pessoal do dono, nunca a institucional.
-- **`_Outros/`:** alterar, apagar, renomear, mover ou descompactar o que está lá. É o backup do dono, fora do Git: cada arquivo fica exatamente como foi baixado. É só para leitura. Para mudar qualquer coisa, **copiar antes** e mexer só na cópia: dentro do projeto, se for para o jogo, ou em `_Arquivo/` (criar quando precisar), se for experiência. Baixar algo novo, só a pedido do dono e em pasta nova.
+- **`_Arquivo/`:** alterar, apagar, renomear, mover ou descompactar o que está lá. É o backup do dono, fora do Git: cada arquivo fica exatamente como foi baixado. É só para leitura. Para mudar qualquer coisa, **copiar antes** e mexer só na cópia: dentro do projeto, se for para o jogo, ou em `_Copias/` (criar quando precisar), se for experiência. Baixar algo novo, só a pedido do dono e em pasta nova. O que não serve vai para `_Arquivo/Arquivo Morto/`, com o motivo no `LEIA-ME.txt` de lá: não usar nem sugerir o que está nele. Exceção: `03 - Vault Models Low Poly Style - Versao alternativas`, na biblioteca de personagens, é nossa. Lá entram os modelos que adaptamos, com o mesmo número do original.
 - **`dados/mundo.json`:** sobrescrever. É o mapa que o dono arruma pelo Modo Editor.
 - **Arquivos `.glb` de `vila_modelos/`:** editar direto. São gerados por script.
 - **O jogo de verdade:** rodar para testar, porque grava no progresso do dono. Os testes usam uma cópia.
@@ -56,7 +57,7 @@ O plano do dono tem limite. Economizar no que se repete, nunca no que evita erro
 
 - **Testes:** juntar as mudanças e testar de uma vez. Não repetir o que passou, se nada mudou depois. Exceção: defeito que só aparece às vezes.
 - **Fotos:** abrir só as que mostram a mudança, no máximo três. Posição, distância e estado se conferem por teste, não por foto.
-- **Leitura:** procurar antes de abrir, ler só o trecho e não reler o que está na conversa. Nunca listar ou vasculhar o `_Outros/` inteiro.
+- **Leitura:** procurar antes de abrir, ler só o trecho e não reler o que está na conversa. Nunca listar ou vasculhar o `_Arquivo/` inteiro.
 - **Comandos:** juntar em um só o que for possível e mostrar só a parte útil da resposta.
 - **Sem loop:** se a mesma correção falhar duas vezes, parar, achar a causa e mudar de caminho. Se a terceira falhar, contar ao dono o que se sabe e perguntar.
 - **Agentes, pesquisa na internet e downloads:** só quando o dono pedir.

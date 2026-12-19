@@ -71,8 +71,8 @@ function npc(o,q){const root={pos:[0,0,0],filhos:[],mesh:null},hip=part(root,0,0
  if(o.tipo=='longo')h.loft(0,cap(.9),(x,y,z)=>y>9.6+Math.abs(x+1)*-.35&&z>0||z<=.8&&y>3?hc(x,y,z):0,2.4).loft(0,[[-9,2,1.1,-4.6],[-5,3.3,1.7,-4.4],[1,4.2,2.2,-3.6],[6,4.7,2.6,-2.8]],hc,2.2).loft(-4.1,[[-1.5,.7,1.1,.2],[3,.9,1.5,0],[8,.9,1.7,0]],hc,2).loft(4.1,[[-1.5,.7,1.1,.2],[3,.9,1.5,0],[8,.9,1.7,0]],hc,2).loft(0,[[-1.4,3.9,2.1,-4],[-.3,4,2.2,-3.9]],o.fita);
  if(o.tipo=='careca')h.loft(0,cap(.7),(x,y,z)=>z<.4&&y>3.4&&y<8.6-(z>-2?.6:0)&&!(Math.abs(x)>3.5&&z>-1.2&&y<7.4)?hc(x,y,z):0,2.4).loft(0,[[-5,1.1,1,3.4],[-2.5,2.5,1.7,3.2],[1,3.5,2.6,2.6],[4.4,4.1,3.3,1.9]],(x,y,z)=>z>.3&&!(Math.abs(x)<1.5&&y>3&&y<3.9)?hc(x,y,z):0,2.2).face(-2,3.9,4,.9,c,1);
  eyes();const H=part(up,h,0,20,0);
- const carga=part(up,null,0,4.2,11.2);
- return{root,hip,up,L,R,aL,aR,H,carga,curva:o.curva||0}}
+ const carga=part(up,null,0,4.2,11.2),topo=part(H,null,0,9.6,-.3); // onde assenta um chapéu
+ return{root,hip,up,L,R,aL,aR,H,carga,topo,curva:o.curva||0}}
 const people=[
  {nome:'rapaz',tipo:'curto',pele:'#d9a27c',cabelo:'#7a4326',olho:'#33231d',camisa:'#d8ccb4',calca:'#6a5546',bota:'#4a3226',cinto:'#3d291e',colete:'#59634a',lenco:'#94453a',passada:28,ritmo:.66},
  {nome:'moca',tipo:'longo',pele:'#94603f',cabelo:'#2c2020',olho:'#1d1412',camisa:'#99483c',manga:1,calca:'#84735c',bota:'#54382a',cinto:'#46302a',saia:1,fita:'#d8b565',larg:.88,alt:.95,passada:25.5,ritmo:.64,garra:.95},
@@ -169,7 +169,7 @@ function glb(arq,raiz,esc,anims=[]){const J={asset:{version:'2.0',generator:'ger
 for(const[i,o]of people.entries()){const m=npc(o,1);m.saia=o.saia;m.alt=o.alt||1;
  // velocidades em que o pé não desliza: vão dentro do modelo, para o jogo se ajustar sozinho ao trocar a aparência
  m.root.extras={passo_andando:o.saia?1.1:1.5,passo_carregando:o.saia?.9:1,passo_correndo:+velocidadeCorrida(o).toFixed(2)};
- const n=(g,s)=>g.nome=s;n(m.root,o.nome);n(m.hip,'quadril');n(m.up,'tronco');n(m.H,'cabeca');n(m.carga,'ponto_carga');
+ const n=(g,s)=>g.nome=s;n(m.root,o.nome);n(m.hip,'quadril');n(m.up,'tronco');n(m.H,'cabeca');n(m.carga,'ponto_carga');n(m.topo,'ponto_cabeca');
  for(const[l,s]of[[m.L,'d'],[m.R,'e']]){n(l.t,'coxa_'+s);n(l.s,'canela_'+s);n(l.f,'pe_'+s)}for(const[a,s]of[[m.aL,'d'],[m.aR,'e']]){n(a.a,'braco_'+s);n(a.f,'antebraco_'+s)}
  m.root.extras.gestos=partesDosGestos(m);
  glb(`personagens/${i+1}-${o.nome}.glb`,m.root,CUBO*(o.alt||1),[['parado',4,0,0],['andar',1,1,0],['carregar_parado',4,0,1],['carregar_andar',1.25,1,1]].map(([nome,dur,wf,cf])=>({nome,dur,wf,cf,m})).concat(acoes(m,o)));
@@ -183,15 +183,19 @@ const CUBO_CENARIO=CUBO*2;
 // ---------- terreno: 90 x 90 m. Topo da grama em y=0, trilhas um cubo abaixo, praça no centro
 // O arquivo guarda só a forma, com cubos iguais unidos em retângulos. As manchas de cor são feitas em chao_voxel.gdshader
 // e o capim, as flores e as pedrinhas vão para enfeites.json, que enfeites.gd monta quando o jogo abre.
-const MAPA=1636,META=MAPA/2,FUNDO=-18,PRACA=112; // em cubos. PRACA é o raio
+const MAPA=1636,META=MAPA/2,FUNDO=-18,PRACA=112,ESTRADA=32; // em cubos. PRACA é o raio, e ESTRADA é a meia largura da estrada pavimentada
 const trilhaX=x=>55*Math.sin(x*.0137)+16*Math.sin(x*.036+1),trilhaZ=z=>60*Math.sin(z*.0112+2.6)+14*Math.sin(z*.031)-31;
 // distância até a borda da trilha mais próxima, negativa dentro dela
 const ateTrilha=(x,z)=>{const d=(f,p,q)=>Math.abs(q-f(p))/Math.hypot(1,(f(p+1)-f(p-1))/2);return Math.min(d(trilhaX,x,z),d(trilhaZ,z,x))-12-sm(x*.09,3,z*.09)*7};
 const atePraca=(x,z)=>Math.hypot(x+.5,z+.5)-PRACA;
-// tipos de cubo: 0 grama, 1 terra, 2 borda da praça, 3 a 6 lajes, 7 vão entre lajes
+// a estrada vai reta da praça até a ponta norte do mapa. Passa por cima das trilhas.
+// Norte é para cima na tela: -X e -Z ao mesmo tempo. aoLado cresce para o leste, e aoNorte para o norte
+const aoLado=(x,z)=>(x-z)*Math.SQRT1_2,aoNorte=(x,z)=>-(x+z+1)*Math.SQRT1_2;
+const ateEstrada=(x,z)=>aoNorte(x,z)>0?Math.abs(aoLado(x,z))-ESTRADA:1/0;
+// tipos de cubo: 0 grama, 1 terra, 2 borda da praça e da estrada, 3 a 6 lajes, 7 vão entre lajes
 const TONS=['#687b3a','#8e6d49','#7d7468','#a99c88','#a09380','#b1a590','#988b79','#746a5c'];
-function tipo(x,z){const p=atePraca(x,z);
- if(p<0){if(p>-7)return 2;const L=14,C=9,f=Math.floor(z/C),u=x+(f&1?L/2:0),c=Math.floor(u/L);return u-c*L<1||z-f*C<1?7:3+(rnd(c,17,f)*4|0)}
+function tipo(x,z){const p=atePraca(x,z),e=ateEstrada(x,z);
+ if(p<0||e<0){if(p<0?p>-7:e>-4)return 2;const L=14,C=9,naPraca=p<0,a=naPraca?x:aoLado(x,z),b=naPraca?z:aoNorte(x,z),vao=naPraca?1:1.3,f=Math.floor(b/C),u=a+(f&1?L/2:0),c=Math.floor(u/L);return u-c*L<vao||b-f*C<vao?7:3+(rnd(c,17,f)*4|0)}
  return ateTrilha(x,z)<0?1:0}
 function terreno(){const T=MAPA,H=META,tons=TONS.map(c=>rgb(c).map(lin)),terra=rgb('#6b4d35').map(lin),mapa=new Int8Array(T*T);
  for(let z=0;z<T;z++)for(let x=0;x<T;x++)mapa[z*T+x]=tipo(x-H,z-H);
@@ -219,7 +223,7 @@ function terreno(){const T=MAPA,H=META,tons=TONS.map(c=>rgb(c).map(lin)),terra=r
 // enfeites sem colisão, 5 bytes cada: x, y, z dentro do bloco, altura e cor
 function enfeites(){const BLOCO=164,cores=['#74883f','#7f9346','#687c38','#e3c765','#e8dfcb','#c9705a','#a39a88','#8d8678'],blocos=new Map();let total=0;
  const por=(x,y,z,a,c)=>{const X=x+META,Z=z+META,bx=X/BLOCO|0,bz=Z/BLOCO|0,k=bx+','+bz;if(!blocos.has(k))blocos.set(k,{x:bx*BLOCO-META,z:bz*BLOCO-META,d:[]});blocos.get(k).d.push(X%BLOCO,y+1,Z%BLOCO,a,c);total++};
- for(let z=-META+2;z<META-2;z++)for(let x=-META+2;x<META-2;x++){const r=rnd(x,11,z);if(r>=.1||atePraca(x,z)<1)continue;const b=ateTrilha(x,z),t=rnd(x,23,z);
+ for(let z=-META+2;z<META-2;z++)for(let x=-META+2;x<META-2;x++){const r=rnd(x,11,z);if(r>=.1||Math.min(atePraca(x,z),ateEstrada(x,z))<1)continue;const b=ateTrilha(x,z),t=rnd(x,23,z);
   if(b<-2){if(r<.006)por(x,-1,z,1,6+(t*2|0));continue}
   if(b<0)continue;
   const m=sm(x*.07+40,5,z*.07),p=b<5?.09:m>.6?.1:.008;
@@ -266,7 +270,24 @@ function pedra(rx,ry,rz,semente){const s=semente*31,cinza=['#857f78','#78736e','
  const v=V(1).fill(-rx-3,rx+3,-3,ry+3,-rz-3,rz+3,(x,y,z)=>{const r=Math.abs(x/rx)**2.6+Math.abs(Math.max(0,y)/ry)**2.6+Math.abs(z/rz)**2.6,n=sm(x*.16+s,y*.16,z*.16)*.75+sm(x*.4,y*.4+s,z*.4)*.2;
   if(r>1.25-n)return 0;const m=sm(x*.13,s,z*.13)*.6+y/ry*.5;return m>.78?musgo[rnd(x,y,z)*2|0]:cinza[sm(x*.22,y*.5+s,z*.22)*4|0]});
  return{pos:[0,0,0],nome:'raiz',filhos:[{pos:[0,0,0],nome:'pedra-convcol',filhos:[],mesh:mesh(v)}]}}
+// Casinha de 4,6 x 3,6 m, com a porta na frente. Por dentro é maciça: só existe o que se vê.
+function casinha(){const v=V(1),cp=['#8f877a','#837b6f','#9a9284','#776f64'],pc=(x,y,z)=>{const f=Math.floor(y/4.5),p=Math.abs(Math.abs(z)-33)<3?x:z,a=(p+f*3.7+200)/7;return y-f*4.5<.9&&y>1||a%1<.13?'#665e54':cp[rnd(Math.floor(a),f,3)*4|0]},md=cloth('#7d5a3c',.25),porta=cloth('#6a4a33',.2),telha=['#8a4b38','#7c4232','#965440'],X=42,Z=33,H=48,reboco=(x,y,z)=>['#a3957c','#9b8d75','#aa9c83'][sm(x*.12,y*.12,z*.12)*3|0];
+ const ponta=z=>H+38-Math.abs(z)*1.02; // altura do telhado em cada ponto
+ v.fill(-X,X,0,H+40,-Z,Z,(x,y,z)=>y>ponta(z)?0:y<9?pc(x,y,z):reboco(x,y,z));
+ for(const z of[-Z-1,Z-1]){for(const x of[-X,-15,11,X-4])v.box(x,9,z,4,H-9,2,md);for(const y of[9,H-5])v.box(-X,y,z,2*X,4,2,md)}
+ for(const x of[-X-1,X-1]){for(const z of[-Z,-2,Z-4])v.fill(x,x+2,9,H+40,z,z+4,(a,y,b)=>y<ponta(b)-2?md(a,y,b):0);for(const y of[9,H-5])v.box(x,y,-Z,2,4,2*Z,md)}
+ v.box(-11,0,Z,22,42,2,md).box(-9,0,Z-1,18,40,2,(x,y,z)=>Math.abs((x+9)%4.5)<1?'#4b3426':y>30&&y<33||y>7&&y<10?'#3f3833':porta(x*3,y*.4,z)).box(5,19,Z+1,2,2,1,'#a08a5a').box(-13,0,Z,26,2,7,pc);
+ const janela=(x,y)=>{v.box(x-9,y-1,Z,18,17,2,md).box(x-7,y+1,Z-1,14,13,3,(a,b)=>Math.abs(a-x)<1||Math.abs(b-y-7.5)<1?'#5d432e':'#2f3a40').box(x-10,y-3,Z,20,2,4,md);for(const s of[x-15,x+9])v.box(s,y,Z,6,15,2,porta)};janela(-28,20);janela(28,20);
+ v.fill(-X-6,X+6,H-8,H+44,-Z-8,Z+8,(x,y,z)=>{const fiada=Math.floor(Math.abs(z)/4),topo=H+41-fiada*4.08-(Math.abs(z)%4)*.5;return y<topo&&y>topo-4?x<-X-4||x>X+4?md(x,y,z):telha[rnd(Math.floor((x+fiada%2*3)/6),fiada,z>0?1:2)*3|0]:0});
+ v.box(22,H+20,-18,13,24,13,(x,y,z)=>y>H+41?'#57504b':pc(x,y,z));
+ return{pos:[0,0,0],nome:'raiz',filhos:[{pos:[0,0,0],nome:'casinha',filhos:[],mesh:mesh(v)}]}}
+// Mesa de 1,5 x 0,8 m, com 0,77 m de altura
+function mesa(){const v=V(1),md=cloth('#7d5a3c',.25);for(const x of[-12,9])for(const z of[-6,3])v.box(x,0,z,3,12,3,md);for(const z of[-5,4])v.box(-10,8,z,20,3,1,md);for(const x of[-11,10])v.box(x,3,-4,1,2,8,md);
+ for(let i=0;i<4;i++){const c=cloth(['#99704a','#8d6542','#a27a52','#936b47'][i],.2);v.box(-14,12,-8+i*4,28,2,4,(x,y,z)=>c(x*.5+i*9,y*3,z*3))}
+ return{pos:[0,0,0],nome:'raiz',filhos:[{pos:[0,0,0],nome:'mesa',filhos:[],mesh:mesh(v)}]}}
 glb('cenario/chao.glb',terreno(),CUBO_CENARIO);enfeites();
+glb('cenario/casinha_voxel.glb',casinha(),CUBO_CENARIO);
+glb('cenario/mesa_voxel.glb',mesa(),CUBO_CENARIO);
 glb('cenario/poco.glb',poco(),CUBO_CENARIO);
 glb('cenario/banco.glb',banco(),CUBO_CENARIO);
 glb('cenario/pedra_1.glb',pedra(17,19,14,1),CUBO_CENARIO);

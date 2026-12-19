@@ -10,6 +10,7 @@ const CONTROLES := [
 	["Pegar e soltar", ["pegar"]],
 	["Usar, sentar, falar", ["usar"]],
 	["Mais opções", ["usar"], "segurar "],
+	["Pôr e tirar o chapéu", ["chapeu"]],
 	["Acenar", ["gestos"]],
 	["Mais gestos", ["gestos"], "segurar "],
 	["Zoom", ["zoom_aproximar", "zoom_afastar"]],

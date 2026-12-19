@@ -31,10 +31,22 @@ func tipo_nas_maos() -> String:
 func pegar(novo: Carregavel) -> bool:
 	if item != null or not novo.ser_pego(dono, dono.aparencia.ponto_carga):
 		return false
-	item = novo
 	dono.olhar_para(novo.global_position)
-	forma_carga.set_deferred("disabled", false)
+	receber(novo)
 	return true
+
+
+## Fica com algo que já era desta pessoa, como o chapéu que estava na cabeça.
+func receber(novo: Carregavel) -> void:
+	item = novo
+	forma_carga.set_deferred("disabled", false)
+
+
+## Tira das mãos sem largar, e devolve o que era, ou null.
+func entregar() -> Carregavel:
+	var era := item
+	_esvaziar()
+	return era
 
 
 func soltar() -> void:
