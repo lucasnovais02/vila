@@ -1,41 +1,183 @@
-// Dá um esqueleto a um modelo que veio sem, copiando o de outro com a mesma pose e o mesmo tamanho. É usado pelo animar_de_fora.mjs.
+// Dá um esqueleto a um modelo que veio sem, copiando o de outro com a mesma pose e o mesmo tamanho. É usado pelo preparar_modelo.mjs.
 // Cada ponto da malha segue os ossos dos pontos mais próximos no outro modelo. A saia segue as duas pernas ao mesmo tempo.
 // Os originais só são lidos. Devolve um arquivo temporário.
-import fs from 'node:fs';import os from 'node:os';import path from 'node:path';
-import{ler}from'./animacoes_prontas.mjs';import{gravar}from'./glb.mjs';import{abrir}from'./png.mjs';
-
-const VIZINHOS=6,ALISAR=4,GROSSURA=.05; // pontos do outro modelo que cada um escuta, quantas vezes a malha é alisada, e até onde um braço manda
-const entre=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)};
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { ler } from './animacoes_prontas.mjs';
+import { gravar } from './glb.mjs';
+import { abrir } from './png.mjs';
+const VIZINHOS = 6;
+const ALISAR = 4;
+const GROSSURA = .05; // pontos do outro modelo que cada um escuta, quantas vezes a malha é alisada, e até onde um braço manda
+const entre = (a, b, x) => {
+	const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+	return t * t * (3 - 2 * t);
+};
 
 // saia: o tecido se reconhece por quanto o vermelho passa do verde. topo e barra são alturas, e largura é a do topo e quanto ela abre até o chão
-export function darEsqueleto(arq,doador,saia){const vermelho=([r,g])=>r>g*saia.vermelho_sobre_verde,m=ler(arq),d=ler(doador),J=m.j,A=J.meshes[0].primitives[0].attributes,DA=d.j.meshes[0].primitives[0].attributes;
- const tres=v=>[...Array(v.length/3)].map((_,i)=>v.slice(i*3,i*3+3)),P=tres(m.dados(A.POSITION)),Q=tres(d.dados(DA.POSITION)),Nm=tres(m.dados(A.NORMAL)),Nd=tres(d.dados(DA.NORMAL)),Jo=d.dados(DA.JOINTS_0),W=d.dados(DA.WEIGHTS_0),I=m.dados(J.meshes[0].primitives[0].indices);
- const ossos=d.j.skins[0].joints.map(i=>d.j.nodes[i].name),id=o=>ossos.indexOf(o),n=ossos.length;
- const bruto=fs.readFileSync(arq),bin=bruto.subarray(28+bruto.readUInt32LE(12)),T=m.dados(A.TEXCOORD_0),bv=J.bufferViews[J.images[0].bufferView],{w,h,rgb}=abrir(bin.subarray(bv.byteOffset??0,(bv.byteOffset??0)+bv.byteLength));
- const cor=i=>{const k=(Math.min(h-1,Math.max(0,T[i*2+1]*h|0))*w+Math.min(w-1,Math.max(0,T[i*2]*w|0)))*3;return[rgb[k],rgb[k+1],rgb[k+2]]};
- // pontos no mesmo lugar têm de se mexer juntos, senão a malha abre na emenda
- const lugar=new Map(),dono=P.map(p=>{const k=p.map(v=>v.toFixed(4)).join();if(!lugar.has(k))lugar.set(k,lugar.size);return lugar.get(k)}),S=[...Array(lugar.size)].map(()=>({p:null,nor:[0,0,0],saia:0,de:0,viz:new Set()}));
- P.forEach((p,i)=>{const s=S[dono[i]];s.p=p;s.nor=s.nor.map((v,k)=>v+Nm[i][k]);s.de++;if(saia&&p[1]<saia.topo&&p[1]>saia.barra&&Math.abs(p[0])<saia.largura[0]+saia.largura[1]*(saia.topo-p[1])&&vermelho(cor(i)))s.saia++});
- for(let i=0;i<I.length;i+=3)for(const[a,b]of[[0,1],[1,2],[2,0]]){S[dono[I[i+a]]].viz.add(dono[I[i+b]]);S[dono[I[i+b]]].viz.add(dono[I[i+a]])}
- const coxa=s=>[id('Thigh.'+s),id('Shin.'+s)];
- for(const s of S){s.w=new Float64Array(n);s.saia=s.saia/s.de>.4;
-  if(s.saia){const[x,y]=s.p,desce=entre(saia.topo,saia.barra+.05,y),esq=entre(-.1,.1,x),canela=.45*entre(.3,saia.barra,y);s.w[id('Hips')]=1-.82*desce;
-   for(const[l,q]of[['L',esq],['R',1-esq]]){const[c,f]=coxa(l);s.w[c]+=.82*desce*q*(1-canela);s.w[f]+=.82*desce*q*canela}continue}
-  // o ponto mais próximo só vale se olha para o mesmo lado: a mão não gruda no quadril
-  const t=Math.hypot(...s.nor)||1,perto=[];for(let j=0;j<Q.length;j++){const q=Q[j],e=(s.p[0]-q[0])**2+(s.p[1]-q[1])**2+(s.p[2]-q[2])**2,c=(s.nor[0]*Nd[j][0]+s.nor[1]*Nd[j][1]+s.nor[2]*Nd[j][2])/t,v=e*(c>0?1:4);if(perto.length<VIZINHOS||v<perto.at(-1)[0]){perto.push([v,j]);perto.sort((a,b)=>a[0]-b[0]);perto.length=Math.min(perto.length,VIZINHOS)}}
-  for(const[v,j]of perto)for(let k=0;k<4;k++)s.w[Jo[j*4+k]]+=W[j*4+k]/(v+1e-6)}
- // o que está longe do braço não segue o braço, como uma bolsa no cinto
- const braco=/UpperArm|Forearm|Hand|Finger|Thumb/,longe=(p,l)=>{const a=d.no['Forearm.'+l].P,b=d.no['Fingers.'+l].P,v=b.map((x,k)=>x-a[k]),t=Math.min(1.3,Math.max(0,p.reduce((r,x,k)=>r+(x-a[k])*v[k],0)/v.reduce((r,x)=>r+x*x,0)));return Math.hypot(...p.map((x,k)=>x-a[k]-v[k]*t))>GROSSURA};
- for(const s of S)if(s.p[1]<.62)for(const l of['L','R'])if(longe(s.p,l))ossos.forEach((o,k)=>{if(braco.test(o)&&o.endsWith('.'+l)){s.w[id('Hips')]+=s.w[k]+1e-9;s.w[k]=0}});
- for(const s of S){const t=s.w.reduce((a,b)=>a+b,0);s.w=s.w.map(v=>v/t)}
- for(let r=0;r<ALISAR;r++){const novo=S.map(s=>{const m=new Float64Array(n);for(const v of s.viz)for(let k=0;k<n;k++)m[k]+=S[v].w[k]/s.viz.size;return s.w.map((v,k)=>v*.5+m[k]*.5)});S.forEach((s,i)=>s.w=novo[i])}
- const JJ=[],WW=[];for(const i of dono){const o=[...S[i].w].map((v,k)=>[v,k]).sort((a,b)=>b[0]-a[0]).slice(0,4),t=o.reduce((a,b)=>a+b[0],0);for(const[v,k]of o){JJ.push(v>0?k:0);WW.push(v/t)}}
+export function darEsqueleto(arq, doador, saia) {
+	const vermelho = ([r, g]) => r > g * saia.vermelho_sobre_verde;
+	const m = ler(arq);
+	const d = ler(doador);
+	const J = m.j;
+	const A = J.meshes[0].primitives[0].attributes;
+	const DA = d.j.meshes[0].primitives[0].attributes;
+	const tres = v => [...Array(v.length / 3)].map((_, i) => v.slice(i * 3, i * 3 + 3));
+	const P = tres(m.dados(A.POSITION));
+	const Q = tres(d.dados(DA.POSITION));
+	const Nm = tres(m.dados(A.NORMAL));
+	const Nd = tres(d.dados(DA.NORMAL));
+	const Jo = d.dados(DA.JOINTS_0);
+	const W = d.dados(DA.WEIGHTS_0);
+	const I = m.dados(J.meshes[0].primitives[0].indices);
+	const ossos = d.j.skins[0].joints.map(i => d.j.nodes[i].name);
+	const id = o => ossos.indexOf(o);
+	const n = ossos.length;
+	const bruto = fs.readFileSync(arq);
+	const bin = bruto.subarray(28 + bruto.readUInt32LE(12));
+	const T = m.dados(A.TEXCOORD_0);
+	const bv = J.bufferViews[J.images[0].bufferView];
+	const { w, h, rgb } = abrir(bin.subarray(bv.byteOffset ?? 0, (bv.byteOffset ?? 0) + bv.byteLength));
+	const cor = i => {
+		const k = (Math.min(h - 1, Math.max(0, T[i * 2 + 1] * h | 0)) * w + Math.min(w - 1, Math.max(0, T[i * 2] * w | 0))) * 3;
+		return [rgb[k], rgb[k + 1], rgb[k + 2]];
+	};
+	// pontos no mesmo lugar têm de se mexer juntos, senão a malha abre na emenda
+	const lugar = new Map();
+	const dono = P.map(p => {
+		const k = p.map(v => v.toFixed(4)).join();
+		if (!lugar.has(k))
+			lugar.set(k, lugar.size);
+		return lugar.get(k);
+	});
+	const S = [...Array(lugar.size)].map(() => ({ p: null, nor: [0, 0, 0], saia: 0, de: 0, viz: new Set() }));
+	P.forEach((p, i) => {
+		const s = S[dono[i]];
+		s.p = p;
+		s.nor = s.nor.map((v, k) => v + Nm[i][k]);
+		s.de++;
+		if (saia && p[1] < saia.topo && p[1] > saia.barra && Math.abs(p[0]) < saia.largura[0] + saia.largura[1] * (saia.topo - p[1]) && vermelho(cor(i)))
+			s.saia++;
+	});
+	for (let i = 0; i < I.length; i += 3)
+		for (const [a, b] of [[0, 1], [1, 2], [2, 0]]) {
+			S[dono[I[i + a]]].viz.add(dono[I[i + b]]);
+			S[dono[I[i + b]]].viz.add(dono[I[i + a]]);
+		}
+	const coxa = s => [id('Thigh.' + s), id('Shin.' + s)];
+	for (const s of S) {
+		s.w = new Float64Array(n);
+		s.saia = s.saia / s.de > .4;
+		if (s.saia) {
+			const [x, y] = s.p;
+			const desce = entre(saia.topo, saia.barra + .05, y);
+			const esq = entre(-.1, .1, x);
+			const canela = .45 * entre(.3, saia.barra, y);
+			s.w[id('Hips')] = 1 - .82 * desce;
+			for (const [l, q] of [['L', esq], ['R', 1 - esq]]) {
+				const [c, f] = coxa(l);
+				s.w[c] += .82 * desce * q * (1 - canela);
+				s.w[f] += .82 * desce * q * canela;
+			}
+			continue;
+		}
+		// o ponto mais próximo só vale se olha para o mesmo lado: a mão não gruda no quadril
+		const t = Math.hypot(...s.nor) || 1;
+		const perto = [];
+		for (let j = 0; j < Q.length; j++) {
+			const q = Q[j];
+			const e = (s.p[0] - q[0]) ** 2 + (s.p[1] - q[1]) ** 2 + (s.p[2] - q[2]) ** 2;
+			const c = (s.nor[0] * Nd[j][0] + s.nor[1] * Nd[j][1] + s.nor[2] * Nd[j][2]) / t;
+			const v = e * (c > 0 ? 1 : 4);
+			if (perto.length < VIZINHOS || v < perto.at(-1)[0]) {
+				perto.push([v, j]);
+				perto.sort((a, b) => a[0] - b[0]);
+				perto.length = Math.min(perto.length, VIZINHOS);
+			}
+		}
+		for (const [v, j] of perto)
+			for (let k = 0; k < 4; k++)
+				s.w[Jo[j * 4 + k]] += W[j * 4 + k] / (v + 1e-6);
+	}
+	// o que está longe do braço não segue o braço, como uma bolsa no cinto
+	const braco = /UpperArm|Forearm|Hand|Finger|Thumb/;
+	const longe = (p, l) => {
+		const a = d.no['Forearm.' + l].P;
+		const b = d.no['Fingers.' + l].P;
+		const v = b.map((x, k) => x - a[k]);
+		const t = Math.min(1.3, Math.max(0, p.reduce((r, x, k) => r + (x - a[k]) * v[k], 0) / v.reduce((r, x) => r + x * x, 0)));
+		return Math.hypot(...p.map((x, k) => x - a[k] - v[k] * t)) > GROSSURA;
+	};
+	for (const s of S)
+		if (s.p[1] < .62)
+			for (const l of ['L', 'R'])
+				if (longe(s.p, l))
+					ossos.forEach((o, k) => {
+						if (braco.test(o) && o.endsWith('.' + l)) {
+							s.w[id('Hips')] += s.w[k] + 1e-9;
+							s.w[k] = 0;
+						}
+					});
+	for (const s of S) {
+		const t = s.w.reduce((a, b) => a + b, 0);
+		s.w = s.w.map(v => v / t);
+	}
+	for (let r = 0; r < ALISAR; r++) {
+		const novo = S.map(s => {
+			const m = new Float64Array(n);
+			for (const v of s.viz)
+				for (let k = 0; k < n; k++)
+					m[k] += S[v].w[k] / s.viz.size;
+			return s.w.map((v, k) => v * .5 + m[k] * .5);
+		});
+		S.forEach((s, i) => s.w = novo[i]);
+	}
+	const JJ = [];
+	const WW = [];
+	for (const i of dono) {
+		const o = [...S[i].w].map((v, k) => [v, k]).sort((a, b) => b[0] - a[0]).slice(0, 4);
+		const t = o.reduce((a, b) => a + b[0], 0);
+		for (const [v, k] of o) {
+			JJ.push(v > 0 ? k : 0);
+			WW.push(v / t);
+		}
+	}
+	// ---------- escrita: a malha é a mesma, e os ossos são os do outro modelo
+	const B = [];
+	let fim = 0;
+	const por = b => {
+		J.bufferViews.push({ buffer: 0, byteOffset: fim, byteLength: b.length });
+		const c = Buffer.concat([b, Buffer.alloc((4 - b.length % 4) % 4)]);
+		B.push(c);
+		fim += c.length;
+		return J.bufferViews.length - 1;
+	};
+	const antigas = J.bufferViews;
+	J.bufferViews = [];
+	for (const v of antigas) {
+		por(bin.subarray(v.byteOffset ?? 0, (v.byteOffset ?? 0) + v.byteLength));
+		Object.assign(J.bufferViews.at(-1), v.byteStride ? { byteStride: v.byteStride } : {}, v.target ? { target: v.target } : {});
+	}
+	const acc = (b, type, ct, count) => J.accessors.push({ bufferView: por(b), componentType: ct, count, type }) - 1;
+	A.JOINTS_0 = acc(Buffer.from(Uint8Array.from(JJ)), 'VEC4', 5121, P.length);
+	A.WEIGHTS_0 = acc(Buffer.from(Float32Array.from(WW).buffer), 'VEC4', 5126, P.length);
+	const ib = acc(Buffer.from(Float32Array.from(d.dados(d.j.skins[0].inverseBindMatrices)).buffer), 'MAT4', 5126, n);
+	const nos = d.j.nodes.map(x => {
+		const y = { ...x };
+		delete y.mesh;
+		delete y.skin;
+		return y;
+	});
+	const corpo = d.j.nodes.findIndex(x => x.mesh !== undefined);
+	nos[corpo].mesh = 0;
+	nos[corpo].skin = 0;
+	J.nodes = nos;
+	J.scenes = d.j.scenes;
+	J.scene = 0;
+	J.skins = [{ ...d.j.skins[0], inverseBindMatrices: ib }];
+	const saida = path.join(os.tmpdir(), 'vila_com_esqueleto.glb');
+	gravar(saida, J, B);
+	return saida;
+}
 
- // ---------- escrita: a malha é a mesma, e os ossos são os do outro modelo
- const B=[];let fim=0;const por=b=>{J.bufferViews.push({buffer:0,byteOffset:fim,byteLength:b.length});const c=Buffer.concat([b,Buffer.alloc((4-b.length%4)%4)]);B.push(c);fim+=c.length;return J.bufferViews.length-1},antigas=J.bufferViews;J.bufferViews=[];for(const v of antigas){por(bin.subarray(v.byteOffset??0,(v.byteOffset??0)+v.byteLength));Object.assign(J.bufferViews.at(-1),v.byteStride?{byteStride:v.byteStride}:{},v.target?{target:v.target}:{})}
- const acc=(b,type,ct,count)=>J.accessors.push({bufferView:por(b),componentType:ct,count,type})-1;
- A.JOINTS_0=acc(Buffer.from(Uint8Array.from(JJ)),'VEC4',5121,P.length);A.WEIGHTS_0=acc(Buffer.from(Float32Array.from(WW).buffer),'VEC4',5126,P.length);
- const ib=acc(Buffer.from(Float32Array.from(d.dados(d.j.skins[0].inverseBindMatrices)).buffer),'MAT4',5126,n);
- const nos=d.j.nodes.map(x=>{const y={...x};delete y.mesh;delete y.skin;return y}),corpo=d.j.nodes.findIndex(x=>x.mesh!==undefined);nos[corpo].mesh=0;nos[corpo].skin=0;
- J.nodes=nos;J.scenes=d.j.scenes;J.scene=0;J.skins=[{...d.j.skins[0],inverseBindMatrices:ib}];
- const saida=path.join(os.tmpdir(),'vila_com_esqueleto.glb');gravar(saida,J,B);return saida}

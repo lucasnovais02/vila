@@ -1,18 +1,14 @@
 extends "res://testes/base.gd"
 ## Ninguém atravessa o que usa: mãos na caixa pequena e na grande, e quadril no banco.
-## Vale para os modelos de fora, que têm ossos. Os contatos são acertados ao converter, por animar_de_fora.mjs.
-
-const PASTA := "res://cenas/aparencias/vault/"
+## Vale para as pessoas feitas por peças, que têm ossos. Os contatos são acertados ao converter, por animar_pecas.mjs.
 
 
 func testar() -> void:
 	teclado(false)
-	for arquivo in ResourceLoader.list_directory(PASTA):
-		await _conferir_modelo(arquivo.get_basename(), (load(PASTA + arquivo) as PackedScene).instantiate())
 	for arquivo in ResourceLoader.list_directory("res://vila_modelos/pessoas/"):
 		if arquivo.ends_with(".glb"):
 			var corpo := arquivo.get_basename()
-			await _conferir_modelo("peças, corpo " + corpo, Montagem.montar({"cabeca": "cargo_pants_girl", "corpo": corpo}))
+			await _conferir_modelo(corpo, Montagem.montar({"cabeca": "cargo_pants_girl", "corpo": corpo}))
 
 
 func _conferir_modelo(nome: String, aparencia: Node) -> void:

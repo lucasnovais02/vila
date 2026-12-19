@@ -1,0 +1,4 @@
+{
+	"fazendeiro": {"arquivo":"02 - Vault Models Low Poly Style - Stylized 3D/07 - Straw_hat_farmer/straw_hat_farmer.glb","destino":"03 - Vault Models Low Poly Style - Versao alternativas/07 - Straw_hat_farmer - homem/fazendeiro.glb","chapeu":"chapeu_aba_curta","homem":{"ombro":0.03,"olho":[0.028,0.8415],"cores":{"camisa":[150,78,58],"cabelo":[62,48,42],"calca":[104,84,62]}}},
+	"guild_tailor": {"arquivo":"02 - Vault Models Low Poly Style - Stylized 3D/10 - Guild_tailor/guild_tailor.glb","destino":"03 - Vault Models Low Poly Style - Versao alternativas/10 - Guild_tailor - com esqueleto/guild_tailor.glb","esqueleto_de":"02 - Vault Models Low Poly Style - Stylized 3D/01 - Freckled_corset_girl/freckled_corset_girl.glb","saia":{"vermelho_sobre_verde":1.55,"topo":0.56,"barra":0.1,"largura":[0.1,0.28]}}
+}

@@ -8,7 +8,7 @@ O que falta fazer e o que falta o dono conferir.
 2. O Claude Code faz, testa e passa a tarefa para **Conferir no PC**.
 3. O dono joga o roteiro e diz os números que falharam. Os outros contam como aprovados e saem da lista.
 
-O número é fixo e nunca é reaproveitado. A próxima tarefa nova é a **53**.
+O número é fixo e nunca é reaproveitado. A próxima tarefa nova é a **54**.
 
 ## Prontas para começar
 
@@ -21,7 +21,7 @@ O foco é a estrutura. Aqui a ordem é a sugerida pelo Claude Code, e não a dos
 | 32 | **Ver quem está atrás de uma casa.** Com casas altas, a câmera perde o jogador de vista | O cenário alto não atrapalha mais, seja qual for o modelo | Ao passar atrás de uma casa, ela fica transparente ou o contorno da pessoa aparece |
 | 33 | **Entrar em casas.** As de hoje são maciças. Os NPCs não sobem degrau maior que 0,1 m. O pacote 04 traz um quarto mobiliado que pode servir de base: o dono está avaliando | Porta e interior que servem para qualquer casa | Jogador e NPC entram e saem. O dono decide se o interior é no mesmo lugar ou em outra cena |
 | 49 | **Separar roupa e pele.** Hoje são a mesma malha, e embaixo da roupa é oco. Estudar como fazer, talvez com um programa como o Blender | Roupa vira item de vestir, como já é o chapéu | O dono e o Claude Code escolhem o caminho, com um teste de uma peça só |
-| 47 | **Arrumar o que sobrou:** a `gothic_nun` e a `forest_elf`, de gola colada. E trocar do npc04 ao npc08 por peças, para não guardar o mesmo modelo duas vezes | Menos arquivos | A pasta `de_fora` só tem cenário |
+| 47 | **Cortar gola alta:** a `gothic_nun` e a `forest_elf`, de gola colada no queixo | Mais modelos servem para misturar | As duas estão em `vila_modelos/pessoas/` e passam nos testes |
 | 45 | **A segunda troca: cortar na cintura.** Tronco e pernas passam a ser peças separadas | A prova de que a tomada padrão vale para outra parte do corpo | Duas pessoas com o mesmo tronco e pernas diferentes |
 
 ## Em espera
@@ -72,6 +72,8 @@ Feitas e testadas pelo Claude Code. Falta o dono jogar. Dá para fazer uma parte
 
 - [ ] **51:** a lista tem grupos que abrem e fecham, com rolagem. Na caixinha "Anda", ou com M, deixar uma pessoa parada, e depois todas. Salvar, reabrir e ver se continuam assim
 - [ ] **52:** em PESSOA NOVA, clicar em `feminino` e em `masculino`. Nascem os dois corpos padrão. São esses os modelos que você quer de base?
+
+- [ ] **53:** do npc04 ao npc08, agora feitos por peças como os outros. Continuam com a mesma cara? Tirar o chapéu do npc06 e do npc07
 
 - [ ] **29:** o npc04 e o npc05 estão na praça. F1 e J para jogar com um deles. Andar, correr, sentar, levar caixa, acenar e puxar.
 

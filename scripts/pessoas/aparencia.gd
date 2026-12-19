@@ -1,3 +1,4 @@
+@tool
 class_name Aparencia
 extends Node3D
 ## A "roupa" da pessoa: o modelo que aparece. Nenhum outro script procura nada dentro do modelo.
@@ -46,6 +47,8 @@ var _sem_chapeu: Node3D
 
 
 func _ready() -> void:
+	if Engine.is_editor_hint():
+		return # na Godot é só visualização
 	animacoes = _achar("*", "AnimationPlayer") as AnimationPlayer
 	if animacoes == null:
 		animacoes = AnimationPlayer.new()

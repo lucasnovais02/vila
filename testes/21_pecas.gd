@@ -24,6 +24,18 @@ func testar() -> void:
 	a.free()
 	b.free()
 
+	# uma peça a mais é só uma linha em partes.json: veste o esqueleto do corpo, e tem cor, pele e medidas como as outras
+	Montagem.partes["roupa"] = ["sem_chapeu"]
+	var vestida := Montagem.montar({"corpo": "guild_tailor", "cabeca": "golden_oracle", "roupa": "fazendeiro"}, {"cabelo": "#c9a24a"})
+	mundo.add_child(vestida)
+	var malhas := vestida.find_children("*", "MeshInstance3D", true, false)
+	conferir("uma peça a mais entra sem mudar código", malhas.size() == 3, malhas)
+	var roupa := vestida.find_child("sem_chapeu", true, false) as MeshInstance3D
+	conferir("no mesmo esqueleto, com a sua cor e o tom do rosto", roupa.get_parent() is Skeleton3D and roupa.get_node(roupa.skeleton) == roupa.get_parent()
+			and roupa.get_instance_shader_parameter("cor_0") != null and roupa.get_instance_shader_parameter("tom_da_pele") != null)
+	vestida.free()
+	Montagem.partes.erase("roupa")
+
 	# cores, sem material nem imagem nova
 	var comum := _criar("fazendeiro", "fazendeiro")
 	var azul := _criar("fazendeiro", "fazendeiro", {"cabelo": "#c9a24a", "macacao": "#3d5573"})

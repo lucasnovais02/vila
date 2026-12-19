@@ -1,4 +1,4 @@
 {
-	"feminino": {"altura_do_pescoco":1.45, "altura_do_quadril":0.862, "postura":"comum", "limites":{"altura":[0.92,1.06], "peso":[-0.5,1], "barriga":[0,1], "busto":[-1,1], "quadril":[-0.6,1], "forca":[-0.4,1]}},
-	"masculino": {"altura_do_pescoco":1.5, "altura_do_quadril":0.9, "postura":"firme", "limites":{"altura":[0.92,1.08], "peso":[-0.5,1], "barriga":[0,1], "busto":[0,0.3], "quadril":[-0.6,0.4], "forca":[-0.6,1]}}
+	"feminino": {"altura_do_pescoco":1.45, "altura_do_quadril":0.862, "postura":"comum", "movimentos":"mixamo", "limites":{"altura":[0.92,1.06], "peso":[-0.5,1], "barriga":[0,1], "busto":[-1,1], "quadril":[-0.6,1], "forca":[-0.4,1]}},
+	"masculino": {"altura_do_pescoco":1.5, "altura_do_quadril":0.9, "postura":"firme", "movimentos":"mixamo", "limites":{"altura":[0.92,1.08], "peso":[-0.5,1], "barriga":[0,1], "busto":[0,0.3], "quadril":[-0.6,0.4], "forca":[-0.6,1]}}
 }

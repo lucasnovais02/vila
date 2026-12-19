@@ -70,7 +70,7 @@ func _trocar_colecao() -> void:
 	mundo.mudar_colecao("vanilla")
 	await teclar(KEY_F1)
 	await teclar(KEY_V)
-	conferir("V só mostra coleções com o elenco", not Pessoas.colecoes().has("vault") and Pessoas.colecoes().has("prontas"), Pessoas.colecoes())
+	conferir("V mostra as coleções", Pessoas.colecoes() == PackedStringArray(["prontas", "vanilla"]), Pessoas.colecoes())
 	conferir("V troca para a próxima coleção", Pessoas.colecao != "vanilla" or Pessoas.colecoes().size() == 1, Pessoas.colecao)
 	mundo.mudar_colecao("prontas")
 	await teclar(KEY_F1)

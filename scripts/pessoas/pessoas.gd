@@ -14,7 +14,7 @@ const VISUAL := "res://dados/visual.json"
 const COLECAO_BASE := "vanilla"
 const ROTINA_COMUM := "passear"
 ## Colunas que dizem como a pessoa é por fora. As outras são propriedades do corpo, em humano.gd.
-const DO_VISUAL: Array[String] = ["aparencia", "colecao", "cores", "medidas", "molde", "pecas"]
+const DO_VISUAL: Array[String] = ["aparencia", "cores", "medidas", "molde", "pecas"]
 
 static var moldes: Dictionary = {}
 static var npcs: Dictionary = {}
@@ -36,12 +36,11 @@ static func existe(npc: String) -> bool:
 	return npcs.has(npc)
 
 
-## As coleções que vestem a vila: têm o visual de algum molde. As outras pastas são de pessoas avulsas.
+## Só vestem quem usa a coluna "aparencia". Quem é feito por peças fica igual em todas.
 static func colecoes() -> PackedStringArray:
 	var nomes := PackedStringArray()
 	for pasta in ResourceLoader.list_directory(COLECOES):
-		if moldes.values().any(func(molde: Dictionary) -> bool: return molde.has("aparencia") and ResourceLoader.exists("%s%s%s.tscn" % [COLECOES, pasta, molde.aparencia])):
-			nomes.append(pasta.trim_suffix("/"))
+		nomes.append(pasta.trim_suffix("/"))
 	nomes.sort()
 	return nomes
 
@@ -51,15 +50,14 @@ static func mudar_colecao(nova: String) -> bool:
 	return Tabela.gravar(VISUAL, {"colecao": nova})
 
 
-## A aparência da pessoa na coleção atual. A coluna "colecao" da tabela faz uma exceção só para ela, e a coluna "pecas"
-## monta a pessoa com partes de modelos diferentes.
+## A coluna "pecas" monta a pessoa com partes de modelos diferentes. Sem ela, vale a "aparencia", na coleção atual.
 static func aparencia_de(npc: String) -> Node3D:
 	var dados := dados_de(npc)
 	if dados.has("pecas"):
 		var montada := Montagem.montar(dados.pecas, dados.get("cores", {}), dados.get("medidas", {}))
 		montada.name = "Aparencia"
 		return montada
-	for pasta: String in [dados.get("colecao", colecao), COLECAO_BASE]:
+	for pasta: String in [colecao, COLECAO_BASE]:
 		var caminho := "%s%s/%s.tscn" % [COLECOES, pasta, dados.get("aparencia", "")]
 		if ResourceLoader.exists(caminho):
 			var aparencia := (load(caminho) as PackedScene).instantiate() as Node3D

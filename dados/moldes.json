@@ -1,7 +1,63 @@
 {
-	"rapaz": {"aparencia":"rapaz","nome":"Rapaz","falas":["Olá!"],"rotina":"passear","velocidade_andando":1.5,"velocidade_carregando":1,"velocidade_correndo":3.4},
-	"moca": {"aparencia":"moca","nome":"Moça","falas":["Olá!"],"rotina":"passear","velocidade_andando":1.5,"velocidade_carregando":1,"velocidade_correndo":3.4},
-	"velho": {"aparencia":"velho","nome":"Velho","falas":["Olá!"],"rotina":"passear","velocidade_andando":1.5,"velocidade_carregando":1,"velocidade_correndo":3.4},
-	"feminino": {"pecas":{"cabeca":"cargo_pants_girl","corpo":"cargo_pants_girl"},"nome":"Moça","falas":["Olá!"],"rotina":"passear","velocidade_andando":1.5,"velocidade_carregando":1,"velocidade_correndo":3.4},
-	"masculino": {"pecas":{"cabeca":"fazendeiro","corpo":"fazendeiro"},"nome":"Rapaz","falas":["Olá!"],"rotina":"passear","velocidade_andando":1.5,"velocidade_carregando":1,"velocidade_correndo":3.4}
+	"rapaz": {
+		"aparencia": "rapaz",
+		"nome": "Rapaz",
+		"falas": [
+			"Olá!"
+		],
+		"rotina": "passear",
+		"velocidade_andando": 1.5,
+		"velocidade_carregando": 1.0,
+		"velocidade_correndo": 3.4
+	},
+	"moca": {
+		"aparencia": "moca",
+		"nome": "Moça",
+		"falas": [
+			"Olá!"
+		],
+		"rotina": "passear",
+		"velocidade_andando": 1.5,
+		"velocidade_carregando": 1.0,
+		"velocidade_correndo": 3.4
+	},
+	"velho": {
+		"aparencia": "velho",
+		"nome": "Velho",
+		"falas": [
+			"Olá!"
+		],
+		"rotina": "passear",
+		"velocidade_andando": 1.5,
+		"velocidade_carregando": 1.0,
+		"velocidade_correndo": 3.4
+	},
+	"feminino": {
+		"pecas": {
+			"cabeca": "cargo_pants_girl",
+			"corpo": "cargo_pants_girl"
+		},
+		"nome": "Moça",
+		"falas": [
+			"Olá!"
+		],
+		"rotina": "passear",
+		"velocidade_andando": 1.5,
+		"velocidade_carregando": 1.0,
+		"velocidade_correndo": 3.4
+	},
+	"masculino": {
+		"pecas": {
+			"cabeca": "fazendeiro",
+			"corpo": "fazendeiro"
+		},
+		"nome": "Rapaz",
+		"falas": [
+			"Olá!"
+		],
+		"rotina": "passear",
+		"velocidade_andando": 1.5,
+		"velocidade_carregando": 1.0,
+		"velocidade_correndo": 3.4
+	}
 }

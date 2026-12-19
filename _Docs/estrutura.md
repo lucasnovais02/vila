@@ -31,7 +31,7 @@ O código trata de **corpos** e **ações**. O visual é uma camada por cima, e 
 | Pedidos | Monta a lista do que se pode pedir a uma pessoa | Quem vai entregar a ordem |
 | Lugar | Um ponto do mapa com nome, e as vagas dentro dele | O que fazem com ele |
 | ListaDoEditor | Mostra pessoas e objetos em grupos que abrem e fecham, e avisa o que foi escolhido | O que o Modo Editor faz com a escolha |
-| Montagem | Junta a cabeça de um modelo com o corpo de outro | De quem são as peças, nem por quê |
+| Montagem | Junta peças de modelos diferentes em uma pessoa | De quem são as peças, nem por quê |
 | Pessoas | Monta uma pessoa a partir das tabelas | Onde ela está no mapa |
 | Mundo | Monta e salva o mapa | O que cada objeto faz |
 | Caminhos | Calcula por onde dá para andar, sozinho ou em grupo | Quem vai andar |
@@ -65,6 +65,7 @@ A Godot ignora `testes/`, `_Docs/` e `_Arquivo/`, por causa do arquivo `.gdignor
 
 **`dados/moldes.json`** diz como a pessoa é. `feminino` e `masculino` são os **corpos padrão**, montados por peças. `rapaz`, `moca` e `velho` são os de cubos.
 **`dados/npcs.json`** diz quem ela é: npc01, npc02 e assim por diante. Cada um aponta para um molde, e o que estiver na linha dele vale por cima.
+**`dados/partes.json`** diz que malhas cada peça de pessoa traz do seu modelo.
 **`dados/grupos_de_objetos.json`** diz o grupo de cada objeto na lista do Modo Editor, pelo começo do nome.
 **`dados/mundo.json`** diz onde cada coisa começa. Quem arruma é o dono, pelo Modo Editor.
 
@@ -72,8 +73,7 @@ A Godot ignora `testes/`, `_Docs/` e `_Arquivo/`, por causa do arquivo `.gdignor
 |---|---|
 | `molde` | Qual molde o NPC usa. Só em `npcs.json` |
 | `aparencia` | Nome de um arquivo da coleção |
-| `colecao` | Só se esta pessoa for exceção |
-| `pecas` | De que modelo vem cada peça: `{"cabeca":"guild_tailor","corpo":"cargo_pants_girl"}`. Vale no lugar de `aparencia` e `colecao` |
+| `pecas` | De que modelo vem cada peça: `{"cabeca":"guild_tailor","corpo":"cargo_pants_girl"}`. Vale no lugar de `aparencia` |
 | `cores` | Só o que muda: `{"cabelo":"#a5672e","camisa":"#dcd2bd"}`. Os nomes dos tecidos são os do modelo do corpo, em `modelos.json` |
 | `medidas` | O formato do corpo: `{"peso":0.5,"altura":1.04}`. Zero é como o modelo veio, e a altura normal é 1. Pode estar no molde, e vale para quem tem `pecas` |
 | `nome` | Como os outros a chamam. Sem nome próprio, usa o do molde com o número |
@@ -113,7 +113,9 @@ Pronto: a cabeça e o corpo dele servem em todos os outros.
 - **Cabelo e tecidos** mudam de cor do mesmo jeito. Da imagem fica só a luz e a sombra.
 - **Memória:** a mesma cabeça em dez pessoas é carregada uma vez.
 - **Imagem:** é gravada com 1024 pontos de lado, em `encaixe.json`. Os originais têm 2048, e no zoom mais perto não se vê diferença. Lê PNG e JPEG.
-- O modelo precisa ter esqueleto do tipo `vault` e o pescoço à mostra. Gola colada no queixo, como na `gothic_nun` e na `forest_elf`, ainda não dá para cortar. Sem esqueleto, usar antes o `dar_esqueleto.mjs`.
+- O modelo precisa ter esqueleto do tipo `vault` e o pescoço à mostra. Gola colada no queixo, como na `gothic_nun` e na `forest_elf`, ainda não dá para cortar. Sem esqueleto, ou para mudar o modelo antes, ver "Preparar um modelo".
+
+**Tipo de peça novo,** como uma roupa: uma linha em `dados/partes.json`, com as malhas que ele traz, e o nome dele em `pecas`. A peça veste o esqueleto do corpo e já recebe cor, tom de pele e medidas. O que ainda falta é fazer as malhas, na tarefa 49.
 
 ### As tabelas dos modelos
 
@@ -121,11 +123,11 @@ Pronto: a cabeça e o corpo dele servem em todos os outros.
 
 | Arquivo | O que diz |
 |---|---|
-| `corpos.json` | Uma linha por tipo de corpo, `feminino` e `masculino`: altura do pescoço, altura do quadril, postura e os limites de cada medida |
+| `corpos.json` | Uma linha por tipo de corpo, `feminino` e `masculino`: altura do pescoço, altura do quadril, postura, conjunto de animações e os limites de cada medida |
 | `medidas.json` | O que cada medida faz no corpo |
 | `encaixe.json` | A tomada do pescoço, uma só para todos, e o tamanho das imagens |
 | `modelos.json` | Uma linha por modelo que vira peças |
-| `inteiros.json` | Uma linha por personagem trazido inteiro, sem peças |
+| `preparados.json` | Uma linha por versão nossa de um modelo: o original, o destino e o que muda |
 | `chapeus.json` | Os chapéus tirados de um modelo: a cor do cabelo que fica embaixo, e quanto a cabeça encolheu |
 | `animacoes.json` | Onde estão os pacotes, e de onde vem cada ação: pacote, nome da animação e se repete |
 | `posturas.json` | Quanto cada osso gira a mais, em radianos: eixo e giro |
@@ -163,9 +165,8 @@ Cada pasta de `cenas/aparencias/` é uma **coleção**: o mesmo elenco com outro
 
 - **Pelo jogo:** no Modo Editor, V passa para a próxima.
 - **Pelo arquivo:** mudar a palavra em `dados/visual.json`.
-- **Só uma pessoa:** coluna `colecao` em `npcs.json` ou `moldes.json`.
 
-Uma pasta só vira opção do V se tiver o visual de algum molde. `vault` não tem: guarda o visual de pessoas avulsas, do npc04 em diante.
+Só vale para quem usa a coluna `aparencia`, que são as pessoas de cubos. Quem é feito por peças fica igual em todas.
 
 Coleção nova é uma pasta nova, com arquivos de mesmo nome. O que faltar usa o `vanilla`. Nada mais muda: lugar, ordens e o que a pessoa carrega continuam.
 
@@ -212,7 +213,7 @@ Copiar `chapeu_aba_curta.tscn` e trocar o modelo. A origem dele fica no centro, 
 
 - **Quem começa usando:** na linha do chapéu em `mundo.json`, `usado_por` com o número da pessoa.
 - **Cabelo escondido:** a parte do modelo chamada `sem_chapeu` some quando há um chapéu.
-- **Chapéu que faz parte do corpo:** a coluna `chapeu`, em `inteiros.json` ou `modelos.json`, com uma linha em `chapeus.json`, separa os dois e fecha a cabeça com cabelo. O `separar_chapeu.mjs` reconhece só chapéu de palha com fita escura.
+- **Chapéu que faz parte do corpo:** a coluna `chapeu`, em `modelos.json`, com uma linha em `chapeus.json`, separa os dois e fecha a cabeça com cabelo. O `separar_chapeu.mjs` reconhece só chapéu de palha com fita escura.
 
 ### Criar algo pesado
 
@@ -304,26 +305,25 @@ No Modo Editor, selecionar a pessoa e apertar J. No código, é `definir_jogador
 - A cor é por vértice, sem textura.
 - A velocidade em que o pé não desliza e os gestos vão gravados no `.glb`, e o jogo lê sozinho.
 
-### Personagem de fora
+### Pessoas por peças
 
-`node vila_modelos/ferramentas/animar_de_fora.mjs nome` lê o modelo em `_Arquivo/`, sem mudá-lo, e grava em `vila_modelos/de_fora/` uma versão com 1,76 m, as animações do Quaternius e os nossos gestos e poses. Não precisa ser voxel. Precisa olhar para +Z e ter esqueleto. Se não tiver, ver "Modelo sem esqueleto".
+| Passo | Script | Resultado |
+|---|---|---|
+| 1. Só para quem precisa | `preparar_modelo.mjs nome` | Uma versão nossa, na pasta `03` da biblioteca |
+| 2. Sempre | `fazer_pecas.mjs nome` | O arquivo em `vila_modelos/pessoas/`, com as peças e os movimentos |
 
-1. Uma linha em `inteiros.json`, com o arquivo.
-2. Só se os ossos tiverem outros nomes, uma tabela nova em `ESQUELETOS`. Hoje há `vault`.
-3. Rodar, e criar a aparência em `cenas/aparencias/`, como em "Criar uma aparência". Não é preciso preencher `Modelo de fora`.
-4. Uma linha em `npcs.json`, com `colecao` e `aparencia`.
+O passo 2 chama sozinho o `animar_pecas.mjs`, que põe as animações prontas, os nossos gestos e as poses. Os gestos são copiados do `1-rapaz.glb`: se um mudar lá, rodar o passo 2 de novo.
 
-Os gestos são copiados do `1-rapaz.glb`. Se um gesto mudar lá, rodar este script de novo. O que ele divide com o `vestir_esqueleto.mjs` está em `animacoes_prontas.mjs`, e os conjuntos, em `animacoes.json`.
-
-**De onde vêm os movimentos.** O `animacoes.json` tem conjuntos: `mixamo`, o padrão, e `quaternius`. O campo `movimentos` da linha em `inteiros.json` escolhe, e o que um conjunto não diz vem do Quaternius. Para só experimentar: `animar_de_fora.mjs nome quaternius`. Movimento novo do Mixamo é baixado em FBX e posto em `_Arquivo/Biblioteca de animacoes/00 - Mixamo`, é descrito em `assets.md`, e depois vira uma entrada na tabela.
+**De onde vêm os movimentos.** O `animacoes.json` tem conjuntos: `mixamo`, o padrão, e `quaternius`. A coluna `movimentos`, em `corpos.json`, escolhe, e o que um conjunto não diz vem do Quaternius. Para só experimentar: `animar_pecas.mjs nome quaternius`. Movimento novo do Mixamo é baixado em FBX e posto em `_Arquivo/Biblioteca de animacoes/00 - Mixamo`, é descrito em `assets.md`, e depois vira uma entrada na tabela.
 
 **Mãos e corpo nos objetos.** Ao converter, o `contatos.json` diz onde ficam o quadril no banco e as mãos na caixa pequena e na grande, quadro a quadro. O jogo não calcula nada. Vale para as medidas padrão: objeto de outro tamanho precisa de outra entrada, ou de um ajuste na hora, que ainda não existe. O teste `20` confere todos os modelos.
 
-**Modelo sem esqueleto.** O `dar_esqueleto.mjs`, pela coluna `esqueleto_de`, copia o esqueleto de outro modelo com a mesma pose e o mesmo tamanho. Foi assim com a `guild_tailor`, a partir da `freckled_corset_girl`. Saia comprida pede o campo `saia`: cor do tecido, largura e alturas. Se não houver modelo parecido, usar o Mixamo e criar uma tabela nova em `ESQUELETOS`.
+**Preparar um modelo.** Uma linha em `preparados.json`. Há dois jeitos:
 
-**Postura.** O campo `postura` da linha em `inteiros.json`, ou do tipo de corpo em `corpos.json`, escolhe em `posturas.json` quanto cada osso gira a mais em todas as animações. `firme` abre os braços e endireita as costas.
+- `esqueleto_de` copia o esqueleto de outro modelo com a mesma pose e o mesmo tamanho, com o `dar_esqueleto.mjs`. Foi assim com a `guild_tailor`. Saia comprida pede também a coluna `saia`.
+- `homem` muda corpo, rosto, cabelo e cores, com o `adaptar_homem.mjs`. Foi assim com o `fazendeiro`, a partir da `straw_hat_farmer`. As regiões são medidas daquele modelo: para outro, as do rosto e do cabelo precisam ser medidas de novo.
 
-**Transformar um personagem em outro.** A coluna `homem`, em `inteiros.json`, muda uma cópia antes de animar, com o `adaptar_homem.mjs`, que fez o `fazendeiro` a partir da `straw_hat_farmer`: corpo, rosto, cabelo e cores. A cópia sem animações é guardada na pasta `03` da biblioteca de personagens, em `_Arquivo/`. As regiões e as cores dele são medidas daquele modelo. Para outro, as partes do corpo servem de ponto de partida, e as do rosto e do cabelo precisam ser medidas de novo.
+**Postura.** A coluna `postura`, em `corpos.json`, escolhe em `posturas.json` quanto cada osso gira a mais em todas as animações. `firme` abre os braços e endireita as costas.
 
 ### Cenário de fora
 

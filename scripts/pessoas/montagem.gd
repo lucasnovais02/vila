@@ -1,47 +1,48 @@
+@tool
 class_name Montagem
 ## Monta a aparência de uma pessoa com peças de modelos diferentes. Cada peça existe em um arquivo só, e todas encaixam,
-## porque fazer_pecas.mjs deixa o pescoço e os ossos iguais. Os movimentos vêm do corpo, que tem a medida certa para eles.
-## As cores são trocadas na hora, sem imagem nova. A pele do corpo sempre fica da cor da do rosto.
+## porque fazer_pecas.mjs deixa o pescoço e os ossos iguais. Os ossos e os movimentos vêm do corpo, e as outras peças vestem
+## o esqueleto dele. As cores são trocadas na hora, sem imagem nova. A pele de todas as peças fica da cor da do rosto.
 
 const PASTA := "res://vila_modelos/pessoas/%s.glb"
 const SOMBREADOR := preload("res://shaders/pessoa.gdshader")
-## As malhas que vêm do modelo da cabeça. A segunda só existe em quem usa um chapéu de tirar.
-const DA_CABECA: Array[String] = ["cabeca", "sem_chapeu"]
 
+## As malhas que cada peça traz do seu modelo. Quem não tiver alguma fica sem ela.
+static var partes: Dictionary = Tabela.ler("res://dados/partes.json")
 ## Um material por imagem, usado por todas as pessoas que têm aquela peça.
 static var _materiais: Dictionary[Texture2D, ShaderMaterial] = {}
 
 
-## Tudo vem da tabela. "pecas" diz os modelos: {"cabeca": "guild_tailor", "corpo": "fazendeiro"}.
-## "cores" diz só o que muda: {"cabelo": "#c9a24a", "camisa": "#3f5f7a"}. O nome dos tecidos é o do modelo do corpo.
+## Tudo vem da tabela. "pecas" diz os modelos: {"cabeca": "guild_tailor", "corpo": "fazendeiro"}. Essas duas são obrigatórias.
+## "cores" diz só o que muda: {"cabelo": "#c9a24a", "camisa": "#3f5f7a"}. O nome dos tecidos é o do modelo de cada peça.
 ## "medidas" também: {"peso": 0.8, "altura": 1.04}. Zero é como o modelo veio, e a altura normal é 1.
 static func montar(pecas: Dictionary, cores := {}, medidas := {}) -> Aparencia:
 	var aparencia := Aparencia.new()
 	aparencia.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
-	var do_corpo := _abrir(pecas.corpo)
-	aparencia.add_child(do_corpo)
-	var corpo := _malha(do_corpo, "corpo")
-	var medidas_do_corpo := _medidas(do_corpo)
-	var da_cabeca := do_corpo if pecas.cabeca == pecas.corpo else _abrir(pecas.cabeca)
-	var medidas_da_cabeca := _medidas(da_cabeca)
-	if da_cabeca != do_corpo:
-		_trocar_cabeca(corpo.get_parent(), do_corpo, da_cabeca)
-		corpo.set_instance_shader_parameter("tom_da_pele", _tom(_pele(medidas_do_corpo), _pele(medidas_da_cabeca)))
-		da_cabeca.free()
-	if medidas_da_cabeca.has("chapeu"):
-		_assentar_chapeu(do_corpo, medidas_da_cabeca.chapeu)
+	var abertos: Dictionary[String, Node3D] = {}
+	for modelo: String in pecas.values():
+		if not abertos.has(modelo):
+			abertos[modelo] = _abrir(modelo)
+	var base := abertos[pecas.corpo]
+	aparencia.add_child(base)
 
-	for nome in ["corpo"] + DA_CABECA:
-		var malha := _malha(do_corpo, nome)
-		if malha == null:
-			continue
-		malha.material_override = _material_de(malha)
-		if nome != "corpo":
-			_tingir(malha, 0, cores.get("cabelo", ""), medidas_da_cabeca)
-	for i: int in medidas_do_corpo.tecidos.size():
-		_tingir(corpo, i + 1, cores.get(medidas_do_corpo.tecidos[i], ""), medidas_do_corpo)
-	for nome: String in medidas:
-		_medir(aparencia, corpo, nome, medidas[nome], medidas_do_corpo)
+	var do_rosto := _medidas(abertos[pecas.cabeca])
+	var malhas: Array[MeshInstance3D] = []
+	for parte: String in pecas:
+		var da_peca := _medidas(abertos[pecas[parte]])
+		for malha in _trazer(partes[parte], abertos[pecas[parte]], base):
+			malha.material_override = _material_de(malha)
+			if pecas[parte] != pecas.cabeca:
+				malha.set_instance_shader_parameter("tom_da_pele", _tom(_pele(da_peca), _pele(do_rosto)))
+			_tingir(malha, cores, da_peca)
+			malhas.append(malha)
+	if do_rosto.has("chapeu"):
+		_assentar_chapeu(base, do_rosto.chapeu)
+	_medir(aparencia, malhas, medidas, _medidas(base))
+
+	for modelo: String in abertos:
+		if abertos[modelo] != base:
+			abertos[modelo].free()
 	return aparencia
 
 
@@ -65,19 +66,27 @@ static func _malha(modelo: Node3D, nome: String) -> MeshInstance3D:
 	return modelo.find_child(nome, true, false) as MeshInstance3D
 
 
-static func _trocar_cabeca(esqueleto: Node, de: Node3D, para: Node3D) -> void:
-	for nome in DA_CABECA:
-		var sai := _malha(de, nome)
-		if sai != null:
-			sai.free()
-		var modelo := _malha(para, nome)
-		if modelo != null:
-			var entra := MeshInstance3D.new()
-			entra.name = nome
-			entra.mesh = modelo.mesh
-			entra.skin = modelo.skin
-			esqueleto.add_child(entra)
-			entra.skeleton = NodePath("..")
+## Passa as malhas de uma peça para o esqueleto da base, no lugar das que ela tinha com o mesmo nome.
+static func _trazer(nomes: Array, de: Node3D, base: Node3D) -> Array[MeshInstance3D]:
+	var malhas: Array[MeshInstance3D] = []
+	var esqueleto := base.find_children("*", "Skeleton3D", true, false)[0]
+	for nome: String in nomes:
+		var malha := _malha(de, nome)
+		if de != base:
+			var sai := _malha(base, nome)
+			if sai != null:
+				sai.free()
+			if malha != null:
+				var modelo := malha
+				malha = MeshInstance3D.new()
+				malha.name = nome
+				malha.mesh = modelo.mesh
+				malha.skin = modelo.skin
+				esqueleto.add_child(malha)
+				malha.skeleton = NodePath("..")
+		if malha != null:
+			malhas.append(malha)
+	return malhas
 
 
 ## O lugar do chapéu vem em relação ao osso da cabeça: três números de lugar e um de tamanho.
@@ -95,27 +104,34 @@ static func _tom(de: Color, para: Color) -> Vector3:
 	return Vector3(para.r / de.r, para.g / de.g, para.b / de.b)
 
 
-## Cada tipo de corpo diz até onde cada medida vai. A altura muda a pessoa inteira, e as outras deformam o corpo.
-static func _medir(aparencia: Aparencia, corpo: MeshInstance3D, nome: String, valor: float, do_corpo: Dictionary) -> void:
+## O tipo de corpo diz até onde cada medida vai. A altura muda a pessoa inteira, e as outras deformam todas as peças juntas.
+static func _medir(aparencia: Aparencia, malhas: Array[MeshInstance3D], medidas: Dictionary, do_corpo: Dictionary) -> void:
 	var limites: Dictionary = do_corpo.limites
-	if not limites.has(nome):
-		push_warning("Medida desconhecida: %s" % nome)
-		return
-	valor = clampf(valor, limites[nome][0], limites[nome][1])
-	if nome == "altura":
-		aparencia.altura = valor
-	else:
-		corpo.set_blend_shape_value(corpo.find_blend_shape_by_name(nome), valor)
+	var carga := aparencia.find_child("ponto_carga", true, false) as Node3D
+	for nome: String in medidas:
+		if not limites.has(nome):
+			push_warning("Medida desconhecida: %s" % nome)
+			continue
+		var valor := clampf(medidas[nome], limites[nome][0], limites[nome][1])
+		if nome == "altura":
+			aparencia.altura = valor
+			continue
+		for malha in malhas:
+			var forma := malha.find_blend_shape_by_name(nome)
+			if forma >= 0:
+				malha.set_blend_shape_value(forma, valor)
 		# a barriga não entra na caixa que a pessoa leva
-		var carga := aparencia.find_child("ponto_carga", true, false) as Node3D
 		carga.position.z += maxf(valor, 0.0) * float(do_corpo.afasta_a_carga.get(nome, 0.0))
 
 
-static func _tingir(malha: MeshInstance3D, qual: int, cor: String, medidas: Dictionary) -> void:
-	var brilho := float(medidas.brilhos[qual])
-	if cor != "" and brilho > 0.0:
-		var nova := Color(cor).srgb_to_linear()
-		malha.set_instance_shader_parameter("cor_%d" % qual, Vector4(nova.r / brilho, nova.g / brilho, nova.b / brilho, 1.0))
+## A malha marca onde está o cabelo e cada tecido, nesta ordem.
+static func _tingir(malha: MeshInstance3D, cores: Dictionary, da_peca: Dictionary) -> void:
+	var nomes: Array = ["cabelo"] + da_peca.tecidos
+	for qual in nomes.size():
+		var brilho := float(da_peca.brilhos[qual])
+		if cores.has(nomes[qual]) and brilho > 0.0:
+			var nova := Color(cores[nomes[qual]]).srgb_to_linear()
+			malha.set_instance_shader_parameter("cor_%d" % qual, Vector4(nova.r / brilho, nova.g / brilho, nova.b / brilho, 1.0))
 
 
 static func _material_de(malha: MeshInstance3D) -> ShaderMaterial:
