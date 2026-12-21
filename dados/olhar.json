@@ -1,0 +1,20 @@
+{
+	"ossos": {"Chest": 0.2, "Neck": 0.3, "Head": 0.5},
+	"graus_para_o_lado": 75,
+	"graus_para_cima": 25,
+	"graus_para_baixo": 35,
+	"graus_de_costas": 110,
+	"mola_calma": [30.0, 9.0],
+	"mola_rapida": [140.0, 22.0],
+	"balanco_falando": 0.05,
+	"altura_dos_olhos": 1.55,
+	"perto_para_ouvir": 4.0,
+	"perto_para_fixar": 3.0,
+	"fixar_segundos": [2.5, 5.0],
+	"descansar_segundos": [0.8, 2.0],
+	"perto_para_reparar": 5.0,
+	"graus_de_curva": 20,
+	"olhadela_segundos": [1.0, 2.5],
+	"entre_olhadelas_segundos": [1.5, 4.0],
+	"olhadela_graus": 45
+}

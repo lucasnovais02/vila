@@ -1,0 +1,98 @@
+extends "res://testes/base.gd"
+## A cabeça vai antes do corpo: para quem fala, para onde a pessoa vai virar, e, parada, olha em volta. De costas, não torce.
+
+var _a: Humano
+var _b: Humano
+var _frente := Vector3.ZERO
+## A frente do corpo, medida no mesmo instante que a da cabeça.
+var _corpo := Vector3.ZERO
+
+
+func testar() -> void:
+	Pessoas.moldes.merge(Tabela.ler("res://dados_do_jogo/moldes.json"))
+	_a = _criar(Vector3(-20, 0, 20))
+	_b = _criar(Vector3(-25, 0, 20))
+	teclado(false)
+	await por(_a, Vector3(-20, 0, 20), Vector3(-20, 0, 25))
+	await por(_b, Vector3(-18.5, 0, 20.3), Vector3(-20, 0, 20))
+	_b.fala.dizer("Ei, aqui!")
+	await esperar(1.0)
+	var lado := await _rumo_da_cabeca()
+	conferir("quem fala ao lado faz a cabeça virar, e o corpo não", lado.x > 0.6 and _a.global_basis.z.dot(Vector3.BACK) > 0.95, lado)
+	_b.fala.calar()
+	await por(_b, Vector3(-20, 0, 18.5), Vector3(-20, 0, 20))
+	_b.fala.dizer("Atrás de você")
+	await esperar(1.0)
+	lado = await _rumo_da_cabeca()
+	conferir("de costas, a cabeça não torce", lado.dot(Vector3.BACK) > 0.9, lado)
+	_b.fala.calar()
+	await por(_b, Vector3(-30, 0, 20))
+
+	await esperar(0.5)
+	_a.direcao = Vector3.LEFT
+	var na_frente := 0
+	for q in 12:
+		await physics_frame
+		var cabeca := await _rumo_da_cabeca()
+		if cabeca.dot(Vector3.LEFT) > _corpo.dot(Vector3.LEFT) + 0.02:
+			na_frente += 1
+	conferir("na curva, a cabeça vira antes do corpo", na_frente >= 3, na_frente)
+	_a.direcao = Vector3.ZERO
+
+	await _sensor()
+	await por(_b, Vector3(-18, 0, 21.5), Vector3(-20, 0, 20))
+	await por(_a, Vector3(-20, 0, 20), Vector3(-20, 0, 25))
+	var olhou := false
+	for q in 40:
+		await esperar(0.2)
+		olhou = olhou or _a.atencao.ponto != null
+	conferir("parada, olha em volta de vez em quando", olhou)
+
+	_a.morrer()
+	await esperar(1.0)
+	conferir("quem morre não olha nada", _a.atencao.ponto == null)
+	_a.reviver()
+
+
+## Ideia do dono: quem está bem perto e ao alcance do pescoço prende o olhar. De vez em quando, a pessoa descansa.
+func _sensor() -> void:
+	var olhos: Vector3 = _b.global_position + Vector3.UP * Olhar.tabela.altura_dos_olhos
+	await por(_a, Vector3(-20, 0, 20), Vector3(-20, 0, 25))
+	await por(_b, Vector3(-21.2, 0, 21.8), Vector3(-20, 0, 20))
+	await esperar(0.5)
+	olhos = _b.global_position + Vector3.UP * Olhar.tabela.altura_dos_olhos
+	conferir("quem está perto e ao alcance do pescoço prende o olhar", _a.atencao.ponto is Vector3 and (_a.atencao.ponto as Vector3).distance_to(olhos) < 0.05, _a.atencao.ponto)
+	var descansou := false
+	for q in 40:
+		await esperar(0.2)
+		descansou = descansou or _a.atencao.ponto == null or (_a.atencao.ponto as Vector3).distance_to(olhos) > 0.05
+	conferir("e de vez em quando descansa o olhar", descansou)
+	await por(_b, Vector3(-17.6, 0, 19.2), Vector3(-20, 0, 20))
+	_a.atencao._fixado = null
+	_a.atencao._descansando = 0.0
+	_a.atencao._procura = 0.0
+	await esperar(0.3)
+	var fixou := _a.atencao._fixado != null
+	conferir("fora do alcance do pescoço, o sensor não fixa", not fixou)
+
+
+func _criar(onde: Vector3) -> Humano:
+	var npc := "npc%d" % (60 + Pessoas.npcs.size())
+	Pessoas.npcs[npc] = {"molde": "feminino", "pecas": {"cabeca": "mulher_p2", "corpo": "mulher_p2"}}
+	var quem := mundo.criar(npc, Transform3D(Basis.IDENTITY, onde)) as Humano
+	mundo.adicionar(quem)
+	quem.cabeca.definir_rotina("")
+	return quem
+
+
+## Para onde o rosto aponta de verdade, depois do Olhar, no chão.
+func _rumo_da_cabeca() -> Vector3:
+	var esqueleto := _a.aparencia.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
+	var osso := esqueleto.find_bone("Head")
+	var olhar := esqueleto.find_children("*", "Olhar", false, false)[0] as Olhar
+	olhar.modification_processed.connect(func() -> void:
+		var giro := esqueleto.get_bone_global_pose(osso).basis * esqueleto.get_bone_global_rest(osso).basis.inverse()
+		_corpo = _a.aparencia.global_basis.z.slide(Vector3.UP).normalized()
+		_frente = (esqueleto.global_basis * giro * esqueleto.global_basis.inverse() * _a.aparencia.global_basis.z).slide(Vector3.UP).normalized(), CONNECT_ONE_SHOT)
+	await quadros(2)
+	return _frente

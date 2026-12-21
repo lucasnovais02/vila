@@ -1,5 +1,8 @@
 // Prepara as peças de pessoa: de cada modelo saem uma cabeça e um corpo que servem em todos os outros.
 // Cada modelo é preparado uma vez só. Quem junta as peças é o jogo, em montagem.gd, lendo dados/npcs.json.
+// Faz também as roupas de roupas.json, com a ajuda do cortar_roupa.mjs. Vão para vila_modelos/roupas/, em uma pasta por parte.
+// E os cabelos de cabelos.json, que vão para vila_modelos/cabelos/ e servem em cabeça careca.
+// Um modelo com "so_cabeca" vai para vila_modelos/cabecas/, sem corpo nem movimentos, que vêm de quem empresta o corpo.
 // Uso, a partir da raiz do projeto: node vila_modelos/ferramentas/fazer_pecas.mjs        (todos, ou só os nomes informados)
 //
 // O que torna as peças iguais, e por que tudo encaixa:
@@ -12,15 +15,72 @@
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { RAIZ, tabela } from './tabelas.mjs';
-import { mul, inv, rot, sub, matriz } from './animacoes_prontas.mjs';
+import { mul, inv, rot, sub, matriz, PONTA } from './animacoes_prontas.mjs';
 import { abrirModelo, brilho, MODELOS, parecida } from './abrir_pessoa.mjs';
-import { ajustar, indexar, OSSOS, padrao, PAI, peca, PONTA } from './cortar_pecas.mjs';
+import { ajustar, indexar, OSSOS, padrao, PAI, peca } from './cortar_pecas.mjs';
+import { CABELOS, cortarCabelo } from './cortar_cabelo.mjs';
+import { cortarRoupa, cortarTornozelo, fatia, ROUPAS } from './cortar_roupa.mjs';
 import { gravar } from './glb.mjs';
 import { deslocamentos } from './medidas.mjs';
+import { MEIOS, repartir } from './meia_dobra.mjs';
+import { lugarDasPontas, PONTAS, repartirPontas } from './pontas_dos_dedos.mjs';
+import { preencher } from './pintar_com_desenho.mjs';
 import { fechar } from './png.mjs';
 
 const LADO_DA_IMAGEM = tabela('encaixe').lado_da_imagem;
 const MEDIDAS = tabela('medidas');
+const NUS = tabela('preparados');
+// os ossos de meia dobra entram no fim, para os outros não mudarem de número
+// os ossos a mais entram no fim, para os outros não mudarem de número
+const TODOS = [...OSSOS, ...Object.keys(MEIOS), ...Object.keys(PONTAS)];
+const pai = o => PONTAS[o] ?? PAI[MEIOS[o] ?? o];
+const abaixo = (o, junta) => o == junta || !!PAI[o] && abaixo(PAI[o], junta);
+const FAIXA_DO_PESCOCO = .03; // partes da altura, para cima e para baixo do corte
+
+// Perto do corte do pescoço, a pele vai chegando à cor do rosto. A cabeça e o corpo se encontram na mesma cor, e a emenda some
+function igualarPescoco(M) {
+	const { w, h, rgb } = M.img;
+	const c = M.corte;
+	const raio = Math.max(c.l, c.f);
+	const feito = new Uint8Array(w * h);
+	for (const t of M.tri) {
+		const longe = Math.max(...t.v.map(i => Math.hypot(M.P[i][0] - c.x, M.P[i][2] - c.z)));
+		// no tubo do pescoço tudo é pele, por mais escura que seja a sombra. Em volta pode haver gola
+		if (t.fio || Math.abs(t.y - c.y) > FAIXA_DO_PESCOCO * 2 || longe > raio || longe > raio * .66 && !parecida(t.c, M.pele, .06, 3))
+			continue;
+		preencher(t.v.map(i => [M.T[i][0] * w, M.T[i][1] * h]), w, h, (o, u) => {
+			const y = t.v.reduce((s, i, k) => s + M.P[i][1] * u[k], 0);
+			const quanto = 1 - Math.abs(y - c.y) / FAIXA_DO_PESCOCO;
+			if (feito[o] || quanto <= 0)
+				return;
+			feito[o] = 1;
+			for (let k = 0; k < 3; k++)
+				rgb[o * 3 + k] += (M.pele[k] - rgb[o * 3 + k]) * Math.min(1, quanto * 1.4);
+		});
+	}
+}
+
+// O mesmo, para uma parte do corpo que vem de outro modelo, como os pés
+function igualarBorda(M, corte) {
+	const { w, h, rgb } = M.img;
+	// o tom médio da parte trocada passa a ser o da pele do modelo dela, que o jogo já sabe acertar com a do rosto
+	const perto = M.todos.filter(t => t.y > corte * .3 && t.y < corte).map(t => t.c);
+	const ganho = [0, 1, 2].map(k => M.pele[k] / perto.map(c => c[k]).sort((a, b) => a - b)[perto.length >> 1]);
+	for (let i = 0; i < rgb.length; i++)
+		rgb[i] = Math.min(255, rgb[i] * ganho[i % 3]);
+	const feito = new Uint8Array(w * h);
+	for (const t of M.todos)
+		if (Math.abs(t.y - corte) < FAIXA_DO_PESCOCO * 2)
+			preencher(t.v.map(i => [M.T[i][0] * w, M.T[i][1] * h]), w, h, (o, u) => {
+				const y = t.v.reduce((s, i, k) => s + M.alturas[i] * u[k], 0);
+				const quanto = Math.min(1, 1.4 - Math.abs(y - corte) / FAIXA_DO_PESCOCO * 1.4);
+				if (feito[o] || quanto <= 0)
+					return;
+				feito[o] = 1;
+				for (let k = 0; k < 3; k++)
+					rgb[o * 3 + k] += (M.pele[k] - rgb[o * 3 + k]) * quanto;
+			});
+}
 
 // a imagem no tamanho do jogo, com a pele marcada na quarta cor
 function imagemComPele(M) {
@@ -57,9 +117,29 @@ function imagemComPele(M) {
 
 // monta o arquivo: ossos, corpo, cabeça, o cabelo de baixo do chapéu e a imagem
 function fazer(nome) {
-	const M = nome == padrao.nome ? padrao : abrirModelo(nome);
+	const abrir = n => n == padrao.nome ? padrao : abrirModelo(n);
+	const linha = ROUPAS[nome];
+	const cabelo = CABELOS[nome];
+	let M = cabelo ? abrirModelo(cabelo.modelo ?? cabelo.cabeca) : abrir(linha?.corpo ?? nome);
 	const A = ajustar(M);
-	const { G } = A;
+	// o corpo sem roupa pode receber outros pés
+	const corpo = (M, A) => NUS[M.nome]?.juntas ? cortarTornozelo(peca(M, A, false), A) : peca(M, A, false);
+	const pecas = linha ? {} : cabelo ? { cabelo: cortarCabelo(M, A, cabelo) } : { corpo: M.linha.so_cabeca ? null : corpo(M, A), cabeca: peca(M, A, true) };
+	if (!pecas.corpo)
+		delete pecas.corpo;
+	let cobre = [];
+	if (linha) {
+		const tipo = M.tipo;
+		const r = cortarRoupa(nome, corpo(M, A), A, OSSOS);
+		M = r.M;
+		M.tipo = tipo;
+		pecas[linha.parte] = r.v;
+		cobre = r.cobre;
+		if (r.corte)
+			igualarBorda(M, r.corte);
+	}
+	const pontas = lugarDasPontas(A.G, pecas.corpo ?? [], OSSOS);
+	const G = { ...A.G, ...Object.fromEntries(Object.entries(MEIOS).map(([o, dobra]) => [o, A.G[dobra]])), ...pontas };
 	const J = { asset: { version: '2.0', generator: 'fazer_pecas.mjs' }, scene: 0, scenes: [{ nodes: [0] }], nodes: [], meshes: [], skins: [], materials: [{ name: 'pessoa', pbrMetallicRoughness: { baseColorTexture: { index: 0 }, metallicFactor: 0 } }], textures: [{ source: 0 }], images: [], accessors: [], bufferViews: [] };
 	const B = [];
 	let fim = 0;
@@ -79,16 +159,16 @@ function fazer(nome) {
 				a[q] = [0, 1, 2].map(c => v.reduce((r, p) => g(r, Math.fround(p[c])), q == 'min' ? 1 / 0 : -1 / 0));
 		return J.accessors.push(a) - 1;
 	};
-	J.nodes.push({ name: 'pessoa', children: [1], extras: { pele: M.pele, tipo: M.linha.corpo, limites: M.tipo.limites, afasta_a_carga: Object.fromEntries(Object.entries(MEDIDAS).flatMap(([n, m]) => m.afasta_a_carga ? [[n, m.afasta_a_carga]] : [])), brilhos: M.brilhos, tecidos: M.linha.tecidos.map(t => t.nome).slice(0, 2), ...(M.chapeu ? { chapeu: [...sub(A.cabeca(M.chapeu.assento), A.meio), M.chapeu.tamanho * A.sc] } : {}) } }, { name: 'Rig', children: [2, 3, 4] }, { name: 'corpo', mesh: 0, skin: 0 }, { name: 'cabeca', mesh: 1, skin: 0 });
-	const id = Object.fromEntries(OSSOS.map((o, i) => [o, i + 4]));
-	for (const o of OSSOS) {
-		const p = G[PAI[o]];
-		const f = OSSOS.filter(x => PAI[x] == o).map(x => id[x]);
+	J.nodes.push({ name: 'pessoa', children: [1], extras: { pele: M.pele, tipo: M.linha.corpo, limites: M.tipo.limites, cobre: cobre.reduce((s, f) => s + 2 ** f, 0), ...((cabelo ?? M.linha).facetas ? { facetas: (cabelo ?? M.linha).facetas } : {}), ...(M.linha.cabelos.length ? {} : { careca: true }), ...(M.linha.olhos && !linha && !cabelo ? { pisca: true } : {}), afasta_a_carga: Object.fromEntries(Object.entries(MEDIDAS).flatMap(([n, m]) => m.afasta_a_carga ? [[n, m.afasta_a_carga]] : [])), brilhos: M.brilhos, tecidos: M.linha.tecidos.map(t => t.nome).slice(0, 2), ...(M.chapeu ? { chapeu: [...sub(A.cabeca(M.chapeu.assento), A.meio), M.chapeu.tamanho * A.sc] } : {}) } }, { name: 'Rig', children: [...Object.keys(pecas), 'Root'].map((_, i) => i + 2) }, ...Object.keys(pecas).map((name, mesh) => ({ name, mesh, skin: 0 })));
+	const id = Object.fromEntries(TODOS.map((o, i) => [o, i + J.nodes.length]));
+	for (const o of TODOS) {
+		const p = G[pai(o)];
+		const f = TODOS.filter(x => pai(x) == o).map(x => id[x]);
 		J.nodes.push({ name: o, translation: p ? rot(inv(p.Q), sub(G[o].P, p.P)) : G[o].P, rotation: p ? mul(inv(p.Q), G[o].Q) : G[o].Q, ...(f.length ? { children: f } : {}) });
 	}
-	for (const cabeca of [false, true]) {
-		const { r, I } = indexar(peca(M, A, cabeca));
-		const D = cabeca ? [] : deslocamentos(MEDIDAS, { v: r, I, ossos: OSSOS, G, PONTA, origem: A.meio, preso: p => Math.min(1, Math.max(0, 1 - (A.meio[1] - .05 - p[1]) / .06)) });
+	for (const [parte, pontos] of Object.entries(pecas)) {
+		const { r, I } = indexar(pontos);
+		const D = parte == 'cabeca' || parte == 'cabelo' ? [] : deslocamentos(MEDIDAS, { v: r, I, ossos: OSSOS, G, PONTA, origem: A.meio, preso: p => Math.min(1, Math.max(0, 1 - (A.meio[1] - .05 - p[1]) / .06)) });
 		// só se guardam os pontos que se mexem
 		const alvo = d => {
 			const i = d.flatMap((x, k) => Math.hypot(...x) > 1e-4 ? [k] : []);
@@ -96,10 +176,11 @@ function fazer(nome) {
 			const lim = [0, 1, 2].map(c => [Math.min(0, ...v.map(x => x[c])), Math.max(0, ...v.map(x => x[c]))].map(Math.fround));
 			return J.accessors.push({ componentType: 5126, count: d.length, type: 'VEC3', min: lim.map(l => l[0]), max: lim.map(l => l[1]), sparse: { count: i.length, indices: { bufferView: por(Buffer.from(Uint32Array.from(i).buffer)), componentType: 5125 }, values: { bufferView: por(Buffer.from(Float32Array.from(v.flat()).buffer)) } } }) - 1;
 		};
+		const presos = r.map(q => repartirPontas(repartir(q, TODOS, abaixo), q.p, TODOS, pontas));
 		const targets = D.map(d => ({ POSITION: alvo(d.p), NORMAL: alvo(d.n) }));
-		J.meshes.push({ ...(D.length ? { extras: { targetNames: D.map(d => d.nome) }, weights: D.map(() => 0) } : {}), name: nome + (cabeca ? '_cabeca' : '_corpo'), primitives: [{ attributes: { POSITION: acc(r.map(q => q.p), 'VEC3', 5126, 34962, true), NORMAL: acc(r.map(q => q.n), 'VEC3'), TEXCOORD_0: acc(r.map(q => q.t), 'VEC2'), JOINTS_0: acc(r.map(q => q.j), 'VEC4', 5121), WEIGHTS_0: acc(r.map(q => q.w), 'VEC4'), COLOR_0: acc(r.map(q => [0, 1, 2].map(k => q.cor === k ? 255 : 0).concat(255)), 'VEC4', 5121, 34962, false, true) }, indices: acc(I, 'SCALAR', 5125, 34963), material: 0, ...(D.length ? { targets } : {}) }] });
+		J.meshes.push({ ...(D.length ? { extras: { targetNames: D.map(d => d.nome) }, weights: D.map(() => 0) } : {}), name: nome + '_' + parte, primitives: [{ attributes: { POSITION: acc(r.map(q => q.p), 'VEC3', 5126, 34962, true), NORMAL: acc(r.map(q => q.n), 'VEC3'), TEXCOORD_0: acc(r.map(q => q.t), 'VEC2'), ...(r[0].olho ? { TEXCOORD_1: acc(r.map(q => q.olho), 'VEC2') } : {}), JOINTS_0: acc(presos.map(q => q.j), 'VEC4', 5121), WEIGHTS_0: acc(presos.map(q => q.w), 'VEC4'), COLOR_0: acc(r.map(q => [0, 1, 2].map(k => q.cor === k ? 255 : 0).concat(parte == 'corpo' ? fatia(q, OSSOS, G) + 1 : 0)), 'VEC4', 5121, 34962, false, true) }, indices: acc(I, 'SCALAR', 5125, 34963), material: 0, ...(D.length ? { targets } : {}) }] });
 	}
-	if (M.chapeu) {
+	if (M.chapeu && pecas.cabeca) {
 		const { P, N, C } = M.chapeu.cabelo;
 		const fio = M.tri.filter(t => t.cor === 0).sort((a, b) => brilho(a.c) - brilho(b.c));
 		const luz = C.map(c => c[0]);
@@ -113,18 +194,21 @@ function fazer(nome) {
 		J.nodes[1].children.push(J.nodes.length - 1);
 		J.meshes.push({ name: nome + '_sem_chapeu', primitives: [{ attributes: { POSITION: acc(v.map(q => q.p), 'VEC3', 5126, 34962, true), NORMAL: acc(v.map(q => q.n), 'VEC3'), TEXCOORD_0: acc(v.map(q => q.t), 'VEC2'), JOINTS_0: acc(v.map(() => [OSSOS.indexOf('Head'), 0, 0, 0]), 'VEC4', 5121), WEIGHTS_0: acc(v.map(() => [1, 0, 0, 0]), 'VEC4'), COLOR_0: acc(v.map(() => [255, 0, 0, 255]), 'VEC4', 5121, 34962, false, true) }, material: 0 }] });
 	}
-	J.skins.push({ skeleton: id.Root, joints: OSSOS.map(o => id[o]), inverseBindMatrices: acc(OSSOS.map(o => {
+	J.skins.push({ skeleton: id.Root, joints: TODOS.map(o => id[o]), inverseBindMatrices: acc(TODOS.map(o => {
 			const q = inv(G[o].Q);
 			return matriz(q, rot(q, G[o].P).map(v => -v));
 		}), 'MAT4', 5126, 0) });
+	if (!linha && !cabelo)
+		igualarPescoco(M);
 	J.images.push({ bufferView: por(fechar(imagemComPele(M))), mimeType: 'image/png', name: nome });
-	const saida = path.join(RAIZ, 'vila_modelos/pessoas', nome + '.glb');
+	const saida = path.join(RAIZ, 'vila_modelos', linha ? 'roupas/' + linha.parte : cabelo ? 'cabelos' : M.linha.so_cabeca ? 'cabecas' : 'pessoas', nome + '.glb');
 	const tam = gravar(saida, J, B);
 	console.log(nome.padEnd(22), (tam / 1e6).toFixed(2) + ' MB, pele', M.pele.join(' '));
 }
 
 const pedidos = process.argv.slice(2);
-for (const n of pedidos.length ? pedidos : Object.keys(MODELOS)) {
+for (const n of pedidos.length ? pedidos : [...Object.keys(MODELOS), ...Object.keys(ROUPAS), ...Object.keys(CABELOS)]) {
 	fazer(n);
-	execFileSync(process.execPath, [path.join(RAIZ, 'vila_modelos/ferramentas/animar_pecas.mjs'), n]);
+	if (MODELOS[n] && !MODELOS[n].so_cabeca)
+		execFileSync(process.execPath, [path.join(RAIZ, 'vila_modelos/ferramentas/animar_pecas.mjs'), n]);
 }

@@ -5,11 +5,12 @@ extends Interagivel
 
 
 func aceita(_quem: Humano) -> bool:
-	return true # dá para falar com as mãos ocupadas
+	return not dono.vida.morta() # com as mãos ocupadas dá
 
 
 func interagir(quem: Humano) -> bool:
 	quem.olhar_para(dono.global_position)
+	quem.atencao.prestar(dono, Cabeca.TEMPO_DE_ATENCAO)
 	dono.cabeca.dar_atencao(quem)
 	dono.fala.responder(dono.falas)
 	return true

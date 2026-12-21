@@ -1,0 +1,89 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/mundo/passagem.gd" id="passagem"]
+
+[sub_resource type="StandardMaterial3D" id="cor"]
+albedo_color = Color(0.45, 0.31, 0.19, 1)
+roughness = 1.0
+
+[sub_resource type="BoxShape3D" id="f0"]
+size = Vector3(0.1, 0.9, 0.1)
+
+[sub_resource type="BoxMesh" id="m0"]
+material = SubResource("cor")
+size = Vector3(0.1, 0.9, 0.1)
+
+[sub_resource type="BoxShape3D" id="f1"]
+size = Vector3(0.1, 0.9, 0.1)
+
+[sub_resource type="BoxMesh" id="m1"]
+material = SubResource("cor")
+size = Vector3(0.1, 0.9, 0.1)
+
+[sub_resource type="BoxShape3D" id="f2"]
+size = Vector3(2.2, 0.16, 0.06)
+
+[sub_resource type="BoxMesh" id="m2"]
+material = SubResource("cor")
+size = Vector3(2.2, 0.16, 0.06)
+
+[sub_resource type="BoxShape3D" id="f3"]
+size = Vector3(2.2, 0.16, 0.06)
+
+[sub_resource type="BoxMesh" id="m3"]
+material = SubResource("cor")
+size = Vector3(2.2, 0.16, 0.06)
+
+[sub_resource type="BoxShape3D" id="f4"]
+size = Vector3(2.2, 0.16, 0.06)
+
+[sub_resource type="BoxMesh" id="m4"]
+material = SubResource("cor")
+size = Vector3(2.2, 0.16, 0.06)
+
+[node name="PistaCerca" type="StaticBody3D"]
+
+[node name="PosteA" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.05, 0.45, 0)
+mesh = SubResource("m0")
+
+[node name="FormaPosteA" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.05, 0.45, 0)
+shape = SubResource("f0")
+
+[node name="PosteB" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.05, 0.45, 0)
+mesh = SubResource("m1")
+
+[node name="FormaPosteB" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.05, 0.45, 0)
+shape = SubResource("f1")
+
+[node name="TabuaA" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.76, 0)
+mesh = SubResource("m2")
+
+[node name="FormaTabuaA" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.76, 0)
+shape = SubResource("f2")
+
+[node name="TabuaB" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.48, 0)
+mesh = SubResource("m3")
+
+[node name="FormaTabuaB" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.48, 0)
+shape = SubResource("f3")
+
+[node name="TabuaC" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
+mesh = SubResource("m4")
+
+[node name="FormaTabuaC" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
+shape = SubResource("f4")
+
+[node name="Passagem" type="NavigationLink3D" parent="."]
+start_position = Vector3(0, 0, -0.8)
+end_position = Vector3(0, 0, 1.1)
+script = ExtResource("passagem")

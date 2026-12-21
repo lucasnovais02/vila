@@ -13,6 +13,12 @@ const AVANCO_AO_SOLTAR := 0.17
 ## A partir desta distância o objeto volta a bater em quem o soltou.
 const DISTANCIA_LIVRE := 0.46
 ## Espremido entre uma pessoa e um banco, a física arremessaria o objeto longe. Isto segura.
+## Mais largo que isto, o objeto vira de lado para caber entre as mãos.
+const LARGURA_ENTRE_AS_MAOS := 0.5
+## No ponto de carga cabe algo desta fundura sem encostar na pessoa. O que for mais fundo vai mais para a frente.
+const FUNDURA_DO_PONTO := 0.26
+## Do ponto de carga até as mãos, para cima.
+const ALTURA_DAS_MAOS := 0.1
 const VELOCIDADE_MAXIMA := 4.5
 const GIRO_MAXIMO := 8.0
 
@@ -39,7 +45,7 @@ func _ready() -> void:
 
 
 ## Devolve falso se já está nas mãos de alguém.
-func ser_pego(por_quem: CharacterBody3D, ponto: Node3D) -> bool:
+func ser_pego(por_quem: CharacterBody3D, ponto: Node3D, encaixe := Transform3D.IDENTITY, espera := 0.0) -> bool:
 	if dono != null:
 		return false
 	dono = por_quem
@@ -49,17 +55,29 @@ func ser_pego(por_quem: CharacterBody3D, ponto: Node3D) -> bool:
 	_forma.disabled = true
 	pegar.set_deferred("monitorable", false)
 	_desviar.avoidance_enabled = false
-	mudar_de_ponto(ponto)
+	mudar_de_ponto(ponto, encaixe, espera)
 	return true
 
 
+## Como o objeto fica nas mãos, conforme o tamanho dele: mais à frente se for fundo, e mais baixo se for alto.
+func encaixe_nas_maos() -> Transform3D:
+	var caixa := Formas.caixa(self)
+	var giro := Basis(Vector3.UP, PI / 2.0 if caixa.size.x > LARGURA_ENTRE_AS_MAOS and caixa.size.z < caixa.size.x else 0.0)
+	caixa = Transform3D(giro) * caixa
+	var meio := caixa.get_center()
+	var frente := maxf(0.0, (caixa.size.z - FUNDURA_DO_PONTO) / 2.0)
+	return Transform3D(giro, Vector3(-meio.x, ALTURA_DAS_MAOS - caixa.position.y - caixa.size.y * Maos.ALTURA_DA_PEGADA, frente - meio.z))
+
+
 ## Vai da mão para a cabeça, por exemplo, sem deixar de ser da mesma pessoa.
-func mudar_de_ponto(ponto: Node3D) -> void:
+func mudar_de_ponto(ponto: Node3D, encaixe := Transform3D.IDENTITY, espera := 0.0) -> void:
 	if _movimento != null:
 		_movimento.kill()
 	reparent(ponto)
 	_movimento = create_tween()
-	_movimento.tween_property(self, "transform", Transform3D.IDENTITY, TEMPO_PARA_SUBIR) \
+	if espera > 0.0:
+		_movimento.tween_interval(espera)
+	_movimento.tween_property(self, "transform", encaixe, TEMPO_PARA_SUBIR) \
 			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
 

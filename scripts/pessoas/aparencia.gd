@@ -15,10 +15,19 @@ const RESERVAS := {
 	"segurar": "carregar_parado",
 	"sentado": "parado",
 	"pular": "parado",
+	"cair": "pular",
+	"agachado": "parado",
+	"andar_agachado": "andar",
+	"guarda": "parado",
+	"guarda_frente": "andar",
+	"guarda_tras": "andar",
+	"guarda_esquerda": "andar",
+	"guarda_direita": "andar",
 }
 const REPETEM := ["parado", "andar", "correr", "carregar_parado", "carregar_andar", "segurar", "sentado"]
 ## Camada de desenho das pessoas, para a luz que é só delas.
 const CAMADA_DAS_PESSOAS := 2
+static var POSES_DAS_MAOS: Dictionary = Tabela.ler("res://dados/poses_das_maos.json")
 const PONTO_DE_CARGA_PADRAO := Vector3(0.0, 1.02, 0.3)
 const PONTO_DA_CABECA_PADRAO := Vector3(0.0, 1.68, 0.0)
 
@@ -29,6 +38,7 @@ const PONTO_DA_CABECA_PADRAO := Vector3(0.0, 1.68, 0.0)
 ## o que estava fazendo. Exemplo: "acenar" → ["ArmR"]. Os nossos modelos já trazem isto.
 @export var gestos: Dictionary = {}
 ## Velocidades em que o pé não desliza, em m/s. O modelo pode trazer as dele.
+@export var passo_agachado := 0.8
 @export var passo_andando := 1.5
 @export var passo_correndo := 3.4
 @export var passo_carregando := 1.0
@@ -36,12 +46,24 @@ const PONTO_DA_CABECA_PADRAO := Vector3(0.0, 1.68, 0.0)
 ## Aumenta ou diminui a pessoa inteira. O corpo que esbarra nas coisas continua igual para todos.
 @export var altura := 1.0
 
+## De onde veio o movimento de cada ação. Só para mostrar, e só nos modelos que dizem.
+var movimentos: Dictionary = {}
+## O caminho do corpo nos movimentos que levam a pessoa: movimento → [para a frente, para cima], em amostras iguais no tempo, em metros.
+var levam: Dictionary = {}
+## Passos para um rumo (os da guarda, de lado e de costas) → velocidade em que o pé não desliza, em m/s.
+var passos_por_rumo: Dictionary = {}
 var animacoes: AnimationPlayer
 ## Onde fica o que a pessoa carrega.
 var ponto_carga: Node3D
 ## Onde assenta um chapéu.
 var ponto_cabeca: Node3D
 
+## Vira a cabeça para onde a pessoa presta atenção. Só nos modelos com pescoço.
+var _olhar: Olhar
+## Fecha as mãos na luta.
+var _punho: Punho
+## Encosta as mãos no que a pessoa segura. Só existe nos modelos com ossos, e a partir da primeira vez.
+var _maos: Maos
 ## O cabelo que o chapéu esconde. Pode não haver.
 var _sem_chapeu: Node3D
 
@@ -57,18 +79,22 @@ func _ready() -> void:
 	ponto_cabeca = _ponto("ponto_cabeca", PONTO_DA_CABECA_PADRAO)
 	_sem_chapeu = _achar("sem_chapeu", "VisualInstance3D") as Node3D
 	for acao: String in REPETEM:
-		if _tem(acao):
+		if sabe(acao):
 			animacoes.get_animation(_nome(acao)).loop_mode = Animation.LOOP_LINEAR
 	for malha: VisualInstance3D in find_children("*", "VisualInstance3D", true, false):
 		malha.set_layer_mask_value(CAMADA_DAS_PESSOAS, true)
 	_ler_medidas()
+	var esqueleto := _achar("*", "Skeleton3D") as Skeleton3D
+	if esqueleto != null and Olhar.serve(esqueleto):
+		_olhar = Olhar.new(self)
+		esqueleto.add_child(_olhar) # antes das mãos, porque o peito mexe nos braços
 	if altura != 1.0:
 		_mudar_altura()
 
 
 ## Nome da animação que mostra esta ação, ou vazio se não há nenhuma que sirva.
 func animacao(acao: String) -> String:
-	while not _tem(acao):
+	while not sabe(acao):
 		if not RESERVAS.has(acao):
 			return ""
 		acao = RESERVAS[acao]
@@ -81,8 +107,82 @@ func _mudar_altura() -> void:
 		if filho is Node3D:
 			filho.scale *= altura
 	ponto_carga.scale /= altura
-	for passo: String in ["passo_andando", "passo_correndo", "passo_carregando"]:
+	for passo: String in ["passo_agachado", "passo_andando", "passo_correndo", "passo_carregando"]:
 		set(passo, get(passo) * altura)
+
+
+## Onde cada mão encosta agora, no mundo. Vazio se não segura nada.
+func onde_as_maos_encostam() -> Array[Vector3]:
+	return _maos.contatos_no_mundo() if _maos != null and _maos.objeto != null else [] as Array[Vector3]
+
+
+## null volta a olhar para a frente. "rapida" é a cabeça de quem luta.
+func olhar_para(ponto: Variant, rapida := false, falando := false) -> void:
+	if _olhar != null:
+		_olhar.alvo = ponto
+		_olhar.rapida = rapida
+		_olhar.falando = falando
+		if falando:
+			_olhar.active = true
+
+
+## As mãos passam a acompanhar a superfície deste objeto. O modelo sem ossos fica com o movimento dele.
+func segurar(objeto: Node3D, jeito := Maos.Jeito.LADOS) -> void:
+	if _maos == null:
+		var esqueleto := _achar("*", "Skeleton3D") as Skeleton3D
+		if esqueleto == null or not Maos.serve(esqueleto):
+			return
+		_maos = Maos.new(self)
+		esqueleto.add_child(_maos)
+	_maos.segurar(objeto, jeito)
+
+
+func largar() -> void:
+	if _maos != null:
+		_maos.soltar()
+
+
+## Na luta, as mãos fecham.
+func fechar_punho(sim: bool) -> void:
+	if _punho == null:
+		var esqueleto := _achar("*", "Skeleton3D") as Skeleton3D
+		if esqueleto == null or not Punho.serve(esqueleto):
+			return
+		_punho = Punho.new()
+		esqueleto.add_child(_punho)
+	_punho.fechar(sim)
+
+
+## Uma pose das mãos de dados/poses_das_maos.json, como a defesa.
+func posar_maos(nome: String) -> void:
+	if _maos == null:
+		var esqueleto := _achar("*", "Skeleton3D") as Skeleton3D
+		if esqueleto == null or not Maos.serve(esqueleto):
+			return
+		_maos = Maos.new(self)
+		esqueleto.add_child(_maos)
+	var pose: Dictionary = POSES_DAS_MAOS[nome]
+	_maos.posar(pose.esquerda, pose.segundos)
+
+
+func largar_pose() -> void:
+	if _maos != null and _maos.posando:
+		_maos.soltar(POSES_DAS_MAOS.bloquear.segundos)
+
+
+## Continua segurando o que a aparência antiga segurava.
+func herdar_maos(antiga: Aparencia) -> void:
+	if antiga._maos != null and antiga._maos.objeto != null:
+		segurar(antiga._maos.objeto, antiga._maos.jeito)
+
+
+## Onde o corpo está neste ponto do movimento, de 0 a 1: para a frente, em x, e para cima, em y.
+func caminho(acao: String, andamento: float) -> Vector2:
+	var frente: Array = levam[acao][0]
+	var alto: Array = levam[acao][1]
+	var onde := andamento * (frente.size() - 1)
+	var i := mini(int(onde), frente.size() - 2)
+	return Vector2(lerpf(frente[i], frente[i + 1], onde - i), lerpf(alto[i], alto[i + 1], onde - i)) * altura
 
 
 func cobrir_cabeca(coberta: bool) -> void:
@@ -104,7 +204,8 @@ func _nome(acao: String) -> String:
 	return nomes.get(acao, acao)
 
 
-func _tem(acao: String) -> bool:
+## Se o modelo tem esta ação de verdade, sem usar outra no lugar.
+func sabe(acao: String) -> bool:
 	return animacoes.has_animation(_nome(acao))
 
 
@@ -118,5 +219,5 @@ func _ler_medidas() -> void:
 	for no in find_children("*", "Node3D", true, false):
 		var medidas: Dictionary = no.get_meta("extras", {})
 		for nome: String in medidas:
-			if nome == "gestos" or nome.begins_with("passo_"):
+			if nome in ["gestos", "levam", "movimentos", "passos_por_rumo"] or nome.begins_with("passo_"):
 				set(nome, medidas[nome])

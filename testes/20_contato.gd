@@ -1,6 +1,6 @@
 extends "res://testes/base.gd"
 ## Ninguém atravessa o que usa: mãos na caixa pequena e na grande, e quadril no banco.
-## Vale para as pessoas feitas por peças, que têm ossos. Os contatos são acertados ao converter, por animar_pecas.mjs.
+## Vale para as pessoas feitas por peças, que têm ossos. O quadril é acertado ao converter, por animar_pecas.mjs, e as mãos, na hora, por maos.gd. O teste 33 vê as mãos de perto.
 
 
 func testar() -> void:

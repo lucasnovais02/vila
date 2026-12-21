@@ -4,22 +4,29 @@ class_name Montagem
 ## porque fazer_pecas.mjs deixa o pescoço e os ossos iguais. Os ossos e os movimentos vêm do corpo, e as outras peças vestem
 ## o esqueleto dele. As cores são trocadas na hora, sem imagem nova. A pele de todas as peças fica da cor da do rosto.
 
-const PASTA := "res://vila_modelos/pessoas/%s.glb"
+const PASTA := "res://vila_modelos/%s"
 const SOMBREADOR := preload("res://shaders/pessoa.gdshader")
 
-## As malhas que cada peça traz do seu modelo. Quem não tiver alguma fica sem ela.
+## Uma linha por tipo de peça: as malhas que ela traz do seu modelo, e as pastas onde estão os modelos. Um nome só existe em uma pasta.
+## Quem não tiver alguma das malhas fica sem ela.
 static var partes: Dictionary = Tabela.ler("res://dados/partes.json")
 ## Um material por imagem, usado por todas as pessoas que têm aquela peça.
 static var _materiais: Dictionary[Texture2D, ShaderMaterial] = {}
 
 
 ## Tudo vem da tabela. "pecas" diz os modelos: {"cabeca": "guild_tailor", "corpo": "fazendeiro"}. Essas duas são obrigatórias.
+## Cabelo e roupa são peças a mais: {"calca": "calca_larga"}. Vazio é ficar sem. Cabelo só entra em cabeça careca.
+## A pele que ela cobre some, para não atravessar o pano.
 ## "cores" diz só o que muda: {"cabelo": "#c9a24a", "camisa": "#3f5f7a"}. O nome dos tecidos é o do modelo de cada peça.
 ## "medidas" também: {"peso": 0.8, "altura": 1.04}. Zero é como o modelo veio, e a altura normal é 1.
 static func montar(pecas: Dictionary, cores := {}, medidas := {}) -> Aparencia:
 	var aparencia := Aparencia.new()
 	aparencia.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	var abertos: Dictionary[String, Node3D] = {}
+	pecas = pecas.duplicate()
+	for parte: String in pecas.keys():
+		if pecas[parte] == "":
+			pecas.erase(parte)
 	for modelo: String in pecas.values():
 		if not abertos.has(modelo):
 			abertos[modelo] = _abrir(modelo)
@@ -28,14 +35,22 @@ static func montar(pecas: Dictionary, cores := {}, medidas := {}) -> Aparencia:
 
 	var do_rosto := _medidas(abertos[pecas.cabeca])
 	var malhas: Array[MeshInstance3D] = []
+	var coberto := 0
 	for parte: String in pecas:
 		var da_peca := _medidas(abertos[pecas[parte]])
-		for malha in _trazer(partes[parte], abertos[pecas[parte]], base):
+		if _esta_por_baixo(parte, pecas, abertos) or partes[parte].get("so_em_careca", false) and not do_rosto.has("careca"):
+			continue
+		coberto |= int(da_peca.get("cobre", 0))
+		for malha in _trazer(partes[parte].malhas, abertos[pecas[parte]], base):
 			malha.material_override = _material_de(malha)
 			if pecas[parte] != pecas.cabeca:
 				malha.set_instance_shader_parameter("tom_da_pele", _tom(_pele(da_peca), _pele(do_rosto)))
 			_tingir(malha, cores, da_peca)
+			malha.set_instance_shader_parameter("facetas", float(da_peca.get("facetas", 0.0)))
 			malhas.append(malha)
+	_malha(base, "corpo").set_instance_shader_parameter("coberto", coberto)
+	if do_rosto.has("pisca"):
+		_piscar(_malha(base, "cabeca"), do_rosto)
 	if do_rosto.has("chapeu"):
 		_assentar_chapeu(base, do_rosto.chapeu)
 	_medir(aparencia, malhas, medidas, _medidas(base))
@@ -44,6 +59,29 @@ static func montar(pecas: Dictionary, cores := {}, medidas := {}) -> Aparencia:
 		if abertos[modelo] != base:
 			abertos[modelo].free()
 	return aparencia
+
+
+## Uma peça some se outra cobre tudo o que ela cobre e mais: os pés trocados, por exemplo, dentro de uma calça com sapato.
+static func _esta_por_baixo(parte: String, pecas: Dictionary, abertos: Dictionary[String, Node3D]) -> bool:
+	var cobre := int(_medidas(abertos[pecas[parte]]).get("cobre", 0))
+	if cobre == 0:
+		return false
+	for outra: String in pecas:
+		var da_outra := int(_medidas(abertos[pecas[outra]]).get("cobre", 0))
+		if da_outra != cobre and da_outra & cobre == cobre:
+			return true
+	return false
+
+
+## Os modelos que servem para uma peça, em ordem alfabética.
+static func opcoes(parte: String) -> PackedStringArray:
+	var nomes := PackedStringArray()
+	for pasta: String in partes[parte].pastas:
+		for arquivo in ResourceLoader.list_directory(PASTA % pasta):
+			if arquivo.ends_with(".glb"):
+				nomes.append(arquivo.get_basename())
+	nomes.sort()
+	return nomes
 
 
 ## O que o script de modelos gravou no arquivo: pele, tecidos que mudam de cor, tipo de corpo.
@@ -55,7 +93,13 @@ static func medidas_de(modelo: String) -> Dictionary:
 
 
 static func _abrir(nome: String) -> Node3D:
-	return (load(PASTA % nome) as PackedScene).instantiate() as Node3D
+	for parte: String in partes:
+		for pasta: String in partes[parte].pastas:
+			var arquivo := PASTA % pasta + "/%s.glb" % nome
+			if ResourceLoader.exists(arquivo):
+				return (load(arquivo) as PackedScene).instantiate() as Node3D
+	push_error("Não achei a peça %s" % nome)
+	return null
 
 
 static func _medidas(modelo: Node3D) -> Dictionary:
@@ -87,6 +131,12 @@ static func _trazer(nomes: Array, de: Node3D, base: Node3D) -> Array[MeshInstanc
 		if malha != null:
 			malhas.append(malha)
 	return malhas
+
+
+## O sombreador fecha a pálpebra sozinho, então não custa nada ao processador. Cada pessoa começa em um ponto diferente.
+static func _piscar(rosto: MeshInstance3D, do_rosto: Dictionary) -> void:
+	(rosto.material_override as ShaderMaterial).set_shader_parameter("pele", _pele(do_rosto).linear_to_srgb())
+	rosto.set_instance_shader_parameter("pisca", randf_range(1.0, 100.0))
 
 
 ## O lugar do chapéu vem em relação ao osso da cabeça: três números de lugar e um de tamanho.

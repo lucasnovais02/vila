@@ -1,4 +1,7 @@
 {
-	"cabeca": ["cabeca","sem_chapeu"],
-	"corpo": ["corpo"]
+	"cabeca": {"malhas":["cabeca","sem_chapeu"], "pastas":["pessoas","cabecas"], "obrigatoria":true},
+	"corpo": {"malhas":["corpo"], "pastas":["pessoas"], "obrigatoria":true},
+	"cabelo": {"malhas":["cabelo"], "pastas":["cabelos"], "so_em_careca":true},
+	"calca": {"malhas":["calca"], "pastas":["roupas/calca"]},
+	"pes": {"malhas":["pes"], "pastas":["roupas/pes"]}
 }

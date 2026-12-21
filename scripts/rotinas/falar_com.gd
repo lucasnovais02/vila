@@ -15,6 +15,8 @@ var _tentativas := 0
 func decidir(cabeca: Cabeca) -> void:
 	if not is_instance_valid(destinatario) or not destinatario.is_inside_tree():
 		cabeca.desistir("Não achei a pessoa.")
+	elif destinatario.vida.morta():
+		cabeca.desistir("%s não responde." % destinatario.nome)
 	elif _falou:
 		cabeca.humano.fala.calar() # para as duas falas não se embolarem
 		depois_de_falar(cabeca)

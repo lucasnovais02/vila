@@ -26,7 +26,7 @@ export const brilho = c => {
 const A_MAIS = { Tail: 'Hips', TailTip: 'Hips' };
 
 // metade dos modelos guarda a imagem em .jpg
-function emPng(b, nome) {
+export function emPng(b, nome) {
 	if (b[0] != 0xFF)
 		return b;
 	const jpg = path.join(os.tmpdir(), 'vila_' + nome + '.jpg');
@@ -102,7 +102,9 @@ export function abrirModelo(nome) {
 	}
 	// o pescoço é o corte de pele mais estreito entre o peito e o queixo
 	let melhor = null;
-	for (let y = m.no.Neck.P[1] - .02; y < H[1] + .02; y += .002) {
+	// em uma cabeça sozinha a malha acaba logo abaixo, e a ponta aberta parece um pescoço fino
+	const embaixo = linha.so_cabeca ? M.P.reduce((r, p) => Math.min(r, p[1]), 1) + .03 : 0;
+	for (let y = Math.max(embaixo, m.no.Neck.P[1] - .02); y < H[1] + .02; y += .002) {
 		const x = [];
 		const z = [];
 		for (const t of M.tri)

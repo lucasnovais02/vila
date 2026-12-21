@@ -14,6 +14,16 @@ O código trata de **corpos** e **ações**. O visual é uma camada por cima, e 
 |---|---|---|
 | Humano | O corpo: anda, corre, pula e faz gestos | Quem manda nele, nem como ele aparece |
 | Carregador | As mãos: segura um objeto ou a mão de alguém | O que será feito com ele |
+| Maos | Encostam a palma na superfície do que a pessoa segura, de qualquer tamanho e forma, ou fazem uma pose, como a defesa | O que é o objeto |
+| Olhar | Vira a cabeça, o pescoço e um pouco do peito para um ponto, por cima do movimento | Para onde olhar |
+| Punho | Fecha as mãos em punho na luta, por cima do movimento | Por que a pessoa luta |
+| Atencao | Escolhe para onde a pessoa olha: o oponente, quem fala, para onde vai virar, e o que está em volta | Como a cabeça vira |
+| Luta | Guarda, golpes e defesa, para jogador e NPC | O que acontece com quem apanha |
+| Manobra | Passa por cerca, muro e escada, rola, esquiva e abaixa. Mede o obstáculo e escolhe o movimento pela altura | Que obstáculo é |
+| Impacto | As lascas que voam quando um golpe acerta | Quem bateu |
+| Desenhos | Os desenhos de conferência da tecla 6: olhar, alcance dos golpes, caminho de pulos e subidas, mãos e caminho dos NPCs | O que cada um quer dizer no jogo |
+| Tombo | Balançar, cair, ir ao chão e levantar | Se foi um golpe ou uma queda |
+| Vida | Conta o que falta para morrer, e aparece quando a pessoa se fere | Quem feriu |
 | Vestuario | O que a pessoa usa no corpo. Hoje, só o chapéu | Quem mandou pôr ou tirar |
 | Interator | Acha o que está ao alcance e escolhe o melhor alvo | O que acontece ao usar |
 | Ocupacao | Prende o Humano a um Posto, e cuida de entrar e sair | Se é um banco ou uma alça |
@@ -22,19 +32,22 @@ O código trata de **corpos** e **ações**. O visual é uma camada por cima, e 
 | Cabeca | Decide e obedece, quando o teclado não manda na pessoa | Como se chega a um lugar |
 | Pernas | Leva a pessoa até um lugar, sem ficar presa | Por que está indo |
 | Rotina | O que a pessoa está fazendo, por conta própria ou a pedido | Como cada passo é cumprido |
-| AnimadorHumano | Escolhe e mistura as animações, os gestos e as poses | O nome das animações no modelo |
+| AnimadorHumano | Escolhe e mistura as animações, os gestos e as poses. Também mostra um movimento a pedido do Modo Editor | O nome das animações no modelo |
 | Aparencia | Mostra o modelo e diz qual animação serve para cada ação | Regras do jogo |
+| Formas | Mede a malha que aparece: tamanho, e onde um raio toca | Para que vão usar a medida |
 | Interagivel | Diz o que acontece quando alguém usa ou pega algo, e quais opções aparecem na roda | Se é jogador ou NPC |
 | Posto | Prende uma pessoa a um lugar de um objeto: um assento, uma alça | O que o objeto faz com ela |
 | CargaPesada | Junta a força de quem segura as alças, sobe e leva o grupo | Quem são as pessoas, nem por que ajudam |
 | Roda | Mostra opções e faz a escolhida | O que as opções são |
 | Pedidos | Monta a lista do que se pode pedir a uma pessoa | Quem vai entregar a ordem |
 | Lugar | Um ponto do mapa com nome, e as vagas dentro dele | O que fazem com ele |
+| FichaDaPessoa | Mostra tudo o que está acoplado a uma pessoa, e lista os movimentos por classe. Coluna nova nas tabelas aparece sozinha | Como mudar |
 | ListaDoEditor | Mostra pessoas e objetos em grupos que abrem e fecham, e avisa o que foi escolhido | O que o Modo Editor faz com a escolha |
 | Montagem | Junta peças de modelos diferentes em uma pessoa | De quem são as peças, nem por quê |
 | Pessoas | Monta uma pessoa a partir das tabelas | Onde ela está no mapa |
 | Mundo | Monta e salva o mapa | O que cada objeto faz |
 | Caminhos | Calcula por onde dá para andar, sozinho ou em grupo | Quem vai andar |
+| Passagem | Liga os dois lados de um obstáculo, para o NPC saber que dá para passar | Como se passa |
 | Relogio | Conta a hora e o dia | O que muda com a hora |
 | Progresso | Guarda e devolve o que mudou no jogo | O que cada peça guarda |
 
@@ -65,7 +78,17 @@ A Godot ignora `testes/`, `_Docs/` e `_Arquivo/`, por causa do arquivo `.gdignor
 
 **`dados/moldes.json`** diz como a pessoa é. `feminino` e `masculino` são os **corpos padrão**, montados por peças. `rapaz`, `moca` e `velho` são os de cubos.
 **`dados/npcs.json`** diz quem ela é: npc01, npc02 e assim por diante. Cada um aponta para um molde, e o que estiver na linha dele vale por cima.
-**`dados/partes.json`** diz que malhas cada peça de pessoa traz do seu modelo.
+**`dados/partes.json`** tem uma linha por tipo de peça: as malhas que ela traz do seu modelo, as pastas onde estão os modelos, se é obrigatória e se só entra em careca.
+
+**`dados/movimentos.json`** é a classificação dos movimentos: a classe, se o jogo já usa (`no_jogo`), e o nome que aparece na ficha. A ordem é a da ficha. Todo movimento gravado em um corpo precisa estar aqui, e o teste `32` confere.
+
+**`dados/golpes.json`** tem uma linha por golpe: `ritmo`; a `parada`, que é o hitstop, em segundos; em que parte do movimento ele `acerta_em`, de 0 a 1; a `distancia` de quem golpeia até o alvo e o `alcance`, em metros; o `dano`; quanto `empurra`, em m/s; a `reacao` de quem apanha, ou `derruba`; e em `depois`, o golpe seguinte da sequência. Golpe novo é uma linha aqui e o movimento de mesmo nome em `animacoes.json`. Só precisa de botão se não entrar na sequência. A vida cheia é `TOTAL`, em `vida.gd`.
+
+**`dados/manobras.json`** tem o `ritmo` de cada manobra. Nas que atravessam algo, `encosta` é quanto a pessoa anda, no movimento gravado, até tocar o obstáculo, e `passa` é quanto vai além dele.
+
+**`dados/olhar.json`** diz quanto cada osso vira (peito, pescoço e cabeça), os limites em graus, as duas molas da cabeça (calma e rápida: força e freio), o balanço de quem fala, e as distâncias e os tempos do sensor de proximidade e das olhadelas.
+
+**`dados/poses_das_maos.json`** tem as poses das mãos sem objeto, como a defesa. Para a mão esquerda, vista pela pessoa: onde fica o meio da mão, para onde a palma olha, para onde apontam os dedos e para onde vai o cotovelo. A direita é o espelho. A peça Maos faz a pose por cima de qualquer movimento. Em `punho`, os graus da dobra do dedo, da ponta e do polegar.
 **`dados/grupos_de_objetos.json`** diz o grupo de cada objeto na lista do Modo Editor, pelo começo do nome.
 **`dados/mundo.json`** diz onde cada coisa começa. Quem arruma é o dono, pelo Modo Editor.
 
@@ -80,6 +103,8 @@ A Godot ignora `testes/`, `_Docs/` e `_Arquivo/`, por causa do arquivo `.gdignor
 | `falas` | O que responde, uma frase por vez |
 | `rotina` | Nome de um arquivo de `scripts/rotinas/`, ou vazio para ficar parado |
 | `velocidade_...` | `andando`, `carregando` e `correndo`, em metros por segundo |
+| `anda_de_lado` | `true`: anda de lado e de costas olhando para um ponto (`humano.encarar`), fora da guarda. Hoje a npc28 e a npc29 |
+| `ritmo_maximo` | Quantas vezes as pernas podem acelerar sobre a velocidade gravada do passo, em guarda e andando de lado. Mais rápido que isso, a pessoa anda mais devagar. Zero é sem limite. Hoje só a npc29, com 1,3 |
 
 Qualquer propriedade de `humano.gd` pode virar coluna, sem mudar código.
 
@@ -106,16 +131,30 @@ Uma linha em `npcs.json` com o molde `feminino` ou `masculino`. Só isso já dá
 
 Pronto: a cabeça e o corpo dele servem em todos os outros.
 
-**Por que encaixa.** Cada modelo é preparado uma vez só, para a mesma tomada: pescoço cortado na mesma medida e na mesma altura, com o osso da cabeça no centro do corte, e ossos na mesma direção. Ninguém é ajustado em par.
+**Por que encaixa.** Cada modelo é preparado uma vez só, para a mesma tomada: pescoço cortado na mesma medida e na mesma altura, com o osso da cabeça no centro do corte, e ossos na mesma direção. Ninguém é ajustado em par. O contorno do pescoço é medido em cada direção e levado à mesma elipse, porque nenhum é redondo, e a cabeça e o corpo se encontram sem degrau.
 
 - **Movimentos** são do corpo, acertados para o tamanho dele.
 - **A cor da pele** do corpo muda na hora, para a do rosto, em `pessoa.gdshader`. A imagem marca onde há pele.
 - **Cabelo e tecidos** mudam de cor do mesmo jeito. Da imagem fica só a luz e a sombra.
 - **Memória:** a mesma cabeça em dez pessoas é carregada uma vez.
 - **Imagem:** é gravada com 1024 pontos de lado, em `encaixe.json`. Os originais têm 2048, e no zoom mais perto não se vê diferença. Lê PNG e JPEG.
-- O modelo precisa ter esqueleto do tipo `vault` e o pescoço à mostra. Gola colada no queixo, como na `gothic_nun` e na `forest_elf`, ainda não dá para cortar. Sem esqueleto, ou para mudar o modelo antes, ver "Preparar um modelo".
+- O modelo precisa ter esqueleto do tipo `vault` e o pescoço à mostra. Gola colada no queixo, como na `gothic_nun` e na `forest_elf`, ainda não dá para cortar. Sem esqueleto, ou para mudar o modelo antes, ver "Do desenho ao NPC".
 
-**Tipo de peça novo,** como uma roupa: uma linha em `dados/partes.json`, com as malhas que ele traz, e o nome dele em `pecas`. A peça veste o esqueleto do corpo e já recebe cor, tom de pele e medidas. O que ainda falta é fazer as malhas, na tarefa 49.
+**Roupa de vestir.** É uma peça a mais: `"pecas":{"calca":"calca_larga"}`. Uma só serve nos dois corpos, em gordo e magro, e muda de cor. Fica em `vila_modelos/roupas/`, em uma pasta por parte.
+
+- **Como se faz:** uma linha em `vila_modelos/tabelas/roupas.json`, com o modelo vestido de onde ela sai, o corpo padrão e as alturas em que começa e acaba. Depois, `fazer_pecas.mjs nome`. O `cortar_roupa.mjs` separa o pano pela cor, leva à pose do corpo e o afasta da pele.
+- **Nada atravessa:** o corpo é dividido em 30 fatias, gravadas na malha. A roupa diz quais cobre, e o `pessoa.gdshader` esconde essa pele. A fatia da beirada continua à mostra, senão se veria um buraco no cós. O que a conta não acerta, como a ponta do pé, vai em `cobre_tambem`.
+- **Pés:** são uma peça do corpo, com `"pele": true`, como a `pes_rodin`. O corpo sem roupa é cortado em linha reta no tornozelo, e o pé termina ali. Uma peça que outra cobre por inteiro some: com calça e sapato, não há pés.
+- **O modelo de origem importa:** o pano precisa ter cor bem diferente da pele e não ter cabelo encostado. A blusa da Cargo Girl saiu rasgada por isso.
+- **Tipo de peça novo:** uma linha em `dados/partes.json`.
+
+**Cabelo.** Também é uma peça a mais, e só aparece em cabeça careca: `"pecas":{"cabeca":"careca_mulher","cabelo":"coque"}`. Muda de cor com `"cabelo"`, em `cores`.
+
+- **Como se faz:** uma linha em `vila_modelos/tabelas/cabelos.json`, e `fazer_pecas.mjs nome`. Vai para `vila_modelos/cabelos/`. Quem corta é o `cortar_cabelo.mjs`.
+- **Gerado sozinho, sem cabeça,** é o melhor jeito, como o `coque`. As colunas são `arquivo`, `cabeca` (a careca em que foi provado), `tamanho` (largura, altura e fundura), `lugar` (a base dele, em metros) e `facetas`. Para começar, copiar a linha do `coque`.
+- **Tirado de um modelo com cabelo,** como o `coque_baixo` e o `curto`: a coluna `modelo`, que precisa ter `olhos` marcados. `atras` aumenta a metade de trás. Dos modelos do Vault ainda vêm pedaços de roupa e de orelha junto.
+- **A ferramenta diz quanto do crânio ficou para fora.** O certo é 0%. Se não for, aumentar o `tamanho` de pouco em pouco.
+- **Conferir** também por foto, de frente, de lado e de costas.
 
 ### As tabelas dos modelos
 
@@ -127,11 +166,16 @@ Pronto: a cabeça e o corpo dele servem em todos os outros.
 | `medidas.json` | O que cada medida faz no corpo |
 | `encaixe.json` | A tomada do pescoço, uma só para todos, e o tamanho das imagens |
 | `modelos.json` | Uma linha por modelo que vira peças |
+| `roupas.json` | Uma linha por roupa: de que modelo sai, para que corpo e de que altura a que altura |
 | `preparados.json` | Uma linha por versão nossa de um modelo: o original, o destino e o que muda |
 | `chapeus.json` | Os chapéus tirados de um modelo: a cor do cabelo que fica embaixo, e quanto a cabeça encolheu |
 | `animacoes.json` | Onde estão os pacotes, e de onde vem cada ação: pacote, nome da animação e se repete |
+| `detalhes.json` | Os traços pintados no corpo: de que lado, por onde passam, raio, força e tom. Os lugares se medem com `medir corpo nome`, que faz fotos com régua |
+| `olhar.json` | Para onde a cabeça aponta em cada movimento, e quanto do balanço dela fica. 0 é firme, 1 é como veio na animação |
 | `posturas.json` | Quanto cada osso gira a mais, em radianos: eixo e giro |
-| `contatos.json` | Onde o quadril e as mãos encontram os objetos, em metros |
+| `contatos.json` | Onde o quadril encontra o banco, e a pose de partida dos braços com a caixa pequena e a grande, em metros. O acerto fino das mãos é da peça Maos, no jogo |
+| `dedos.json` | A junta no meio dos dedos: onde ela fica, em partes do dedo, quanto a dobra é macia, e quanto a ponta dobra a mais que o dedo |
+| `cabelos.json` | Uma linha por cabelo: de que modelo sai |
 | `cenario.json` | Uma linha por peça de cenário: arquivo, colisão e aumento |
 | `voxel.json` | As pessoas de cubos, e as cores e medidas do chão |
 
@@ -142,10 +186,14 @@ Ainda fica no código o que é desenho, e não dado: a forma do poço, do banco 
 | `arquivo` | Onde está o original, dentro da biblioteca de personagens |
 | `corpo` | O tipo de corpo |
 | `cabelos` | O que vai com a cabeça: `cor`, `desce_ate` que altura, e quanto a `sombra` muda a cor. O primeiro é o que pode ser tingido |
-| `tecidos` | Até dois que mudam de cor: `nome`, `cor` original e, se precisar, `de` e `ate` que altura |
+| `tecidos` | Até dois que mudam de cor: `nome`, `cor` original e, se precisar, `de` e `ate` que altura. `sem_manga`, de 0 a 1, prende a cava ao tronco |
 | `pele` | Só se a medida automática errar, como em rosto maquiado |
 | `tamanho_da_cabeca` | Só se a cabeça for grande ou pequena demais |
 | `chapeu` | Se o chapéu faz parte do corpo, o nome do objeto que ele vira |
+| `olhos` | Onde fica o olho e o tamanho dele, em partes da altura. Quem tem, pisca. O `pessoa.gdshader` fecha a pálpebra, sem custo para o processador |
+| `facetas` | De 0 a 1, quanto cada triângulo tem a sua própria luz. Deixa uma malha lisa com os planos da Cargo Girl |
+| `movimentos` | Só se este corpo usar outro conjunto de movimentos |
+| `so_cabeca` | O modelo não tem corpo |
 
 O código é um só para os dois tipos. Gordo, magro, alto ou baixo não são tipos: são números.
 
@@ -218,6 +266,20 @@ Copiar `chapeu_aba_curta.tscn` e trocar o modelo. A origem dele fica no centro, 
 ### Criar algo pesado
 
 Copiar `caixa_grande.tscn`. Em `pessoas_necessarias` vai quantas são precisas, e cada lado que dá para segurar é um nó `Alca`. Quem dá a direção é o jogador, se estiver segurando, ou o NPC com a ordem de levar. O grupo usa os caminhos largos, que deixam folga para a carga e as pessoas.
+
+### Criar um obstáculo
+
+Um `StaticBody3D` com forma de colisão. O jogador já passa: a `Manobra` mede o que está na frente.
+
+| Altura | O que acontece com Espaço |
+|---|---|
+| Até 0,55 m | Pulo comum |
+| Até 1,15 m, e fino | Salta por cima, com a mão apoiada |
+| Até 1,65 m | Sobe com um impulso |
+| Até 2,3 m | Pula, se pendura e sobe |
+| Mais alto | Nada: precisa de escada |
+
+Para os NPCs também passarem, um nó com `passagem.gd`, com um ponto de cada lado. Escada: dois nós com `escada.gd`, no pé e no alto, que apontam para o mesmo `Pe`. Copiar de `pista_cerca.tscn` e `pista_plataforma.tscn`.
 
 ### Pôr uma opção na roda
 
@@ -310,18 +372,91 @@ No Modo Editor, selecionar a pessoa e apertar J. No código, é `definir_jogador
 | Passo | Script | Resultado |
 |---|---|---|
 | 1. Só para quem precisa | `preparar_modelo.mjs nome` | Uma versão nossa, na pasta `03` da biblioteca |
-| 2. Sempre | `fazer_pecas.mjs nome` | O arquivo em `vila_modelos/pessoas/`, com as peças e os movimentos |
+| 2. Sempre | `fazer_pecas.mjs nome` | O arquivo em `vila_modelos/pessoas/`, com as peças e os movimentos, a roupa em `vila_modelos/roupas/`, ou o cabelo em `vila_modelos/cabelos/` |
 
-O passo 2 chama sozinho o `animar_pecas.mjs`, que põe as animações prontas, os nossos gestos e as poses. Os gestos são copiados do `1-rapaz.glb`: se um mudar lá, rodar o passo 2 de novo.
+O passo 2 usa o `abrir_pessoa.mjs`, que descobre o que é cabelo, pele e tecido, e o `cortar_pecas.mjs`, que corta e encaixa. No fim, chama sozinho o `animar_pecas.mjs`, que põe as animações prontas, os nossos gestos e as poses. Os gestos são copiados do `1-rapaz.glb`: se um mudar lá, rodar o passo 2 de novo.
 
-**De onde vêm os movimentos.** O `animacoes.json` tem conjuntos: `mixamo`, o padrão, e `quaternius`. A coluna `movimentos`, em `corpos.json`, escolhe, e o que um conjunto não diz vem do Quaternius. Para só experimentar: `animar_pecas.mjs nome quaternius`. Movimento novo do Mixamo é baixado em FBX e posto em `_Arquivo/Biblioteca de animacoes/00 - Mixamo`, é descrito em `assets.md`, e depois vira uma entrada na tabela.
+**De onde vêm os movimentos.** O `animacoes.json` tem conjuntos: `mixamo`, o padrão, `quaternius`, `mulher` e `acoes`. O `acoes` tem o que serve a qualquer corpo: agachar, queda, combate e parkour. Um conjunto o traz inteiro com `"com": "acoes"`. **Para o homem:** criar o conjunto `homem` com essa linha e só o que for diferente, como andar e correr. O `mixamo` já tem essa linha. A coluna `movimentos`, em `corpos.json`, escolhe, e o que um conjunto não diz vem do Quaternius. Para só experimentar: `animar_pecas.mjs nome quaternius`. **Antes de escolher um movimento,** `medir limites mixamo` mostra quais passam do que um corpo humano consegue.
 
-**Mãos e corpo nos objetos.** Ao converter, o `contatos.json` diz onde ficam o quadril no banco e as mãos na caixa pequena e na grande, quadro a quadro. O jogo não calcula nada. Vale para as medidas padrão: objeto de outro tamanho precisa de outra entrada, ou de um ajuste na hora, que ainda não existe. O teste `20` confere todos os modelos.
+**Só um pedaço, ou mais contido.** Uma entrada do `animacoes.json` pode ter um quarto item: `de` e `ate`, em segundos, `bracos` e `pernas`, de 0 a 1, para quanto do movimento fica, `virar`, para o que veio de costas, e `no_chao`, para o corpo não subir, porque no pulo quem levanta a pessoa é o jogo.
 
-**Preparar um modelo.** Uma linha em `preparados.json`. Há dois jeitos:
+**Movimento novo, passo a passo:**
 
-- `esqueleto_de` copia o esqueleto de outro modelo com a mesma pose e o mesmo tamanho, com o `dar_esqueleto.mjs`. Foi assim com a `guild_tailor`. Saia comprida pede também a coluna `saia`.
-- `homem` muda corpo, rosto, cabelo e cores, com o `adaptar_homem.mjs`. Foi assim com o `fazendeiro`, a partir da `straw_hat_farmer`. As regiões são medidas daquele modelo: para outro, as do rosto e do cabelo precisam ser medidas de novo.
+1. Baixar em FBX, 30 quadros, sem pele, e pôr em `_Arquivo/Biblioteca de animacoes/00 - Mixamo`, na pasta do assunto.
+2. `medir limites mixamo`. Com asterisco, conter com `bracos` ou escolher outro.
+3. Uma linha em `animacoes.json`: no `acoes`, se serve a todos.
+4. Uma linha em `dados/movimentos.json`, na classe certa, com `no_jogo` falso enquanto nada usa.
+5. `fazer_pecas.mjs` nos corpos daquele conjunto, e `medir limites nome`.
+6. Ver na ficha do Modo Editor, ou `node testes/rodar.mjs filmar npc26 rapido morrer`.
+7. Descrever em `assets.md`.
+
+**Movimento que leva o corpo.** Com `"leva": true`, a conversão tira o caminho de dentro do movimento, que passa a ser feito no lugar, com o corpo onde ele fica em pé, mesmo que o trecho comece no meio da corrida, e grava esse caminho no corpo, em `levam`. No jogo, quem anda é a pessoa de verdade, e a `Manobra` estica ou encolhe o caminho para o obstáculo real. Por isso um mesmo movimento serve para muros de alturas diferentes. O teste `32` confere o caminho, e o `36`, os obstáculos.
+
+**Um movimento que emenda em outro** usa `do_lugar` e `ao_lugar`, em metros, para o lado e para a frente: onde o quadril está no começo e no fim. Assim `levantar` começa onde `morrer` deixou a pessoa.
+
+**Mãos em qualquer objeto.** Quem acerta é `maos.gd`, na hora, por cima do movimento. Um raio acha a superfície da malha, a palma encosta nela, e o braço dobra até lá. Há dois jeitos: `LADOS`, como na caixa, e `FRENTE`, como quem empurra. Objeto novo de carregar não precisa de medida nenhuma: o `Carregavel` se afasta do peito conforme a fundura, desce conforme a altura, e vira de lado se for largo. Vale para todos os corpos com ossos. Os de cubos ficam com o movimento deles. O teste `33` confere com formas que o jogo nunca viu. O quadril no banco ainda vem do `contatos.json`, e o teste `20` confere.
+
+**Um modelo pode ter os seus movimentos:** a coluna `movimentos`, em `modelos.json`, vale mais que a do tipo de corpo. Assim a `mulher_detalhada` usa o conjunto `mulher`, sem mudar ninguém mais.
+
+### Do desenho ao NPC
+
+A receita para um corpo sem esqueleto, vindo do Tripo, do Meshy ou do Rodin. Segui-la na ordem, conferindo cada passo. `medir` é `node vila_modelos/ferramentas/medir_modelo.mjs`.
+
+| Passo | O que fazer | Como conferir |
+|---|---|---|
+| 0. Recortar o desenho | Se veio em uma folha só: `node vila_modelos/ferramentas/recortar_folha.mjs pasta`. A folha é a `0_folha.png` | Uma imagem quadrada por vista |
+| 1. Guardar | O `.glb` em `_Arquivo/Arquivo Novo-vindo de fora/` | |
+| 2. Medir as juntas | Uma linha em `preparados.json` com `arquivo` e `destino`, e `medir juntas nome`. Preencher `juntas`: o meio do braço ou da perna, na altura da junta. Corpo feito da mesma imagem: copiar a linha do anterior | Ombro em 0,767, cotovelo em 0,657, pulso em 0,543, quadril em 0,52, joelho em 0,30 e tornozelo em 0,065. O cotovelo e o joelho ficam onde o membro é mais fino e a malha tem mais anéis. O quadril fica 4 a 5 centésimos acima da virilha |
+| 3. Escolher o doador | Em `esqueleto_de`, um corpo de forma parecida. Para mulher, a `mulher_rodin` | |
+| 4. Acertar | As colunas da tabela abaixo, só se precisar | |
+| 5. Preparar | `node vila_modelos/ferramentas/preparar_modelo.mjs nome`. Até um minuto | O arquivo aparece na pasta `03` da biblioteca |
+| 6. Virar peças | Uma linha em `modelos.json`, copiada de um corpo parecido, e `fazer_pecas.mjs nome` | O fim da resposta mostra a cor da pele |
+| 7. Piscar | `medir olhos nome` faz uma foto com régua. Preencher `olhos` e repetir o passo 6 | A moldura rosa cobre os dois olhos |
+| 8. Medir a pele | `medir pele nome` | A soma da `mulher_p2` é 53, e a da `mulher_sombra`, perto de 80. Muito acima, com a mesma quantidade de triângulos, há defeito |
+| 9. Medir o movimento | `medir limites nome` | Nenhum asterisco |
+| 10. Pôr na vila | Uma linha em `npcs.json` e outra no fim de `mundo.json`, com cópia dele antes | |
+| 11. Filmar | `node testes/rodar.mjs filmar npcNN`, e o nome nos testes `27`, `28`, `31` e `32` | Pescoço, axila, cotovelo, coxa e joelho, quadro a quadro |
+
+| Coluna de `preparados.json` | Para que serve |
+|---|---|
+| `triangulos` | Deixa a malha mais leve. Quem diminui é a Godot, com o `reduzir.gd`. 10.000 fica liso, 6.000 mostra os planos |
+| `detalhes` | O nome de um conjunto de `detalhes.json`. Pinta o que a malha não tem, com o `pintar_detalhes.mjs`: clavícula, umbigo, joelho, costura. Sem isso a pele é uma cor só, e a pessoa parece uma boneca |
+| `sombra` | De 0 a 1, pinta a sombra que o corpo faz em si mesmo, com o `pintar_sombras.mjs` |
+| `faixas` | Cobre uma altura do tronco com uma cor, para um defeito pequeno da pintura |
+| `desenhos` | A pasta com a frente, as costas e os dois lados, que trocam a pintura. Só se a malha tem a mesma silhueta do desenho |
+| `pele` | A cor que a pele deve ter, para combinar com a de outra peça. Copiar do fim da resposta do `fazer_pecas.mjs` do corpo |
+| `base` e `topo` | Só para cabeça sozinha: em que altura da pessoa ela começa e acaba. Careca acaba em 0,989, e com cabelo, em 1. Olhos e queixo têm de cair em 0,908 e 0,842. Pede `so_cabeca` em `modelos.json`, e vai para `vila_modelos/cabecas/` |
+| `saia` | Para saia comprida. Foi assim com a `guild_tailor` |
+| `homem` | Muda corpo, rosto e cores da `straw_hat_farmer`, com o `adaptar_homem.mjs`. As regiões são medidas daquele modelo |
+
+**O que já deu errado, e quem cuida hoje:**
+
+| Defeito | Causa | Quem cuida |
+|---|---|---|
+| Coxa amassa ao dobrar | O joelho herdava parte do quadril do doador | `dar_esqueleto.mjs`, teste `27` |
+| Ombro vira um gargalo, e a virilha forma um volume | A pele ficava no meio do caminho entre dois ossos. Cada junta grande ganhou um **osso de meia dobra**, que gira só metade | `meia_dobra.mjs`, teste `31` |
+| Cotovelo dobra para um lado impossível | Os gestos vêm dos bonecos de cubos. O braço agora gira no próprio eixo, como gente | `animar_pecas.mjs`, teste `31` |
+| Braço de borracha, coxa que dobra baixo | As juntas fora do lugar da malha | Passo 2 |
+| Cotovelo vira mangueira | A dobra era larga demais | `dar_esqueleto.mjs` |
+| Olha para o céu e balança a cabeça ao andar | A animação pronta vem assim. A cabeça agora compensa o corpo | `animar_pecas.mjs`, teste `29` |
+| Punho torcido ao carregar | Todo o giro ficava na mão. Agora o antebraço faz metade | `animar_pecas.mjs` |
+| Queixo atrasa quando a cabeça vira | Ele seguia em parte o pescoço | `cortar_pecas.mjs`, teste `28` |
+| Pulo da cerca no lugar errado | O trecho do salto começava no meio da corrida, com o corpo 81 cm à frente da pessoa | `animar_pecas.mjs`, teste `37` |
+| Mãos sempre abertas, e o soco parecia tapa | Os dedos do Mixamo não eram trazidos. Agora o osso dos dedos segue a primeira junta do dedo do meio, e o do polegar, a segunda do polegar | `animar_pecas.mjs` e `mixamo.mjs` |
+| Punho fechado virava garra | O dedo dobrava numa junta só. Agora cada corpo ganha um osso no meio dos dedos, `Pontas`, criado no `pontas_dos_dedos.mjs`, e na luta a peça `Punho` fecha a mão | `fazer_pecas.mjs`, `punho.gd`, testes `31` e `34` |
+| Soco forte com o braço caído | O movimento foi "segurado" misturando a pose em pé, e a mistura não é pose de ninguém. Foi trocado | `animacoes.json` |
+| Linha entre a cabeça e o corpo | Os dois pescoços tinham formas diferentes, e um degrau de 1 mm | `contorno`, em `cortar_pecas.mjs`, teste `28` |
+| Só os dedos tocam a caixa | A mão ia ao lugar certo, mas virada como no movimento original | `virarMao`, em `animar_pecas.mjs`, teste `20` |
+| Pontinhos na sombra, de perto | Sombra com poucas amostras | `soft_shadow_filter_quality` em 4, no `project.godot` |
+| Furo na nuca | Um triângulo grande ia inteiro para a cabeça | `cortar_pecas.mjs`, teste `28` |
+| Regata estica com o braço | A cava seguia o braço. A coluna `sem_manga`, no tecido, a prende ao tronco | `cortar_pecas.mjs`, teste `28` |
+| Linhas finas nas emendas da pintura | A imagem é comprimida pela Godot, e o fundo entre os recortes se mistura. Hoje a cor enche o fundo todo | `acabar_pintura.mjs` |
+| Olho serrilhado | No corpo inteiro, o gerador faz pálpebra em relevo, e sobram lascas | Gerar a cabeça sozinha |
+| Pescoço achado no lugar errado, em cabeça sozinha | A ponta aberta da malha parecia um pescoço fino | `abrir_pessoa.mjs` |
+| Olho repetido na bochecha | O desenho de lado era centrado pelo corpo, e não pela cabeça | `pintar_com_desenho.mjs` |
+
+- **Cabeça sozinha,** gerada do rosto ampliado, sai muito melhor que a do corpo inteiro. Foi assim com a `rosto_mulher` e a `careca_mulher`.
+- **Se a mudança for grande, ou houver dúvida,** criar um modelo e um NPC novos a partir do anterior.
 
 **Postura.** A coluna `postura`, em `corpos.json`, escolhe em `posturas.json` quanto cada osso gira a mais em todas as animações. `firme` abre os braços e endireita as costas.
 
@@ -346,7 +481,7 @@ O começo do nome agrupa na lista, como `arvore_` e `flores_`. Os NPCs só sobem
 
 ### O chão e o tamanho
 
-- A estrada pavimentada e a praça são `ESTRADA` e `PRACA`, em `gerar_modelos.mjs`.
+- A praça e as estradas pavimentadas são do `gerar_modelos.mjs`. Em `voxel.json`, `estradas` diz os rumos: `norte`, `sul`, `leste` ou `oeste`. Acrescentar um nome e rodar o script faz outra.
 - Para mudar o tamanho do mapa: `MAPA` em `gerar_modelos.mjs` e, em `principal.tscn`, as paredes e o piso de `Limites`.
 - Manter o jogo leve: cubos iguais do chão são unidos em retângulos, e o que se repete é montado por código.
 - O GitHub aceita até 100 MB por arquivo. Se um chegar perto, propor outra forma ao dono.
@@ -359,6 +494,8 @@ node testes/rodar.mjs 08       só o teste 08
 node testes/rodar.mjs 0        uma parte. Com 0, 1 e 2 ao mesmo tempo, a suíte inteira leva um minuto e meio
 node testes/rodar.mjs fotos    tira as fotos para o dono
 node testes/rodar.mjs medir    mede o peso com 100 pessoas
+node testes/rodar.mjs filmar npc26    joga com a pessoa e guarda cada movimento em uma tira de fotos
+node testes/rodar.mjs filmar npc26 devagar bracos    em câmera lenta, com o triplo das fotos, e só as cenas com esse começo
 ```
 
 Rodam em uma cópia, sem tocar no mapa nem no progresso do dono. Coisa nova ganha teste no arquivo do assunto, ou em um novo com o próximo número.

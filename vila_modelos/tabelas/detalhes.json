@@ -1,0 +1,41 @@
+{
+	"mulher": {
+		"variacao": {"cor":[0.015,0.03,0.035],"tamanho":0.22,"ate":0.85},
+		"tons": {"corado":[1,0.87,0.83], "costura":[0.62,0.64,0.7], "luz":[1.03,1.09,1.12], "sombra":[0.84,0.71,0.67], "vinco":[0.72,0.74,0.79]},
+		"tracos": [
+			{"nome":"clavicula","vista":"frente","tom":"sombra","linha":[[0.012,0.793],[0.04,0.8],[0.078,0.806]],"raio":0.011,"forca":0.5},
+			{"nome":"luz da clavicula","vista":"frente","tom":"luz","linha":[[0.014,0.801],[0.042,0.808],[0.07,0.812]],"raio":0.007,"forca":0.6},
+			{"nome":"base do pescoco","vista":"frente","tom":"sombra","linha":[[0,0.796]],"raio":0.014,"forca":0.4},
+			{"nome":"pescoco","vista":"frente","tom":"sombra","linha":[[0.007,0.8],[0.019,0.835]],"raio":0.011,"forca":0.2},
+			{"nome":"ombro","vista":"tudo","tom":"corado","linha":[[0.098,0.786]],"raio":0.045,"forca":0.4},
+			{"nome":"meio do peito","vista":"frente","tom":"vinco","linha":[[0,0.765],[0,0.7]],"raio":0.016,"forca":0.35},
+			{"nome":"embaixo do busto","vista":"frente","tom":"sombra","linha":[[0,0.667],[0.055,0.665]],"raio":0.017,"forca":0.4},
+			{"nome":"meio da barriga","vista":"frente","tom":"sombra","linha":[[0,0.66],[0,0.612]],"raio":0.014,"forca":0.3},
+			{"nome":"lado da barriga","vista":"frente","tom":"sombra","linha":[[0.03,0.658],[0.036,0.63],[0.032,0.59]],"raio":0.018,"forca":0.22},
+			{"nome":"umbigo","vista":"frente","tom":"sombra","linha":[[0,0.606],[0,0.6]],"raio":0.0065,"forca":0.95},
+			{"nome":"bacia","vista":"frente","tom":"sombra","linha":[[0.072,0.592],[0.05,0.571]],"raio":0.016,"forca":0.25},
+			{"nome":"dobra do cotovelo","vista":"frente","tom":"sombra","linha":[[0.13,0.65],[0.152,0.644]],"raio":0.01,"forca":0.3},
+			{"nome":"cotovelo","vista":"costas","tom":"corado","linha":[[0.146,0.645]],"raio":0.032,"forca":0.6},
+			{"nome":"ponta do cotovelo","vista":"costas","tom":"sombra","linha":[[0.136,0.637],[0.152,0.635]],"raio":0.01,"forca":0.22},
+			{"nome":"mao","vista":"tudo","tom":"corado","linha":[[0.206,0.5],[0.21,0.44]],"raio":0.045,"forca":0.45},
+			{"nome":"coxa","vista":"frente","tom":"sombra","linha":[[0.048,0.43],[0.056,0.34]],"raio":0.024,"forca":0.18},
+			{"nome":"luz da coxa","vista":"frente","tom":"luz","linha":[[0.08,0.45],[0.074,0.36]],"raio":0.025,"forca":0.5},
+			{"nome":"joelho","vista":"frente","tom":"corado","linha":[[0.068,0.306]],"raio":0.036,"forca":0.5},
+			{"nome":"luz do joelho","vista":"frente","tom":"luz","linha":[[0.068,0.312]],"raio":0.012,"forca":0.7},
+			{"nome":"embaixo do joelho","vista":"frente","tom":"sombra","linha":[[0.053,0.296],[0.06,0.286],[0.068,0.283],[0.077,0.286],[0.083,0.296]],"raio":0.012,"forca":0.35},
+			{"nome":"luz da canela","vista":"frente","tom":"luz","linha":[[0.07,0.265],[0.079,0.13]],"raio":0.014,"forca":0.7},
+			{"nome":"nuca","vista":"costas","tom":"sombra","linha":[[0,0.835],[0,0.8]],"raio":0.018,"forca":0.2},
+			{"nome":"escapula","vista":"costas","tom":"sombra","linha":[[0.05,0.775],[0.04,0.75],[0.046,0.732]],"raio":0.02,"forca":0.2},
+			{"nome":"espinha","vista":"costas","tom":"sombra","linha":[[0,0.665],[0,0.582]],"raio":0.017,"forca":0.3},
+			{"nome":"covinhas","vista":"costas","tom":"sombra","linha":[[0.022,0.583]],"raio":0.012,"forca":0.25},
+			{"nome":"embaixo do quadril","vista":"costas","tom":"sombra","linha":[[0.02,0.483],[0.05,0.478],[0.08,0.488]],"raio":0.014,"forca":0.22},
+			{"nome":"atras do joelho","vista":"costas","tom":"sombra","linha":[[0.054,0.302],[0.082,0.3]],"raio":0.014,"forca":0.2},
+			{"nome":"panturrilha","vista":"costas","tom":"sombra","linha":[[0.072,0.25],[0.076,0.17]],"raio":0.02,"forca":0.14},
+			{"nome":"barra do top","vista":"tudo","tom":"costura","linha":[[0,0.6775],[0.07,0.6755]],"raio":0.0045,"forca":0.75},
+			{"nome":"gola do top","vista":"frente","tom":"costura","linha":[[0.044,0.813],[0.039,0.785],[0.031,0.767],[0.016,0.759],[0,0.7565]],"raio":0.0045,"forca":0.7},
+			{"nome":"gola do top, atras","vista":"costas","tom":"costura","linha":[[0.05,0.813],[0.026,0.782],[0.012,0.773],[0,0.7705]],"raio":0.0045,"forca":0.7},
+			{"nome":"elastico de cima","vista":"frente","tom":"costura","linha":[[0.083,0.5695],[0.045,0.562],[0,0.5585]],"raio":0.0045,"forca":0.75},
+			{"nome":"elastico de cima, atras","vista":"costas","tom":"costura","linha":[[0,0.5695],[0.085,0.5695]],"raio":0.0045,"forca":0.75}
+		]
+	}
+}

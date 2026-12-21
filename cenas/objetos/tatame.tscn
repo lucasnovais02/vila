@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/mundo/tatame.gd" id="tatame"]
+
+[sub_resource type="StandardMaterial3D" id="branco"]
+albedo_color = Color(0.66, 0.65, 0.62, 1)
+roughness = 1.0
+
+[sub_resource type="BoxMesh" id="tapete"]
+material = SubResource("branco")
+size = Vector3(5, 0.02, 5)
+
+[node name="Tatame" type="Node3D"]
+script = ExtResource("tatame")
+
+[node name="Tapete" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, 0)
+mesh = SubResource("tapete")

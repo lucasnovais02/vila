@@ -12,17 +12,34 @@ Ferramenta do dono para arrumar a vila com o mouse, de dentro do jogo. O dono ta
 | Clicar | Seleciona, e o objeto fica amarelo |
 | Arrastar | Move o objeto pelo chão |
 | Q / R | Gira 15 graus |
+| Botão direito em uma pessoa, sem arrastar | Abre a ficha: movimentos, peças, cores, medidas e o resto. Claro é só dela, apagado vem do molde ou do modelo |
+| Segurar o botão direito e arrastar | Gira a câmera |
+| Clicar em uma peça da ficha | **Troca a peça,** em uma lista: cabeça, corpo, cabelo, calça e pés. Vale na hora, e fica guardado ao salvar. Cabelo só aparece para quem é careca |
+| 5 | Cura e revive todo mundo. Vale também jogando |
+| 6 | Liga e desliga os desenhos de conferência. Vale também jogando |
+| Clicar em um movimento da ficha | **A pessoa mostra o movimento,** sem parar, até você clicar em outra coisa. Os marcados com "só para ver" ainda não acontecem no jogo. F2 mostra devagar, e F4 chega perto |
 | Clicar em um grupo da lista | Abre ou fecha. Ele lembra como ficou |
 | Clicar em NO MAPA, no nome de alguém | Leva a câmera até a pessoa e a seleciona |
 | Clicar no resto da lista | Coloca no meio da tela um objeto, uma pessoa que está fora do mapa ou uma pessoa nova |
 | M, ou a caixinha "Anda" | A pessoa fica parada ou volta a andar por conta própria. Com M e ninguém selecionado, ou na caixinha do grupo, vale para todos. Fica guardado ao salvar |
 | Ctrl + D | Duplica. Uma pessoa duplicada é outra pessoa, com o próximo número |
 | Delete | Apaga |
+| Segurar a roda do mouse e arrastar | Gira a câmera em terceira pessoa. No jogo, o botão direito também serve |
 | V | Troca o visual da vila: passa para a próxima coleção |
 | T | Avança uma hora, para ver a luz |
-| J | Troca o jogador: a pessoa selecionada ou, sem seleção, a próxima do mapa |
+| 8 | Joga com a pessoa selecionada, ou, sem ninguém, com a próxima do mapa. Fica no mapa ao salvar. Fora do Modo Editor, o 8 passa para a próxima pessoa, sem mudar o mapa |
 | Ctrl + Z / Ctrl + Y | Desfaz e refaz |
 | Ctrl + S | Salva o mapa |
+
+## Teclas para achar defeitos
+
+Valem jogando e no Modo Editor. Como ele, só existem ao rodar pela Godot.
+
+| Tecla | O que faz |
+|---|---|
+| F2 | Câmera lenta, a um quarto da velocidade. F2 de novo volta ao normal |
+| F3 | Congela o jogo inteiro, até a piscada, sem nada escrito na tela. A câmera ainda gira e aproxima. F3 ou Esc solta |
+| F4 | Terceira pessoa. Vai para quem estiver selecionado no Modo Editor, ou para o jogador. F4 de novo volta ao normal |
 
 A faixa no topo avisa quando há **mudanças não salvas**. Fechar o jogo sem salvar perde essas mudanças.
 

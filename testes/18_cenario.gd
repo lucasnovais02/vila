@@ -17,6 +17,11 @@ func testar() -> void:
 	await _dar_a_volta("casinha_voxel")
 	await _dar_a_volta("arvore_carvalho")
 
+	var pavimento := cena.get_node("Cenario/Chao/raiz/praca") as MeshInstance3D
+	for rumo: Vector3 in [Medidas.NORTE, Medidas.LESTE]:
+		conferir("há estrada da praça até a ponta", range(5, 60, 5).all(func(metros: int) -> bool:
+				return not Formas.toque(pavimento, rumo * metros + Vector3.UP, Vector3.DOWN).is_empty()), rumo)
+
 	# a copa da árvore não barra ninguém
 	var arvore := await _colocar("arvore_carvalho_grande")
 	await por(jogador, ONDE + Vector3(1.4, 0, 3))

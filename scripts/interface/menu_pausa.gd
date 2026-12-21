@@ -6,15 +6,26 @@ extends CanvasLayer
 const CONTROLES := [
 	["Andar", ["andar_cima", "andar_esquerda", "andar_baixo", "andar_direita"]],
 	["Correr, segurando", ["correr"]],
-	["Pular", ["pular"]],
+	["Andar de lado e de costas, segurando. Só a npc28", ["encarar"]],
+	["Pular, ou passar por cima", ["pular"]],
 	["Pegar e soltar", ["pegar"]],
 	["Usar, sentar, falar", ["usar"]],
 	["Mais opções", ["usar"], "segurar "],
 	["Pôr e tirar o chapéu", ["chapeu"]],
 	["Acenar", ["gestos"]],
 	["Mais gestos", ["gestos"], "segurar "],
+	["Agachar. Correndo, rolar", ["agachar"]],
+	["Entrar e sair da guarda", ["guarda"]],
+	["Em guarda: socos em sequência", ["golpe"]],
+	["Em guarda: soco forte", ["golpe"], "segurar "],
+	["Em guarda: chute", ["pular"]],
+	["Em guarda: esquivar", ["correr"]],
+	["Em guarda: defender, segurando", ["defender"]],
 	["Zoom", ["zoom_aproximar", "zoom_afastar"]],
 ]
+
+## Ferramentas de quem faz o jogo. Não vão para o jogo final.
+const SO_NA_GODOT := [["Modo Editor", "F1"], ["Câmera lenta", "F2"], ["Congelar", "F3"], ["Terceira pessoa", "F4"], ["Reviver todos", "5"], ["Desenhos de conferência", "6"], ["Trocar de pessoa", "8"]]
 
 @export var progresso: Progresso
 @export var relogio: Relogio
@@ -45,7 +56,8 @@ func _ready() -> void:
 		_acrescentar(linha[0], (linha[2] if linha.size() > 2 else "") + Teclas.nomes(linha[1]))
 	_acrescentar("Abrir este menu", "Esc")
 	if OS.has_feature("editor"):
-		_acrescentar("Modo Editor", "F1")
+		for linha: Array in SO_NA_GODOT:
+			_acrescentar(linha[0], linha[1])
 
 
 func _unhandled_input(evento: InputEvent) -> void:

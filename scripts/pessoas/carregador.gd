@@ -4,6 +4,8 @@ extends Node
 
 ## O que "tipo_nas_maos" diz de quem está de mão dada. Assim o que pede mãos livres já recusa.
 const MAO := "mao"
+## O que está mais baixo que isto, em metros: a pessoa se abaixa antes de erguer.
+const NO_CHAO := 0.5
 
 @export var dono: Humano
 ## Volume do objeto na frente da pessoa. Só vale enquanto ela carrega.
@@ -28,10 +30,13 @@ func tipo_nas_maos() -> String:
 
 
 ## Devolve se conseguiu. Falha com as mãos ocupadas ou se outra pessoa pegou antes.
-func pegar(novo: Carregavel) -> bool:
-	if item != null or not novo.ser_pego(dono, dono.aparencia.ponto_carga):
+func pegar(novo: Carregavel, na_hora := false) -> bool:
+	if item != null or novo.dono != null:
 		return false
 	dono.olhar_para(novo.global_position)
+	var embaixo := novo.global_position.y - dono.global_position.y < NO_CHAO
+	var espera := dono.manobra.abaixar() if embaixo and not na_hora and dono.pode_interagir() else 0.0
+	novo.ser_pego(dono, dono.aparencia.ponto_carga, novo.encaixe_nas_maos(), espera)
 	receber(novo)
 	return true
 
@@ -39,7 +44,8 @@ func pegar(novo: Carregavel) -> bool:
 ## Fica com algo que já era desta pessoa, como o chapéu que estava na cabeça.
 func receber(novo: Carregavel) -> void:
 	item = novo
-	forma_carga.set_deferred("disabled", false)
+	dono.aparencia.segurar(novo)
+	_ocupar_espaco(novo)
 
 
 ## Tira das mãos sem largar, e devolve o que era, ou null.
@@ -97,6 +103,18 @@ func _largar() -> void:
 	_de_mao = false
 
 
+## O volume na frente da pessoa é o do objeto.
+func _ocupar_espaco(novo: Carregavel) -> void:
+	var caixa := novo.encaixe_nas_maos() * Formas.caixa(novo)
+	var forma := BoxShape3D.new()
+	forma.size = caixa.size
+	forma_carga.shape = forma
+	forma_carga.position = dono.to_local(dono.aparencia.ponto_carga.global_position) + caixa.get_center()
+	forma_carga.set_deferred("disabled", false)
+
+
 func _esvaziar() -> void:
+	if item != null:
+		dono.aparencia.largar()
 	item = null
 	forma_carga.set_deferred("disabled", true)

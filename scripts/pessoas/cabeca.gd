@@ -14,6 +14,8 @@ const TEMPO_DE_ATENCAO := 4.0
 ## Sem espaço para sair de um posto, espera alguém sair da frente antes de tentar de novo.
 const TEMPO_ENTRE_SAIDAS := 1.5
 const TENTATIVAS_DE_SAIR := 4
+## Metros, para trás no rumo de quem pede passagem: o ponto para onde olha quem sai da frente.
+const DISTANCIA_DE_QUEM_PASSA := 3.0
 const ESPERAR := preload("res://scripts/rotinas/esperar.gd")
 const SEGUIR := preload("res://scripts/rotinas/seguir.gd")
 
@@ -33,6 +35,8 @@ var _rotina: Rotina
 var _espera := 0.0
 var _atencao := 0.0
 var _saidas_sem_espaco := 0
+## Está saindo da frente de alguém olhando para ele, de lado ou de costas.
+var _abrindo_caminho := false
 
 
 func _ready() -> void:
@@ -60,22 +64,32 @@ func parar() -> void:
 
 ## Para um pouco para dar atenção a alguém, e depois continua o que fazia.
 func dar_atencao(a_quem: Humano) -> void:
+	humano.atencao.prestar(a_quem, TEMPO_DE_ATENCAO)
+	if ligada and not humano.vida.morta():
+		esperar_um_pouco(TEMPO_DE_ATENCAO)
+		humano.olhar_para(a_quem.global_position)
+
+
+## Interrompe o que fazia por alguns segundos, sem desistir.
+func esperar_um_pouco(segundos: float) -> void:
 	if not ligada:
 		return
-	_atencao = TEMPO_DE_ATENCAO
+	_atencao = segundos
 	pernas.pausar()
-	humano.olhar_para(a_quem.global_position)
 	set_physics_process(true)
 
 
 ## Sai da frente de quem vem andando, para ninguém ficar preso atrás de um NPC parado.
 func dar_passagem(rumo: Vector3) -> void:
-	if not ligada or _fazendo != Fazendo.NADA or humano.ocupacao.ativa() or humano.carregador.de_mao_dada() != null:
+	if not ligada or _fazendo != Fazendo.NADA or humano.vida.morta() or humano.ocupacao.ativa() or humano.carregador.de_mao_dada() != null:
 		return
 	var lado := rumo.cross(Vector3.UP).normalized() * 0.9
 	for passo: Vector3 in [lado, -lado, rumo.normalized() * 1.6]:
 		if pernas.tem_caminho(humano.global_position, humano.global_position + passo):
 			ir_ate(humano.global_position + passo, 0.2)
+			if humano.anda_de_lado:
+				_abrindo_caminho = true
+				humano.encarar(humano.global_position - rumo.normalized() * DISTANCIA_DE_QUEM_PASSA)
 			return
 
 
@@ -89,6 +103,8 @@ func definir_rotina(nome: String) -> void:
 
 ## Troca o que está fazendo pelo que foi pedido. Tanto faz se quem pediu é o jogador ou outro NPC.
 func obedecer(ordem: Rotina) -> void:
+	if humano.vida.morta():
+		return
 	_atencao = 0.0
 	passar_para(ordem)
 	if ordem.resposta() != "":
@@ -154,6 +170,9 @@ func _comecar(lugar: Vector3, perto: float, alvo: Interagivel) -> void:
 
 func _acabar(resultado: Resultado) -> void:
 	_fazendo = Fazendo.NADA
+	if _abrindo_caminho:
+		_abrindo_caminho = false
+		humano.parar_de_encarar()
 	pernas.parar()
 	if _alvo != null:
 		_alvo.liberar(humano)

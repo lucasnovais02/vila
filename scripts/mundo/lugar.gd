@@ -5,6 +5,8 @@ extends Node3D
 ## O nome e a cor ficam na linha dele em mundo.json.
 
 const GRUPO := "lugares"
+## Tudo o que cobre o chão entra aqui e tem "contem", para o capim não atravessar.
+const SEM_CAPIM := "sem_capim"
 const LADO := 2.2
 ## Posições dentro do tapete, do centro para fora: cada caixa ou pessoa ocupa uma.
 const VAO := 0.7
@@ -25,6 +27,7 @@ var _reservas: Dictionary[int, Humano] = {}
 
 func _enter_tree() -> void:
 	add_to_group(GRUPO)
+	add_to_group(SEM_CAPIM)
 
 
 func _ready() -> void:

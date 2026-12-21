@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/pessoas/humano.gd" id="humano"]
 [ext_resource type="Script" path="res://scripts/pessoas/animador_humano.gd" id="animador"]
+[ext_resource type="Script" path="res://scripts/pessoas/atencao.gd" id="atencao"]
 [ext_resource type="Script" path="res://scripts/pessoas/cabeca.gd" id="cabeca"]
 [ext_resource type="Script" path="res://scripts/pessoas/carregador.gd" id="carregador"]
 [ext_resource type="Script" path="res://scripts/pessoas/interator.gd" id="interator"]
@@ -9,8 +10,12 @@
 [ext_resource type="Script" path="res://scripts/interacao/mao.gd" id="mao"]
 [ext_resource type="Script" path="res://scripts/pessoas/fala.gd" id="fala"]
 [ext_resource type="Script" path="res://scripts/pessoas/ocupacao.gd" id="ocupacao"]
+[ext_resource type="Script" path="res://scripts/pessoas/luta.gd" id="luta"]
+[ext_resource type="Script" path="res://scripts/pessoas/manobra.gd" id="manobra"]
 [ext_resource type="Script" path="res://scripts/pessoas/pernas.gd" id="pernas"]
+[ext_resource type="Script" path="res://scripts/pessoas/tombo.gd" id="tombo"]
 [ext_resource type="Script" path="res://scripts/pessoas/vestuario.gd" id="vestuario"]
+[ext_resource type="Script" path="res://scripts/pessoas/vida.gd" id="vida"]
 
 [sub_resource type="CapsuleShape3D" id="corpo"]
 radius = 0.22
@@ -44,6 +49,10 @@ disabled = true
 [node name="Animador" type="Node" parent="."]
 script = ExtResource("animador")
 
+[node name="Atencao" type="Node" parent="." node_paths=PackedStringArray("humano")]
+script = ExtResource("atencao")
+humano = NodePath("..")
+
 [node name="Cabeca" type="Node" parent="." node_paths=PackedStringArray("humano", "pernas")]
 script = ExtResource("cabeca")
 humano = NodePath("..")
@@ -75,6 +84,18 @@ avoidance_priority = 1.0
 script = ExtResource("carregador")
 dono = NodePath("..")
 forma_carga = NodePath("../FormaCarga")
+
+[node name="Luta" type="Node" parent="." node_paths=PackedStringArray("humano")]
+script = ExtResource("luta")
+humano = NodePath("..")
+
+[node name="Manobra" type="Node" parent="." node_paths=PackedStringArray("humano")]
+script = ExtResource("manobra")
+humano = NodePath("..")
+
+[node name="Tombo" type="Node" parent="." node_paths=PackedStringArray("humano")]
+script = ExtResource("tombo")
+humano = NodePath("..")
 
 [node name="Vestuario" type="Node" parent="." node_paths=PackedStringArray("dono")]
 script = ExtResource("vestuario")
@@ -131,6 +152,17 @@ outline_render_priority = 9
 font_size = 40
 outline_size = 14
 script = ExtResource("fala")
+
+[node name="Vida" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.0, 0)
+visible = false
+billboard = 1
+no_depth_test = true
+render_priority = 10
+outline_render_priority = 9
+font_size = 36
+outline_size = 14
+script = ExtResource("vida")
 
 [node name="Tempo" type="Timer" parent="Fala"]
 one_shot = true

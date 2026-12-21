@@ -1,0 +1,156 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/mundo/passagem.gd" id="passagem"]
+[ext_resource type="Script" path="res://scripts/interacao/escada.gd" id="escada"]
+
+[sub_resource type="SphereShape3D" id="alcance"]
+radius = 0.35
+
+[sub_resource type="StandardMaterial3D" id="cor"]
+albedo_color = Color(0.45, 0.31, 0.19, 1)
+roughness = 1.0
+
+[sub_resource type="BoxShape3D" id="f0"]
+size = Vector3(2.2, 2.6, 1.8)
+
+[sub_resource type="BoxMesh" id="m0"]
+material = SubResource("cor")
+size = Vector3(2.2, 2.6, 1.8)
+
+[sub_resource type="BoxMesh" id="m1"]
+material = SubResource("cor")
+size = Vector3(0.06, 3.5, 0.07)
+
+[sub_resource type="BoxMesh" id="m2"]
+material = SubResource("cor")
+size = Vector3(0.06, 3.5, 0.07)
+
+[sub_resource type="BoxMesh" id="m3"]
+material = SubResource("cor")
+size = Vector3(0.5, 0.04, 0.05)
+
+[sub_resource type="BoxMesh" id="m4"]
+material = SubResource("cor")
+size = Vector3(0.5, 0.04, 0.05)
+
+[sub_resource type="BoxMesh" id="m5"]
+material = SubResource("cor")
+size = Vector3(0.5, 0.04, 0.05)
+
+[sub_resource type="BoxMesh" id="m6"]
+material = SubResource("cor")
+size = Vector3(0.5, 0.04, 0.05)
+
+[sub_resource type="BoxMesh" id="m7"]
+material = SubResource("cor")
+size = Vector3(0.5, 0.04, 0.05)
+
+[sub_resource type="BoxMesh" id="m8"]
+material = SubResource("cor")
+size = Vector3(0.5, 0.04, 0.05)
+
+[sub_resource type="BoxMesh" id="m9"]
+material = SubResource("cor")
+size = Vector3(0.5, 0.04, 0.05)
+
+[sub_resource type="BoxMesh" id="m10"]
+material = SubResource("cor")
+size = Vector3(0.5, 0.04, 0.05)
+
+[sub_resource type="BoxMesh" id="m11"]
+material = SubResource("cor")
+size = Vector3(0.5, 0.04, 0.05)
+
+[node name="PistaPlataforma" type="StaticBody3D"]
+
+[node name="Piso" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
+mesh = SubResource("m0")
+
+[node name="FormaPiso" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
+shape = SubResource("f0")
+
+[node name="LadoA" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.28, 1.75, -0.97)
+mesh = SubResource("m1")
+
+[node name="LadoB" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.28, 1.75, -0.97)
+mesh = SubResource("m2")
+
+[node name="Degrau1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.22, -0.97)
+mesh = SubResource("m3")
+
+[node name="Degrau2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.51, -0.97)
+mesh = SubResource("m4")
+
+[node name="Degrau3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, -0.97)
+mesh = SubResource("m5")
+
+[node name="Degrau4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.09, -0.97)
+mesh = SubResource("m6")
+
+[node name="Degrau5" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.38, -0.97)
+mesh = SubResource("m7")
+
+[node name="Degrau6" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.67, -0.97)
+mesh = SubResource("m8")
+
+[node name="Degrau7" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.96, -0.97)
+mesh = SubResource("m9")
+
+[node name="Degrau8" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.25, -0.97)
+mesh = SubResource("m10")
+
+[node name="Degrau9" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.54, -0.97)
+mesh = SubResource("m11")
+
+[node name="Pe" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.97)
+
+[node name="Embaixo" type="Area3D" parent="." node_paths=PackedStringArray("pe")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, -1.35)
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+script = ExtResource("escada")
+pe = NodePath("../Pe")
+altura = 2.6
+descendo = false
+acao = "Subir"
+distancia_de_uso = 0.8
+
+[node name="Forma" type="CollisionShape3D" parent="Embaixo"]
+shape = SubResource("alcance")
+
+[node name="EmCima" type="Area3D" parent="." node_paths=PackedStringArray("pe")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.4, -0.45)
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+script = ExtResource("escada")
+pe = NodePath("../Pe")
+altura = 2.6
+descendo = true
+acao = "Descer"
+distancia_de_uso = 0.8
+
+[node name="Forma" type="CollisionShape3D" parent="EmCima"]
+shape = SubResource("alcance")
+
+[node name="Passagem" type="NavigationLink3D" parent="." node_paths=PackedStringArray("sobe", "desce")]
+start_position = Vector3(0, 0, -1.4)
+end_position = Vector3(0, 2.6, -0.3)
+script = ExtResource("passagem")
+sobe = NodePath("../Embaixo")
+desce = NodePath("../EmCima")

@@ -11,7 +11,7 @@ const IR_PELA_MAO := preload("res://scripts/rotinas/ir_pela_mao.gd")
 
 ## As duas precisam de mãos livres. Sentada, ela levanta. Segurando uma alça, não.
 func aceita(quem: Humano) -> bool:
-	return super(quem) and dono.cabeca.ligada and dono.carregador.tipo_nas_maos() == "" \
+	return super(quem) and dono.cabeca.ligada and not dono.vida.morta() and dono.carregador.tipo_nas_maos() == "" \
 			and not dono.ocupacao.em_transicao() and not dono.ocupacao.presa_por(Interagivel.Modo.PEGAR)
 
 

@@ -24,7 +24,7 @@ func trocar_chapeu() -> void:
 	var da_cabeca := chapeu
 	if da_cabeca != null:
 		mao.receber(da_cabeca)
-		da_cabeca.mudar_de_ponto(dono.aparencia.ponto_carga)
+		da_cabeca.mudar_de_ponto(dono.aparencia.ponto_carga, da_cabeca.encaixe_nas_maos())
 	if da_mao != null:
 		da_mao.mudar_de_ponto(dono.aparencia.ponto_cabeca)
 	_ficar_com(da_mao)

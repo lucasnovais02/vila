@@ -9,6 +9,7 @@
 		"cores_dos_enfeites": ["#74883f","#7f9346","#687c38","#e3c765","#e8dfcb","#c9705a","#a39a88","#8d8678"],
 		"lado_do_mapa": 1636,
 		"raio_da_praca": 112,
-		"meia_largura_da_estrada": 32
+		"meia_largura_da_estrada": 32,
+		"estradas": ["norte", "leste"]
 	}
 }

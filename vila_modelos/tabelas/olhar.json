@@ -1,0 +1,4 @@
+{
+	"inclina": -0.05,
+	"balanco": {"andar":0.35, "carregar_andar":0.35, "carregar_parado":0.6, "correr":0.35, "parado":0.8, "segurar":0.5, "sentado":0.8}
+}

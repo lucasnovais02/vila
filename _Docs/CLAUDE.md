@@ -19,6 +19,8 @@ Ler só o que a tarefa pede.
 | `_Docs/personagens.md` | O estilo de arte das pessoas, como fazer uma nova e as partes do corpo | Antes de criar, adaptar ou escolher um personagem |
 | `_Docs/pendencias.md` | Tarefas numeradas e o que falta o dono conferir | Ao começar e ao terminar uma tarefa |
 | `_Docs/modo_editor.md` | Manual do editor de mapa (F1) | Ao mexer no editor ou no mapa |
+| `_Docs/pesquisa.md` | O que achamos na internet: projetos parecidos, movimentos, roupas e desempenho | Antes de pesquisar de novo, ou de mexer em um desses assuntos |
+| `_Docs/pesquisa2.md` | Código de outros jogos lido por dentro: combate, IA, percepção | Antes de mexer em luta, IA dos NPCs ou movimentação |
 | `_Docs/ideias e sugestoes.md` | Ideias não aprovadas | Só se o dono citar |
 | `_Docs/prompt/` | Recados entre o Claude Code e o Claude Web. É histórico: pode estar vencido | Só se o dono citar |
 
@@ -57,6 +59,7 @@ O plano do dono tem limite. Economizar no que se repete, nunca no que evita erro
 | Desempenho ou muitas pessoas | O mesmo, mais `medir` |
 
 - **Testes:** juntar as mudanças e testar de uma vez. Não repetir o que passou, se nada mudou depois. Exceção: defeito que só aparece às vezes.
+- **Personagem, roupa ou movimento:** antes de entregar, jogar com ele e filmar: `node testes/rodar.mjs filmar npc26`. O dono pediu para não depender só do olho dele. O que parecer defeito na imagem se confirma com medida.
 - **Fotos:** abrir só as que mostram a mudança, no máximo três. Posição, distância e estado se conferem por teste, não por foto.
 - **Leitura:** procurar antes de abrir, ler só o trecho e não reler o que está na conversa. Nunca listar ou vasculhar o `_Arquivo/` inteiro.
 - **Comandos:** juntar em um só o que for possível e mostrar só a parte útil da resposta.

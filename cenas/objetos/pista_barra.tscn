@@ -1,0 +1,53 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="cor"]
+albedo_color = Color(0.45, 0.31, 0.19, 1)
+roughness = 1.0
+
+[sub_resource type="BoxShape3D" id="f0"]
+size = Vector3(0.12, 1.5, 0.12)
+
+[sub_resource type="BoxMesh" id="m0"]
+material = SubResource("cor")
+size = Vector3(0.12, 1.5, 0.12)
+
+[sub_resource type="BoxShape3D" id="f1"]
+size = Vector3(0.12, 1.5, 0.12)
+
+[sub_resource type="BoxMesh" id="m1"]
+material = SubResource("cor")
+size = Vector3(0.12, 1.5, 0.12)
+
+[sub_resource type="BoxShape3D" id="f2"]
+size = Vector3(2.2, 0.7, 0.12)
+
+[sub_resource type="BoxMesh" id="m2"]
+material = SubResource("cor")
+size = Vector3(2.2, 0.7, 0.12)
+
+[node name="PistaBarra" type="StaticBody3D"]
+
+[node name="PosteA" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.05, 0.75, 0)
+mesh = SubResource("m0")
+
+[node name="FormaPosteA" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.05, 0.75, 0)
+shape = SubResource("f0")
+
+[node name="PosteB" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.05, 0.75, 0)
+mesh = SubResource("m1")
+
+[node name="FormaPosteB" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.05, 0.75, 0)
+shape = SubResource("f1")
+
+[node name="Barra" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.65, 0)
+mesh = SubResource("m2")
+
+[node name="FormaBarra" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.65, 0)
+shape = SubResource("f2")
+

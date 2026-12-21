@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/mundo/passagem.gd" id="passagem"]
+
+[sub_resource type="StandardMaterial3D" id="cor"]
+albedo_color = Color(0.5, 0.48, 0.45, 1)
+roughness = 1.0
+
+[sub_resource type="BoxShape3D" id="f0"]
+size = Vector3(2.2, 1.4, 1.2)
+
+[sub_resource type="BoxMesh" id="m0"]
+material = SubResource("cor")
+size = Vector3(2.2, 1.4, 1.2)
+
+[node name="PistaMuroBaixo" type="StaticBody3D"]
+
+[node name="Muro" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+mesh = SubResource("m0")
+
+[node name="FormaMuro" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("f0")
+
+[node name="Passagem" type="NavigationLink3D" parent="."]
+start_position = Vector3(0, 0, -1.05)
+end_position = Vector3(0, 1.4, 0)
+script = ExtResource("passagem")

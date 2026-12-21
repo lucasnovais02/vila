@@ -1,0 +1,102 @@
+{
+	"BÁSICOS": {
+		"no_jogo": true,
+		"movimentos": {
+			"parado": "parado",
+			"andar": "andar",
+			"correr": "correr",
+			"pular": "pular",
+			"pousar": "pousar",
+			"sentado": "sentado"
+		}
+	},
+	"ANDAR DE LADO E DE COSTAS": {
+		"no_jogo": true,
+		"movimentos": {
+			"andar_tras": "andar de costas",
+			"andar_esquerda": "passo para a esquerda",
+			"andar_direita": "passo para a direita"
+		}
+	},
+	"CARGA": {
+		"no_jogo": true,
+		"movimentos": {
+			"abaixar": "abaixar para pegar",
+			"carregar_parado": "segurar a caixa",
+			"carregar_andar": "andar com a caixa",
+			"segurar": "empurrar e puxar"
+		}
+	},
+	"GESTOS": {
+		"no_jogo": true,
+		"movimentos": {
+			"acenar": "acenar",
+			"apontar": "apontar",
+			"chamar": "chamar",
+			"comemorar": "comemorar",
+			"concordar": "concordar",
+			"negar": "negar",
+			"mao_direita": "dar a mão direita",
+			"mao_esquerda": "dar a mão esquerda",
+			"puxar_direita": "puxar com a direita",
+			"puxar_esquerda": "puxar com a esquerda",
+			"ser_puxado_direita": "ser puxado pela direita",
+			"ser_puxado_esquerda": "ser puxado pela esquerda"
+		}
+	},
+	"AGACHAR": {
+		"no_jogo": true,
+		"movimentos": {
+			"agachado": "agachado",
+			"andar_agachado": "andar agachado"
+		}
+	},
+	"QUEDA E DANO": {
+		"no_jogo": true,
+		"movimentos": {
+			"cair": "cair",
+			"aterrissar": "aterrissar",
+			"levar_golpe": "levar golpe no corpo",
+			"cabeca_esquerda": "levar golpe na cabeça, da esquerda",
+			"cabeca_direita": "levar golpe na cabeça, da direita",
+			"morrer": "morrer",
+			"cair_de_frente": "cair de bruços",
+			"levantar": "levantar do chão",
+			"levantar_de_brucos": "levantar de bruços"
+		}
+	},
+	"COMBATE BÁSICO": {
+		"no_jogo": true,
+		"movimentos": {
+			"guarda": "guarda",
+			"guarda_frente": "avançar em guarda",
+			"guarda_tras": "recuar em guarda",
+			"guarda_esquerda": "guarda para a esquerda",
+			"guarda_direita": "guarda para a direita",
+			"soco_curto": "soco curto",
+			"direto": "direto",
+			"gancho": "gancho",
+			"gancho_de_baixo": "gancho de baixo",
+			"soco_forte": "soco forte",
+			"chute": "chute",
+			"esquivar": "esquivar para trás"
+		}
+	},
+	"OBJETOS": {
+		"no_jogo": false,
+		"movimentos": {
+			"pegar_da_mesa": "pegar da mesa"
+		}
+	},
+	"PARKOUR": {
+		"no_jogo": true,
+		"movimentos": {
+			"pular_cerca": "pular cerca",
+			"subir_parede": "subir em muro baixo",
+			"subir_na_beirada": "subir na beirada",
+			"subir_escada": "subir escada",
+			"topo_da_escada": "chegar ao alto da escada",
+			"rolar": "rolar"
+		}
+	}
+}

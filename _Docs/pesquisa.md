@@ -1,0 +1,713 @@
+# Pesquisa de campo
+
+Para nós e para as próximas sessões. Feita em dezembro de 2026. Pesquisar de novo só o que não estiver aqui. É longo: ler só a seção do assunto, pelo título.
+O código de outros jogos, lido por dentro, está em `pesquisa2.md`.
+Marcas: **[F]** é relato de fórum ou lista de terceiros. **[R]** é lido em resumo, não no original. Sem marca, foi lido na fonte.
+
+## Como está organizado
+
+Estrutura e otimização primeiro, depois tamanho e mapa, depois cada pendência. No fim, o que não foi encontrado.
+
+## Para o dono ver com calma
+
+O Claude não conseguiu abrir estes. O dono abre no navegador e conta o que achou.
+
+1. [ ] **Palestra do Overgrowth,** movimento fluido com 13 poses: [vídeo](https://www.youtube.com/watch?v=LNidsMesxSE), ou na [GDC](https://gdcvault.com/play/1020049/Animation-Bootcamp-An-Indie-Approach). O dono jogou e gostou dos movimentos. É a que mais vale
+2. [ ] [Destiny, personagens em peças](https://gdcvault.com/play/1020412/Building-Customizable-Characters-for-Bungie)
+3. [ ] [World of Warcraft, peças do corpo](https://wowdev.wiki/Character_Customization)
+4. [ ] [Encaixe do pescoço](https://forums.nexusmods.com/topic/8835348-good-bye-neck-seam-the-socket-method/), de mods de Fallout
+5. [ ] [Tripo, peças juntas ou separadas](https://www.tripo3d.ai/blog/character-equipment-generate-together-separately)
+
+## O rumo desta pesquisa
+
+**O estilo dos personagens já está decidido, e não se pesquisa outro.** É o da `cargo_pants_girl`, descrito em `personagens.md`: low poly estilizado, meio anime, umas 6 cabeças, pintado à mão. Aqui se procura **como outros fizeram**, para aplicar no nosso estilo. Modelo de outro autor só interessa pela técnica, ou como malha escondida.
+
+## Estrutura e otimização: o foco
+
+Lido no código dos projetos, na busca do GitHub.
+
+### Montar pessoas em peças: nós e o kickdot
+
+O [kickdot](https://github.com/graphnode/kickdot), para Godot 4.7, faz o mesmo que o nosso `montagem.gd`. Chegou sozinho ao mesmo desenho, o que confirma o nosso.
+
+| Assunto | kickdot | Nós |
+|---|---|---|
+| Um esqueleto, e cada peça é uma malha presa a ele | Sim | Sim |
+| Receita guardada em dados, pessoa montada na hora | Sim | Sim |
+| Medida aplicada em todas as peças pelo nome | Sim | Sim |
+| **Conferir todas as peças antes de desmontar a pessoa.** Faltou uma, fica como estava | Sim | Não. **Copiar** |
+| Trocar uma peça sem refazer a pessoa inteira | Sim | Não. **Copiar** quando houver roupa |
+| Prender a malha ao osso pelo **nome**, e não pelo número | Sim | Temos ossos na mesma ordem. Conferir quando entrar modelo de outro lugar |
+| Cor | Uma imagem pequena, de 32 x 32, que é a paleta da pessoa, e **um material para todas as peças** | Cor por pessoa, e uma imagem por modelo |
+| **Juntar as peças em uma malha só** | Sim, opcional ([código](https://github.com/graphnode/kickdot/blob/master/addons/kickdot/runtime/sk_mesh_combiner.gd)) | Não |
+
+**O que juntar exige, e que decide o futuro:** todas as peças precisam usar **a mesma imagem**. As nossas têm uma imagem por modelo. Caminho: o nosso script pôr as peças em uma imagem única, dividida em quadros (*atlas*). Decidir **antes** de fazer muitas roupas. Quem fez um [juntador na Unity](https://github.com/joshcamas/fast-skinned-mesh-combiner) avisa que juntar deformações é a parte lenta. Com `set_bone_skin_scale` sobram poucas.
+
+### Tabelas que crescem: o caso do Cataclysm DDA
+
+Jogo aberto, com muitos anos e muita gente mexendo. Contei 4 arquivos de roupa: **323 roupas e 341 variações de cor e nome**, tudo em JSON.
+
+| Regra deles | Nós |
+|---|---|
+| [`copy-from`](https://github.com/CleverRaven/Cataclysm-DDA/blob/master/doc/JSON/JSON_INHERITANCE.md): a linha copia outra e diz só o que muda | Temos: `molde` |
+| **No máximo um ou dois níveis.** O manual avisa que corrente comprida fica difícil de controlar | Temos um nível. **Manter** |
+| Mudar por conta, e não só trocar: *10% a mais*, *3 a menos*, *acrescentar à lista*, *tirar da lista* | Não temos. Só quando fizer falta |
+| **Variação não é item novo.** A mesma calça em 5 cores é uma linha com 5 variações | Ainda não. **Copiar** nas roupas |
+| Roupa diz o que cobre, **quanto por cento** e em que [camada](https://github.com/CleverRaven/Cataclysm-DDA/blob/master/doc/JSON/ITEM.md): pele, normal, cintura, por fora, pendurada | Ainda não. **Copiar** |
+| Nunca apagar um nome do jogo: [tabela de trocas](https://github.com/CleverRaven/Cataclysm-DDA/blob/master/doc/JSON/OBSOLETION_AND_MIGRATION.md) diz "este agora é aquele", e o progresso salvo não quebra | Não temos. **Vai fazer falta** quando modelos do Arquivo Morto saírem |
+| Um programa confere todas as tabelas antes de valer | Temos: teste 23 |
+
+Mesmo assim, achei no arquivo deles um nome com espaço no meio e listas com itens repetidos. A conferência só pega o que se manda conferir.
+
+**Como ficaria a nossa `roupas.json`** (proposta, nada feito):
+
+`"calca_cargo": {"cobre":["pernas"], "camada":"normal", "malha":"cargo_pants_girl", "variacoes":{"cinza":{}, "verde":{"cor":"#4d6b3c"}}}`
+
+### Muita gente: o que os manuais e projetos mandam fazer
+
+| Regra | Fonte | Nós |
+|---|---|---|
+| Quem está parado não deve calcular nada | [manual da Godot](https://docs.godotengine.org/en/stable/tutorials/performance/cpu_optimization.html) | Em boa parte: parado, só de vez em quando. **Sobra uma conta de inclinação, feita em todo quadro por todo mundo** |
+| Espalhar o trabalho: cada pessoa pensa em um quadro diferente | [manual de caminhos](https://docs.godotengine.org/en/stable/tutorials/navigation/navigation_optimizing_performance.html), [crowd-manager](https://github.com/aleksandrovskoye/godot-rust-crowd-manager/blob/main/docs/PERFORMANCE.md) | Em parte: cada uma espera um tempo sorteado |
+| Não refazer o caminho a todo instante, só se o alvo andou bastante | manual de caminhos | Conferir ao seguir alguém |
+| Não perguntar nada ao motor de física a todo quadro | [manual](https://docs.godotengine.org/en/stable/tutorials/performance/using_servers.html) | Os nossos são só ao agir |
+| Só refazer o que mudou, com uma marca de "mudou" | [Thrive](https://github.com/Revolutionary-Games/Thrive/blob/master/doc/architecture.md) | Conferir |
+| Progresso salvo com número de versão **em cada peça**, e sem o que se calcula de novo | [Thrive](https://github.com/Revolutionary-Games/Thrive/blob/master/doc/saving_system.md) | Uma versão só, para tudo |
+| Código com tipos é mais rápido | [manual](https://docs.godotengine.org/en/stable/tutorials/scripting/gdscript/static_typing.html) | Temos |
+| Malha mais simples de longe pode dar defeito em gente com ossos. Testar uma a uma | [manual](https://docs.godotengine.org/en/stable/tutorials/3d/mesh_lod.html) | Ligada por padrão. Conferir |
+
+Programas para dezenas de milhares de pessoas existem, mas perdem conversa, mãos e mistura de movimentos. Para 100, o nosso caminho está certo.
+
+## Tamanho, imagens, progresso e mapa grande
+
+**Medida** é dos nossos arquivos, em 19/12/2026. **Conta** é cálculo nosso a partir dela.
+
+### Onde está o peso do nosso jogo
+
+| Parte | Medida hoje | Se comprimido com Zstd |
+|---|---|---|
+| Imagens das 9 pessoas | 12,0 MB | 3,6 MB |
+| Forma e movimento das 9 pessoas | 9,0 MB | 8,2 MB |
+| Cenário feito por nós | 4,4 MB | 3,6 MB |
+| O resto | 3,5 MB | 3,1 MB |
+| **Total do nosso conteúdo** | **28,9 MB** | **18,5 MB** |
+| O programa da Godot, vazio | [92,8 MB](https://popcar.bearblog.dev/how-to-minify-godots-build-size/) (4.4, Windows) | 30,6 MB em zip |
+
+**O maior peso não é nosso: é o programa da Godot.** Ele encolhe de três jeitos, do mais fácil ao mais trabalhoso:
+
+1. Entregar em zip. Nada a fazer.
+2. [Só exportar o que o jogo usa](https://github.com/univeous/godot_export_pipeline), para Godot 4.7 ou mais nova. O autor relata um jogo que foi de 2 GB para 91 MB, e avisa que o normal é ganhar menos.
+3. Montar um programa da Godot sem o que não usamos ([manual](https://docs.godotengine.org/en/stable/engine_details/development/compiling/optimizing_for_size.html)). Só a opção de tamanho leva os 92,8 para 53,6 MB. Deixar para o fim do projeto.
+
+**O que vem por aí:** a compressão Zstd das imagens está [pronta e em análise](https://github.com/godotengine/godot/pull/125650) para a Godot 4.9. No teste do autor, tirou de 33% a 38% do jogo inteiro, sem demorar mais para abrir. Vamos ganhar sem fazer nada. **Não refazer isso por conta própria.**
+
+### Uma imagem para todas as roupas
+
+**Que tamanho a nossa câmera precisa?** Medi a superfície de cada modelo e o zoom mais perto:
+
+| Tela | Pontos por metro que aparecem | Imagem que basta para um corpo | Para uma cabeça |
+|---|---|---|---|
+| 1080p | 309 | 508 x 508 | 264 x 264 |
+| 1440p | 411 | 677 x 677 | 352 x 352 |
+| 4K | 617 | 1016 x 1016 | 527 x 527 |
+
+- **Medida:** as nossas imagens têm uns 480 pontos por metro. Está certo para 1440p. **Não há detalhe demais.**
+- **Medida:** o desperdício é **espaço vazio**. O corpo usa uns 46% da imagem dele, e a cabeça, uns 15%. Quase metade não serve para nada, e cada cabeça trocada carrega a imagem inteira do modelo de onde veio.
+- **Conta:** bem arrumadas, umas 30 peças de roupa cabem em **uma** imagem de 2048, para 1440p. Na memória ela ocupa [5,3 MB](https://docs.godotengine.org/en/stable/tutorials/assets_pipeline/importing_images.html). As 9 de hoje ocupam 12.
+
+| Jeito | Como | Serve para nós? |
+|---|---|---|
+| **Montar a imagem de cada pessoa** na hora | World of Warcraft: pele e roupas pintadas em lugares fixos de uma imagem de 256 x 256 ([descrição de outro projeto](https://github.com/Coldensjo/Meld/issues/356)) | Não. Uma imagem por pessoa, com 100 pessoas diferentes |
+| **Folha única** (*atlas*) | Cada peça tem o seu retângulo, com uma borda de folga de 2 a 8 pontos, para a cor do vizinho não vazar ([artigo](https://pulsegeek.com/articles/atlas-vs-array-textures-in-engines-choose-wisely/)) | Sim |
+| **Pilha de folhas** ([`Texture2DArray`](https://docs.godotengine.org/en/stable/classes/class_texture2darray.html)) | Folhas do mesmo tamanho, uma sobre a outra, e um só material. Uma folha não vaza na outra | Sim, para crescer |
+
+**Usar, as duas juntas** (proposta): o nosso script arruma as peças em folhas de 1024 ou 2048, e as folhas viram uma pilha. **Roupa nova entra em uma folha nova, e nada do que já existe é refeito.** O número da folha vai gravado na malha, e assim as peças podem ser juntadas. A pintura à mão não muda: só muda de lugar. Confirmar na Godot que o material aceita a pilha com as nossas cores. O manual diz que a [cor por pessoa](https://docs.godotengine.org/en/stable/tutorials/shaders/shader_reference/shading_language.html) não pode ser imagem, mas pode ser número, que é o que usamos.
+
+**Uma régua de fora:** o [VRChat](https://creators.vrchat.com/avatars/avatar-performance-ranking-system/) publica o que considera leve para um personagem no PC. Para "excelente": **1 malha**, 4 materiais, 75 ossos, 32 mil triângulos. Para "bom": 2 malhas. Hoje as nossas pessoas têm 2 ou 3 malhas, 1 a 2 imagens, 26 ossos e uns 10 mil triângulos. Com 5 peças soltas, passaríamos para "médio". É mais um motivo para juntar. No [Roblox](https://create.roblox.com/docs/art/characters/specifications), o corpo inteiro tem no máximo 10.742 triângulos, perto do nosso.
+
+### Progresso salvo que aguenta mudanças
+
+**O nosso ponto fraco, visto no código:** se o número da versão mudar, o jogo **joga fora o progresso inteiro** e começa do zero. E o que pertence a um objeto que saiu do mapa some na próxima gravação.
+
+| Regra | Quem faz |
+|---|---|
+| **Nunca jogar fora: converter.** Um passo pequeno de cada versão para a seguinte, sempre na ordem. Um progresso da versão 1 passa por todos | [deepholm](https://github.com/sterium-ai/deepholm), em Godot: 24 passos, 14 progressos antigos guardados como teste |
+| **Tabela de nomes trocados.** "parede" agora é "parede_de_pedra". Aplicada uma vez só, e o progresso anota quais já foram aplicadas | [Factorio](https://lua-api.factorio.com/latest/auxiliary/migrations.html) |
+| Saiu do jogo? Dizer na tabela: trocar por outro, ou sumir em silêncio. Cada tipo de coisa tem a sua regra | [Cataclysm](https://github.com/CleverRaven/Cataclysm-DDA/blob/master/doc/JSON/OBSOLETION_AND_MIGRATION.md) |
+| Cada tipo de objeto tem a sua versão. Mudar a pessoa não mexe na caixa | [Thrive](https://github.com/Revolutionary-Games/Thrive/blob/master/doc/saving_system.md) |
+| Progresso de uma versão mais nova: avisar e **não tocar no arquivo** | deepholm, Thrive |
+| Gravar ao lado, conferir lendo de volta e só então trocar. Guardar 3 cópias anteriores | deepholm. Nós já gravamos ao lado, mas sem cópias |
+| Não confiar em conta feita sobre números com vírgula: Windows e Linux escrevem diferente | problema conhecido do deepholm |
+
+**Usar:** `dados/trocas.json` para nomes, passos de versão, e o que não for reconhecido vai para um canto do arquivo em vez de sumir. Guardar um progresso de cada versão em `testes/`. Vale fazer **antes** de apagar modelos.
+
+### Mapa grande
+
+| Tamanho | O que fazer |
+|---|---|
+| **90 m, hoje** | Nada. Deixar tudo carregado. O cenário inteiro tem 6 MB |
+| **Uns 300 m** | Dividir em blocos e juntar plantas iguais de cada bloco em um `MultiMesh`. Um `MultiMesh` só aparece ou some inteiro, por isso um por bloco ([manual](https://docs.godotengine.org/en/stable/tutorials/performance/using_multimesh.html)). Caminhos também por bloco |
+| **1 km ou mais** | Carregar só os blocos em volta da câmera, em segundo plano, poucos por quadro |
+
+- **Exemplo em Godot 4.8:** o [open-world-drive](https://github.com/iauh23/open-world-drive) monta 2 blocos por quadro no máximo, cada um em uns 21 milésimos de segundo fora da linha principal, com um `MultiMesh` por planta e por bloco.
+- **Unreal:** blocos de 128 m, carregados até 256 m. Cada bloco tem três estados: fora, carregado e parado, e ligado ([manual](https://dev.epicgames.com/documentation/en-us/unreal-engine/world-partition-in-unreal-engine)). **O do meio é a boa ideia:** a vila vizinha existe, mas não calcula.
+- **Factorio:** quem não tem o que fazer é desligado, e só acorda quando algo muda. Uma peça foi de 1 para 0,025 milésimo de segundo ([texto deles](https://factorio.com/blog/post/fff-421)). Robôs pensam no máximo a cada 20 a 60 passos.
+- **Minecraft:** um bloco do mundo guarda uma lista dos tipos que aparecem ali, e cada cubo é só o número na lista. Com até 16 tipos, meio byte por cubo ([formato](https://minecraft.wiki/w/Chunk_format)). Serve para o chão, quando ele puder ser mudado pelo jogador.
+- **Esconder o que está atrás de paredes** (*occlusion culling*) ajuda em lugar fechado. Em câmera de cima e campo aberto, pouco (dedução nossa).
+
+**Usar agora:** só uma regra. Todo objeto do mapa continua tendo um número fixo e um lugar, e nenhum código supõe que o mapa inteiro está carregado.
+
+### O mais avançado em compressão, hoje
+
+| Técnica | Situação | Nós |
+|---|---|---|
+| **Imagens por rede neural** | A da [Intel](https://itbrief.news/story/intel-releases-neural-texture-compression-sdk-for-game-devs), de abril de 2026, fica 9 a 17 vezes menor, com perda de 5% a 7%. Depende de placas novas. Assassin's Creed Mirage já usa, em parte | Não existe na Godot. Acompanhar |
+| **[Basis Universal](https://github.com/BinomialLLC/basis_universal) 2.5** | No disco, uns 2,25 bits por ponto, contra 8 na memória | A Godot traz uma versão dele. Não confirmei se é a nova |
+| **Zstd nas imagens** | Em análise para a Godot 4.9 | Esperar |
+| **Malhas compactas** | Desde a Godot 4.2, ligado sozinho | Já temos |
+| **Guardar a receita, e não o resultado** | [.kkrieger](https://en.wikipedia.org/wiki/.kkrieger), 2004: um jogo 3D em 96 KB. Demora para abrir e usa uns 300 MB de memória **[R]** | Já fazemos: pessoas são receitas, e o capim é um arquivo pequeno montado ao abrir |
+| **Poucas coisas, bem escolhidas** | [Animal Well](https://www.gamedeveloper.com/programming/the-scratch-coding-and-discipline-at-the-heart-of-animal-well), 2024: 33 MB. Arte pequena, formatos próprios e 256 salas | A lição mais barata de todas |
+
+**A conclusão:** para nós, o que mais economiza não é a compressão mais avançada. É **não guardar espaço vazio, não repetir e descrever em vez de copiar**.
+
+## Técnicas atuais que a nossa Godot já tem
+
+Conferidas na 4.8 instalada: as funções existem. Só a primeira foi testada.
+
+| Novidade | Versão | Para que nos serve |
+|---|---|---|
+| [`set_bone_skin_scale`](https://docs.godotengine.org/en/stable/classes/class_skeleton3d.html) | 4.8 | **Engrossa o braço ou a perna por um número no osso, sem mexer no resto do corpo.** Toda roupa presa ao osso engrossa junto, sem guardar deformação em cada peça. Pode trocar boa parte do `medidas.mjs`: peso, quadril e força. Barriga e busto continuam como deformação, porque são bolhas, e não ossos |
+| | | **Testado em 19/12/2026, em uma cópia.** Quase igual ao jeito de hoje, parado e sentado. A roupa acompanha. As deformações de hoje pesam mais que a própria malha: 1004 KB contra 566 KB na `cargo_pants_girl`, antes de comprimir |
+| `BoneSpaceAdjuster3D` | 4.8 | Acerta o lugar dos ossos seguintes depois de engrossar |
+| Estêncil, com o modo `X-Ray` | 4.5 | A silhueta de quem está atrás da casa |
+| `TwoBoneIK3D`, `LookAtModifier3D`, `LimitAngularVelocityModifier3D` | 4.4 a 4.6 | Mão no objeto, olhar para alguém, sem tranco |
+| Sombra `Shadows Only` em qualquer malha | antiga | O telhado some, e a sombra dele fica |
+| [Animações mais leves](https://github.com/godotengine/godot/pull/116394) | 4.7 | Já ganhamos sem fazer nada: 6% a 14% mais quadros, no teste do autor |
+| `Animation.compress()` | 4.0 | Guarda o movimento de 5 a 10 vezes menor, segundo os [autores](https://godotengine.org/article/animation-data-redesign-40/). Perde um pouco de precisão |
+| Imagens carregadas aos poucos (*texture streaming*) | 4.8 | Só quando houver muitas imagens. Forward+ |
+| Sombra de contato (*contact shadows*) | 4.8 | Pés mais presos ao chão. Forward+. Ver o peso antes |
+| Shader pronto antes (*shader baker*) | 4.5 | Abrir o jogo final mais rápido |
+
+**Não serve para nós:** animar pela placa de vídeo com `MultiMesh` ([exemplo](https://github.com/antzGames/Godot_Vertex_Animation_Textures_Plugin)). Aguenta milhares, mas não mistura animações e não citam deformações. É para multidão de fundo.
+
+## Por pendência: o que já foi resolvido por outros
+
+"Usar" é sugestão do Claude Code. O dono decide.
+
+### Corpo padrão, roupa e cintura (49 e 45)
+
+**Há duas escolas.** A segunda combina com os nossos modelos ocos, e é a sugestão do Claude Code.
+
+| | Corpo inteiro, esconde o coberto | **Trocar partes** |
+|---|---|---|
+| Como | Corpo completo. Cada roupa diz que regiões cobre, e elas somem | O corpo é feito de partes de pele. Vestir a calça **tira** a perna de pele e põe a calça no lugar |
+| Quem usa | [Hearthside Life](https://github.com/felixarvid2/Hearthside_life/pull/12): cada roupa traz quanto cobre de cada região, calculado sozinho (moletom: peito 0,93) | **Morrowind**, lido no código do [OpenMW](https://github.com/OpenMW/openmw/blob/master/apps/openmw/mwrender/npcanimation.cpp). **Veloren** também tem uma malha por parte |
+| Precisa de | Corpo inteiro no nosso estilo, que não temos | Só a pele que aparece: braço, mão, canela, pescoço |
+| Dificuldade | A roupa pode atravessar o corpo | As emendas. Ficam escondidas na borda da roupa |
+
+**Como o Morrowind faz,** e cabe no nosso `dados/partes.json`:
+
+- Cada parte do corpo tem um lugar e uma **prioridade**. A pele tem a menor. Só entra quem tem prioridade maior que a de quem está lá.
+- Uma peça pode **reservar** lugares sem desenhar nada: a saia reserva as pernas, e o robe, quase tudo.
+- Armadura vale um ponto a mais que roupa no mesmo lugar, então fica por cima.
+- Falta a versão feminina de uma peça? Usa a masculina.
+
+**As emendas. A regra que resolve,** de um [guia chinês](https://www.cnblogs.com/xiaoahui/p/11294723.html) de personagem em peças, confirmada em [outros](https://blog.csdn.net/chengmen2509/article/details/100783450) **[R]**:
+
+> **Os pontos da borda obedecem a um osso só, com peso total, e ficam no mesmo lugar nas duas peças.**
+
+Assim as duas bordas se mexem iguais, e o buraco não tem como abrir.
+
+| Emenda | O osso que manda |
+|---|---|
+| Cabeça e tronco | Pescoço (é o que já fazemos) |
+| Tronco e mão | Mão |
+| Tronco e pernas | Quadril |
+| Pernas e pé | Canela |
+
+O corpo deles tem 5 partes: rosto, tronco, mãos, pernas e pés. O robe é uma peça só e tira tronco e pernas. Óculos e cabelo duro não se deformam, só ficam presos no osso da cabeça.
+
+**Outras receitas:**
+
+| Receita | Fonte |
+|---|---|
+| **Encaixe:** a pele entra um anel para dentro da roupa, e a roupa, um anel para dentro da pele, um pouco mais fino. Não aparece buraco ao dobrar. É o que já fazemos no pescoço | [Unreal](https://forums.unrealengine.com/t/seams-on-multi-part-skeletal-character/317205) **[F]** |
+| **A luz igual dos dois lados:** copiar a direção da superfície (*normal*) só nos pontos da emenda | [guia do Baldur's Gate 3](https://bg3.wiki/wiki/Modding:Fixing_neck_seams) |
+| A importação não pode recalcular essa direção, senão o risco volta | Unreal, mesmo tópico |
+| Cada lugar do corpo tem versões prontas: luva 1 a 4, bota 1 a 5, manga, calça, robe. A roupa escolhe a versão | World of Warcraft ([wiki](https://wowdev.wiki/Character_Customization)) **[R]** |
+| Cortar **depois** da dobra do cotovelo ou do joelho, nunca nela | [Cold Comfort](https://www.therookies.co/blog/modularity-and-zombie-transformation) |
+
+No nosso estilo, de planos retos, a emenda cai em uma quina e some mais fácil (dedução nossa).
+
+**Roupa que serve em qualquer corpo, hoje:**
+
+- **Engrossar pelo osso** (Godot 4.8, acima). É o mais barato.
+- **[BaReFit](https://arxiv.org/html/2612.11832), de dezembro de 2026:** mede a grossura do corpo em volta de cada osso, como um tubo, e aumenta a roupa na mesma proporção. A primeira etapa é só conta, e cabe no nosso script.
+- **[Mutable](https://github.com/anticto/Mutable-Documentation/wiki/), da Unreal:** apaga de vez os triângulos que ninguém vê, ao montar a pessoa.
+- **[Roblox](https://create.roblox.com/docs/art/accessories/layered-clothing):** cada roupa tem uma casca de dentro e uma de fora. A próxima veste a de fora. Só compensa com muitas camadas.
+
+**Como Zelda monta os moradores** ([campos lidos do jogo](https://zeldamods.org/wiki/Bumii)). É quase a nossa tabela:
+
+| Campo do Zelda | Nosso |
+|---|---|
+| Corpo: tipo (comum, viajante, soldado), modelo, **peso** em 3 níveis e **altura** em 2 | `pecas`, `medidas` |
+| A roupa vem com o corpo, e não solta (dedução) | Igual ao que temos hoje |
+| Cabelo: 132 tipos e 11 cores. Pele: 11 tons | `cabeca`, `cores` |
+| Olho, sobrancelha, nariz, boca e barba trocáveis, com lugar e tamanho | Não temos |
+| **Jeito de se mexer**, por sexo, idade e temperamento, como "idosa ativa" ou "menino travesso" | Tarefa 56 |
+| Voz | Tarefa 19 |
+| Personagem principal é modelado à parte | Combina com "alguns NPCs terão nome e missões" |
+
+**Outros cuidados:**
+
+- Se houver deformação, a roupa precisa das mesmas do corpo. No Hearthside ela não engordava, porque as deformações perderam o nome ao gravar. Conferir em teste.
+- [Veloren](https://github.com/veloren/veloren): um modelo serve para os dois lados, espelhado. A peça do peito traz o pescoço, para a cabeça não parecer solta. O que não existe aparece como um modelo de aviso, e não quebra o jogo.
+- [lowpoly-chmaker](https://github.com/fernandolv33/lowpoly-chmaker), Godot: roupa sorteada só usa paletas escolhidas à mão, e assim ninguém sai estranho.
+- Muitas malhas por pessoa pesam no processador ([exemplo na Unity](https://jxnblk.com/blog/modular-characters-part-one/)). Medir com 4 ou 5 peças antes de seguir.
+
+### Ver quem está atrás da casa (32)
+
+A Godot 4.5 ou mais nova desenha a silhueta de quem está escondido, sem mexer nas casas ([receita](https://godotshaders.com/shader/stencil-based-silhouette/)). São dois passos no material da pessoa: marcar onde ela aparece, e pintar de cor lisa onde está atrás de algo. Funciona com material próprio, como o `pessoa.gdshader`. No material comum é só escolher `Stencil > X-Ray`.
+**Usar:** a silhueta, e não casa transparente. Serve para qualquer cenário e não precisa de código por casa.
+
+### Entrar em casas (33)
+
+| Passo | Fonte |
+|---|---|
+| Uma área dentro da casa esconde o telhado ao entrar, deixando só a sombra (`Shadows Only`). Sem a sombra, o sol invade o quarto | [referência para Unity](https://github.com/stuart6854/gamedev-reference/pull/63) |
+| Contar quem entrou e saiu, e não usar sim ou não. Evita piscar entre dois cômodos | a mesma |
+| Vários andares: esconder pela altura da pessoa | a mesma |
+| Parede da frente: abaixar, ou abrir um buraco pontilhado em volta da pessoa. Pontilhado mantém a sombra, e transparente não | a mesma, e o [manual da Godot](https://docs.godotengine.org/en/stable/tutorials/3d/standard_material_3d.html) |
+| Só o buraco não basta dentro de casa grande: mostra pouco | [teste em Godot 4.7](https://indieforgames.com/godot-occlusion-cutout-shader/) |
+
+**Usar:** mesmo lugar, telhado e parede da frente separados, e a área conta só o jogador. NPC lá dentro com o telhado fechado simplesmente não aparece, ou aparece em silhueta.
+
+### O grupo com a caixa grande (31)
+
+Achei um caso igual ao nosso: duas pessoas levando uma viga, no projeto [souls](https://github.com/genekogan/souls/pull/1009).
+
+| O que fazem | Nós |
+|---|---|
+| Antes de chamar alguém, testam se há caminho. Se não há, dizem o motivo: alvo ocupado, sem espaço, sem rota | Só descobrimos no meio. **Copiar** |
+| Um propõe, cada um aceita. Se alguém sai, todos são liberados ao mesmo tempo | Temos reserva e paciência |
+| Só se oferece a quem está a menos de 10 m | Não temos limite |
+| Parar é só depois de pôr no chão. Se o chão não está livre, anda até o primeiro lugar livre | Parcial |
+| Testes a cada instante: ninguém a mais de 0,45 m da sua alça, e nada pula mais de 0,1 m de uma vez | **Copiar nos testes** |
+
+- **Girar:** com dois, a carga fica no meio e aponta de um para o outro ([Unity](https://discussions.unity.com/t/carrying-a-network-object-with-two-players/1637480)) **[F]**. O mesmo tópico avisa: puxar cada um um pouco por vez não funciona, um só tem de mandar no grupo todo. Nós já fazemos assim.
+- **Formação de carga:** quem carrega desliga o próprio caminho e fica preso a um ponto em volta da carga. Só a carga procura caminho ([Unity](https://discussions.unity.com/t/character-team-should-pick-up-and-carry-another-character/717161)) **[F]**. É como o nosso já funciona, e confirma a escolha.
+- **Curva em lugar estreito:** em jogos, não achei. Na robótica é resolvido, com o nome *Hybrid A\**: o caminho guarda lugar **e direção**, em umas 16 direções, e testa o retângulo em cada uma ([exemplo na Unity](https://github.com/Habrador/Self-driving-vehicle/)). Para girar parada, a carga precisa de um círculo do tamanho da sua diagonal. Com caixa quadrada, basta reservar esse círculo, e o problema some.
+- [Pikmin](https://www.pikminwiki.com/Carry) **[F]**: há um mínimo de carregadores, e cada um a mais acelera, até o dobro.
+- A Godot trata quem anda como um ponto. Coisa grande pede um mapa de caminhos com o raio dela. Já temos: `RAIO_DE_UM_GRUPO`.
+
+**Usar:** testar a rota antes, virar a caixa aos poucos na direção do caminho, e os dois testes.
+
+### NPC e objetos
+
+No [The Sims](https://qrg.northwestern.edu/papers/Files/Programming_Objects_in_The_Sims.pdf), documento de um dos autores:
+
+- O objeto guarda as próprias ações: o que fazer, um teste se dá para fazer agora e o que ele oferece a quem tem necessidade. Objeto novo não mexe na pessoa.
+- Quando dois interagem, nasce um terceiro objeto invisível, que conduz os dois.
+- Toda ação prevê falha: se não chega ao lugar, sai.
+
+**RimWorld e parecidos:** antes de agir, a pessoa reserva o objeto **e o lugar de destino** ([código](https://github.com/josh-m/RW-Decompile/blob/master/RimWorld/JobDriver_Hunt.cs)). O [deepholm](https://github.com/sterium-ai/deepholm), em Godot 4.7, guarda todas as reservas em uma tabela só, e um teste confere se alguma ficou presa. Interrompido, o trabalho fica suspenso e as reservas são soltas.
+
+Nós já somos assim: `Interagivel`, `exige`, `Posto` e `Rotina`. **Guardar para a rotina por hora (13):** o objeto oferecer (descanso, conversa), e a pessoa escolher.
+
+### Propor, combinar e fazer junto
+
+Junta a fala com a ação em dupla. É o que falta ao jogo, segundo o estudo da próxima seção.
+
+- **O NPC abre com pergunta, pedido ou oferta,** e não com afirmação. Assim o jogador sabe o que responder ([Game Studies](https://gamestudies.org/2502/articles/rennick_roberts_improving_optionality)).
+- **Recusou?** O NPC aceita. Pode oferecer de novo **uma** vez, mudando algo. Repetir igual soa grosseiro **[R]**.
+- No máximo três assuntos por vez, e o NPC também encerra a conversa ([Heaven's Vault](https://www.gamedeveloper.com/design/designing-investigate-conversations)).
+- **Ação em dupla,** como a Unreal faz ([guia](https://vorixo.github.io/devtricks/contextual-anim/)): uma tabela com os papéis (quem começa, quem acompanha), o movimento de cada um, o ponto onde cada um fica e as condições. A pessoa desliza até o ponto antes de o movimento começar. Serve para erguer, puxar, dar pezinho e abraçar. Temos parte disso no `Posto`.
+
+### Rotina por hora (13)
+
+| Caso | O que aprender |
+|---|---|
+| [Oblivion e Skyrim](https://blog.paavo.me/radiant-ai/) | Cada pessoa tem uma lista de atividades com prioridade, hora e condição. Vale a primeira que servir. **Poucos modelos de atividade para muita gente.** A Bethesda foi reduzindo: cerca de 50% das atividades tinham horário no Oblivion, 25% no Skyrim e 6% no Starfield. O jogador não percebia tanta coisa, e o acaso estragava missões |
+| [Stardew Valley](https://stardewvalleywiki.com/Modding:Schedule_data) **[R]** | O dia inteiro em uma linha: hora, lugar, direção, animação e fala |
+| [Guia para Godot](https://github.com/grgy078033/godot-simulation-plugins/blob/main/guides/daily-npc-routines.md) | Cada atividade só diz quando **começa**, e dura até a próxima. Antes da primeira do dia, vale a última de ontem. Se o relógio pula, escolhe a atividade da hora nova, sem refazer o que passou |
+| Fora da tela | Oblivion move quem está longe aos saltos, sem animar |
+
+**Usar:** uma tabela de rotinas por tipo de morador, com `comeca`, `atividade`, `lugar`, `prioridade` e `condicao`. O pedido do jogador tem prioridade maior, e depois a pessoa volta à atividade da hora.
+
+### Voz dos moradores (19)
+
+| Caso | Como |
+|---|---|
+| [Celeste](https://threadreaderapp.com/thread/1416483583053602816.html) | Por emoção, 20 sílabas rápidas, 10 fortes e 10 de fim de frase. Sorteia sem repetir a anterior, e fecha sempre com uma de fim. A emoção é: agudo ou grave, parado ou variando, devagar ou rápido |
+| [animalese-godot](https://github.com/curefate/animalese-godot), MIT | Pronto para Godot. 32 sons gravados, e cada voz é uma tabela: tom, variação, velocidade e filtro. Sobe no `?` e muda no `!` |
+| [Blipsmith](https://nbello.itch.io/blipsmith) | Gerador no navegador, sem custo. 26 vozes, inclusive monstro |
+| Zelda | Voz por sexo, idade e tom: normal, bom ou mau |
+
+**Usar:** a coluna `voz` aponta para uma tabela com `tom`, `variacao` e `velocidade`. Idoso, devagar e firme. Criança, rápida e aguda. Monstro, variando muito. Os valores se acertam ouvindo.
+
+### Casas: voxel ou low poly (34)
+
+- Há precedente para a ideia do dono: em Hytale, o mundo é de blocos, e os personagens são mais detalhados, para o rosto ter expressão ([análise](https://allthings.how/hytale-texture-packs-and-art-style-explained/)) **[R]**.
+- Um artista de voxel recomenda o mesmo: personagem em voxel perde a silhueta, então melhor low poly ([Game Developer](https://www.gamedeveloper.com/design/voxel-art-reducing-the-greebles)) **[R]**.
+- Sobre **construções**, ninguém compara. O que une os dois é a mesma luz, as mesmas cores e o mesmo tamanho de detalhe (dedução nossa).
+
+### Testes com foto (27)
+
+- Sem janela, a Godot não desenha, e por isso não tira foto. Há quem use um desenho por programa, sem placa de vídeo ([Decentraland](https://github.com/decentraland/godot-explorer/pull/3230)).
+- [godot-ai-test](https://github.com/shohu/godot-ai-test) compara a foto nova com uma aprovada e aceita uma diferença pequena.
+
+**Usar:** poucas fotos aprovadas, como a fila dos moradores, comparadas sozinhas. O Claude só olha a que mudou, e gasta menos.
+
+### Cooperar sem irritar
+
+| Princípio | Fonte | Nós |
+|---|---|---|
+| **O teste:** tirar um dos dois no meio. Se só fica mais lento, não é cooperação | [gamedesign.gg](https://gamedesign.gg/articles/co-op-game-design/) | A caixa grande passa: sozinho não ergue |
+| Cada um não basta sozinho, e cada um sabe algo que o outro não sabe | o mesmo | Ainda todos sabem o mesmo |
+| Companheiro forte demais estraga: vira só assistir | o mesmo | O jogador não é mais forte. Vale ao contrário também: o NPC não pode resolver tudo |
+| **Combinar antes e fazer juntos** foi o preferido de 11 em 24 pessoas. Dar ordens, de 10: eficiente, mas o companheiro parece ferramenta. Sozinho, 3. O NPC fazer tudo, **nenhum** | [estudo de 2026](https://arxiv.org/pdf/2609.13727), em realidade virtual | Hoje só há ordens. Falta o NPC propor e combinar |
+| Ajuda que parece troca perde o valor. A que parece sincera, ganha | [Polaris](https://polarisgamedesign.com/2022/kind-games-designing-for-prosocial-multiplayer/) | Guardar para as características |
+| Fartura acaba com a necessidade do outro | Polaris | Guardar para quando houver recursos |
+| O laço vem do toque e de precisar do outro. A teimosia encanta e também irrita | ICO e [The Last Guardian](https://gamedeveloper.com/game-platforms/how-i-the-last-guardian-i-sacrifices-gameplay-to-build-companionship) **[R]** | O NPC pode recusar, mas diz o motivo |
+
+São opiniões de especialistas, e não medidas, fora o estudo.
+
+## Corpo padrão no nosso estilo
+
+**O problema:** os nossos modelos são uma casca só. Embaixo da roupa não há corpo. O autor do Vault diz que os faz com IA e depois limpa ([página](https://vault311.itch.io)), e por isso saem assim.
+
+**Se formos por trocar partes, talvez não precise de corpo inteiro:** só de pele nas partes que aparecem. Os caminhos abaixo servem para os dois casos. Nenhum foi testado.
+
+| Caminho | Como | A favor | Contra |
+|---|---|---|---|
+| **A. Gerar o corpo no mesmo estilo** | O texto de `personagens.md`, pedindo homem e mulher de camiseta justa e short lisos. Depois, as roupas, no mesmo corpo | É o caminho que o dono já desenhou. Corpo, pele e pintura nascem iguais à referência | Duas gerações não saem com a mesma proporção. Acertar a medida fica com o `fazer_pecas.mjs`, que já faz isso com pescoço e altura |
+| **B. Completar os nossos** | Juntar a pele que já aparece em vários modelos e fechar o resto | Nenhuma ferramenta nova | Remendo, e só temos um homem |
+| **C. Corpo neutro por dentro** | Uma malha pronta, moldada nas medidas da npc04 e pintada com a nossa pele. A cabeça e as roupas são as nossas | Homem e mulher com a mesma malha, boa para dobrar | O que aparecer, como braço e perna, pode destoar |
+
+**Sugestão do Claude Code:** começar pelo B, só com braços, mãos e canelas da npc04, e trocar partes como no Morrowind. É o teste menor, e não depende de gerar nada. O que faltar vem do A.
+
+**O que o Tripo grátis dá,** por um [teste independente](https://marcandrews.com/meshy-vs-tripo-2026-same-brief-tested-side-by-side/) de dezembro de 2026: 200 créditos, e cada modelo com imagem custa uns 40. Dá uns 5 modelos e até 15 downloads. Não entrega esqueleto, mas o nosso `dar_esqueleto.mjs` resolve. Os modelos ficam públicos.
+
+**O Vault usa a nossa receita.** A página da [Straw Hat Farmer](https://vault311.itch.io/low-poly-straw-hat-farmer) diz que ela foi gerada no Tripo a partir de uma imagem. Tem 9.616 triângulos e 26 ossos. Na [loja](https://vault311.itch.io/), o autor diz que limpa e otimiza depois. Não achei qual versão do Tripo ele usa.
+
+**Outros autores de graça,** procurados em 19/12/2026. Ninguém com homem adulto no nosso estilo foi achado. O julgamento é só pelo texto das páginas, e as listas por etiqueta do itch.io não abriram.
+
+| Autor | O que tem | Para nós |
+|---|---|---|
+| [Vault](https://vault311.itch.io/) | 41 modelos, quase todos grátis. Temos 11. Faltam, entre outros: Village Innkeeper, Village Tailor, Ranch Cowgirl, Cowgirl in Denim Overalls, Cow Farmer, Striped Tee Girl e Winter Checkpoint Guard | **O melhor.** Mesmo estilo. Vários vêm sem esqueleto, e o `dar_esqueleto.mjs` resolve. Servem como guarda-roupa. Nenhum é dito homem |
+| [kkyqr](https://kkyqr.itch.io/scitizia-people) | 55 pessoas, com homens e fazendeiro, uns 1.400 triângulos | Rosto de pixel, outro estilo |
+| [The Wild Dodo](https://damindudesilva1gmailcom.itch.io/low-poly-male-and-female-models-free-low-poly-3d-model) | Homem e mulher simples | Outro estilo, já visto antes |
+| [Munchkin](https://munchkin-jonesy.itch.io/characters-basics-free) | Fazendeiro e aldeão | Bonequinho fofo, outro estilo |
+| Sketchfab, vários | Homens low poly com esqueleto | Nenhum se diz anime. Falta olhar as fotos |
+
+**Além do Tripo,** pesquisado em 19/12/2026. Quase tudo vem de blogs de comparação ou dos próprios vendedores, e os preços divergem. Conferir no site antes de pagar.
+
+| Programa | Custo | Para nós |
+|---|---|---|
+| Tripo | Pro, US$ 20 no mês | O mais citado em malha limpa. É o único que já provamos. Várias vistas, só pagando |
+| Meshy | Pro, uns US$ 20 no mês | O rival direto. Uma conta dá uns 40 modelos com pintura por mês, contra uns 120 no Tripo ([fonte](https://www.3daistudio.com/3d-generator-ai-comparison-alternatives-guide/ai-3d-generator-pricing-compared)) |
+| Rodin | Uns US$ 30 no mês | Bom para poucas peças muito detalhadas, e não para uma vila |
+| Hunyuan3D, no PC | Grátis | A versão 2.0 aceita frente, costas e lados, e só faz a forma ([fonte](https://www.earngenix.com/workflows/hunyuan3d-image-to-3d-comfyui)). A forma da 2.1 pede uns 10 GB de placa, e a pintura, 21 ([fonte](https://forgepc.co.uk/versus/trellis-2-vs-hunyuan3d-2-1)). O PC do dono tem 12 GB. A nossa pintura pelo desenho cobre o que falta. A malha sai pesada, e teria de ser reduzida. O modelo de várias vistas tem uns 4,9 GB, fora o programa, e a forma usa uns 6 GB de placa ([fonte](https://vi3w.in/guides/run-hunyuan-3d-locally)) |
+| TRELLIS.2, no PC | Grátis | Pede 24 GB de placa. Não cabe |
+
+**Já fizeram com modelo de IA.** Um [relato de junho de 2026](https://www.top3d.ai/zh/learn/customizable-3d-character-web-app) monta, em um dia, um personagem do Tripo com roupa trocável:
+
+1. Listar as peças antes de gerar: cabeça, corpo, roupas, sapatos, chapéu.
+2. Gerar o corpo **com** a cabeça, para a proporção sair certa. Sem ela, a IA inventa pescoço e ombros. Depois, gerar a cabeça sozinha, com mais detalhe.
+3. Cortar a cabeça do corpo e ligar a nova no Blender.
+4. Gerar cada roupa separada e ajustar ao corpo à mão, uns 30 minutos para todas.
+5. O corpo dentro da roupa às vezes falta, e é completado.
+6. **Mostrar a perna ou a calça, nunca as duas.** É a mesma escola do Morrowind.
+
+Outro [relato, de outubro de 2026](https://note.com/seal309midorin/n/n2b6a6581576d?hl=en), usa um assistente de IA para montar as peças no Blender e também gera cabeça, cabelo e roupa separados.
+
+**Separar em peças:** o Tripo anuncia gerar já em partes (*Generate in Parts*) e fechar o buraco de cada parte (*Part Completion*) **[R]**. Não achei quem tenha testado com roupa. Existe uma versão aberta para rodar no PC, o [Hunyuan3D-Part](https://github.com/Tencent-Hunyuan/Hunyuan3D-Part). Não achei que placa de vídeo ela pede.
+
+**Proporção:** guias de anime dão de 5 a 6 cabeças para jovens e de 6 a 8 para adultos, e discordam entre si ([exemplo](https://dattebayo.me/en/blog/anime-proportions-how-to-get-them-right)) **[F]**. As nossas 6 ficam dentro.
+
+**Um modelo só para a vila toda:** guias de arte definem um corpo principal que todos os moradores seguem, e só depois os personagens especiais ([exemplo](https://kiwitrek.github.io/ArtBible/)). É a ideia do dono: padrão primeiro.
+
+### Malhas prontas, só para o caminho C
+
+Só o corpo escondido. Nada delas define o visual. Nenhuma foi baixada nem vista.
+
+| Malha | Dados | Atenção |
+|---|---|---|
+| [Blender Studio](https://commons.wikimedia.org/wiki/Category:Human_Base_Meshes_(Blender)) | Homem e mulher estilizados, CC0. Mesmo número de faces nos dois, então a malha talvez seja a mesma (dedução nossa) | Sem cor, e parece não ter esqueleto |
+| [Quaternius](https://quaternius.itch.io/universal-base-characters) | Homem e mulher, CC0, com esqueleto, 13 mil triângulos | 65 ossos, e o nosso tem 26 |
+| [Sophix](https://sophixcg.itch.io/female-basemesh-game-dev-ready) | Homem e mulher com 1.333 pontos | Sem esqueleto nem cor. Licença informal |
+| [MakeHuman](https://static.makehumancommunity.org) | Corpo por controles, CC0 | Precisa do Blender. Parte do site foi desligada em outubro de 2026 |
+
+Vistos e deixados de lado, por terem outro estilo ou não servirem: VRoid, KayKit, Kenney, SEVENSSTARS7, OnlyHooks, The Wild Dodo, Triadlex, 3DDisco, WickedMoy, UMA, 100 Avatars.
+
+### O que decidir antes, porque é caro mudar depois
+
+De quem fez personagens em peças ([Cold Comfort](https://www.therookies.co/blog/modularity-and-zombie-transformation), [80.lv](https://80.lv/articles/breakdown-how-to-sculpt-and-texture-a-character-with-customisable-features)):
+
+1. **Escala e proporção.** Tudo é feito em cima disso.
+2. **A malha de pescoço, peito e braços.** A roupa copia essa malha para dobrar junto. Mudar depois quebra todas as roupas.
+3. **O tamanho do crânio,** igual em todos, para chapéu e cabelo servirem.
+4. **Onde cortar:** o braço é cortado depois da parte que dobra, para a manga esconder a emenda.
+5. **Só depois** as deformações, como peso. Elas dependem da malha e a congelam.
+
+Do MakeHuman ([como as roupas funcionam](https://static.makehumancommunity.org/assets/creatingassets/makeclothes/introduction.html)), ideias para copiar sem usar o programa:
+
+- Cada ponto da roupa fica preso a três pontos do corpo. O corpo engorda, e a roupa vai junto.
+- Cada roupa tem a lista dos pontos do corpo que some embaixo dela.
+- Cada roupa tem uma altura de camada: roupa de baixo, roupa, casaco.
+
+## Projetos públicos parecidos
+
+Nenhum junta o que o nosso junta. Quase todos são pequenos e de uma pessoa só. Serve a **ideia**: vários não dizem se o código pode ser copiado.
+
+| Projeto | O que aprender |
+|---|---|
+| [godot-npc-village](https://github.com/kirbycope/godot-npc-village), Godot 4.8 | Um esqueleto só. Um teste confere se toda roupa tem todos os ossos. Gesto que falta é feito por código |
+| [The Village That Remembers](https://github.com/ollie81/THE-VILLAGE-THAT-REMEMBERS), Godot 4.3 | Cabeça e corpo separados. Rotina atrás de uma função só, `choose_activity(villager, hour)`. Fora da tela, não anima **[R]** |
+| [npc-world-godot](https://github.com/tibitzu/npc-world-godot), Godot 4 | Uma rotina por arquivo, como nós. **O telhado some quando a câmera entra, e a sombra dele fica.** O jogador assume um morador, e ao soltar ele volta ao que fazia |
+| [deepholm](https://github.com/sterium-ai/deepholm), Godot 4.7 | Um teste barra número fixo no código. Cada tabela é conferida ao abrir o jogo |
+| [gnome_village](https://github.com/speakk/gnome_village_godot), Godot | Colônia feita de componentes: cada dado é uma peça (estoque, porta, planta, consumível), e o objeto é a soma delas |
+| [Vyavastha](https://github.com/utsaaham/vyavastha), Godot 4.6 | Vila 3D. Quase tudo em um arquivo de 30 mil letras: é o que evitamos |
+| [Unnamed Project 2026](https://github.com/jmart985/Unnamed-Project-2026), Godot 4.7 | A profissão é separada da ação do momento: dormir não faz perder o emprego |
+| [Npc-Village](https://github.com/LJAguil/Npc-Village), Godot | Jogo de ajudar vizinhos. Só o começo |
+| [godot-simulation-plugins](https://github.com/grgy078033/godot-simulation-plugins), Godot 4.7 | Rotina pelo relógio: diz o lugar e a atividade da hora |
+| [Village Chan](https://villagechan.itch.io/village-chan-dev-title/devlog/744653/dev-log-3-task-system-pixel-art) | O pedido vai para o morador que está livre **[R]** |
+| [Stardew Valley](https://stardewvalleywiki.com/Modding:Schedule_data) | A agenda de cada morador é uma linha de texto: hora, lugar, direção, animação e fala. Serve de modelo para a tarefa 13 |
+
+## Movimento natural
+
+### Overgrowth, por dentro
+
+O dono jogou e gostou da fluidez. O [código é público](https://github.com/WolfireGames/overgrowth) (arquivo `Data/Scripts/aschar.as`), e um [resumo](https://techarthub.com/first-do-no-harm-to-the-gameplay/) explica a palestra. São 13 poses e camadas por cima, nesta ordem:
+
+1. **Primeiro o controle responde.** O corpo obedece na hora, e a animação vem depois. Nunca o contrário.
+2. A pessoa vira para onde anda: até 10 radianos por segundo, ou meia volta em um terço de segundo.
+3. **Inclina com a velocidade e com a aceleração.** Arranca, o corpo vai à frente. Freia, vai para trás.
+4. **Uma roda invisível** gira conforme a distância andada e escolhe a pose. O pé nunca patina.
+5. Só 4 poses por jeito de andar: perna esticada e perna passando, de cada lado. O resto é curva suave entre elas.
+6. Andar e correr se misturam pela velocidade.
+7. Na corrida, o corpo quica, com um instante no ar.
+8. Agachar é uma pose somada às outras, com mola.
+
+**A conta da inclinação,** lida no código: alvo = velocidade × 0,5 + aceleração suavizada (guarda 95% do valor a cada quadro). A inclinação segue o alvo guardando 90% a cada quadro no chão e 95% no ar. Parado, o alvo é zero, e ela volta sozinha.
+
+**Vida parada:** pisca a cada 1 a 5 segundos, muda o olhar a cada 0,8 a 2, e respira mais rápido depois de correr.
+
+| O que reconstruiu a técnica | Números |
+|---|---|
+| [Little Polygon](https://blog.littlepolygon.com/posts/loco1/), em duas partes | Acelera em 0,5 s e freia em 0,25 s. A inclinação se acalma em 0,25 s. O quadril balança para os lados na metade do ritmo em que sobe e desce. O pé mira 0,15 s à frente e sobe rápido no começo do passo |
+| [Projeto na Unity](https://github.com/wellwhy/anim_proc_gen) | Poses de um lado, espelhadas para o outro |
+
+**O que serve para nós:** os itens 2, 3 e 8 e a vida parada funcionam **por cima** dos movimentos que já temos. O 4 já temos. O 5 é um caminho para criar jeitos de andar próprios, com 4 poses cada, em vez de procurar prontos.
+
+### As técnicas, uma a uma
+
+**Pessoa pequena na tela:** o que se lê é quadril, inclinação do tronco, balanço dos braços e da cabeça. Dedos e rosto somem. Na dúvida, exagerar a pose e encurtar a passagem (dedução nossa, a partir das fontes abaixo).
+
+| Técnica | Números | Nós |
+|---|---|---|
+| O passo segue a **distância andada**, e não o relógio. Pessoa menor dá passos mais rápidos ([Veloren](https://github.com/veloren/veloren/blob/master/voxygen/anim/src/character/run.rs)) | | Temos |
+| Andar e correr na mesma fase do passo ([Habr](https://habr.com/ru/articles/304042/), [GDQuest](https://github.com/gdquest-demos/godot-4-3d-third-person-controller)) | | Temos |
+| **Inclinar na curva**: cabeça, peito e quadril, cada um um pouco (Veloren) | No máximo 0,2 rad, uns 11 graus | Falta |
+| **Olhar em volta, parado**: a cabeça muda de direção de tempos em tempos, e o peito acompanha (Veloren) | A cada 10 s, até 0,15 rad de lado e 0,07 para cima. Sentado, a cada 15 s. O peito gira 60% da cabeça | Falta |
+| **Antes de agir, uma pose diferente da de parado**: quadril mais baixo, peso em uma perna ([entrevista](https://www.animotionx.com/en/post/interview-jonathan-colin-readability-silhouette-and-gameplay-animation-secrets)) | Uns 0,1 s | Falta |
+| **Segurar a pose, passar rápido** entre uma e outra (mesma entrevista) | | Vale ao escolher os movimentos |
+| Começar cada pessoa em um ponto diferente da animação ([fórum](https://forum.godotengine.org/t/randomize-speed-and-starting-frame-of-animated-sprites/22081)) **[F]** | | Falta |
+| Olhar para quem fala: `LookAtModifier3D` | Definir limite de ângulo. Longe da câmera nem se nota | Falta |
+| Mão no objeto, na hora: `TwoBoneIK3D` com `LimitAngularVelocityModifier3D` ([Godot](https://godotengine.org/article/inverse-kinematics-returns-to-godot-4-6/)) | | Para a tarefa 40 |
+| Pé certo em rampa e degrau: medir o passo de cada animação e mirar a próxima pegada ([tese, 2009](https://runevision.com/thesis/rune_skovbo_johansen_thesis.pdf)) | O quadril desce até nenhuma perna esticar demais | Só se o terreno deixar de ser plano |
+
+Misturar movimentos de autores diferentes quebra o estilo **[R]**: em cada jeito, parado e andar do mesmo lugar.
+
+**Consequência para os jeitos de se mexer (56):** inclinar, olhar em volta e pausar são números. Com a **mesma** animação de andar, cada pessoa pode ter o seu jeito sem baixar nada.
+
+
+**O olhar, pesquisado em dezembro de 2026.** No código do Overgrowth ([aschar.as](https://github.com/WolfireGames/overgrowth/blob/main/Data/Scripts/aschar.as)), cada personagem tem um alvo para a cabeça e outro para o tronco, com quanto cada um obedece: `head_look` e `torso_look`. Os olhos têm alvo próprio. O que foi lido com certeza:
+- Na conversa, a cabeça, o tronco e os olhos apontam para alvos escolhidos, cada um com a sua força.
+- A visão é um cone na frente da cabeça. O que entra nele e não está escondido é "notado" pela pessoa.
+- Num trecho que o Claude não conseguiu ler inteiro, os olhos trocam de alvo ao acaso a cada 0,8 a 2 segundos, e o tronco segue a cabeça em parte. **Não confirmado.**
+- O arquivo tem 580 mil letras. Os números de limite e de suavidade não foram achados.
+
+**Feito em dezembro de 2026:** as peças `Atencao` e `Olhar`, e os desenhos de conferência no F6.
+
+**O que isso quer dizer, em linguagem simples:** gente olha antes de virar. A cabeça vai primeiro para onde a pessoa vai, para quem fala ou para o perigo; o peito acompanha um pouco, e o corpo vem depois. Parada, a pessoa olha em volta de vez em quando. Sem isso, o corpo parece um boneco que gira inteiro.
+
+**Os desenhos de conferência** da foto que o dono trouxe ("Draw COM line", "Draw head look", "Draw jump trajectory"...) não estão no trecho lido do código. Pelos nomes: o centro de massa, para onde a cabeça olha, o caminho previsto do pulo, a puxada da mão e o alvo do cotovelo. Servem para ver, na tela, o que o código decidiu.
+
+### O código do Overgrowth, lido em dezembro de 2026
+
+O dono baixou o repositório para `_Arquivo/Pasta temporaria do OverGrowth`. O personagem está em `Data/Scripts/aschar.as`, a inteligência dos inimigos em `enemycontrol.as`, e o resto do motor em C++, em `Source`. Os scripts são em AngelScript, parecido com C. **Não dá para copiar o código**, porque ele depende do motor deles. Dá para copiar as ideias e os números. Os modelos e os movimentos não vêm junto, só o código. Os desenhos de conferência da foto do dono **não estão no repositório**: são de outro projeto, inspirado na palestra.
+
+**O olhar** (`UpdateEyeLookTarget`, `UpdateHeadLook`, `DoHeadIK`, `DoChestIK`):
+- Para onde olha, nesta ordem: um alvo forçado, como o inimigo ou o alvo de um arremesso; o jogador olha para onde a câmera olha; um NPC olha o que a "situação" diz; e, sem nada, uma direção ao acaso. Correndo, o jogador alterna entre o caminho e o alvo, num ritmo que soma duas ondas (`sin(t*3) + sin(t*2,3)`).
+- **Olhadela ao acaso:** a cada 0,8 a 2 segundos, uma direção na metade da frente, misturada meio a meio com a frente, e um pouco para cima ou para baixo.
+- **A cabeça não vira de uma vez:** é uma mola, com velocidade e freio. Um NPC parado tem a cabeça "preguiçosa": mola mole e muito freio. O jogador e quem luta viram rápido.
+- **Limites:** a cabeça vira até 52° para o lado e 46° para cima ou para baixo, e o peito até 57°. A cabeça fica 11° inclinada para baixo, e um tremor mínimo, de 0,06°, evita que ela pareça parada demais.
+- **Divisão:** o pescoço e a cabeça dividem a virada meio a meio. O peito divide a dele entre duas juntas da coluna, e os braços acompanham o peito.
+- **Quando não olha:** durante cambalhotas e arremessos. Defendendo, olha menos. O peito só gira em pé, no chão.
+- **Equilíbrio:** depois de virar a cabeça e o peito, o corpo todo é empurrado de lado, para o centro de massa não sair de cima dos pés.
+- **Falando**, a cabeça balança de leve, com quatro ondas somadas, mais forte quanto mais a pessoa fala.
+- Os olhos se mexem por deformação do rosto: olhar para a direita, a esquerda, para cima e para baixo.
+
+**A luta** (`UpdateAttacking`, `UpdateHitReaction`):
+- **O golpe tem três versões,** alta, média e baixa, e o jogo mistura as três pela altura do alvo. É a resposta para a nossa tarefa 98.
+- **Ímã:** até o golpe acertar, quem ataca é puxado aos poucos para perto do alvo, 10% por quadro, se estiver a menos de um metro. E não fica em cima de quem caiu.
+- **Reação:** a defesa escolhe o movimento pela altura do golpe e pelo lado de onde vem. Quem apanha tem reação leve ou forte conforme a defesa que ainda tem. A reação dura no máximo 0,6 s, e dá para sair dela depois de 0,1 s.
+- **Câmera lenta no golpe final:** quando o último inimigo cai, o jogo fica a 10% da velocidade por 0,7 s.
+- Quem cai vira boneco de pano, com a física puxando pelo golpe.
+
+**A inteligência na luta** (`enemycontrol.as`), base para a tarefa 87:
+- Cada inimigo sorteia o que fazer: defender, esperar e atacar, correr e atacar, ou provocar. Mais agressivo, ataca mais. O líder do grupo é um pouco mais agressivo.
+- Esperando, fica a 1,5 a 3 m. Antes de atacar, espera 0 a 1,4 s ao acaso, para os inimigos não atacarem juntos.
+- **Defesa:** o inimigo vê quanto falta para o golpe do outro chegar e defende na hora. Com pouca habilidade, defende 0,4 s atrasado. Em grupo, defende pior. Depois de apanhar no chão algumas vezes, defende mais.
+
+**Caminhos:** um documento deles (`Docs/Markdown/Thoughts on How The AI Moves Around.md`) propõe ligar os dois lados de um obstáculo no mapa de caminhos. É o que a nossa `Passagem` já faz. Também propõe o NPC testar um pulo, se o caminho ficar mais curto.
+
+**Penduras:** `ledgegrab.as` faz a pessoa se pendurar numa beirada e andar de lado, com as mãos e os pés presos à parede. Fica para o parkour avançado.
+
+**Hitstop**, pesquisado em dezembro de 2026, por pedido do dono. É a parada dos dois lutadores no instante do acerto. Quem bate fica parado no quadro do golpe, e quem apanha, no primeiro quadro da reação, tremendo ([Smash Wiki](https://ssbwiki.com/Hitlag), [Sakurai](https://sourcegaming.info/2015/11/11/thoughts-on-hitstop-sakurais-famitsu-column-vol-490-1/)). Os dois param o mesmo tempo. Golpe leve, 2 a 4 quadros; médio, 5 a 8; mais de 20 parece defeito ([Game Juice](https://gamejuice.pages.dev/articles/hit-stop-frame-trick)). Em jogos de luta, 9 a 13 quadros. Parar o jogo inteiro também para os efeitos, então o melhor é parar só os dois ([Uhiyama Lab, Godot](https://uhiyama-lab.com/en/notes/godot/hit-feedback-hitstop/)). Os jogos de hoje preferem o hitstop ao tremor de câmera, como notou o dono. A palestra do Skullgirls na GDC 2014 diz que não se faz jogo de luta sem ele.
+### Velocidades: gente de verdade, jogos e animação (dezembro de 2026)
+
+Pesquisado para a tarefa 104. Os números do Vila estão no fim.
+
+**Gente de verdade, em m/s**
+
+| O que | Velocidade | Fonte |
+|---|---|---|
+| Andar, no passo que a pessoa escolhe | 1,1 a 1,5 (estudos diferentes: [1,12](https://pmc.ncbi.nlm.nih.gov/articles/PMC10884095/table/T1), 1,32, [1,51 em jovens](https://pmc.ncbi.nlm.nih.gov/articles/PMC3756042)) | estudos de marcha |
+| Andar devagar, normal e rápido | 0,94 / 1,32 / 1,77, com 96 / 112 / 126 passos por minuto e passos de 0,59 / 0,71 / 0,84 m | [estudo de cadência](https://pmc.ncbi.nlm.nih.gov/articles/PMC6029645) [R] |
+| Andar de costas: devagar, normal e rápido | 0,43 / **0,92** / 1,68 | [ISBS 2005](https://ojs.ub.uni-konstanz.de/cpa/article/view/1194/1081) [R] |
+| Passo de lado longo, jovens | **0,84** de pico (não diz se foi no passo escolhido) | [tabela de estudo](https://pmc.ncbi.nlm.nih.gov/articles/PMC4362666/table/T2) [R] |
+| Trote leve / corredor de distância / velocista | 2,7 / 4,5 / 11,2 | [theodox](https://theodox.github.io/pages/pub/one_foot_in_front) |
+| Passo de boxe | Não achamos medida em m/s. O passo de lado de boxe é empurrado: o pé do lado vai primeiro e o outro acompanha | [glossário](https://graphsearch.epfl.ch/fr/concept/3537648) [R] |
+
+**Como a gente acelera:** até o passo escolhido, mais a cadência (passos por minuto); depois, mais a passada. O artigo do theodox diz que a passada pesa mais que a cadência: um andar rápido cobre 2,5 vezes o chão de um calmo, com só 33% mais passos. Regra de bolso: passada (dois passos) ≈ 83% da altura.
+
+**Jogos, em m/s**
+
+| Jogo ou sistema | Andar | Correr | Fonte |
+|---|---|---|---|
+| ALS (Unreal) | 1,5 | 3,5 (disparar 6) | código, `pesquisa2.md` L3 |
+| Sugestão de um vendedor de mocap para a Unreal 5 | 1,5 | 4 (disparar 6) | [mocaponline](https://mocaponline.com/blogs/mocap-news/run-cycle-animation) [F] |
+| Dead by Daylight | 2,26 | 4,0 | [wiki](https://deadbydaylight.wiki.gg/wiki/Speed) [F] |
+| World of Warcraft | 2,3 | 6,4 | [wiki](https://warcraft.wiki.gg/wiki/Running) [F] |
+| Max Payne / Halo / God of War | | 5,5 / 6,9 / 7,5 | theodox |
+
+Jogos de ação correm mais rápido que gente; jogos lentos e de terror ficam perto de 3 a 4 [F].
+
+**De lado e de costas nos jogos:** é comum serem mais lentos que para a frente. Num jogo clássico ([GuildWiki](https://guildwiki.gamepedia.com/Movement_speed) [F]), de lado é 3/4 da frente e de costas é 2/3. Na Unreal, a prática é uma velocidade máxima por rumo, misturada entre os rumos, e não deixar correr de lado nem de costas ([fórum](https://forums.unrealengine.com/t/implementing-speed-decrease-if-character-strafe-left-right-backwards-how-you-do-this/103318) [F]).
+
+**Acelerar a animação:** ninguém dá um limite em número. O consenso:
+- Só mudar o ritmo é o jeito simples e "irreal" (theodox).
+- O certo é ter movimentos gravados em várias velocidades e misturar; ou mudar o tamanho da passada (Stride Warping da Unreal, onde 1 é normal e 0,5 é meia passada: [manual](https://dev.epicgames.com/documentation/unreal-engine/pose-warping-in-unreal-engine)); e manter o ritmo perto de 1 ([fórum](https://forums.unrealengine.com/t/walking-animation-creates-tiny-steps-at-low-speeds-at-normal-speeds-works-fine/415728) [F]).
+- O Lyra, da Epic, junta ritmo, passada e travar o pé ([blog da Epic](https://www.unrealengine.com/tech-blog/adapting-lyra-animation-to-your-ue5-game)).
+- O ALS limita o ritmo entre 0 e 3, mas encurta a passada antes de acelerar.
+- Correr com mais de 260 passos por minuto parece ridículo; para ir mais rápido, mais tempo no ar e passada mais longa (theodox).
+
+**Para o Vila (números medidos em `mulher_p2`, dezembro de 2026):**
+
+| Movimento | Gravado | Jogo hoje | Gente de verdade |
+|---|---|---|---|
+| Andar | 1,13 | 1,5 | 1,3 a 1,5 |
+| Correr | 2,7 | 3,4 | trote 2,7; corrida 4,5 |
+| De costas | 1,23 | 1,5 | 0,9 |
+| De lado | 0,54 | 1,5 (npc29: 0,7) | até 0,84 |
+| Guarda | 0,2 a 0,65 | 1,3 (npc29: 0,25 a 0,85) | sem medida |
+
+## Mixamo
+
+**Não achei uma lista dos "melhores".** Os nomes abaixo vêm de um [catálogo com descrições](https://github.com/pink-pig-djw/mixamoLibrary) **[F]**. A escolha e a ordem são do Claude Code, e quem decide é o dono, vendo no site.
+
+| Jeito | Parado | Andar |
+|---|---|---|
+| Comum | `Breathing Idle` (já temos), `Idle - Weight Shift` | `Walking`, `Standard Walk` |
+| Mulher | `Idle - Female` | `Female Walk` |
+| Idoso | `Old Man Idle` | `Old Man Walk` |
+| Alegre | `Happy Idle` | `Happy Walk` |
+| Triste | `Sad Idle` | `Sad Walk` |
+
+| Para todos | Nomes |
+|---|---|
+| Sentar | `Stand To Sit`, `Sitting Idle`, `Sit To Stand`, `Sitting Talking` |
+| Pular | `Jump` |
+| Correr | `Jogging`, `Running` |
+| Parado de vez em quando | `Looking Around`, `Bored` |
+| Conversa | `Talking`, `Waving`, `Head Nod Yes`, `Shaking Head No`, `Pointing` |
+| Caixa | `Picking Up`, `Putting Down` |
+
+### O que já baixamos
+
+A lista, com o que é cada um, está em `assets.md`. No site há também o **Farming Pack**, com 25 movimentos de uma vez.
+
+**O que se mediu nos braços.** 100% é a distância do meio do corpo ao ombro. Mão perto de zero cruza o peito.
+
+| Movimento | Cotovelo abre até | A mão chega a |
+|---|---|---|
+| `Walk_Loop`, do Quaternius, o andar de hoje | 156% | 156% |
+| `Female Walk` | 186% | 177% |
+| `Treadmill Running`, o correr de hoje | 238% | 51% |
+| `Slow Run` | 222% | 116% |
+| `Run Forward`, que passa do limite do corpo | 218% | 126% |
+| `Standard Run` | 236% | 114% |
+| `Jogging` | 183% | 52% |
+
+**Overdrive zero não traz dado novo.** A mesma corrida passou de 19 para 36 quadros, e os ossos diferem 0,4 grau em média: o site só preenche o meio. O que ajuda a achar defeito é filmar o nosso jogo devagar.
+
+**Como baixar** ([guia 1](https://afk.ai/guides/maximo-animation-mixamo-guide), [guia 2](https://www.gojo.blog/mixamo-guide/)):
+
+- FBX Binary, 30 fps, Keyframe Reduction `none`, Without Skin.
+- `In Place` marcado em andar e correr.
+- Cada movimento em uma pasta com o assunto. Em outra velocidade, ganha número ou adjetivo. Em câmera lenta, vai para a pasta `01`.
+- `Character Arm-Space` um pouco maior, se a mão entrar no corpo.
+- `Overdrive` muda a velocidade: deixar no meio.
+
+## Outras fontes de movimento, grátis
+
+- **Quaternius:** os pacotes que já temos trazem coisas sem uso: `Walk_Formal_Loop`, `Idle_Talking_Loop`, `Idle_FoldArms_Loop`, `Sitting_Enter`, `Sitting_Exit`, `Sitting_Talking_Loop`, `PickUp_Table`, `Farm_Harvest`, `Farm_PlantSeed`, `Farm_Watering`, `TreeChopping_Loop`, `Fixing_Kneeling`. O [primeiro pacote](https://quaternius.itch.io/universal-animation-library) ganhou a versão 3.0 em junho de 2026. Conferir se a nossa é a nova.
+- **[Open Animation Libraries](https://github.com/catprisbrey/Godot4-OpenAnimationLibraries):** bibliotecas já prontas para a Godot, usadas por muita gente. Pedem o esqueleto padrão da Godot, e o nosso tem outros nomes de osso.
+- **[Mesh2Motion](https://mesh2motion.org):** mais de 170, CC0, em GLB ou FBX. Parte é do Quaternius.
+- **[Cinevva](https://cinevva.itch.io/animations):** 260, CC0, do Quaternius e do MakeHuman.
+
+## Roupas e peças: detalhes
+
+- **A roupa copia do corpo** como cada ponto segue os ossos. No Blender é o Data Transfer ([guia](https://forum.godotengine.org/t/3d-rpg-clothing-and-inventory-system-using-godot-4-and-blender/114842)).
+- **Emenda invisível:** pontos e pesos idênticos em tornozelo, cintura, gola, ombro e punho ([fórum](https://forum.godotengine.org/t/making-npcs-with-interchangeable-clothes-and-heads/145616)) **[F]**.
+- **Não fazer uma pessoa por roupa:** 10 roupas viram 10 arquivos para refazer ([fórum](https://forum.godotengine.org/t/managing-scalability-of-skeleton-animation-and-outfits-for-3d-characters-from-blender-to-godot/130681)) **[F]**.
+
+## Tamanho e desempenho
+
+| Assunto | O que fazem | Nós |
+|---|---|---|
+| Movimentos | Riot: só os quadros que fazem falta, e menos números por giro. Ficou com 25% ([Riot](https://www.riotgames.com/en/news/compressing-skeletal-animation-data)). O melhor de hoje, o [ACL](https://nfrechette.github.io/2026/12/12/acl_v2.2.0/), chega a 4% | Tarefa 54. Tirar no nosso script o que não faz falta (bastam 35%) e depois `compress()`. O `optimize()` da Godot, num teste rápido, quase não tirou nada |
+| Fora da tela | Desligar a animação com `VisibleOnScreenEnabler3D` | Tarefa 55 |
+| Longe ou muita gente | Animar cada grupo em um quadro diferente: modo manual e `advance()`. No [teste da proposta](https://github.com/godotengine/godot/pull/111730), de 7 a 8 ms para 4. Ainda não é oficial, mas dá para fazer por código | Tarefa 55, se precisar |
+| `AnimationTree` | Pesa mais que o `AnimationPlayer` ([fórum](https://forum.godotengine.org/t/skeletons-lagging-game-even-not-actively-simulated/103690)) **[F]** | Usamos o `AnimationPlayer` |
+| Imagens | Base mais paleta no lugar de imagens repetidas tirou 500 MB ([itch.io](https://itch.io/devlog/28336/new-map-new-monster-and-technical-blog-on-using-a-shader-to-render-paletted-images-efficiently-on-unity.amp)) **[R]** | Já fazemos com as cores |
+| Variedade | GTA 6 tem quase mil conjuntos de movimento só para gente de rua ([Creative Bloq](https://www.creativebloq.com/news/gta-6s-npcs-are-built-to-the-same-visual-standard-as-jason-and-lucia)) | Tarefa 56, com números em vez de mil arquivos |
+
+## Procurado e não encontrado
+
+| Assunto | O que procurei | O que achei no lugar | Como resolver |
+|---|---|---|---|
+| **Corpo e roupa** | Homem e mulher devem ter a mesma malha? | Ninguém compara | Decidir pelo teste da primeira roupa |
+| | Separar sozinho a roupa do corpo em um modelo que já existe, casca só | Estudos de 2026 sem código publicado. Na prática, geram as peças separadas | Cortar à mão ou gerar separado |
+| | Emenda em estilo de planos retos, pintado à mão | A regra do osso só, que não depende do estilo | Testar na npc04 |
+| | Peso de várias malhas por pessoa, com 100 pessoas, na Godot | Só a regra: cada peça é mais um desenho, e mais um na sombra. **Ninguém mediu na Godot** | O nosso `medir` |
+| | Quem já usou `set_bone_skin_scale` em jogo | Só o manual. Tem dias de vida | Tarefa 59 |
+| **Movimento** | Lista dos melhores do Mixamo | Catálogos com nomes | O dono escolher, vendo |
+| | Correr natural, passo a passo, em código | O autor do Little Polygon prometeu a parte 3, e ela não aparece no site | A palestra do Overgrowth |
+| | Regras para câmera de cima com 6 cabeças | Conselhos para pixel art | Comparar na fila de moradores |
+| | Movimentos feitos para meio anime | Nada grátis e específico | Mixamo com inclinação e pausas por código |
+| **Cooperação** | Jogo em que o jogador é mais fraco que os NPCs e depende deles | Em [Bellwright](https://store.steampowered.com/app/1812450/Bellwright/) e Little King's Story, os moradores fazem quase tudo, mas o jogador **manda**. Igual, nenhum. O mais perto é o [Crosston Tavern](https://escholarship.org/content/qt4075b3xc/qt4075b3xc_noSplash_6db6155550fc28beefa0cade5fdc21fc.pdf), um protótipo em que os moradores têm os próprios objetivos e o jogador só influencia **[R]** | É a parte nova do jogo. Testar com o dono |
+| | NPC e jogador carregando algo juntos, com curvas | Duas pessoas e uma viga, sem explicar a curva | Tarefa 31 |
+| | Dar pezinho ou segurar porta com um NPC | Só a técnica de mover em dupla | Quando chegar a tarefa 12 |
+| **Casas** | NPC dentro da casa com o telhado fechado | Nada | Regra nossa |
+| | Construção voxel ou low poly, com pessoa low poly | Só sobre personagens | O dono decide, olhando |
+| **Bastidores** | Valheim, Animal Crossing, Coral Island, Palia e Dinkum contando como fizeram | Resenhas e listas | Seguir sem |
+| | Palestras da GDC de 2026 sobre personagens em peças | Só os títulos | Ver a lista no alto |
+| **Arquivos** | Tamanhos de imagem e triângulos por roupa no Dota 2 | A página oficial abre sem o texto | Usar a nossa medida |
+| | Coordenadas da imagem do personagem de World of Warcraft | Página bloqueada | Não precisamos |
+| | Quanto a malha compacta da Godot economiza | O anúncio não traz o número | Sem efeito: já está ligada |
+| | Pilha de folhas com pessoas de várias peças, na Godot | Só as regras do manual, e nenhum exemplo | Testar com 2 modelos |
+| | Como Stardew e RimWorld convertem progresso antigo | Páginas bloqueadas | Factorio, Cataclysm e Thrive bastam |
+| **Programas** | Que placa de vídeo o Hunyuan3D-Part pede | Não está escrito | Só se formos usar |

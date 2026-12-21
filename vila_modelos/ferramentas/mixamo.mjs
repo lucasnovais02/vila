@@ -3,7 +3,7 @@
 import path from 'node:path';
 import { PACOTES, ler } from './animacoes_prontas.mjs';
 import { converter } from './godot.mjs';
-const lado = (m, q) => ({ [m + 'Shoulder']: 'clavicle_' + q, [m + 'Arm']: 'upperarm_' + q, [m + 'ForeArm']: 'lowerarm_' + q, [m + 'Hand']: 'hand_' + q, [m + 'HandMiddle1']: 'middle_01_' + q, [m + 'UpLeg']: 'thigh_' + q, [m + 'Leg']: 'calf_' + q, [m + 'Foot']: 'foot_' + q, [m + 'ToeBase']: 'ball_' + q });
+const lado = (m, q) => ({ [m + 'Shoulder']: 'clavicle_' + q, [m + 'Arm']: 'upperarm_' + q, [m + 'ForeArm']: 'lowerarm_' + q, [m + 'Hand']: 'hand_' + q, [m + 'HandMiddle1']: 'middle_01_' + q, [m + 'HandThumb2']: 'thumb_02_' + q, [m + 'UpLeg']: 'thigh_' + q, [m + 'Leg']: 'calf_' + q, [m + 'Foot']: 'foot_' + q, [m + 'ToeBase']: 'ball_' + q });
 const NOMES = { Hips: 'pelvis', Spine: 'spine_01', Spine1: 'spine_02', Spine2: 'spine_03', Neck: 'neck_01', Head: 'Head', ...lado('Left', 'l'), ...lado('Right', 'r') };
 const trocar = n => NOMES[(n ?? '').replace('mixamorig_', '')] ?? n;
 

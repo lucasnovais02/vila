@@ -1,0 +1,4 @@
+{
+	"calca_larga": {"parte":"calca", "modelo":"cargo_pants_girl", "corpo":"mulher_base", "de":0, "ate":0.52, "cobre_tambem":[0,21,30]},
+	"pes_rodin": {"parte":"pes", "modelo":"mulher_rodin", "corpo":"mulher_sombra", "de":-1, "ate":0.1012, "pele":true, "cobre_tambem":[30]}
+}

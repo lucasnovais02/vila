@@ -114,6 +114,17 @@ static func mudar_rotina(npc: String, rotina: String) -> void:
 		npcs[npc]["rotina"] = rotina
 
 
+## Só escreve na linha da pessoa a peça que for diferente da do molde. Vazio é ficar sem ela.
+static func mudar_peca(npc: String, parte: String, modelo: String) -> void:
+	var proprias: Dictionary = npcs[npc].get("pecas", {})
+	proprias.erase(parte)
+	if modelo != moldes[npcs[npc].molde].get("pecas", {}).get(parte, ""):
+		proprias[parte] = modelo
+	npcs[npc]["pecas"] = proprias
+	if proprias.is_empty():
+		npcs[npc].erase("pecas")
+
+
 ## Acrescenta uma pessoa nova à tabela e devolve o nome dela.
 ## Uma linha nunca é apagada, então um número nunca é usado duas vezes.
 static func nova(dados: Dictionary) -> String:

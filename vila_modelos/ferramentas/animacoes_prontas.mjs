@@ -3,10 +3,16 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { RAIZ, tabela } from './tabelas.mjs';
-// ação do jogo → [pacote, animação, repete]. "quaternius" é o conjunto completo, e os outros dizem só o que trocam
+// ação do jogo → [pacote, animação, repete]. "quaternius" é o conjunto completo, e os outros dizem só o que trocam.
+// "com" traz junto outro conjunto inteiro: é assim que os movimentos que servem a qualquer corpo ficam escritos uma vez só
 export const { pacotes: PACOTES, ...CONJUNTOS } = tabela('animacoes');
 for (const p in PACOTES)
 	PACOTES[p] = path.join(RAIZ, PACOTES[p]);
+
+export function conjuntoDeMovimentos(nome) {
+	const { com, ...proprios } = CONJUNTOS[nome];
+	return { ...CONJUNTOS.quaternius, ...CONJUNTOS[com], ...proprios };
+}
 
 // ---------- contas
 export const mul = (a, b) => [a[3] * b[0] + a[0] * b[3] + a[1] * b[2] - a[2] * b[1], a[3] * b[1] - a[0] * b[2] + a[1] * b[3] + a[2] * b[0], a[3] * b[2] + a[0] * b[1] - a[1] * b[0] + a[2] * b[3], a[3] * b[3] - a[0] * b[0] - a[1] * b[1] - a[2] * b[2]];
@@ -15,6 +21,19 @@ export const rot = (q, v) => mul(mul(q, [...v, 0]), inv(q)).slice(0, 3);
 export const som = (a, b) => a.map((v, i) => v + b[i]);
 export const sub = (a, b) => a.map((v, i) => v - b[i]);
 export const esc = (a, k) => a.map(v => v * k);
+export const unir = v => {
+	const n = Math.hypot(...v);
+	return v.map(x => x / n);
+};
+// o menor giro que leva a direção a até a direção b
+export const arco = (a, b) => {
+	a = unir(a);
+	b = unir(b);
+	return unir([a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0], 1 + a[0] * b[0] + a[1] * b[1] + a[2] * b[2]]);
+};
+// para onde cada osso aponta, e os que acompanham o giro de outro
+export const PONTA = { UpperArm: 'Forearm', Forearm: 'Hand', Hand: 'Fingers', Thigh: 'Shin', Shin: 'Foot', Foot: 'Toe' };
+export const SEGUE = { Fingers: 'Hand', Thumb: 'Hand', Toe: 'Foot' };
 export const matriz = (q, p) => {
 	const c = [[1, 0, 0], [0, 1, 0], [0, 0, 1]].map(e => rot(q, e));
 	return [...c[0], 0, ...c[1], 0, ...c[2], 0, ...p, 1];

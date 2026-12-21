@@ -70,7 +70,13 @@ func mudar_colecao(colecao: String) -> void:
 	Pessoas.mudar_colecao(colecao)
 	for item in itens:
 		if item is Humano:
-			item.vestir(Pessoas.aparencia_de(tipo_de(item)))
+			vestir_de_novo(item)
+
+
+## A tabela mudou: a pessoa aparece como está nela agora.
+func vestir_de_novo(quem: Humano) -> void:
+	quem.vestir(Pessoas.aparencia_de(tipo_de(quem)))
+	quem.aparencia.animacoes.advance(0.0) # com o jogo pausado, ela ficaria de braços abertos
 
 
 func planta_de(item: Node3D) -> Transform3D:

@@ -4,16 +4,32 @@
 // Cada versão é uma linha em tabelas/preparados.json.
 import fs from 'node:fs';
 import path from 'node:path';
-import { BIBLIOTECA, tabela } from './tabelas.mjs';
+import { BIBLIOTECA, RAIZ, tabela } from './tabelas.mjs';
+import { acabarPintura } from './acabar_pintura.mjs';
 import { adaptarHomem } from './adaptar_homem.mjs';
+import { arrumarMalha } from './arrumar_malha.mjs';
 import { darEsqueleto } from './dar_esqueleto.mjs';
+import { pintarComDesenho } from './pintar_com_desenho.mjs';
+import { pintarDetalhes } from './pintar_detalhes.mjs';
+import { pintarFaixas } from './pintar_faixas.mjs';
+import { pintarSombras } from './pintar_sombras.mjs';
 const VERSOES = tabela('preparados');
 const v = VERSOES[process.argv[2]];
 if (!v)
 	throw Error('versões: ' + Object.keys(VERSOES).join(', '));
 const original = path.join(BIBLIOTECA, v.arquivo);
 const destino = path.join(BIBLIOTECA, v.destino);
-const pronto = v.homem ? adaptarHomem(original, { ...v.homem, cabeca: tabela('chapeus')[v.chapeu].cabeca }) : darEsqueleto(original, path.join(BIBLIOTECA, v.esqueleto_de), v.saia);
+const pronto = v.homem ? adaptarHomem(original, { ...v.homem, cabeca: tabela('chapeus')[v.chapeu].cabeca }) : darEsqueleto(v.juntas ? arrumarMalha(original, v.triangulos, v.base, v.topo) : original, path.join(BIBLIOTECA, v.esqueleto_de), v);
+if (v.desenhos)
+	pintarComDesenho(pronto, path.join(RAIZ, v.desenhos));
+if (v.faixas)
+	pintarFaixas(pronto, v.faixas, v.destino);
+if (v.detalhes)
+	pintarDetalhes(pronto, v.detalhes, v.destino);
+if (v.sombra)
+	pintarSombras(pronto, v.sombra, v.destino);
+if (v.juntas)
+	acabarPintura(pronto, v.pele, v.destino);
 fs.mkdirSync(path.dirname(destino), { recursive: true });
 fs.copyFileSync(pronto, destino);
 console.log(v.destino);

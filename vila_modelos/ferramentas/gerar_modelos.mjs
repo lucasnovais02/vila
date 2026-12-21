@@ -637,26 +637,36 @@ const ateTrilha = (x, z) => {
 
 const atePraca = (x, z) => Math.hypot(x + .5, z + .5) - PRACA;
 
-// a estrada vai reta da praça até a ponta norte do mapa. Passa por cima das trilhas.
-// Norte é para cima na tela: -X e -Z ao mesmo tempo. aoLado cresce para o leste, e aoNorte para o norte
-const aoLado = (x, z) => (x - z) * Math.SQRT1_2;
+// cada estrada de voxel.json vai reta da praça até a ponta do mapa. Passa por cima das trilhas.
+// Norte é para cima na tela: -X e -Z ao mesmo tempo. Em cada rumo, o primeiro número é quanto se está ao lado do meio da estrada, e o segundo, quanto se avançou nela
+const aoLeste = (x, z) => (x - z) * Math.SQRT1_2;
 const aoNorte = (x, z) => -(x + z + 1) * Math.SQRT1_2;
-const ateEstrada = (x, z) => aoNorte(x, z) > 0 ? Math.abs(aoLado(x, z)) - ESTRADA : 1 / 0;
+const RUMOS = {
+	norte: (x, z) => [aoLeste(x, z), aoNorte(x, z)],
+	sul: (x, z) => [-aoLeste(x, z), -aoNorte(x, z)],
+	leste: (x, z) => [-aoNorte(x, z), aoLeste(x, z)],
+	oeste: (x, z) => [aoNorte(x, z), -aoLeste(x, z)]
+};
+// a estrada mais perto: a distância até a beirada, negativa dentro dela, e os dois números do rumo
+const naEstrada = (x, z) => CHAO.estradas.map(nome => {
+	const [lado, avanco] = RUMOS[nome](x, z);
+	return { d: avanco > 0 ? Math.abs(lado) - ESTRADA : 1 / 0, lado, avanco };
+}).reduce((a, b) => b.d < a.d ? b : a);
 
 // tipos de cubo: 0 grama, 1 terra, 2 borda da praça e da estrada, 3 a 6 lajes, 7 vão entre lajes
 const TONS = CHAO.cores;
 
 function tipo(x, z) {
 	const p = atePraca(x, z);
-	const e = ateEstrada(x, z);
+	const { d: e, lado, avanco } = naEstrada(x, z);
 	if (p < 0 || e < 0) {
 		if (p < 0 ? p > -7 : e > -4)
 			return 2;
 		const L = 14;
 		const C = 9;
 		const naPraca = p < 0;
-		const a = naPraca ? x : aoLado(x, z);
-		const b = naPraca ? z : aoNorte(x, z);
+		const a = naPraca ? x : lado;
+		const b = naPraca ? z : avanco;
 		const vao = naPraca ? 1 : 1.3;
 		const f = Math.floor(b / C);
 		const u = a + (f & 1 ? L / 2 : 0);
@@ -773,7 +783,7 @@ function enfeites() {
 	for (let z = -META + 2; z < META - 2; z++)
 		for (let x = -META + 2; x < META - 2; x++) {
 			const r = rnd(x, 11, z);
-			if (r >= .1 || Math.min(atePraca(x, z), ateEstrada(x, z)) < 1)
+			if (r >= .1 || Math.min(atePraca(x, z), naEstrada(x, z).d) < 1)
 				continue;
 			const b = ateTrilha(x, z);
 			const t = rnd(x, 23, z);

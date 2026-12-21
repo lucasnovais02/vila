@@ -5,12 +5,14 @@
 //   node testes/rodar.mjs 0          só os de 01 a 09. Com 0, 1 e 2 ao mesmo tempo, cada parte usa a sua cópia
 //   node testes/rodar.mjs fotos      tira as fotos, em _Docs/fotos
 //   node testes/rodar.mjs medir      mede o peso do jogo com muita gente
+//   node testes/rodar.mjs filmar npc26   joga com a pessoa e guarda cada movimento em uma tira de quadros, em _Docs/fotos
+//   node testes/rodar.mjs filmar npc26 devagar bracos   o mesmo em câmera lenta, com o triplo dos quadros, e só as cenas que começam com esse nome
 // Se a Godot estiver em outro lugar, informar na variável de ambiente GODOT.
 import fs from 'node:fs';import os from 'node:os';import path from 'node:path';import{spawnSync}from'node:child_process';import{fileURLToPath}from'node:url';
 const RAIZ=path.join(path.dirname(fileURLToPath(import.meta.url)),'..');
 const GODOT=process.env.GODOT||'C:/Godot_v4.8/Godot_v4.8-stable_win64_console.exe';
 const LIMITE=240_000; // ms por teste
-const filtro=process.argv[2]??'',fotos=filtro=='fotos',solto=fotos||filtro=='medir'; // os soltos abrem janela e usam o mapa do dono
+const filtro=process.argv[2]??'',fotos=filtro=='fotos',solto=fotos||filtro=='medir'||filtro=='filmar'; // os soltos abrem janela e usam o mapa do dono
 const PARTE=/^\d$/.test(filtro)?'_'+filtro:'',COPIA=path.join(os.tmpdir(),'vila_testes'+PARTE),FOTOS=path.join(RAIZ,'_Docs/fotos');
 
 const godot=(...args)=>{const r=spawnSync(GODOT,['--path',COPIA,...args],{encoding:'utf8',timeout:LIMITE,maxBuffer:1<<26});return{saida:(r.stdout??'')+(r.stderr??''),estourou:r.error?.code=='ETIMEDOUT'}};
@@ -28,12 +30,13 @@ if(importar.length){console.log('Erro ao importar o projeto:\n'+importar.join('\
 
 const arquivos=fs.readdirSync(path.join(RAIZ,'testes')).filter(f=>solto?f==filtro+'.gd':/^\d\d_.*\.gd$/.test(f)&&f.startsWith(filtro)).sort();
 if(!arquivos.length){console.log('Nenhum teste começa com '+filtro);process.exit(1)}
+if(filtro=='filmar')fs.mkdirSync(FOTOS,{recursive:true});
 if(fotos){fs.rmSync(FOTOS,{recursive:true,force:true});fs.mkdirSync(FOTOS,{recursive:true})}
 let ruins=0;
 for(const a of arquivos){
  // mapa e tabelas próprios, para o teste não depender do que o dono arrumou
  if(!solto)fs.cpSync(path.join(RAIZ,'testes/dados'),path.join(COPIA,'dados'),{recursive:true});
- const t0=Date.now(),{saida,estourou}=godot(...(solto?[]:['--headless','--fixed-fps','60']),'-s','res://testes/'+a,'--',FOTOS);
+ const t0=Date.now(),{saida,estourou}=godot(...(solto?[]:['--headless','--fixed-fps','60']),'-s','res://testes/'+a,'--',FOTOS,...process.argv.slice(3));
  const maus=problemas(saida),fim=/^FIM (\d+)/m.exec(saida),ok=fim&&!maus.length&&!estourou;if(!ok)ruins++;
  if(!ok||arquivos.length==1)console.log(`${ok?'PASSOU':'FALHOU'}  ${a.padEnd(24)} ${fim?.[1]??0} conferências, ${((Date.now()-t0)/1000).toFixed(0)} s`);
  for(const l of saida.split('\n'))if(l.startsWith('MEDIDA'))console.log('        '+l);

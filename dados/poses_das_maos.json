@@ -1,0 +1,4 @@
+{
+	"bloquear": {"segundos": 0.1, "esquerda": {"ponto": [0.055, 1.5, 0.2], "palma": [0, 0, -1], "dedos": [0, 1, 0], "cotovelo": [0.15, -1, 0.5]}},
+	"punho": {"dedos": 85, "pontas": 100, "polegar": 50}
+}

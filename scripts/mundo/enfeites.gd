@@ -4,6 +4,8 @@ extends Node3D
 ## Cada bloco do mapa vira um grupo só, e a Godot desenha apenas os que aparecem na tela.
 
 const BYTES_POR_ENFEITE := 5
+## Metros. Nada que cobre o chão é mais largo que isto.
+const MAIOR_TAPETE := 8.0
 
 @export var dados: JSON
 
@@ -74,13 +76,13 @@ func _criar_bloco(bloco: Dictionary, cubo: float, cores: Array[Color], malha: Me
 
 
 func _tirar_dos_lugares(bytes: PackedByteArray, origem: Vector3, cubo: float) -> PackedByteArray:
-	var perto := get_tree().get_nodes_in_group(Lugar.GRUPO).filter(func(lugar: Lugar) -> bool:
-		return AABB(origem, Vector3(256, 0, 256) * cubo).grow(Lugar.LADO).has_point(lugar.global_position))
+	var perto := get_tree().get_nodes_in_group(Lugar.SEM_CAPIM).filter(func(lugar: Node3D) -> bool:
+		return AABB(origem, Vector3(256, 0, 256) * cubo).grow(MAIOR_TAPETE).has_point(lugar.global_position))
 	if perto.is_empty():
 		return bytes
 	var ficam := PackedByteArray()
 	for b in range(0, bytes.size(), BYTES_POR_ENFEITE):
 		var ponto := origem + Vector3(bytes[b] + 0.5, 0.0, bytes[b + 2] + 0.5) * cubo
-		if not perto.any(func(lugar: Lugar) -> bool: return lugar.contem(ponto)):
+		if not perto.any(func(lugar: Node3D) -> bool: return lugar.contem(ponto)):
 			ficam.append_array(bytes.slice(b, b + BYTES_POR_ENFEITE))
 	return ficam

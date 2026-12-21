@@ -31,6 +31,7 @@ var _tentativas := 0
 
 func _ready() -> void:
 	caminho.velocity_computed.connect(_seguir_velocidade)
+	caminho.link_reached.connect(_usar_passagem)
 
 
 # ---------- andar
@@ -109,6 +110,10 @@ func esta_de_frente_para(lugar: Vector3) -> bool:
 	return humano.global_basis.z.dot(_rumo(lugar)) > 0.95
 
 
+func esta_andando() -> bool:
+	return _andando
+
+
 ## Verdadeiro se tentou sair do lugar e ainda não conseguiu.
 func esta_presa() -> bool:
 	return _tentativas > 0
@@ -138,6 +143,13 @@ func _seguir_velocidade(velocidade: Vector3) -> void:
 		humano.direcao = (velocidade / humano.velocidade_maxima()).slide(Vector3.UP).limit_length(1.0)
 
 
+## O caminho passa por cima de uma cerca, um muro ou uma escada.
+func _usar_passagem(detalhes: Dictionary) -> void:
+	var passagem := detalhes.owner as Passagem
+	if _andando and passagem != null and humano.pode_interagir() and not humano.carregador.esta_carregando():
+		passagem.usar(humano, detalhes.link_exit_position)
+
+
 func _rumo(lugar: Vector3) -> Vector3:
 	return (lugar - humano.global_position).slide(Vector3.UP).normalized()
 
@@ -158,7 +170,7 @@ func _parou_de_avancar(delta: float) -> bool:
 func _tentar_sair() -> void:
 	if _obstaculo_baixo():
 		humano.direcao = _rumo(_destino)
-		humano.pular()
+		humano.pular(false) # o NPC só passa por cima onde há uma Passagem
 		_desvio = TEMPO_DE_DESVIO / 2.0 # segue em frente no ar e logo depois de cair
 		return
 	_desvio = TEMPO_DE_DESVIO

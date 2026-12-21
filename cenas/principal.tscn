@@ -12,6 +12,7 @@
 [ext_resource type="Script" path="res://scripts/mundo/ceu.gd" id="ceu"]
 [ext_resource type="Script" path="res://scripts/mundo/progresso.gd" id="progresso"]
 [ext_resource type="Script" path="res://scripts/mundo/relogio.gd" id="relogio"]
+[ext_resource type="Script" path="res://scripts/interface/observador.gd" id="observador"]
 [ext_resource type="Shader" path="res://shaders/chao_voxel.gdshader" id="shader_chao"]
 
 [sub_resource type="Environment" id="ambiente"]
@@ -140,6 +141,12 @@ mundo = NodePath("../Mundo")
 relogio = NodePath("../Relogio")
 camera = NodePath("../Camera")
 pisos = [NodePath("../Cenario/Chao/raiz/chao"), NodePath("../Cenario/Chao/raiz/praca")]
+
+[node name="Observador" type="Node" parent="." node_paths=PackedStringArray("camera", "editor")]
+process_mode = 3
+script = ExtResource("observador")
+camera = NodePath("../Camera")
+editor = NodePath("../ModoEditor")
 
 [node name="Progresso" type="Node" parent="." node_paths=PackedStringArray("mundo", "relogio")]
 script = ExtResource("progresso")

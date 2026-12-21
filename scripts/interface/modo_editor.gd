@@ -8,7 +8,9 @@ signal mapa_mudou
 
 const PASSO_DO_GIRO := 15.0
 const AFASTAMENTO_DA_COPIA := 0.66
-const AJUDA := "lista à esquerda coloca  ·  WASD câmera  ·  roda zoom  ·  arrastar move  ·  Q/R gira  ·  Ctrl+D duplica  ·  Delete apaga  ·  J troca o jogador  ·  M anda ou fica parado  ·  T avança uma hora  ·  V troca o visual  ·  Ctrl+Z desfaz  ·  Ctrl+Y refaz  ·  Ctrl+S salva  ·  F1 ou Esc sai"
+const AJUDA := "lista à esquerda coloca  ·  botão direito em alguém mostra a ficha  ·  segurar o botão direito e arrastar gira a câmera  ·  WASD câmera  ·  roda zoom  ·  arrastar move  ·  Q/R gira  ·  Ctrl+D duplica  ·  Delete apaga  ·  8 joga com quem está selecionado  ·  M anda ou fica parado  ·  T avança uma hora  ·  V troca o visual  ·  F4 terceira pessoa, e segurar a roda do mouse gira  ·  Ctrl+Z desfaz  ·  Ctrl+Y refaz  ·  Ctrl+S salva  ·  F1 ou Esc sai"
+## Pixels que o mouse pode andar com o botão direito apertado e ainda contar como clique.
+const CLIQUE_PARADO := 6.0
 
 @export var mundo: Mundo
 @export var camera: CameraIsometrica
@@ -28,12 +30,13 @@ var _historico := UndoRedo.new()
 var _versao_salva := 1
 var _versao_ao_abrir := 1
 var _destaque := StandardMaterial3D.new()
-## Triângulos de cada malha, guardados no primeiro clique.
-var _triangulos: Dictionary[Mesh, TriangleMesh] = {}
+## Onde o botão direito foi apertado.
+var _direito_em := Vector2.ZERO
 
 @onready var _titulo: Label = %Titulo
 @onready var _ajuda: Label = %Ajuda
 @onready var _lista: ListaDoEditor = %Lista
+@onready var _ficha: FichaDaPessoa = %Ficha
 
 
 func _ready() -> void:
@@ -46,6 +49,8 @@ func _ready() -> void:
 	_lista.colocar.connect(_colocar_da_lista)
 	_lista.achar.connect(_achar)
 	_lista.mudar_movimento.connect(_mudar_movimento)
+	_ficha.trocar_peca.connect(_trocar_peca)
+	_ficha.mostrar_movimento.connect(_mostrar_movimento)
 	_destaque.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_destaque.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	_destaque.albedo_color = Color(1.0, 0.85, 0.2, 0.4)
@@ -70,6 +75,12 @@ func _unhandled_input(evento: InputEvent) -> void:
 			_comecar_arrasto(evento.position)
 		else:
 			_terminar_arrasto()
+	elif evento is InputEventMouseButton and evento.button_index == MOUSE_BUTTON_RIGHT and not _arrastando:
+		# arrastando, quem usa o botão direito é a câmera, para girar
+		if evento.pressed:
+			_direito_em = evento.position
+		elif evento.position.distance_to(_direito_em) < CLIQUE_PARADO:
+			_mostrar_ficha(evento.position)
 	elif evento is InputEventMouseMotion and _arrastando:
 		_arrastar(evento.position)
 
@@ -77,6 +88,15 @@ func _unhandled_input(evento: InputEvent) -> void:
 ## Verdadeiro se há algo no mapa que ainda não foi salvo.
 func tem_mudancas() -> bool:
 	return _historico.get_version() != _versao_salva
+
+
+## Quem a câmera deve mostrar de perto.
+func em_exame() -> Node3D:
+	return _selecionado if _selecionado != null else mundo.jogador
+
+
+func avisar(texto: String) -> void:
+	_atualizar_titulo(texto)
 
 
 func _liga_ou_desliga(tecla: Key) -> bool:
@@ -134,21 +154,29 @@ func _usar_tecla(tecla: InputEventKey) -> void:
 			_trocar_visual()
 		KEY_M when not tecla.echo:
 			_alternar_movimento()
-		KEY_J when not tecla.echo:
-			_trocar_jogador()
 
 
 func _selecionar(item: Node3D) -> void:
 	if _selecionado != null:
 		_pintar(_selecionado, null)
+		if _selecionado is Humano:
+			_selecionado.animador.parar_de_mostrar()
 	_selecionado = item
+	_ficha.hide()
 	if item != null:
 		_pintar(item, _destaque)
 	_atualizar_titulo()
 
 
+## Clique com o botão direito em uma pessoa: o que está acoplado a ela.
+func _mostrar_ficha(mouse: Vector2) -> void:
+	_selecionar(_item_sob(mouse))
+	if _selecionado is Humano:
+		_ficha.abrir(_selecionado, mundo.tipo_de(_selecionado), mouse)
+
+
 func _pintar(item: Node3D, material: Material) -> void:
-	for malha in _malhas_de(item):
+	for malha in Formas.malhas(item):
 		malha.material_overlay = material
 
 
@@ -235,12 +263,40 @@ func _mudar_movimento(quem: Array[Humano], anda: bool) -> void:
 		_historico.add_undo_method(_dar_rotina.bind(um, npc, um.rotina))
 	_historico.commit_action()
 	_lista.montar(mundo)
+	if _ficha.visible:
+		_ficha.atualizar()
 	_atualizar_titulo("%s: %s" % [mundo.tipo_de(quem[0]) if quem.size() == 1 else "Todos", "anda" if anda else "parado"])
 
 
 func _dar_rotina(quem: Humano, npc: String, rotina: String) -> void:
 	Pessoas.mudar_rotina(npc, rotina)
 	quem.mudar_rotina(rotina)
+
+
+## Clique em um movimento da ficha. Sem o amarelo da seleção, para ver bem.
+func _mostrar_movimento(quem: Humano, acao: String) -> void:
+	_pintar(quem, null)
+	quem.animador.mostrar(acao)
+	_atualizar_titulo("Mostrando: %s" % acao.replace("_", " "))
+
+
+# ---------- peças
+
+## Um modelo vazio tira a peça.
+func _trocar_peca(quem: Humano, parte: String, modelo: String) -> void:
+	var npc := mundo.tipo_de(quem)
+	_historico.create_action("trocar peça")
+	_historico.add_do_method(_dar_peca.bind(quem, npc, parte, modelo))
+	_historico.add_undo_method(_dar_peca.bind(quem, npc, parte, Pessoas.dados_de(npc).pecas.get(parte, "")))
+	_historico.commit_action()
+	_atualizar_titulo("%s: %s" % [parte, modelo if modelo != "" else "nenhuma"])
+
+
+func _dar_peca(quem: Humano, npc: String, parte: String, modelo: String) -> void:
+	Pessoas.mudar_peca(npc, parte, modelo)
+	mundo.vestir_de_novo(quem) # volta sem o amarelo da seleção, para a cor de verdade aparecer
+	if _ficha.visible:
+		_ficha.atualizar()
 
 
 # ---------- criar e apagar
@@ -288,10 +344,11 @@ func _apagar() -> void:
 # ---------- jogador
 
 ## A pessoa selecionada vira o jogador. Sem outra pessoa selecionada, passa para a próxima do mapa.
-func _trocar_jogador() -> void:
+## Joga com quem está selecionado, ou, sem ninguém, com a próxima pessoa do mapa. Fica no mapa ao salvar.
+func trocar_jogador() -> void:
 	var novo := _selecionado as Humano
 	if novo == null or novo == mundo.jogador:
-		novo = _proxima_pessoa()
+		novo = proxima_pessoa()
 	if novo == mundo.jogador:
 		_atualizar_titulo("Não há outra pessoa no mapa")
 		return
@@ -304,7 +361,7 @@ func _trocar_jogador() -> void:
 	_atualizar_titulo("agora é o jogador")
 
 
-func _proxima_pessoa() -> Humano:
+func proxima_pessoa() -> Humano:
 	var pessoas := mundo.itens.filter(func(item: Node3D) -> bool: return item is Humano)
 	return pessoas[(pessoas.find(mundo.jogador) + 1) % pessoas.size()]
 
@@ -348,31 +405,12 @@ func _item_sob(mouse: Vector2) -> Node3D:
 	for item in mundo.itens:
 		if item.get_parent() != mundo: # está com alguém, como um chapéu na cabeça: vale a pessoa
 			continue
-		for malha in _malhas_de(item):
-			var ponto: Variant = _toque(malha, origem, direcao)
-			if ponto != null and origem.distance_to(ponto) < menor:
-				menor = origem.distance_to(ponto)
+		for malha in Formas.malhas(item):
+			var toque := Formas.toque(malha, origem, direcao)
+			if not toque.is_empty() and origem.distance_to(toque.position) < menor:
+				menor = origem.distance_to(toque.position)
 				escolhido = item
 	return escolhido
-
-
-## Onde a linha toca a malha, ou null.
-func _toque(malha: MeshInstance3D, origem: Vector3, direcao: Vector3) -> Variant:
-	var para_local := malha.global_transform.affine_inverse()
-	var o := para_local * origem
-	var d := (para_local.basis * direcao).normalized()
-	if malha.mesh.get_aabb().intersects_ray(o, d) == null:
-		return null
-	if not _triangulos.has(malha.mesh):
-		_triangulos[malha.mesh] = malha.mesh.generate_triangle_mesh()
-	var toque := _triangulos[malha.mesh].intersect_ray(o, d)
-	return null if toque.is_empty() else malha.global_transform * (toque.position as Vector3)
-
-
-func _malhas_de(item: Node3D) -> Array[MeshInstance3D]:
-	var malhas: Array[MeshInstance3D] = []
-	malhas.assign(item.find_children("*", "MeshInstance3D", true, false))
-	return malhas
 
 
 func _ponto_no_plano(mouse: Vector2) -> Vector3:
@@ -392,9 +430,9 @@ func _altura_do_chao(x: float, z: float) -> float:
 	# Um pouco para dentro do cubo, para não cair bem na linha entre dois.
 	var alto := Vector3(x + 0.01, 5.0, z + 0.01)
 	for piso in pisos:
-		var ponto: Variant = _toque(piso, alto, Vector3.DOWN)
-		if ponto != null:
-			return (ponto as Vector3).y
+		var toque := Formas.toque(piso, alto, Vector3.DOWN)
+		if not toque.is_empty():
+			return toque.position.y
 	return 0.0
 
 

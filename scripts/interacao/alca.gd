@@ -30,8 +30,10 @@ func sai_andando() -> bool:
 
 
 func ao_ocupar() -> void:
+	ocupante.aparencia.segurar(carga, Maos.Jeito.FRENTE)
 	carga.conferir_forca()
 
 
 func ao_desocupar(quem: Humano) -> void:
+	quem.aparencia.largar()
 	carga.perder(quem)

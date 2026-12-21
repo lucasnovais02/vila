@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/interface/modo_editor.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/interface/lista_do_editor.gd" id="lista"]
+[ext_resource type="Script" path="res://scripts/interface/ficha_da_pessoa.gd" id="ficha"]
 [ext_resource type="Theme" path="res://cenas/interface/tema.tres" id="tema"]
 
 [node name="ModoEditor" type="CanvasLayer"]
@@ -50,3 +51,46 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 13
 autowrap_mode = 2
+
+[node name="Ficha" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(440, 500)
+mouse_force_pass_scroll_events = false
+theme = ExtResource("tema")
+script = ExtResource("ficha")
+
+[node name="Conteudo" type="VBoxContainer" parent="Ficha"]
+layout_mode = 2
+
+[node name="Topo" type="HBoxContainer" parent="Ficha/Conteudo"]
+layout_mode = 2
+
+[node name="Nome" type="Label" parent="Ficha/Conteudo/Topo"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"Titulo"
+theme_override_font_sizes/font_size = 18
+
+[node name="Fechar" type="Button" parent="Ficha/Conteudo/Topo"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 13
+text = "Fechar"
+
+[node name="Linhas" type="Tree" parent="Ficha/Conteudo"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+focus_mode = 0
+mouse_force_pass_scroll_events = false
+columns = 2
+hide_root = true
+select_mode = 1
+
+[node name="Legenda" type="Label" parent="Ficha/Conteudo"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "Claro: só desta pessoa. Apagado: vem do molde ou do modelo."

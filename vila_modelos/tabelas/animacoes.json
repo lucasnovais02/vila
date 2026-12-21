@@ -1,7 +1,7 @@
 {
 	"pacotes": {
-		"1": "_Arquivo/Biblioteca de animacoes/01 - Universal Animation Library[Standard]/Unreal-Godot/UAL1_Standard.glb",
-		"2": "_Arquivo/Biblioteca de animacoes/02 - Universal Animation Library 2[Standard]/Unreal-Godot/UAL2_Standard.glb",
+		"1": "_Arquivo/Biblioteca de animacoes/02 - Universal Animation Library[Standard]/Unreal-Godot/UAL1_Standard.glb",
+		"2": "_Arquivo/Biblioteca de animacoes/03 - Universal Animation Library 2[Standard]/Unreal-Godot/UAL2_Standard.glb",
 		"mixamo": "_Arquivo/Biblioteca de animacoes/00 - Mixamo"
 	},
 	"quaternius": {
@@ -17,9 +17,57 @@
 		"negar": [2,"Idle_No_Loop",false]
 	},
 	"mixamo": {
+		"com": "acoes",
 		"parado": ["mixamo","Breathing Idle",true],
 		"correr": ["mixamo","Treadmill Running",true],
 		"carregar_parado": ["mixamo","Carregando Objeto Pessoa/Carrying",true],
 		"carregar_andar": ["mixamo","Carregando Objeto Pessoa/Walking_with_box",true]
+	},
+	"acoes": {
+		"andar_tras": ["mixamo","Andar de lado e de costas/Walking Backwards - andar de costas",true],
+		"andar_esquerda": ["mixamo","Andar de lado e de costas/Walk Strafe Left - passo para a esquerda",true],
+		"andar_direita": ["mixamo","Andar de lado e de costas/Walk Strafe Right - passo para a direita",true],
+		"guarda_frente": ["mixamo","Combate/Walking - avancar em guarda",true],
+		"guarda_tras": ["mixamo","Combate/Walking Backwards - recuar em guarda",true],
+		"guarda_esquerda": ["mixamo","Combate/Walking - guarda para a esquerda",true],
+		"guarda_direita": ["mixamo","Combate/Walking - guarda para a direita",true],
+		"direto": ["mixamo","Combate/Boxing - direto",false,{"de":0.3,"ate":1.6}],
+		"gancho": ["mixamo","Combate/Boxing - gancho da frente",false,{"de":0.1,"ate":1.5}],
+		"gancho_de_baixo": ["mixamo","Combate/Boxing - gancho de baixo",false,{"de":0.3,"ate":1.7}],
+		"cabeca_esquerda": ["mixamo","Queda e dano/Head Hit - da esquerda",false],
+		"cabeca_direita": ["mixamo","Queda e dano/Head Hit - da direita",false],
+		"cair_de_frente": ["mixamo","Queda e dano/Falling Forward Death",false,{"bracos":0.85}],
+		"levantar_de_brucos": ["mixamo","Queda e dano/Getting Up - de brucos",false,{"de":1.7,"ate":6.6,"bracos":0.95,"do_lugar":[-0.15,0.76],"ao_lugar":[0,0]}],
+		"abaixar": ["mixamo","Trabalho/Lifting Object",false,{"de":0.1,"ate":1.35}],
+		"topo_da_escada": ["mixamo","Parkour/Climbing To Top",false,{"leva":true,"bracos":0.92,"ate":3.2}],
+		"subir_parede": ["mixamo","Parkour/Braced Hang To Crouch",false,{"leva":true}],
+		"agachado": ["mixamo","Agachar/Crouch Idle",true],
+		"andar_agachado": ["mixamo","Agachar/Crouched Walking",true,{"bracos":0.45}],
+		"pegar_da_mesa": ["mixamo","Trabalho/Picking Up Object",false],
+		"cair": ["mixamo","Queda e dano/Falling Idle",true],
+		"aterrissar": ["mixamo","Queda e dano/Falling To Landing",false,{"de":0.22}],
+		"levar_golpe": ["mixamo","Queda e dano/Hit To Body",false],
+		"morrer": ["mixamo","Queda e dano/Falling Back Death",false],
+		"levantar": ["mixamo","Queda e dano/Getting Up - de costas",false,{"de":2.4,"ate":6.8,"do_lugar":[-0.24,-0.82],"ao_lugar":[0,0]}],
+		"guarda": ["mixamo","Combate/Fighting Idle",true],
+		"soco_curto": ["mixamo","Combate/Punching - soco curto",false],
+		"soco_forte": ["mixamo","Combate/Hook - gancho longo na cabeca",false,{"ate":1.6}],
+		"chute": ["mixamo","Combate/Kicking - chute de frente",false],
+		"pular_cerca": ["mixamo","Parkour/Jumping - uma mao apoiada",false,{"bracos":0.75,"de":0.2,"ate":1.04,"leva":true}],
+		"subir_escada": ["mixamo","Parkour/Climbing Ladder",true,{"virar":true,"do_lugar":[0,0.02],"ao_lugar":[0,0.02]}],
+		"subir_na_beirada": ["mixamo","Parkour/Climbing - subir na beirada",false,{"leva":true}],
+		"esquivar": ["mixamo","Combate/Dodging Back",false,{"ate":1.5,"leva":true,"de":0.3}],
+		"rolar": ["mixamo","Parkour/Stand To Roll",false,{"leva":true,"ate":2,"de":0.25}]
+	},
+	"mulher": {
+		"com": "acoes",
+		"parado": ["mixamo","Parado/Idle - trocando o peso",true],
+		"andar": ["mixamo","Mulher - andar/Female Walk",true],
+		"correr": ["mixamo","Slow Run",true],
+		"carregar_parado": ["mixamo","Carregando Objeto Pessoa/Carrying",true],
+		"carregar_andar": ["mixamo","Carregando Objeto Pessoa/Walking_with_box",true],
+		"sentado": ["mixamo","Sentar/Sitting Idle - maos nas coxas",true],
+		"pular": ["mixamo","Pular/Jump - no lugar 2",false,{"de":0.55,"ate":1.0,"bracos":0.45,"pernas":0.6,"no_chao":true}],
+		"pousar": ["mixamo","Pular/Jump - no lugar 2",false,{"de":1.0,"ate":1.6,"bracos":0.5,"no_chao":true}]
 	}
 }

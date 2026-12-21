@@ -8,6 +8,8 @@ const ALTURA_DA_DICA := 0.5
 const ESPACO_ENTRE_DICAS := 0.3
 ## Segurar o botão por mais que isto abre a roda. Menos que isto é um toque.
 const TEMPO_DE_SEGURAR := 0.25
+## Metros à frente do ponto para onde olha quem segura a tecla de andar de lado: longe, para não passar dele.
+const LONGE := 1000.0
 ## Os gestos que aparecem na roda, na ordem. O modelo pode não saber todos.
 const GESTOS := {"acenar": "Acenar", "chamar": "Chamar", "apontar": "Apontar", "comemorar": "Comemorar", "concordar": "Sim", "negar": "Não"}
 
@@ -17,9 +19,13 @@ var humano: Humano
 
 ## Comando que está sendo segurado, e há quanto tempo.
 var _segurando := ""
+## A tecla de andar de lado está apertada, e foi ela que fez a pessoa olhar para um ponto.
+var _encarando := false
 var _ha_quanto := 0.0
 ## O que a roda vai mostrar se continuar segurando.
 var _opcoes: Array[Opcao] = []
+## Há quanto tempo o botão do golpe está apertado. Negativo se não está, ou se o golpe já saiu.
+var _golpe_ha := -1.0
 
 @onready var _dica_pegar: Label3D = $DicaPegar
 @onready var _dica_usar: Label3D = $DicaUsar
@@ -35,7 +41,10 @@ func assumir(novo: Humano) -> void:
 		humano.carregador.soltar_mao()
 		humano.direcao = Vector3.ZERO
 		humano.correndo = false
+		humano.luta.sair_da_guarda()
+		humano.parar_de_encarar()
 		humano.cabeca.ligada = true
+	_encarando = false
 	humano = novo
 	humano.cabeca.ligada = false
 	_segurando = ""
@@ -51,8 +60,10 @@ func _physics_process(delta: float) -> void:
 	if humano == null:
 		return
 	_contar_tempo(delta)
+	_contar_golpe(delta)
 	humano.direcao = camera.direcao_das_teclas()
 	humano.correndo = Input.is_action_pressed("correr")
+	_encarar(Input.is_action_pressed("encarar"))
 	_mostrar_dica(_dica_pegar, _tecla_pegar, Interagivel.Modo.PEGAR)
 	_mostrar_dica(_dica_usar, _tecla_usar, Interagivel.Modo.USAR)
 	if _dica_pegar.visible and _dica_usar.visible \
@@ -60,8 +71,21 @@ func _physics_process(delta: float) -> void:
 		_dica_usar.global_position.y += ESPACO_ENTRE_DICAS
 
 
+## Segurando a tecla, a pessoa fica virada para onde estava e anda de lado e de costas. Só para quem anda_de_lado.
+func _encarar(segurando: bool) -> void:
+	if segurando and not _encarando and humano.anda_de_lado:
+		_encarando = true
+		humano.encarar(humano.global_position + humano.global_basis.z * LONGE)
+	elif not segurando and _encarando:
+		_encarando = false
+		humano.parar_de_encarar()
+
+
 func _unhandled_input(evento: InputEvent) -> void:
 	if humano == null or evento.is_echo():
+		return
+	if humano.luta.em_guarda and _lutar(evento):
+		get_viewport().set_input_as_handled() # em terceira pessoa, o botão direito giraria a câmera
 		return
 	if evento.is_action_pressed("pegar"):
 		humano.pegar_ou_soltar()
@@ -73,8 +97,43 @@ func _unhandled_input(evento: InputEvent) -> void:
 		_soltar()
 	elif evento.is_action_pressed("chapeu"):
 		humano.vestuario.trocar_chapeu()
+	elif evento.is_action_pressed("guarda"):
+		humano.luta.alternar_guarda()
+	elif evento.is_action_pressed("agachar"):
+		humano.agachar_ou_rolar()
 	elif evento.is_action_pressed("pular"):
 		humano.pular()
+
+
+# ---------- luta
+
+## Em guarda: tocar é a sequência de socos, segurar é o soco forte, o pulo vira chute, e correr vira esquiva. Devolve se o botão era de luta.
+func _lutar(evento: InputEvent) -> bool:
+	if evento.is_action("golpe"):
+		if evento.is_pressed():
+			_golpe_ha = 0.0
+		elif _golpe_ha >= 0.0:
+			_golpe_ha = -1.0
+			humano.luta.golpear_em_sequencia()
+	elif evento.is_action("defender"):
+		humano.luta.defender(evento.is_pressed())
+	elif evento.is_action_pressed("pular"):
+		humano.luta.golpear("chute")
+	elif evento.is_action_pressed("correr"):
+		if humano.pode_interagir():
+			humano.manobra.esquivar()
+	else:
+		return false
+	return true
+
+
+func _contar_golpe(delta: float) -> void:
+	if _golpe_ha < 0.0:
+		return
+	_golpe_ha += delta
+	if _golpe_ha >= TEMPO_DE_SEGURAR:
+		_golpe_ha = -1.0
+		humano.luta.golpear("soco_forte")
 
 
 # ---------- toque e segurar

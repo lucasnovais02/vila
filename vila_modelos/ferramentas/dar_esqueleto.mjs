@@ -1,33 +1,156 @@
-// Dá um esqueleto a um modelo que veio sem, copiando o de outro com a mesma pose e o mesmo tamanho. É usado pelo preparar_modelo.mjs.
+// Dá um esqueleto a um modelo que veio sem, copiando o de outro. É usado pelo preparar_modelo.mjs.
+// Se a pose ou as proporções são outras, "juntas" diz onde fica cada osso no modelo novo, e o outro é posto na mesma pose antes da cópia.
 // Cada ponto da malha segue os ossos dos pontos mais próximos no outro modelo. A saia segue as duas pernas ao mesmo tempo.
 // Os originais só são lidos. Devolve um arquivo temporário.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { ler } from './animacoes_prontas.mjs';
+import { arco, esc, inv, ler, matriz, mul, PONTA, rot, SEGUE, som, sub } from './animacoes_prontas.mjs';
 import { gravar } from './glb.mjs';
 import { abrir } from './png.mjs';
 const VIZINHOS = 6;
 const ALISAR = 4;
+const ALISAR_DOBRAS = 8;
 const GROSSURA = .05; // pontos do outro modelo que cada um escuta, quantas vezes a malha é alisada, e até onde um braço manda
 const entre = (a, b, x) => {
 	const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
 	return t * t * (3 - 2 * t);
 };
 
+// Leva o outro modelo à pose do novo: cada osso vai para a sua junta, gira para apontar para a seguinte e estica o que faltar. Muda d.no
+export function mudarPose(d, juntas) {
+	const antes = Object.fromEntries(Object.entries(d.no).map(([o, x]) => [o, { P: x.P, Q: x.Q }]));
+	const leva = {};
+	for (const o in d.no) {
+		const [n, l] = o.split('.');
+		const base = (SEGUE[n] ?? n) + '.' + l;
+		const ponta = PONTA[SEGUE[n] ?? n] + '.' + l;
+		const P = juntas[o] ?? antes[o].P;
+		leva[o] = { P, giro: [0, 0, 0, 1], estica: 1 };
+		if (antes[ponta]) {
+			const a = sub(antes[ponta].P, antes[base].P);
+			const b = sub(juntas[ponta], juntas[base]);
+			leva[o] = { P, giro: arco(a, b), estica: Math.hypot(...b) / Math.hypot(...a) };
+		}
+		d.no[o].P = P;
+		d.no[o].Q = mul(leva[o].giro, antes[o].Q);
+	}
+	const nos = {};
+	const anda = (i, pai) => {
+		const { name, children } = d.j.nodes[i];
+		const x = d.no[name];
+		nos[name] = pai ? { translation: rot(inv(pai.Q), sub(x.P, pai.P)), rotation: mul(inv(pai.Q), x.Q) } : { translation: x.P, rotation: x.Q };
+		for (const c of children ?? [])
+			anda(c, x);
+	};
+	for (const r of d.j.scenes[0].nodes)
+		anda(r);
+	const ossos = d.j.skins[0].joints.map(i => d.j.nodes[i].name);
+	const A = d.j.meshes[0].primitives[0].attributes;
+	const [p, n, j, w] = ['POSITION', 'NORMAL', 'JOINTS_0', 'WEIGHTS_0'].map(k => d.dados(A[k]));
+	const pontos = [];
+	const normais = [];
+	for (let i = 0; i < p.length / 3; i++) {
+		let a = [0, 0, 0];
+		let b = [0, 0, 0];
+		for (let k = i * 4; k < i * 4 + 4; k++) {
+			const o = ossos[j[k]];
+			const { P, giro, estica } = leva[o];
+			a = som(a, esc(som(P, esc(rot(giro, sub(p.slice(i * 3, i * 3 + 3), antes[o].P)), estica)), w[k]));
+			b = som(b, esc(rot(giro, n.slice(i * 3, i * 3 + 3)), w[k]));
+		}
+		pontos.push(a);
+		normais.push(b);
+	}
+	const repouso = ossos.flatMap(o => {
+		const q = inv(d.no[o].Q);
+		return matriz(q, esc(rot(q, d.no[o].P), -1));
+	});
+	return { nos, pontos, normais, repouso };
+}
+
+// Cada osso da perna só manda perto da sua junta. Sem isto, o corpo herda defeitos do outro: com uma calça larga, o joelho ainda seguia o quadril.
+// Em partes da altura: onde o quadril começa a soltar a coxa e onde já soltou, e metade do tamanho da dobra do joelho e do tornozelo
+const QUADRIL = [-.02, .13];
+const DOBRAS = [.09, .04];
+function arrumarPernas(s, id, juntas) {
+	const unir = v => v.map(x => x / Math.hypot(...v));
+	for (const l of ['.L', '.R']) {
+		const [coxa, canela, pe, dedos] = ['Thigh', 'Shin', 'Foot', 'Toe'].map(o => id(o + l));
+		const daPerna = s.w[coxa] + s.w[canela] + s.w[pe] + s.w[dedos];
+		// quem é mais do quadril do que da perna fica como estava, e a passagem de um para o outro é suave
+		const quanto = entre(.3, .7, daPerna);
+		if (!quanto)
+			continue;
+		const [a, b, c] = ['Thigh', 'Shin', 'Foot'].map(o => juntas[o + l]);
+		const daCoxa = unir(sub(b, a));
+		const daCanela = unir(sub(c, b));
+		const passou = (junta, rumo) => sub(s.p, junta).reduce((r, v, k) => r + v * rumo[k], 0);
+		const solto = Math.max(daPerna, entre(...QUADRIL, passou(a, daCoxa)));
+		const joelho = entre(-DOBRAS[0], DOBRAS[0], passou(b, unir(som(daCoxa, daCanela))));
+		const tornozelo = joelho * entre(-DOBRAS[1], DOBRAS[1], passou(c, daCanela));
+		const dosDedos = s.w[dedos] / (s.w[pe] + s.w[dedos] || 1);
+		const certo = s.w.map(v => daPerna < 1 ? v * (1 - solto) / (1 - daPerna) : 0);
+		certo[coxa] = solto * (1 - joelho);
+		certo[canela] = solto * (joelho - tornozelo);
+		certo[pe] = solto * tornozelo * (1 - dosDedos);
+		certo[dedos] = solto * tornozelo * dosDedos;
+		s.w = s.w.map((v, k) => v + (certo[k] - v) * quanto);
+	}
+}
+
+// O lado do peito não pode seguir o braço, senão o ombro afunda quando o braço sobe.
+// De quanto antes da junta do ombro o braço começa a mandar, até onde já manda como quiser, em partes da altura
+const OMBRO = [-.08, .05];
+function soltarPeito(s, id, juntas) {
+	for (const l of ['.L', '.R']) {
+		const braco = id('UpperArm' + l);
+		const fora = Math.abs(s.p[0]) - Math.abs(juntas['UpperArm' + l][0]);
+		const pode = Math.min(s.w[braco], entre(...OMBRO, fora));
+		s.w[id('Chest')] += s.w[braco] - pode;
+		s.w[braco] = pode;
+	}
+}
+
+// O cotovelo e o punho dobram só perto da junta. Uma dobra comprida parece uma mangueira
+const DOBRAS_DO_BRACO = [.045, .025];
+function arrumarBracos(s, id, juntas) {
+	const unir = v => v.map(x => x / Math.hypot(...v));
+	for (const l of ['.L', '.R']) {
+		const [braco, ante, mao, ...dedos] = ['UpperArm', 'Forearm', 'Hand', 'Fingers', 'Thumb'].map(o => id(o + l));
+		const daMao = [mao, ...dedos].reduce((r, k) => r + s.w[k], 0);
+		const doBraco = s.w[braco] + s.w[ante] + daMao;
+		const quanto = entre(.5, .9, doBraco);
+		if (!quanto)
+			continue;
+		const [a, b, c] = ['UpperArm', 'Forearm', 'Hand'].map(o => juntas[o + l]);
+		const passou = (junta, rumo) => sub(s.p, junta).reduce((r, v, k) => r + v * rumo[k], 0);
+		const doAnte = unir(sub(c, b));
+		const cotovelo = entre(-DOBRAS_DO_BRACO[0], DOBRAS_DO_BRACO[0], passou(b, unir(som(unir(sub(b, a)), doAnte))));
+		const punho = cotovelo * entre(-DOBRAS_DO_BRACO[1], DOBRAS_DO_BRACO[1], passou(c, doAnte));
+		const certo = s.w.slice();
+		certo[braco] = doBraco * (1 - cotovelo);
+		certo[ante] = doBraco * (cotovelo - punho);
+		for (const k of [mao, ...dedos])
+			certo[k] = doBraco * punho * (daMao ? s.w[k] / daMao : k == mao ? 1 : 0);
+		s.w = s.w.map((v, k) => v + (certo[k] - v) * quanto);
+	}
+}
+
 // saia: o tecido se reconhece por quanto o vermelho passa do verde. topo e barra são alturas, e largura é a do topo e quanto ela abre até o chão
-export function darEsqueleto(arq, doador, saia) {
+export function darEsqueleto(arq, doador, { saia, juntas }) {
 	const vermelho = ([r, g]) => r > g * saia.vermelho_sobre_verde;
 	const m = ler(arq);
 	const d = ler(doador);
+	const novo = juntas && mudarPose(d, juntas);
 	const J = m.j;
 	const A = J.meshes[0].primitives[0].attributes;
 	const DA = d.j.meshes[0].primitives[0].attributes;
 	const tres = v => [...Array(v.length / 3)].map((_, i) => v.slice(i * 3, i * 3 + 3));
 	const P = tres(m.dados(A.POSITION));
-	const Q = tres(d.dados(DA.POSITION));
+	const Q = novo?.pontos ?? tres(d.dados(DA.POSITION));
 	const Nm = tres(m.dados(A.NORMAL));
-	const Nd = tres(d.dados(DA.NORMAL));
+	const Nd = novo?.normais ?? tres(d.dados(DA.NORMAL));
 	const Jo = d.dados(DA.JOINTS_0);
 	const W = d.dados(DA.WEIGHTS_0);
 	const I = m.dados(J.meshes[0].primitives[0].indices);
@@ -38,7 +161,7 @@ export function darEsqueleto(arq, doador, saia) {
 	const bin = bruto.subarray(28 + bruto.readUInt32LE(12));
 	const T = m.dados(A.TEXCOORD_0);
 	const bv = J.bufferViews[J.images[0].bufferView];
-	const { w, h, rgb } = abrir(bin.subarray(bv.byteOffset ?? 0, (bv.byteOffset ?? 0) + bv.byteLength));
+	const { w, h, rgb } = saia ? abrir(bin.subarray(bv.byteOffset ?? 0, (bv.byteOffset ?? 0) + bv.byteLength)) : {};
 	const cor = i => {
 		const k = (Math.min(h - 1, Math.max(0, T[i * 2 + 1] * h | 0)) * w + Math.min(w - 1, Math.max(0, T[i * 2] * w | 0))) * 3;
 		return [rgb[k], rgb[k + 1], rgb[k + 2]];
@@ -123,7 +246,7 @@ export function darEsqueleto(arq, doador, saia) {
 		const t = s.w.reduce((a, b) => a + b, 0);
 		s.w = s.w.map(v => v / t);
 	}
-	for (let r = 0; r < ALISAR; r++) {
+	const alisar = () => {
 		const novo = S.map(s => {
 			const m = new Float64Array(n);
 			for (const v of s.viz)
@@ -132,6 +255,17 @@ export function darEsqueleto(arq, doador, saia) {
 			return s.w.map((v, k) => v * .5 + m[k] * .5);
 		});
 		S.forEach((s, i) => s.w = novo[i]);
+	};
+	for (let r = 0; r < ALISAR; r++)
+		alisar();
+	if (juntas) {
+		for (const s of S) {
+			arrumarPernas(s, id, juntas);
+			soltarPeito(s, id, juntas);
+			arrumarBracos(s, id, juntas);
+		}
+		for (let r = 0; r < ALISAR_DOBRAS; r++)
+			alisar();
 	}
 	const JJ = [];
 	const WW = [];
@@ -162,11 +296,13 @@ export function darEsqueleto(arq, doador, saia) {
 	const acc = (b, type, ct, count) => J.accessors.push({ bufferView: por(b), componentType: ct, count, type }) - 1;
 	A.JOINTS_0 = acc(Buffer.from(Uint8Array.from(JJ)), 'VEC4', 5121, P.length);
 	A.WEIGHTS_0 = acc(Buffer.from(Float32Array.from(WW).buffer), 'VEC4', 5126, P.length);
-	const ib = acc(Buffer.from(Float32Array.from(d.dados(d.j.skins[0].inverseBindMatrices)).buffer), 'MAT4', 5126, n);
+	const ib = acc(Buffer.from(Float32Array.from(novo?.repouso ?? d.dados(d.j.skins[0].inverseBindMatrices)).buffer), 'MAT4', 5126, n);
 	const nos = d.j.nodes.map(x => {
 		const y = { ...x };
 		delete y.mesh;
 		delete y.skin;
+		if (novo?.nos[x.name])
+			Object.assign(y, novo.nos[x.name]);
 		return y;
 	});
 	const corpo = d.j.nodes.findIndex(x => x.mesh !== undefined);

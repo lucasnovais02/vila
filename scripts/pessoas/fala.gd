@@ -3,6 +3,8 @@ extends Rotulo
 ## O que a pessoa diz, em cima da cabeça. Some sozinho, e frase comprida fica mais tempo.
 
 const TEMPO := 1.5
+## Quem está falando agora. Assim quem quer ouvir não precisa procurar em todo mundo.
+const FALANDO := "falando"
 const TEMPO_POR_LETRA := 0.05
 
 var _proxima := 0
@@ -11,11 +13,17 @@ var _proxima := 0
 func dizer(o_que: String) -> void:
 	text = o_que
 	show()
+	add_to_group(FALANDO)
 	$Tempo.start(TEMPO + TEMPO_POR_LETRA * o_que.length())
 
 
 func calar() -> void:
 	hide()
+
+
+func _notification(aviso: int) -> void:
+	if aviso == NOTIFICATION_VISIBILITY_CHANGED and not visible and is_inside_tree():
+		remove_from_group(FALANDO)
 
 
 func ativa() -> bool:

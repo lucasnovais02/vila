@@ -1,0 +1,149 @@
+class_name Atencao
+extends Node
+## Escolhe para onde a pessoa olha. A cabeça vai antes do corpo, como em gente: para o oponente, para quem fala,
+## para onde vai virar, para quem está bem perto e, parada, para o que está em volta, de tempos em tempos.
+## "Quem está bem perto" é um sensor de proximidade, ideia do dono: fixa o olhar, mas só se o pescoço alcança, e descansa de vez em quando. Quem vira a cabeça é o Olhar.
+## Ideia do Overgrowth, sugerida pelo dono. Ver pesquisa.md.
+
+## Decide poucas vezes por segundo: o Olhar suaviza o resto.
+const DECISOES_POR_SEGUNDO := 10.0
+## Procurar quem está perto custa mais: só de tempos em tempos.
+const PROCURAS_POR_SEGUNDO := 2.0
+
+@export var humano: Humano
+
+## Para onde olha agora, ou null para a frente. É o que os desenhos de conferência mostram.
+var ponto: Variant = null
+
+var _em_quem: Node3D
+var _ate := 0.0
+var _relogio := 0.0
+## A olhadela de agora: um ponto, quanto falta para acabar e quanto falta para a próxima.
+var _olhadela: Variant = null
+var _olhadela_falta := 0.0
+var _proxima_olhadela := 0.0
+var _sorte := RandomNumberGenerator.new()
+## Lutando ou virando, a cabeça tem pressa.
+var _com_pressa := false
+## Quem o sensor de proximidade fixou, quanto falta fixando e quanto falta descansando.
+var _fixado: Humano
+var _fixando := 0.0
+var _descansando := 0.0
+var _procura := 0.0
+var _achado: Humano
+
+
+func _ready() -> void:
+	_sorte.seed = get_instance_id()
+	_proxima_olhadela = _sorte.randf_range(0.0, 3.0)
+
+
+## Olha para alguém, durante um tempo.
+func prestar(em: Node3D, segundos: float) -> void:
+	_em_quem = em
+	_ate = segundos
+
+
+func _physics_process(delta: float) -> void:
+	_ate -= delta
+	_olhadela_falta -= delta
+	_proxima_olhadela -= delta
+	_fixando -= delta
+	_descansando -= delta
+	_procura -= delta
+	_relogio += delta
+	# a curva não espera a próxima decisão: a cabeça precisa sair na frente do corpo
+	var curva_comecou := not _com_pressa and absf(humano.curva_que_falta()) > deg_to_rad(Olhar.tabela.graus_de_curva)
+	if _relogio < 1.0 / DECISOES_POR_SEGUNDO and not curva_comecou:
+		return
+	_relogio = 0.0
+	_com_pressa = humano.luta.em_guarda
+	ponto = _decidir()
+	humano.aparencia.olhar_para(ponto, _com_pressa, humano.fala.ativa())
+
+
+func _decidir() -> Variant:
+	var t: Dictionary = Olhar.tabela
+	if humano.vida.morta() or humano.tombo.preso() or humano.manobra.preso():
+		return null
+	var oponente := humano.luta.encarando()
+	if oponente != null:
+		return _olhos(oponente)
+	if _ate > 0.0 and is_instance_valid(_em_quem):
+		return _olhos(_em_quem)
+	var falando := _quem_fala(t.perto_para_ouvir)
+	if falando != null:
+		return _olhos(falando)
+	var curva := humano.curva_que_falta()
+	if absf(curva) > deg_to_rad(t.graus_de_curva):
+		_com_pressa = true
+		return humano.global_position + Vector3.UP * t.altura_dos_olhos + Vector3.BACK.rotated(Vector3.UP, humano.rotation.y + curva) * 3.0
+	var perto := _sensor(t)
+	if perto != null:
+		return _olhos(perto)
+	return _olhar_em_volta(t)
+
+
+## A pessoa mais perto que o pescoço alcança. Fixa um tempo e descansa um pouco, para não parecer que encara.
+func _sensor(t: Dictionary) -> Humano:
+	if _descansando > 0.0:
+		return null
+	if _procura <= 0.0:
+		_procura = 1.0 / PROCURAS_POR_SEGUNDO
+		_achado = _mais_perto(t.perto_para_fixar, deg_to_rad(t.graus_para_o_lado))
+	var perto := _achado if is_instance_valid(_achado) else null
+	if perto != _fixado:
+		_fixado = perto
+		_fixando = _sorte.randf_range(t.fixar_segundos[0], t.fixar_segundos[1])
+	if perto != null and _fixando <= 0.0:
+		_fixado = null
+		_descansando = _sorte.randf_range(t.descansar_segundos[0], t.descansar_segundos[1])
+		return null
+	return perto
+
+
+## Parada, de vez em quando olha alguém por perto, ou só para um lado.
+func _olhar_em_volta(t: Dictionary) -> Variant:
+	if humano.direcao != Vector3.ZERO:
+		return null
+	if _olhadela != null and _olhadela_falta > 0.0:
+		return _olhadela if _olhadela is Vector3 else _olhos(_olhadela) if is_instance_valid(_olhadela) else null
+	_olhadela = null
+	if _proxima_olhadela > 0.0:
+		return null
+	_proxima_olhadela = _sorte.randf_range(t.entre_olhadelas_segundos[0], t.entre_olhadelas_segundos[1])
+	_olhadela_falta = _sorte.randf_range(t.olhadela_segundos[0], t.olhadela_segundos[1])
+	var alguem := _mais_perto(t.perto_para_reparar, PI)
+	if alguem != null and _sorte.randf() < 0.6:
+		_olhadela = alguem
+		return _olhos(alguem)
+	var lado := deg_to_rad(_sorte.randf_range(-t.olhadela_graus, t.olhadela_graus))
+	_olhadela = humano.global_position + Vector3.UP * (t.altura_dos_olhos - 0.3) + humano.global_basis.z.rotated(Vector3.UP, lado) * 4.0
+	return _olhadela
+
+
+func _olhos(quem: Node3D) -> Vector3:
+	return quem.global_position + Vector3.UP * Olhar.tabela.altura_dos_olhos
+
+
+func _quem_fala(perto: float) -> Humano:
+	for fala: Fala in get_tree().get_nodes_in_group(Fala.FALANDO):
+		var outro := fala.get_parent() as Humano
+		if outro != humano and fala.ativa() and outro.global_position.distance_to(humano.global_position) < perto:
+			return outro
+	return null
+
+
+## A mais perto, até esta distância e este ângulo da frente.
+func _mais_perto(perto: float, angulo: float) -> Humano:
+	var escolhido: Humano = null
+	var menor := perto
+	for outro: Humano in get_tree().get_nodes_in_group(Humano.GRUPO):
+		var rumo := (outro.global_position - humano.global_position).slide(Vector3.UP)
+		if absf(rumo.x) > menor or absf(rumo.z) > menor: # longe demais, sem fazer conta
+			continue
+		var longe := rumo.length()
+		if outro != humano and longe < menor and humano.global_basis.z.angle_to(rumo) <= angulo and not outro.vida.morta():
+			menor = longe
+			escolhido = outro
+	return escolhido

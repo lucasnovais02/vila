@@ -25,7 +25,7 @@ func testar() -> void:
 	b.free()
 
 	# uma peça a mais é só uma linha em partes.json: veste o esqueleto do corpo, e tem cor, pele e medidas como as outras
-	Montagem.partes["roupa"] = ["sem_chapeu"]
+	Montagem.partes["roupa"] = {"malhas": ["sem_chapeu"], "pastas": ["pessoas"]}
 	var vestida := Montagem.montar({"corpo": "guild_tailor", "cabeca": "golden_oracle", "roupa": "fazendeiro"}, {"cabelo": "#c9a24a"})
 	mundo.add_child(vestida)
 	var malhas := vestida.find_children("*", "MeshInstance3D", true, false)

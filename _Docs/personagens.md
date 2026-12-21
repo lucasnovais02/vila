@@ -45,6 +45,8 @@ Use este texto, trocando a parte em maiúsculas:
 
 > Stylized low poly 3D game character, semi-anime face, semi-realistic proportions about 6 heads tall, faceted shapes, hand-painted texture, muted colors, soft shading, no outlines. **MIDDLE-AGED VILLAGE BLACKSMITH, MALE, BEARD, LEATHER APRON, ROLLED SLEEVES**. Full body, front view, A-pose, arms slightly away from body, empty hands, plain background. Not chibi, not realistic, not cel-shaded.
 
+Para os **corpos padrão,** usar o pedido pronto, com imagens e medidas, em `_Docs/material_corpos/pedido.md`.
+
 ### Três pedidos obrigatórios
 
 Facilitam muito o trabalho do Claude Code:
@@ -61,10 +63,10 @@ O material dos modelos do Vault se chama "tripo". É bem possível que eles tenh
 |---|---|---|
 | 1 | ChatGPT | A imagem, com o texto acima |
 | 2 | Dono, no Tripo | A imagem vira um modelo 3D, em `.glb` |
-| 3 | Dono | Guarda o arquivo em uma pasta numerada da biblioteca de personagens, em `_Arquivo/` |
-| 4 | Claude Code | Esqueleto, animações, contato com os objetos e entrada no jogo. Ver "Personagem de fora", em `estrutura.md` |
+| 3 | Dono | Guarda o arquivo em `_Arquivo/Arquivo Novo-vindo de fora/` |
+| 4 | Claude Code | Esqueleto, movimentos, contato com os objetos e entrada no jogo. A receita é "Do desenho ao NPC", em `estrutura.md` |
 
-Este caminho ainda não foi testado do começo ao fim.
+**O que deu mais certo na mulher:** o Tripo P2.0, com as quatro vistas e a malha Smart. É a `mulher_p2`. O passo a passo está em `_Docs/material_corpos/pedido.md`.
 
 ## Os dois tipos de corpo
 

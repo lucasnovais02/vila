@@ -34,8 +34,8 @@ func testar() -> void:
 	await teclar(KEY_DELETE)
 	conferir("o jogador não pode ser apagado", jogador.is_inside_tree())
 	editor._selecionar(quem)
-	await teclar(KEY_J)
-	conferir("J troca o jogador", mundo.jogador == quem and controle.humano == quem and camera.alvo == quem)
+	await teclar(KEY_8)
+	conferir("8 joga com quem está selecionado", mundo.jogador == quem and controle.humano == quem and camera.alvo == quem)
 
 	var onde := camera.global_position
 	Input.action_press("andar_direita")
