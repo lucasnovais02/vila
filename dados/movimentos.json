@@ -88,6 +88,15 @@
 			"pegar_da_mesa": "pegar da mesa"
 		}
 	},
+	"FERRAMENTAS": {
+		"no_jogo": true,
+		"movimentos": {
+			"balancar": "balançar o que está na mão",
+			"espada_direita": "golpe de espada da direita",
+			"espada_esquerda": "golpe de espada da esquerda",
+			"espada_de_cima": "golpe de espada de cima"
+		}
+	},
 	"PARKOUR": {
 		"no_jogo": true,
 		"movimentos": {

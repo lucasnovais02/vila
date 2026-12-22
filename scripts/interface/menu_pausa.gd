@@ -6,7 +6,7 @@ extends CanvasLayer
 const CONTROLES := [
 	["Andar", ["andar_cima", "andar_esquerda", "andar_baixo", "andar_direita"]],
 	["Correr, segurando", ["correr"]],
-	["Andar de lado e de costas, segurando. Só a npc28", ["encarar"]],
+	["Andar de lado e de costas, segurando. Só quem sabe", ["encarar"]],
 	["Pular, ou passar por cima", ["pular"]],
 	["Pegar e soltar", ["pegar"]],
 	["Usar, sentar, falar", ["usar"]],
@@ -25,7 +25,7 @@ const CONTROLES := [
 ]
 
 ## Ferramentas de quem faz o jogo. Não vão para o jogo final.
-const SO_NA_GODOT := [["Modo Editor", "F1"], ["Câmera lenta", "F2"], ["Congelar", "F3"], ["Terceira pessoa", "F4"], ["Reviver todos", "5"], ["Desenhos de conferência", "6"], ["Trocar de pessoa", "8"]]
+const SO_NA_GODOT := [["Modo Editor", "F1"], ["Câmera lenta", "F2"], ["Congelar", "F3"], ["Terceira pessoa", "F4"], ["Reviver todos", "5"], ["Desenhos de conferência", "6"], ["Trocar de pessoa", "8"], ["Isto está estranho", "9"]]
 
 @export var progresso: Progresso
 @export var relogio: Relogio

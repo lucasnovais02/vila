@@ -59,8 +59,18 @@ func ser_pego(por_quem: CharacterBody3D, ponto: Node3D, encaixe := Transform3D.I
 	return true
 
 
+## Se quem o leva fica com os dois braços ocupados: anda devagar, não corre, não pula e não faz gestos.
+func ocupa_os_bracos(_de_quem: Aparencia) -> bool:
+	return true
+
+
+## O lugar da pessoa em que ele vai.
+func onde_fica(de_quem: Aparencia) -> Node3D:
+	return de_quem.ponto_carga
+
+
 ## Como o objeto fica nas mãos, conforme o tamanho dele: mais à frente se for fundo, e mais baixo se for alto.
-func encaixe_nas_maos() -> Transform3D:
+func encaixe_nas_maos(_de_quem: Aparencia) -> Transform3D:
 	var caixa := Formas.caixa(self)
 	var giro := Basis(Vector3.UP, PI / 2.0 if caixa.size.x > LARGURA_ENTRE_AS_MAOS and caixa.size.z < caixa.size.x else 0.0)
 	caixa = Transform3D(giro) * caixa
@@ -69,16 +79,26 @@ func encaixe_nas_maos() -> Transform3D:
 	return Transform3D(giro, Vector3(-meio.x, ALTURA_DAS_MAOS - caixa.position.y - caixa.size.y * Maos.ALTURA_DA_PEGADA, frente - meio.z))
 
 
-## Vai da mão para a cabeça, por exemplo, sem deixar de ser da mesma pessoa.
+## Vai da mão para a cabeça, por exemplo, sem deixar de ser da mesma pessoa. Durante a espera, fica onde está.
 func mudar_de_ponto(ponto: Node3D, encaixe := Transform3D.IDENTITY, espera := 0.0) -> void:
 	if _movimento != null:
 		_movimento.kill()
-	reparent(ponto)
 	_movimento = create_tween()
 	if espera > 0.0:
 		_movimento.tween_interval(espera)
+		_movimento.tween_callback(reparent.bind(ponto))
+	else:
+		reparent(ponto)
 	_movimento.tween_property(self, "transform", encaixe, TEMPO_PARA_SUBIR) \
 			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+
+## O mesmo, sem movimento: para quando a pessoa troca de aparência.
+func ir_ja_para(ponto: Node3D, encaixe: Transform3D) -> void:
+	if _movimento != null:
+		_movimento.kill()
+	reparent(ponto)
+	transform = encaixe
 
 
 ## Larga o objeto logo à frente, e ele cai.

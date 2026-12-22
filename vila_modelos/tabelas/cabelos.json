@@ -1,5 +1,6 @@
 {
 	"coque": {"arquivo":"../Arquivo Novo-vindo de fora/cabelo_coque_tripo_p2.glb", "cabeca":"careca_mulher", "tamanho":[0.316,0.316,0.328], "lugar":[0,1.453,-0.023], "facetas":0.55},
 	"coque_baixo": {"modelo":"mulher_p2"},
-	"curto": {"modelo":"rosto_mulher", "atras":1.6}
+	"curto": {"modelo":"rosto_mulher", "atras":1.6},
+	"curto_franja": {"arquivo":"../Arquivo Novo-vindo de fora/cabelo_curto_homem_tripo_p2.glb", "cabeca":"careca_homem", "tamanho":[0.27,0.27,0.27], "lugar":[0,1.554,-0.010], "veste":true, "facetas":0.55}
 }

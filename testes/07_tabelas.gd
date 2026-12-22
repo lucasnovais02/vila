@@ -34,6 +34,16 @@ func testar() -> void:
 	await abrir()
 	conferir("a pessoa nova continua ao reabrir", pessoa(4) != null and mundo.tipo_de(pessoa(4)) == "npc05")
 	conferir("salvar não apaga informação a mais", mundo.itens[5].get_meta("dados").get("apelido") == "preferido")
+
+	# quem acrescenta objetos no fim do arquivo não mexe no proximo_id
+	var mapa := Tabela.ler(Mundo.ARQUIVO)
+	mapa.proximo_id = 1
+	Tabela.gravar_texto(Mundo.ARQUIVO, JSON.stringify(mapa))
+	await abrir()
+	var numeros := mundo.itens.map(func(i: Node3D) -> int: return i.get_meta("dados").id)
+	var novo := mundo.criar("caixa", Transform3D.IDENTITY)
+	conferir("o objeto novo ganha um número que ninguém tem", not novo.get_meta("dados").id in numeros, novo.get_meta("dados").id)
+	novo.free()
 	var ids := mundo.itens.map(mundo.id_de)
 	conferir("cada item tem um número só dele", ids.all(func(id: int) -> bool: return ids.count(id) == 1))
 

@@ -1,0 +1,6 @@
+{
+	"cabo": {"dedos": 80, "pontas": 90, "polegar": 50, "meia_grossura": 0.016, "inclina": 20},
+	"caneca": {"dedos": 80, "pontas": 95, "polegar": 35, "meia_grossura": 0.01, "inclina": 0},
+	"ferramenta": {"dedos": 80, "pontas": 90, "polegar": 50, "meia_grossura": 0.016, "inclina": 0},
+	"punho": {"dedos": 85, "pontas": 100, "polegar": 50}
+}

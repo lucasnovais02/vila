@@ -87,6 +87,7 @@ func _comecar(passos: Array[Array]) -> void:
 	_no_chao = false
 	humano.manobra.cancelar()
 	humano.luta.interromper()
+	humano.uso.interromper()
 	humano.em_pe()
 	_passos = passos
 	set_physics_process(true)

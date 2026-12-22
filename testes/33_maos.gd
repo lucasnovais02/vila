@@ -9,6 +9,8 @@ var _quem: Humano
 var _esqueleto: Skeleton3D
 ## Onde cada osso ficou depois que as mãos se acertaram.
 var _ossos: Dictionary[String, Vector3] = {}
+## Quantos graus cada dedo está longe da mão aberta.
+var _dobra: Dictionary[String, float] = {}
 
 
 func testar() -> void:
@@ -78,10 +80,11 @@ func _conferir_palma(nome: String, item: Node3D, lado: String, dedos_para: Vecto
 	var dedos := (_ossos["Fingers" + lado] - pulso).normalized()
 	var polegar := (_ossos["Thumb" + lado] - pulso).slide(dedos).normalized()
 	var palma := dedos.cross(polegar) * (1.0 if lado == ".L" else -1.0)
-	var meio := pulso + dedos * Maos.ATE_O_MEIO
+	var meio := pulso + dedos * Braco.ATE_O_MEIO
 	var toque := Formas.toque_no_objeto(item, meio - palma * 0.1, palma)
 	var longe: float = (toque.position - meio).dot(palma) if not toque.is_empty() else 9.0
-	conferir("%s: a palma encosta, sem entrar" % nome, longe > 0.005 and longe < Maos.ATE_A_PALMA + ENCOSTA, longe)
+	conferir("%s: a palma encosta, sem entrar" % nome, longe > 0.005 and longe < Braco.ATE_A_PALMA + ENCOSTA, longe)
+	conferir("%s: a mão está aberta, e não em punho" % nome, _dobra["Fingers" + lado] < 5.0 and _dobra["Thumb" + lado] < 5.0, _dobra)
 	conferir("%s: os dedos apontam para o lado certo" % nome, dedos.dot(dedos_para) > 0.8, dedos.dot(dedos_para))
 
 
@@ -93,5 +96,7 @@ func _maos() -> Maos:
 func _olhar_ossos() -> void:
 	_maos().modification_processed.connect(func() -> void:
 		for osso: String in ["Hand.L", "Hand.R", "Fingers.L", "Fingers.R", "Thumb.L", "Thumb.R"]:
+			var i := _esqueleto.find_bone(osso)
+			_dobra[osso] = rad_to_deg(_esqueleto.get_bone_pose_rotation(i).angle_to(_esqueleto.get_bone_rest(i).basis.get_rotation_quaternion()))
 			_ossos[osso] = _esqueleto.global_transform * _esqueleto.get_bone_global_pose(_esqueleto.find_bone(osso)).origin, CONNECT_ONE_SHOT)
 	await quadros(3)

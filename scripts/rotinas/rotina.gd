@@ -38,6 +38,11 @@ func pausa(_humano: Humano) -> float:
 	return randf_range(3.0, 8.0)
 
 
+## Por que não dá para fazer isto, ou vazio. Perguntado antes de aceitar o pedido, para ninguém ir à toa.
+func impedimento(_quem: Humano) -> String:
+	return ""
+
+
 ## Como alguém pede isto a outra pessoa.
 func pedido() -> String:
 	return ""

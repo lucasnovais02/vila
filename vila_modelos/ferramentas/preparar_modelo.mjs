@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { BIBLIOTECA, RAIZ, tabela } from './tabelas.mjs';
 import { acabarPintura } from './acabar_pintura.mjs';
+import { acertarPele } from './acertar_pele.mjs';
 import { adaptarHomem } from './adaptar_homem.mjs';
 import { arrumarMalha } from './arrumar_malha.mjs';
 import { darEsqueleto } from './dar_esqueleto.mjs';
@@ -28,6 +29,8 @@ if (v.detalhes)
 	pintarDetalhes(pronto, v.detalhes, v.destino);
 if (v.sombra)
 	pintarSombras(pronto, v.sombra, v.destino);
+if (v.acerto)
+	acertarPele(pronto, v.acerto, v.destino);
 if (v.juntas)
 	acabarPintura(pronto, v.pele, v.destino);
 fs.mkdirSync(path.dirname(destino), { recursive: true });

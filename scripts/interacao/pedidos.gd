@@ -5,6 +5,8 @@ class_name Pedidos
 
 ## Segundos que a pessoa espera por quem ela mesma chamou.
 const PACIENCIA_COM_AJUDA := 25.0
+## Metros. Mais longe que isto, a pessoa não sabe do objeto.
+const LONGE_DEMAIS := 15.0
 
 
 static func para_pessoa(quem: Humano, de_quem: Humano, entregar: Callable, com_recado := true) -> Array[Opcao]:
@@ -14,6 +16,7 @@ static func para_pessoa(quem: Humano, de_quem: Humano, entregar: Callable, com_r
 		_esperar_em(quem, entregar),
 		_levar(quem, entregar),
 		_caixa_grande(quem, de_quem, entregar),
+		_na_mao(quem, entregar),
 	]
 	if com_recado:
 		opcoes.append(_recado(quem, de_quem, entregar))
@@ -57,6 +60,21 @@ static func _caixa_grande(quem: Humano, de_quem: Humano, entregar: Callable) -> 
 					entregar.call(_rotina("levar_pesada", dados.merged({"para": para}))))),
 			_levar_com_alguem(quem, de_quem, entregar, dados),
 		])
+
+
+## De mãos vazias, pega o que há por perto. Com algo na mão, usa ou larga.
+static func _na_mao(quem: Humano, entregar: Callable) -> Opcao:
+	var objeto := quem.carregador.na_mao()
+	if objeto != null:
+		return Opcao.com_roda("Na mão...", "Fazer o quê?", func() -> Array[Opcao]:
+			return [
+				Opcao.new("Use", func() -> void: entregar.call(_rotina("usar_objeto", {}))),
+				Opcao.new("Largue", quem.carregador.soltar),
+			])
+	var perto := _mais_perto(quem, ObjetoDeMao.GRUPO_DE_MAO, []).filter(func(item: ObjetoDeMao) -> bool:
+		return item.dono == null and item.global_position.distance_to(quem.global_position) < LONGE_DEMAIS)
+	return _com_nos("Pegue...", "Pegar o quê?", perto, "Não há nada por perto", func(item: ObjetoDeMao) -> Opcao:
+		return Opcao.new(item.nome, func() -> void: entregar.call(_rotina("pegar_objeto", {"objeto": item}))))
 
 
 ## "Chame fulano e levem os dois": quem recebe a ordem busca ajuda e depois guia.

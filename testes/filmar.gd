@@ -60,6 +60,9 @@ func testar() -> void:
 	for cena: Array in CENAS:
 		if cena[0].begins_with(so):
 			await _filmar_andando(cena[0], cena[1], cena[2])
+	# num lugar livre: na fila, há gente e pedra na frente
+	await por(_quem, LUGAR)
+	camera.centralizar(_quem)
 	_quem.set_physics_process(false)
 	for movimento in PARADOS:
 		if movimento.begins_with(so):

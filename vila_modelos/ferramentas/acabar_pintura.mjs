@@ -20,6 +20,19 @@ export function encherFundo(imagem, T, I) {
 
 const meio = v => v.sort((a, b) => a - b)[v.length >> 1];
 
+// Vermelho dividido por azul: fora disto é pano, olho ou cabelo
+const E_PELE = [1.12, 2.2];
+export const ehPele = (r, b) => r > b * E_PELE[0] && r < b * E_PELE[1];
+
+// a pele mais comum da imagem. tem: onde há pintura
+export function corDaPele(rgb, tem) {
+	const amostra = [];
+	for (let o = 0; o < tem.length; o += 97)
+		if (tem[o] && ehPele(rgb[o * 3], rgb[o * 3 + 2]))
+			amostra.push(o);
+	return [0, 1, 2].map(k => meio(amostra.map(o => rgb[o * 3 + k])));
+}
+
 // Troca a pintura do arquivo, no próprio lugar. Só usar em cópia nossa. pele: a cor que a pele mais comum deve ter, ou nada
 export function acabarPintura(arq, pele, nome) {
 	const { j: J, dados } = ler(arq);
@@ -33,11 +46,8 @@ export function acabarPintura(arq, pele, nome) {
 	const { rgb } = imagem;
 	const tem = encherFundo(imagem, T, I);
 	if (pele) {
-		const amostra = [];
-		for (let o = 0; o < tem.length; o += 97)
-			if (tem[o])
-				amostra.push(o);
-		const ganho = pele.map((x, k) => x / meio(amostra.map(o => rgb[o * 3 + k])));
+		const tinha = corDaPele(rgb, tem);
+		const ganho = pele.map((x, k) => x / tinha[k]);
 		for (let i = 0; i < rgb.length; i++)
 			rgb[i] = Math.min(255, rgb[i] * ganho[i % 3]);
 	}

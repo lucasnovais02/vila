@@ -9,7 +9,11 @@ const ANEL = [ENCAIXE.pescoco_meia_largura, ENCAIXE.pescoco_meia_fundura];
 const NUS = tabela('preparados');
 const VOLTA = ENCAIXE.distancia_ate_voltar_ao_normal;
 const PESCOCO = ENCAIXE.osso_do_pescoco_abaixo_do_corte;
-const raioDoEncaixe = (x, z) => 1 / Math.hypot(x / ANEL[0], z / ANEL[1]) * Math.hypot(x, z);
+// a medida do pescoço no corte. "pescoco", em modelos.json, troca a comum, que é de mulher: com ela, o homem ficava de pescoço fino. Cabeça e corpo precisam da mesma
+const anel = M => M.linha.pescoco ?? ANEL;
+const raioDoEncaixe = ([l, f], x, z) => 1 / Math.hypot(x / l, z / f) * Math.hypot(x, z);
+// com "pescoco", só o tubo é levado à medida. O queixo, mais longe do meio que a pele do corte, fica como veio: ele ia para trás junto. Em vezes o raio do pescoço
+const SO_O_TUBO = [1.15, 1.7];
 // Nenhum pescoço é uma elipse certinha. Aqui se corta a malha na altura do encaixe, e se devolve a que distância do meio está a pele em cada direção.
 // Com isso, cada lado do corte é levado à mesma elipse, e os dois se encontram sem degrau
 function contorno({ corte: c, tri, P }) {
@@ -36,7 +40,7 @@ function contorno({ corte: c, tri, P }) {
 			const s = Math.min(1, Math.max(0, d / (d - e)));
 			maior = Math.max(maior, ((a[0] + (b[0] - a[0]) * s) * x + (a[1] + (b[1] - a[1]) * s) * z) / n);
 		}
-		return maior || raioDoEncaixe(x, z) * Math.hypot(c.l, c.f) / (2 * Math.hypot(...ANEL)); // sem pele naquela direção
+		return maior || raioDoEncaixe(ANEL, x, z) * Math.hypot(c.l, c.f) / (2 * Math.hypot(...ANEL)); // sem pele naquela direção
 	};
 }
 // o corpo entra por dentro da cabeça, quase encostado. Mais folga que isto aparece como uma linha
@@ -139,8 +143,33 @@ export function ajustar(M) {
 	return { G, s, sc, metros, cabeca, meio };
 }
 
+// Pinta de uma cor um canto da imagem que nenhum triângulo usa, e devolve onde ele fica
+const CASAS = 128; // a imagem dividida em quadradinhos, por lado
+function cantoPintado(M, cor) {
+	const usada = new Uint8Array(CASAS * CASAS);
+	const casa = v => Math.min(CASAS - 1, Math.max(0, v * CASAS | 0));
+	for (const { v } of M.tri) {
+		const [us, vs] = [0, 1].map(k => v.map(i => casa(M.T[i][k])));
+		for (let y = Math.min(...vs); y <= Math.max(...vs); y++)
+			usada.fill(1, y * CASAS + Math.min(...us), y * CASAS + Math.max(...us) + 1);
+	}
+	const { w, h, rgb } = M.img;
+	for (let y = 1; y < CASAS - 1; y++)
+		for (let x = 1; x < CASAS - 1; x++) {
+			if ([-1, 0, 1].some(a => [-1, 0, 1].some(b => usada[(y + a) * CASAS + x + b])))
+				continue;
+			for (let py = (y - 1) * h / CASAS | 0; py < (y + 2) * h / CASAS; py++)
+				for (let px = (x - 1) * w / CASAS | 0; px < (x + 2) * w / CASAS; px++)
+					cor.forEach((c, k) => rgb[(py * w + px) * 3 + k] = c);
+			return [(x + .5) / CASAS, (y + .5) / CASAS];
+		}
+	throw Error(M.nome + ': não há canto livre na imagem para a cor de "tapar"');
+}
+
 // O modelo é oco onde o cabelo encostava na roupa. Cada buraco é fechado com a cor da sua beirada
-function tapar(M, tri) {
+const FUNDO_DO_OLHO = .012; // em partes da altura
+function tapar(M, tri, pintura) {
+	const canto = pintura && cantoPintado(M, pintura);
 	const k = q => q.p.map(v => v.toFixed(4)).join();
 	const lados = new Map();
 	for (const t of tri)
@@ -171,6 +200,17 @@ function tapar(M, tri) {
 		const c = [0, 1, 2].map(j => volta.reduce((s, [a]) => s + a.p[j], 0) / volta.length);
 		if (Math.hypot(c[0] - M.corte.x, c[2] - M.corte.z) < .03 && Math.abs(c[1] - M.corte.y) < .04)
 			continue; // este é o corte do pescoço
+		// o branco do olho fica atrás da íris, que é um pedaço solto: uma parede desce da beirada até o fundo, e o fundo fecha
+		const [ox, oy] = canto ? noOlho(M, { p: c, n: [0, 0, 1] }) ?? [9, 9] : [9, 9];
+		if (canto && Math.hypot(ox, oy) >= 1)
+			continue; // na cabeça, só os olhos: fechar a beirada do pescoço deixava uma lasca na mandíbula
+		if (canto) {
+			const fundo = q => ({ ...q, p: [q.p[0], q.p[1], q.p[2] - FUNDO_DO_OLHO], n: [0, 0, 1], t: canto });
+			const branco = q => ({ ...q, n: [0, 0, 1], t: canto });
+			for (const [a, b] of volta)
+				novos.push([branco(b), branco(a), fundo(a)], [branco(b), fundo(a), fundo(b)], [fundo(b), fundo(a), fundo({ ...a, p: c })]);
+			continue;
+		}
 		const certos = volta.map(([a]) => a).filter(a => !M.fios.some(([cor, , luz]) => parecida(M.cor(...a.t), cor, .055, luz)));
 		const cor = certos.length ? certos : volta.map(([a]) => a);
 		for (const [a, b] of volta) {
@@ -205,16 +245,18 @@ export function peca(M, A, cabeca) {
 	const id = o => OSSOS.indexOf(o);
 	const tri = parte(M, cabeca);
 	const cavaEm = daCava(M);
-	return (cabeca ? tri : tapar(M, tri)).flat().map(q => {
+	return (!cabeca ? tapar(M, tri) : M.linha.tapar ? tapar(M, tri, M.linha.tapar) : tri).flat().map(q => {
 		const p = (cabeca ? A.cabeca : A.metros)(q.p);
 		const dy = (p[1] - A.meio[1]) * (cabeca ? 1 : -1);
 		const dentro = Math.hypot(p[0] - A.meio[0], p[2] - A.meio[2]) < Math.max(c.l, c.f) * s * 1.15;
 		const a = dentro ? 1 - Math.min(1, Math.max(0, dy / VOLTA)) : 0;
 		const [dx, dz] = [p[0] - A.meio[0], p[2] - A.meio[2]];
 		if (a && Math.hypot(dx, dz) > 1e-5) {
-			const fator = raioDoEncaixe(dx, dz) / (raio(dx, dz) * s) * (cabeca ? FOLGA.cabeca : FOLGA.corpo);
-			p[0] += dx * (fator - 1) * a;
-			p[2] += dz * (fator - 1) * a;
+			const fator = raioDoEncaixe(anel(M), dx, dz) / (raio(dx, dz) * s) * (cabeca ? FOLGA.cabeca : FOLGA.corpo);
+			const longe = Math.hypot(dx, dz) / (raio(dx, dz) * s);
+			const doTubo = M.linha.pescoco ? Math.min(1, Math.max(0, (SO_O_TUBO[1] - longe) / (SO_O_TUBO[1] - SO_O_TUBO[0]))) : 1;
+			p[0] += dx * (fator - 1) * a * doTubo;
+			p[2] += dz * (fator - 1) * a * doTubo;
 		}
 		// no corte, a luz bate nos dois do mesmo jeito: a superfície olha reto para fora do pescoço
 		const fora = [p[0] - A.meio[0], 0, p[2] - A.meio[2]];
@@ -222,7 +264,7 @@ export function peca(M, A, cabeca) {
 		if (cabeca) {
 			const solto = Math.min(1, Math.max(0, (A.meio[1] - .04 - p[1]) / .14));
 			// o pescoço só manda no tubo do pescoço. O queixo e a nuca ficam mais para fora e seguem a cabeça inteiros, senão atrasam quando ela vira
-			const doTubo = Math.hypot((p[0] - A.meio[0]) / ANEL[0], (p[2] - A.meio[2]) / ANEL[1]);
+			const doTubo = Math.hypot((p[0] - A.meio[0]) / anel(M)[0], (p[2] - A.meio[2]) / anel(M)[1]);
 			const t = Math.min(1, Math.max(0, dy / .05, (doTubo - 1.1) / .4));
 			return { p, n, t: q.t, cor: q.cor, olho: noOlho(M, q), j: [id('Head'), id('Neck'), id('Chest'), 0], w: solto ? [1 - solto * .7, 0, solto * .7, 0] : [t, 1 - t, 0, 0] };
 		}

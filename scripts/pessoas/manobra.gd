@@ -18,13 +18,21 @@ const FINAS: Array[float] = [0.3, 0.5, 0.7]
 const TEMPO_PARA_ENCOSTAR := 0.2
 ## No movimento gravado, quantos metros antes e depois do obstáculo o corpo já está no alto.
 const LARGURA_DO_SALTO := Vector2(1.0, 0.8)
+## A mão se apoia com o meio da palma a esta distância da beirada, e chega e sai neste tempo, em segundos.
+const DEPOIS_DA_BEIRADA := 0.07
+const TEMPO_DA_MAO := 0.1
+## Na escada, a mão que passa do último degrau vai para a vara: quantos metros acima dele ela já está toda lá, e a que distância da escada ela larga.
+const ACIMA_DO_DEGRAU := 0.2
+const LONGE_DA_VARA := Vector2(0.12, 0.3)
+## Que parte da subida o corpo leva para sair do chão e chegar ao primeiro degrau.
+const DO_CHAO := 0.15
 
 static var tabela: Dictionary = Tabela.ler(TABELA)
 
 @export var humano: Humano
 
 ## Cada passo tem "acao". "mover" recebe o andamento, de 0 a 1, e diz onde o corpo fica. "pelo_chao" é o rumo de quem só desliza, e uma parede segura.
-## "dura" troca a duração, e "ao_contrario" faz de trás para a frente.
+## "dura" troca a duração, "ao_contrario" faz de trás para a frente, e "desde" começa no meio do movimento. "apoio" diz onde cada mão encosta: ver Maos.apoiar. "parede" é a beirada do que ela sobe.
 var _passos: Array[Dictionary] = []
 var _passo := {}
 var _tempo := 0.0
@@ -44,10 +52,10 @@ func preso() -> bool:
 ## Passa pelo que está na frente. Devolve falso se não há nada, ou se não é coisa de passar por cima.
 func transpor() -> bool:
 	var plano := _planejar()
-	if plano.is_empty():
-		return false
+	if plano.is_empty() or humano.carregador.item != null and tabela[plano.acao].maos.has(Empunhadura.DIREITA):
+		return false # a mão direita está ocupada
 	humano.fixar_giro(atan2(plano.rumo.x, plano.rumo.z))
-	_comecar([{"acao": plano.acao, "mover": plano.mover}])
+	_comecar([{"acao": plano.acao, "mover": plano.mover, "apoio": plano.apoio, "parede": plano.parede}])
 	return true
 
 
@@ -62,7 +70,7 @@ func prever(amostras := 16) -> PackedVector3Array:
 	return pontos
 
 
-## Mede o que está na frente e escolhe como passar: {"acao", "rumo", "mover"}, ou vazio.
+## Mede o que está na frente e escolhe como passar: {"acao", "rumo", "mover", "apoio", "parede"}, ou vazio.
 func _planejar() -> Dictionary:
 	var rumo := humano.global_basis.z
 	var face := _raio(humano.global_position + Vector3.UP * ALTURA_DA_PROCURA, rumo * ALCANCE)
@@ -89,16 +97,18 @@ func _planejar() -> Dictionary:
 func _plano(acao: String, ponto: Vector3, rumo: Vector3, altura: float, fundura := 0.0, longe := -1.0) -> Dictionary:
 	if not humano.aparencia.levam.has(acao):
 		return {}
-	return {"acao": acao, "rumo": rumo, "mover": _pelo_caminho(acao, ponto, rumo, altura, fundura, longe)}
+	var beirada := ponto + Vector3.UP * altura
+	return {"acao": acao, "rumo": rumo, "parede": Transform3D(Basis(Vector3.UP.cross(rumo), Vector3.UP, rumo), beirada) if fundura == 0.0 else null,
+			"mover": _pelo_caminho(acao, ponto, rumo, altura, fundura, longe), "apoio": _na_beirada(tabela[acao].maos, beirada, rumo)}
 
 
 ## "pe" é onde a escada toca o chão, com +Z para o lado em que ela encosta.
-func subir_escada(pe: Transform3D, altura: float) -> void:
-	_na_escada(pe, altura, false)
+func subir_escada(pe: Transform3D, altura: float, meia_largura: float) -> void:
+	_na_escada(pe, altura, meia_largura, false)
 
 
-func descer_escada(pe: Transform3D, altura: float) -> void:
-	_na_escada(pe, altura, true)
+func descer_escada(pe: Transform3D, altura: float, meia_largura: float) -> void:
+	_na_escada(pe, altura, meia_largura, true)
 
 
 ## Correndo, mergulha e levanta mais à frente. Passa por baixo do que é baixo.
@@ -142,25 +152,54 @@ func _pelo_caminho(acao: String, ponto: Vector3, rumo: Vector3, altura: float, f
 		return ponto + rumo * (frente - antes) + Vector3.UP * sobe
 
 
+## A mão pousa na beirada e fica onde pousou. "maos" diz, para cada uma, de que ponto a que ponto do movimento, de 0 a 1.
+func _na_beirada(maos: Dictionary, beirada: Vector3, rumo: Vector3) -> Callable:
+	var de_lado := Vector3.UP.cross(rumo)
+	var pousou: Dictionary[String, float] = {}
+	return func(lado: String, mao: Vector3) -> Dictionary:
+		if not maos.has(lado):
+			return {}
+		var agora := _tempo / _dura
+		var folga := TEMPO_DA_MAO / _dura
+		var peso := smoothstep(maos[lado][0] - folga, maos[lado][0], agora) * (1.0 - smoothstep(maos[lado][1], maos[lado][1] + folga, agora))
+		if agora < maos[lado][0] or not pousou.has(lado):
+			pousou[lado] = (mao - beirada).dot(de_lado)
+		return {"ponto": beirada + rumo * DEPOIS_DA_BEIRADA + de_lado * pousou[lado], "palma": Vector3.DOWN, "dedos": rumo, "peso": peso}
+
+
+## Nos degraus, o movimento já põe a mão no lugar. Acima do último não há degrau, e ela segura a vara, por fora.
+func _nas_varas(pe: Transform3D, altura: float, meia_largura: float) -> Callable:
+	return func(lado: String, mao: Vector3) -> Dictionary:
+		var daqui := pe.affine_inverse() * mao
+		var fora: float = Braco.LADOS[lado]
+		var peso := smoothstep(0.0, ACIMA_DO_DEGRAU, daqui.y - altura) * (1.0 - smoothstep(LONGE_DA_VARA.x, LONGE_DA_VARA.y, absf(daqui.z)))
+		return {"ponto": pe * Vector3(fora * meia_largura, daqui.y, 0.0), "palma": pe.basis * Vector3(-fora, 0, 0), "dedos": pe.basis * Vector3.BACK, "peso": peso}
+
+
 ## De 0 a 1: quanto o corpo está em cima do obstáculo. Começa um metro antes e acaba pouco depois.
 static func _por_cima(frente: float, encosta: float) -> float:
 	return sin(PI * clampf((frente - encosta + LARGURA_DO_SALTO.x) / (LARGURA_DO_SALTO.x + LARGURA_DO_SALTO.y), 0.0, 1.0))
 
 
-func _na_escada(pe: Transform3D, altura: float, descendo: bool) -> void:
+## O movimento de subir acaba onde o do topo começa, e o do topo tem o último degrau como medida. Por isso, em uma escada de outra altura, ele começa mais adiante ou mais atrás.
+func _na_escada(pe: Transform3D, altura: float, meia_largura: float, descendo: bool) -> void:
 	if not humano.aparencia.levam.has("topo_da_escada"):
 		humano.fala.dizer("Não sei subir escada.")
 		return
 	var rumo := pe.basis.z.normalized()
 	var do_topo := humano.aparencia.caminho("topo_da_escada", 1.0).y
-	var comeco: Vector3 = pe.origin - rumo * tabela.topo_da_escada.encosta
-	var sobe := altura - do_topo
+	var comeco: Vector3 = pe.origin - rumo * tabela.topo_da_escada.encosta 
+	var primeiro: float = tabela.subir_escada.comeca
+	var sobe: float = altura - do_topo - primeiro
+	var dura := sobe / humano.velocidade_na_escada
+	var apoio := _nas_varas(pe, altura, meia_largura)
 	humano.fixar_giro(atan2(rumo.x, rumo.z))
 	var degraus := {
-		"acao": "subir_escada", "ao_contrario": descendo, "dura": sobe / humano.velocidade_na_escada,
-		"mover": func(andamento: float) -> Vector3: return comeco + Vector3.UP * sobe * andamento,
+		"acao": "subir_escada", "ao_contrario": descendo, "dura": dura, "apoio": apoio,
+		"desde": fposmod(-dura * tabela.subir_escada.ritmo / humano.aparencia.duracao("subir_escada"), 1.0),
+		"mover": func(andamento: float) -> Vector3: return comeco + Vector3.UP * (primeiro + sobe * andamento) * smoothstep(0.0, DO_CHAO, andamento),
 	}
-	var topo := {"acao": "topo_da_escada", "ao_contrario": descendo, "mover": _pelo_caminho("topo_da_escada", pe.origin + Vector3.UP * sobe, rumo, do_topo)}
+	var topo := {"acao": "topo_da_escada", "ao_contrario": descendo, "mover": _pelo_caminho("topo_da_escada", pe.origin + Vector3.UP * (altura - do_topo), rumo, do_topo), "apoio": apoio}
 	if descendo:
 		_comecar([topo, degraus])
 	else:
@@ -176,6 +215,7 @@ func _pelo_chao(acao: String) -> void:
 # ---------- fazer
 
 func _comecar(passos: Array[Dictionary]) -> void:
+	humano.uso.interromper()
 	humano.frear()
 	_passos = passos
 	set_physics_process(true)
@@ -187,7 +227,8 @@ func _proximo() -> void:
 	_tempo = 0.0
 	_andou = 0.0
 	_de_onde = humano.global_position
-	var feito := humano.animador.fazer(_passo.acao, tabela[_passo.acao].ritmo, _passo.get("ao_contrario", false))
+	var feito := humano.animador.fazer(_passo.acao, tabela[_passo.acao].ritmo, _passo.get("ao_contrario", false), _passo.get("desde", 0.0))
+	humano.aparencia.apoiar_maos(_passo.get("apoio", Callable()), _passo.get("parede"))
 	_dura = _passo.get("dura", feito)
 
 
@@ -218,6 +259,7 @@ func _physics_process(delta: float) -> void:
 func _acabar() -> void:
 	set_physics_process(false)
 	humano.encolher(false)
+	humano.aparencia.apoiar_maos(Callable())
 	humano.animador.terminar()
 
 

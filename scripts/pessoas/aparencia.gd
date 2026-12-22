@@ -58,10 +58,15 @@ var ponto_carga: Node3D
 ## Onde assenta um chapéu.
 var ponto_cabeca: Node3D
 
+## Só nos modelos com ossos.
+var _esqueleto: Skeleton3D
 ## Vira a cabeça para onde a pessoa presta atenção. Só nos modelos com pescoço.
 var _olhar: Olhar
-## Fecha as mãos na luta.
-var _punho: Punho
+## Fecha as mãos na luta e em volta do que se segura.
+var _dedos: Dedos
+## O braço de quem tem um objeto na mão, e onde o objeto se prende.
+var _empunhadura: Empunhadura
+var _ponto_da_mao: Node3D
 ## Encosta as mãos no que a pessoa segura. Só existe nos modelos com ossos, e a partir da primeira vez.
 var _maos: Maos
 ## O cabelo que o chapéu esconde. Pode não haver.
@@ -84,10 +89,10 @@ func _ready() -> void:
 	for malha: VisualInstance3D in find_children("*", "VisualInstance3D", true, false):
 		malha.set_layer_mask_value(CAMADA_DAS_PESSOAS, true)
 	_ler_medidas()
-	var esqueleto := _achar("*", "Skeleton3D") as Skeleton3D
-	if esqueleto != null and Olhar.serve(esqueleto):
+	_esqueleto = _achar("*", "Skeleton3D") as Skeleton3D
+	if _esqueleto != null and Olhar.serve(_esqueleto):
 		_olhar = Olhar.new(self)
-		esqueleto.add_child(_olhar) # antes das mãos, porque o peito mexe nos braços
+		_esqueleto.add_child(_olhar) # antes das mãos, porque o peito mexe nos braços
 	if altura != 1.0:
 		_mudar_altura()
 
@@ -128,13 +133,8 @@ func olhar_para(ponto: Variant, rapida := false, falando := false) -> void:
 
 ## As mãos passam a acompanhar a superfície deste objeto. O modelo sem ossos fica com o movimento dele.
 func segurar(objeto: Node3D, jeito := Maos.Jeito.LADOS) -> void:
-	if _maos == null:
-		var esqueleto := _achar("*", "Skeleton3D") as Skeleton3D
-		if esqueleto == null or not Maos.serve(esqueleto):
-			return
-		_maos = Maos.new(self)
-		esqueleto.add_child(_maos)
-	_maos.segurar(objeto, jeito)
+	if _tem_maos():
+		_maos.segurar(objeto, jeito)
 
 
 func largar() -> void:
@@ -142,27 +142,83 @@ func largar() -> void:
 		_maos.soltar()
 
 
-## Na luta, as mãos fecham.
-func fechar_punho(sim: bool) -> void:
-	if _punho == null:
-		var esqueleto := _achar("*", "Skeleton3D") as Skeleton3D
-		if esqueleto == null or not Punho.serve(esqueleto):
-			return
-		_punho = Punho.new()
-		esqueleto.add_child(_punho)
-	_punho.fechar(sim)
+## Se as mãos fecham, e então seguram um objeto cada uma.
+func tem_dedos() -> bool:
+	return _esqueleto != null and Dedos.serve(_esqueleto)
+
+
+## Fecha uma mão, ".L" ou ".R", em uma pegada de dados/pegadas.json. Vazia, ela volta ao movimento.
+func fechar_a_mao(lado: String, pegada: String) -> void:
+	if not tem_dedos():
+		return
+	if _dedos == null:
+		_dedos = Dedos.new()
+		_por_no_esqueleto(_dedos)
+	_dedos.fechar(lado, pegada)
+
+
+## Onde se prende o que está na mão direita: no meio da palma, com +X para longe dela, +Y para o polegar e +Z para os dedos.
+func ponto_da_mao() -> Node3D:
+	if _ponto_da_mao == null:
+		var preso := BoneAttachment3D.new()
+		preso.name = "NaMao"
+		preso.bone_name = "Hand" + Empunhadura.DIREITA
+		_esqueleto.add_child(preso)
+		_ponto_da_mao = Node3D.new()
+		var solta := Braco.direcoes_soltas(_esqueleto, Empunhadura.DIREITA)
+		var osso := _esqueleto.get_bone_global_rest(_esqueleto.find_bone(preso.bone_name))
+		var tamanho := (_esqueleto.global_basis * osso.basis).get_scale().x # o objeto não muda de tamanho com a pessoa
+		var palma := Transform3D(Basis(solta.palma, solta.polegar, solta.dedos), osso.origin + (solta.palma * Braco.ATE_A_PALMA + solta.dedos * Braco.ATE_O_MEIO) / tamanho)
+		_ponto_da_mao.transform = (osso.affine_inverse() * palma).scaled_local(Vector3.ONE / tamanho)
+		preso.add_child(_ponto_da_mao)
+	return _ponto_da_mao
+
+
+## Uma pose do braço direito, de dados/poses_das_maos.json. Vazia, ele volta ao movimento.
+func por_o_braco(pose: String, segundos := Empunhadura.TEMPO_PARA_CHEGAR) -> void:
+	if pose != "" and _tem_empunhadura() or _empunhadura != null:
+		_empunhadura.por_o_braco(POSES_DAS_MAOS[pose] if pose != "" else {}, segundos)
+
+
+## A mão esquerda segura o segundo cabo deste objeto. Com null, larga.
+func usar_a_esquerda(objeto: ObjetoDeMao) -> void:
+	if objeto != null and _tem_empunhadura() or _empunhadura != null:
+		_empunhadura.usar_a_esquerda(objeto)
+
+
+func _tem_empunhadura() -> bool:
+	if _empunhadura == null and tem_dedos():
+		_empunhadura = Empunhadura.new(self, ponto_da_mao().transform)
+		_por_no_esqueleto(_empunhadura)
+	return _empunhadura != null
+
+
+## As Maos são sempre as últimas: a defesa e a pista mandam mais que o resto.
+func _por_no_esqueleto(peca: SkeletonModifier3D) -> void:
+	_esqueleto.add_child(peca)
+	if _maos != null:
+		_esqueleto.move_child(_maos, -1)
 
 
 ## Uma pose das mãos de dados/poses_das_maos.json, como a defesa.
 func posar_maos(nome: String) -> void:
-	if _maos == null:
-		var esqueleto := _achar("*", "Skeleton3D") as Skeleton3D
-		if esqueleto == null or not Maos.serve(esqueleto):
-			return
+	if _tem_maos():
+		var pose: Dictionary = POSES_DAS_MAOS[nome]
+		_maos.posar(pose.esquerda, pose.segundos, pose.frente)
+
+
+## Na pista, "onde" diz em que ponto cada mão se apoia. Ver Maos.apoiar. Um Callable vazio solta as duas.
+func apoiar_maos(onde: Callable, parede: Variant = null) -> void:
+	if _maos != null or (onde.is_valid() and _tem_maos()):
+		_maos.apoiar(onde, parede)
+
+
+## Cria as Maos na primeira vez. Falso se o modelo não tem braços que elas saibam dobrar.
+func _tem_maos() -> bool:
+	if _maos == null and _esqueleto != null and Maos.serve(_esqueleto):
 		_maos = Maos.new(self)
-		esqueleto.add_child(_maos)
-	var pose: Dictionary = POSES_DAS_MAOS[nome]
-	_maos.posar(pose.esquerda, pose.segundos)
+		_esqueleto.add_child(_maos)
+	return _maos != null
 
 
 func largar_pose() -> void:
@@ -174,6 +230,11 @@ func largar_pose() -> void:
 func herdar_maos(antiga: Aparencia) -> void:
 	if antiga._maos != null and antiga._maos.objeto != null:
 		segurar(antiga._maos.objeto, antiga._maos.jeito)
+
+
+## Quanto dura este movimento, em segundos, no ritmo dele.
+func duracao(acao: String) -> float:
+	return animacoes.get_animation(animacao(acao)).length
 
 
 ## Onde o corpo está neste ponto do movimento, de 0 a 1: para a frente, em x, e para cima, em y.

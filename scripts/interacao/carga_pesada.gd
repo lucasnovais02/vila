@@ -1,10 +1,16 @@
 class_name CargaPesada
 extends CharacterBody3D
 ## Objeto que uma pessoa sozinha não levanta. Cada uma segura uma Alca, e quando há gente bastante
-## ele sobe e o grupo anda junto. Quem manda na direção é o jogador, se estiver entre eles.
+## ele sobe e o grupo anda junto, virando aos poucos para passar um atrás do outro. Quem manda na direção é o jogador, se estiver entre eles.
 
 const GRUPO := "cargas_pesadas"
 const TEMPO_PARA_ERGUER := 0.5
+## Radianos por segundo. Mais que isto, quem segura teria de correr de lado.
+const RAPIDEZ_DO_GIRO := 0.7
+## Medindo se há espaço, o grupo é visto a esta altura do chão, para um degrau não contar.
+const ACIMA_DO_DEGRAU := 0.06
+## Graus que o grupo experimenta sair do rumo para dar a volta em algo.
+const DESVIOS: Array[float] = [25.0, 50.0, 75.0, 100.0, 130.0]
 
 @export var pessoas_necessarias := 2
 @export var altura_erguida := 0.42
@@ -50,10 +56,13 @@ func _physics_process(delta: float) -> void:
 	var rumo := quem_manda().direcao if _erguida else Vector3.ZERO
 	var plana := velocity.slide(Vector3.UP).move_toward(rumo * _velocidade_do_grupo(), aceleracao * delta)
 	velocity = Vector3(plana.x, velocity.y + get_gravity().y * delta if not is_on_floor() else 0.0, plana.z)
+	_girar(rumo, delta)
 	move_and_slide()
 	_pedir_passagem()
 	for alca: Alca in _ocupadas():
 		alca.ocupante.global_position = alca.onde_ficar()
+		alca.ocupante.rotation.y = alca.global_rotation.y
+		alca.ocupante.fixar_giro(alca.global_rotation.y)
 	if not _erguida and is_on_floor() and _ocupadas().is_empty():
 		set_physics_process(false) # parada no chão, não gasta nada
 		_erguer(false)
@@ -74,6 +83,18 @@ func quem_manda() -> Humano:
 		if not pessoa.cabeca.ligada:
 			return pessoa
 	return guia if guia in pessoas else pessoas[0]
+
+
+## O rumo para dar a volta no que estiver na frente, sem sair do lado em que já começou: -1 ou 1. Sem nada na frente, ou sem saída, é o mesmo rumo.
+func desviar(rumo: Vector3, longe: float, lado: float) -> Vector3:
+	if _cabe(global_transform, rumo * longe):
+		return rumo
+	for vira: float in [lado, -lado]:
+		for graus in DESVIOS:
+			var outro := rumo.rotated(Vector3.UP, deg_to_rad(graus * vira))
+			if _cabe(global_transform, outro * longe):
+				return outro
+	return rumo
 
 
 ## Alguém segura, mas não é gente bastante.
@@ -116,9 +137,16 @@ func conferir_forca() -> void:
 
 ## Chamada pela alça quando alguém solta.
 func perder(quem: Humano) -> void:
-	quem.remove_collision_exception_with(self)
-	remove_collision_exception_with(quem)
 	_erguer(falta_gente() == 0 and not _ocupadas().is_empty())
+	_voltar_a_bater.call_deferred(quem.get_instance_id()) # depois de sumir o volume que guardava o lugar dela, senão a carga dá um salto
+
+
+## Recebe o número, e não a pessoa, porque ela pode sumir do jogo antes.
+func _voltar_a_bater(numero: int) -> void:
+	var quem := instance_from_id(numero) as Humano
+	if quem and not _alcas.any(func(alca: Alca) -> bool: return alca.ocupante == quem):
+		quem.remove_collision_exception_with(self)
+		remove_collision_exception_with(quem)
 
 
 func guardar() -> Dictionary:
@@ -138,7 +166,24 @@ func ao_ser_posicionado() -> void:
 	set_physics_process(true)
 
 
-## O grupo não desvia, então quem está parado na frente sai.
+## Se o grupo inteiro cabe aqui e no caminho até lá.
+func _cabe(onde: Transform3D, ate := Vector3.ZERO) -> bool:
+	return not test_move(onde.translated(Vector3.UP * ACIMA_DO_DEGRAU), ate)
+
+
+## Com duas pessoas, uma vai na frente e a outra atrás: assim o grupo é mais estreito. Sem espaço para virar, continua como está.
+func _girar(rumo: Vector3, delta: float) -> void:
+	var ocupadas := _ocupadas()
+	if rumo == Vector3.ZERO or ocupadas.size() != 2:
+		return
+	var de_um_ao_outro: Vector3 = ocupadas[0].global_position - ocupadas[1].global_position
+	var falta := wrapf(atan2(rumo.x, rumo.z) - atan2(de_um_ao_outro.x, de_um_ao_outro.z), -PI / 2.0, PI / 2.0)
+	var virada := Transform3D(Basis(Vector3.UP, clampf(falta, -RAPIDEZ_DO_GIRO * delta, RAPIDEZ_DO_GIRO * delta)) * global_basis, global_position)
+	if _cabe(virada):
+		global_basis = virada.basis.orthonormalized()
+
+
+## Quem está parado na frente sai.
 func _pedir_passagem() -> void:
 	for i in get_slide_collision_count():
 		var pessoa := get_slide_collision(i).get_collider() as Humano

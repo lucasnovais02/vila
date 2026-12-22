@@ -1,15 +1,17 @@
 extends "res://testes/base.gd"
 ## A cabeça e o corpo se encontram sem degrau no pescoço. O queixo segue a cabeça inteiro, o corpo sem roupa não tem furo na nuca, e a cava da blusa sem manga fica no tronco quando o braço sobe.
 
-const CABECAS: Array[String] = ["careca_mulher", "cargo_pants_girl", "mulher_facetada", "mulher_p2", "rosto_mulher", "sunny_tail_girl"]
+const CABECAS: Array[String] = ["careca_homem", "careca_homem_2", "careca_mulher", "cargo_pants_girl", "mulher_facetada", "mulher_p2", "rosto_mulher", "sunny_tail_girl"]
 const CORPO := "mulher_sombra"
-const SEM_ROUPA: Array[String] = ["homem_base", "mulher_base", "mulher_detalhada", "mulher_facetada", "mulher_meshy", "mulher_meshy_2", "mulher_p2", "mulher_rodin", "mulher_sombra"]
+const SEM_ROUPA: Array[String] = ["homem_base", "homem_p3", "homem_p4", "homem_p5", "homem_p6", "homem_p7", "homem_p8", "mulher_base", "mulher_detalhada", "mulher_facetada", "mulher_meshy", "mulher_meshy_2", "mulher_p2", "mulher_rodin", "mulher_sombra"]
 ## O cabelo dela passa pelo corte, e aqui não dá para separar do pescoço.
 const DE_CABELO_NA_NUCA := "sunny_tail_girl"
 const DE_REGATA := "cargo_pants_girl"
 ## Metros do meio do pescoço para a frente: daí em diante já é queixo.
 const FRENTE_DO_PESCOCO := 0.08
-## O contorno do corte, do encaixe.json, e quanto cada lado pode se afastar dele. Com 4% já aparecia uma linha.
+## Metros que o queixo pode ficar atrás da ponta do nariz. O aperto do pescoço já puxou o do homem para 8 cm.
+const QUEIXO_ATRAS := 0.06
+## O contorno do corte, do encaixe.json (ou "pescoco", do modelo), e quanto cada lado pode se afastar dele. Com 4% já aparecia uma linha.
 const ANEL := Vector2(0.036, 0.044)
 const DEGRAU := 0.03
 
@@ -21,11 +23,20 @@ func testar() -> void:
 		var dados := cabeca.mesh.surface_get_arrays(0)
 		var pontos: PackedVector3Array = dados[Mesh.ARRAY_VERTEX]
 		var menor := 1.0
+		var nariz := -9.0
+		var queixo := -9.0
 		for i in pontos.size():
 			var p := pontos[i] - meio
+			if absf(p.x) < 0.012 and p.y > 0.0:
+				if p.y > 0.05 and p.y < 0.12:
+					nariz = maxf(nariz, p.z)
+				elif p.y < 0.03:
+					queixo = maxf(queixo, p.z)
 			if p.z > FRENTE_DO_PESCOCO and absf(p.x) < 0.05 and p.y > 0.0 and p.y < 0.05:
 				menor = minf(menor, _peso(cabeca, dados, i, "Head"))
 		conferir("%s: o queixo segue a cabeça inteiro" % nome, menor > 0.95, menor)
+		if nome.begins_with("careca"):
+			conferir("%s: o queixo não recua" % nome, nariz - queixo < QUEIXO_ATRAS, nariz - queixo)
 		cabeca.owner.free()
 	for nome in CABECAS:
 		if nome != DE_CABELO_NA_NUCA:
@@ -36,6 +47,12 @@ func testar() -> void:
 		var furo := _beirada_solta(nu)
 		conferir("%s: a nuca não tem furo" % nome, furo < 0.005, furo)
 		nu.owner.free()
+	var npcs := Tabela.ler("res://dados_do_jogo/npcs.json")
+	for npc: String in npcs:
+		var pecas: Dictionary = npcs[npc].get("pecas", {})
+		if pecas.has("cabeca") and pecas.has("corpo"):
+			var medidas := [pecas.cabeca, pecas.corpo].map(func(n: String) -> Array: return Montagem.medidas_de(n).get("pescoco", []))
+			conferir("%s: a cabeça e o corpo têm o mesmo pescoço" % npc, medidas[0] == medidas[1], medidas)
 	var corpo := _malha({"cabeca": DE_REGATA, "corpo": DE_REGATA}, "corpo")
 	var da_regata := corpo.mesh.surface_get_arrays(0)
 	var cores: PackedColorArray = da_regata[Mesh.ARRAY_COLOR]
@@ -51,11 +68,13 @@ func testar() -> void:
 func _conferir_emenda(nome: String, peca: String) -> void:
 	var malha := _malha({"cabeca": nome, "corpo": nome if peca == "corpo" else CORPO}, peca)
 	var meio := _lugar_do_osso(malha.skin, "Head")
+	var medida: Array = Montagem.medidas_de(nome).get("pescoco", [ANEL.x, ANEL.y])
+	var anel := Vector2(medida[0], medida[1])
 	var pior := 0.0
 	var achou := 0
 	for p: Vector3 in malha.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
 		p -= meio
-		var raio := (Vector2(p.x, p.z) / ANEL).length()
+		var raio := (Vector2(p.x, p.z) / anel).length()
 		if absf(p.y) < 0.001 and raio > 0.8 and raio < 1.3:
 			achou += 1
 			pior = maxf(pior, absf(raio - 1.0))

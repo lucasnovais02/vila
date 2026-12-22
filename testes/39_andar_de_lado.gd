@@ -1,5 +1,5 @@
 extends "res://testes/base.gd"
-## Quem anda_de_lado (hoje só a npc28) anda de lado e de costas olhando para um ponto, sem o pé escorregar.
+## Quem anda_de_lado (da npc28 em diante) anda de lado e de costas olhando para um ponto, sem o pé escorregar.
 ## Quem não tem a coluna continua virando para onde anda, como a npc26.
 
 const LUGAR := Vector3(14, 0, 14)

@@ -17,6 +17,11 @@ Ler só o que a tarefa pede.
 | `_Docs/regras_do_jogo.md` | O que o dono já decidiu sobre o jogo e o visual | Antes de mudar como o jogo funciona ou aparece |
 | `_Docs/estrutura.md` | Peças do código, pastas, tabelas, receitas, modelos, medidas e testes | Antes de mexer em código, cena, dados ou modelo |
 | `_Docs/personagens.md` | O estilo de arte das pessoas, como fazer uma nova e as partes do corpo | Antes de criar, adaptar ou escolher um personagem |
+| `_Docs/erros_e_licoes.md` | Onde já se errou ao fazer personagem, por quê, e a ordem de conferência | Antes de gerar, julgar ou consertar um personagem, e antes de culpar o desenho ou gastar crédito |
+| `_Docs/gosto.md` e `gosto.png` | O que o dono acha bonito e feio, em fotos | Antes de julgar um corpo, um rosto ou uma pose |
+| `_Docs/ferramentas_da_ia.md` | Qual ferramenta responde a cada dúvida: estúdio, vigia, relato, aprovadas | Antes de procurar um defeito ou de criar uma ferramenta |
+| `_Docs/mao_e_rosto.md` | Segurar ferramentas e as expressões do rosto: pesquisa e proposta | Ao mexer em mão, objeto na mão ou rosto |
+| `_Docs/relatos/` | O que o dono marcou com a tecla 9. `node testes/rodar.mjs relato` lista | Ao começar, se houver algum. Resolvido, apagar a pasta dele |
 | `_Docs/pendencias.md` | Tarefas numeradas e o que falta o dono conferir | Ao começar e ao terminar uma tarefa |
 | `_Docs/modo_editor.md` | Manual do editor de mapa (F1) | Ao mexer no editor ou no mapa |
 | `_Docs/pesquisa.md` | O que achamos na internet: projetos parecidos, movimentos, roupas e desempenho | Antes de pesquisar de novo, ou de mexer em um desses assuntos |
@@ -30,7 +35,7 @@ Se dois arquivos discordarem sobre uma decisão do jogo, vale o `regras_do_jogo.
 
 - **Git:** fazer commit, push, pull request ou merge. Criar branch, só com permissão. O dono cuida de tudo isso: não lembrar, não cobrar e não segurar tarefa por causa de commit. O projeto usa só a conta pessoal do dono, nunca a institucional.
 - **`_Arquivo/`:** alterar, apagar, renomear, mover ou descompactar o que está lá. É o backup do dono, fora do Git: cada arquivo fica exatamente como foi baixado. É só para leitura. Para mudar qualquer coisa, **copiar antes** e mexer só na cópia: dentro do projeto, se for para o jogo, ou em `_Copias/` (criar quando precisar), se for experiência. Baixar algo novo, só a pedido do dono e em pasta nova. O que não serve vai para `_Arquivo/Arquivo Morto/`, com o motivo no `LEIA-ME.txt` de lá: não usar nem sugerir o que está nele. Exceção: `03 - Vault Models Low Poly Style - Versao alternativas`, na biblioteca de personagens, é nossa. Lá entram os modelos que adaptamos, com o mesmo número do original.
-- **`dados/mundo.json`:** sobrescrever. É o mapa que o dono arruma pelo Modo Editor.
+- **`dados/mundo.json`:** sobrescrever. É o mapa que o dono arruma pelo Modo Editor. Quando a tarefa pede, só acrescentar no fim, com cópia antes, e avisar o dono para fechar o jogo sem salvar o mapa.
 - **Arquivos `.glb` de `vila_modelos/`:** editar direto. São gerados por script.
 - **O jogo de verdade:** rodar para testar, porque grava no progresso do dono. Os testes usam uma cópia.
 
@@ -41,6 +46,7 @@ Se dois arquivos discordarem sobre uma decisão do jogo, vale o `regras_do_jogo.
 - **Nada fixo no código que seja dado.** Nome de modelo, cor, medida de um caso ou lista que cresce vai para uma tabela: `dados/`, para o jogo, e `vila_modelos/tabelas/`, para os modelos. Pedido do dono.
 - O código não depende do visual. Só `aparencia.gd` procura coisas dentro de um modelo.
 - Defeito relatado pelo dono vira teste antes de ser corrigido.
+- **Mudança grande ou dúvida em pessoa ou movimento:** criar o próximo NPC numerado a partir do último, sem mexer nos anteriores. O dono compara a evolução lado a lado. Conserto de defeito pode ir no próprio NPC. Qual NPC tem o quê está no `regras_do_jogo.md`.
 
 **Assets:** só gratuitos. Nada de pagar ou doar. Testar, adaptar e transformar personagens existentes é permitido. Revender, não. Anotar o link de origem quando houver e não levantar o assunto licença.
 
@@ -59,7 +65,7 @@ O plano do dono tem limite. Economizar no que se repete, nunca no que evita erro
 | Desempenho ou muitas pessoas | O mesmo, mais `medir` |
 
 - **Testes:** juntar as mudanças e testar de uma vez. Não repetir o que passou, se nada mudou depois. Exceção: defeito que só aparece às vezes.
-- **Personagem, roupa ou movimento:** antes de entregar, jogar com ele e filmar: `node testes/rodar.mjs filmar npc26`. O dono pediu para não depender só do olho dele. O que parecer defeito na imagem se confirma com medida.
+- **Personagem, roupa ou movimento:** antes de entregar, jogar com ele e filmar: `node testes/rodar.mjs filmar npcNN`, com o número do NPC. O dono pediu para não depender só do olho dele. O que parecer defeito na imagem se confirma com medida. Mexendo em corpo ou movimento, também `aprovar comparar` e `vigiar npcNN`.
 - **Fotos:** abrir só as que mostram a mudança, no máximo três. Posição, distância e estado se conferem por teste, não por foto.
 - **Leitura:** procurar antes de abrir, ler só o trecho e não reler o que está na conversa. Nunca listar ou vasculhar o `_Arquivo/` inteiro.
 - **Comandos:** juntar em um só o que for possível e mostrar só a parte útil da resposta.
@@ -73,7 +79,7 @@ O plano do dono tem limite. Economizar no que se repete, nunca no que evita erro
 2. **Simplificar.** O que se repete vira uma peça. Valor usado em mais de um lugar ganha um nome. Coisas do mesmo tipo viram linhas de tabela.
 3. **Organizar.** Ordem numérica para o que tem número e alfabética para o resto, a não ser que a ordem tenha função, como a de um menu. Número é fixo e nunca é reaproveitado.
 4. **Pensar em escala.** Funcionaria com 100 no lugar de 3?
-5. **Conferir,** conforme a tabela acima. Um assunto: `node testes/rodar.mjs 08`. Todos: `node testes/rodar.mjs`. Fotos: `node testes/rodar.mjs fotos`, e mandar ao dono as que importam. Não entregar com teste falhando.
+5. **Conferir,** conforme a tabela acima. Se arquivo foi criado, apagado ou renomeado: `node testes/conferir_organizacao.mjs`. Um assunto: `node testes/rodar.mjs 08`. Todos: `node testes/rodar.mjs`. Fotos: `node testes/rodar.mjs fotos`, e mandar ao dono as que importam. Não entregar com teste falhando.
 6. **Atualizar os documentos** que a mudança deixou vencidos, e o `pendencias.md`.
 
 Melhoria grande não entra junto: vai para o `pendencias.md`.
@@ -94,7 +100,7 @@ Melhoria grande não entra junto: vai para o `pendencias.md`.
 ## Quem faz o quê
 
 - **Claude Code:** mexe em código, cenas, modelos e documentos, e testa na Godot.
-- **Outros assistentes** (Codex, Copilot, Antigravity): fazem tarefas simples que o dono delegar. As instruções deles estão no `AGENTS.md`, na raiz. Só um assistente mexe no projeto por vez. Ao encontrar mudança que não é sua, não desfazer: pode ser deles ou do dono.
+- **Outros assistentes** (Codex, Copilot, Antigravity): fazem tarefas simples que o dono delegar. As instruções deles estão no `AGENTS.md`, na raiz. Só um assistente mexe no projeto por vez, e só uma sessão do Claude Code. Ao encontrar mudança que não é sua, não desfazer: pode ser deles ou do dono.
 - **Para delegar,** a tarefa precisa ter resultado fácil de conferir, e o `pendencias.md` precisa dizer quais arquivos mudar e como saber que deu certo. Sugerir ao dono quando uma tarefa servir para isso.
 - **Claude Web:** dá ideias e revisa. Lê tudo, mas só escreve em `_Docs/prompt/`. O que está lá é proposta: só executar quando o dono pedir.
 - Para avisar o Claude Web, gravar o próximo arquivo numerado em `_Docs/prompt/` e dizer ao dono só "deixei um prompt pro Claude Web".

@@ -7,6 +7,11 @@ extends NavigationLink3D
 @export var desce: Escada
 
 
+## Com algo na mão, só o que se passa com a outra.
+func serve(quem: Humano) -> bool:
+	return quem.carregador.item == null or sobe == null
+
+
 func usar(quem: Humano, ate: Vector3) -> void:
 	if sobe == null:
 		quem.virar_ja(ate)

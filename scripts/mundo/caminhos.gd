@@ -8,6 +8,7 @@ const GRUPO := "caminhos"
 ## O corpo tem 0,22, e a folga evita raspar nos cantos.
 const RAIO_DE_UMA_PESSOA := 0.3
 const RAIO_DE_UM_GRUPO := 1.3
+const FOLGA_DO_GRUPO := 1.0
 
 ## Onde procurar o que é fixo: o chão e os itens do mapa.
 @export var origens: Array[Node3D]
@@ -48,12 +49,22 @@ func refazer() -> void:
 	NavigationServer3D.bake_from_source_geometry_data_async(_em_calculo, formas, _mostrar.bind(_em_calculo, formas))
 
 
+## O mapa largo fica pronto depois do outro, uns instantes depois de abrir o jogo. Antes disso, não dá para dizer que não há caminho.
+func sabe_do_grupo() -> bool:
+	return NavigationServer3D.map_get_closest_point_owner(_mapa_largo, Vector3.ZERO).is_valid()
+
+
 ## Os pontos por onde um grupo largo passa até o lugar. Vazio se não há como chegar.
 func rota_larga(de: Vector3, ate: Vector3) -> PackedVector3Array:
 	var rota := NavigationServer3D.map_get_path(_mapa_largo, de, ate, true)
-	if rota.is_empty() or (rota[-1] - ate).slide(Vector3.UP).length() > 1.0:
+	if rota.is_empty() or _longe(rota[-1], ate) or _longe(rota[0], de):
 		return PackedVector3Array()
 	return rota
+
+
+## O mapa largo não chega à beira das paredes, e a carga pode estar encostada em uma.
+func _longe(ponto: Vector3, lugar: Vector3) -> bool:
+	return (ponto - lugar).slide(Vector3.UP).length() > FOLGA_DO_GRUPO
 
 
 func _mostrar(malha: NavigationMesh, formas: NavigationMeshSourceGeometryData3D) -> void:

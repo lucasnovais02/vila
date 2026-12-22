@@ -24,6 +24,7 @@ Os nomes de lá são genéricos. O que vale é esta tabela, com o que foi visto 
 | `Treadmill Running` | Corrida firme, sem sair do lugar | `correr` |
 | `Conversa/Talking - conversa` | Conversa comum, em pé | |
 | `Conversa/Talking - pergunta` | Pergunta com uma mão | |
+| `Homem - andar/Standard Walk` | Andar comum de homem, sem sair do lugar, 35 quadros. Baixado em 21/12/2026 com `In Place` ligado | `andar`, no conjunto `homem_anda` |
 | `Mulher - andar/Female Tough Walk` | Andar firme, de vaqueira, um passo completo | |
 | `Mulher - andar/Female Walk` | Andar feminino comum, sem sair do lugar, 36 quadros | `andar`, no conjunto `mulher` |
 | `Mulher - correr/Fast Run` | Corrida muito rápida, de atleta | |

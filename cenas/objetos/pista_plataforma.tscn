@@ -29,38 +29,6 @@ size = Vector3(0.06, 3.5, 0.07)
 material = SubResource("cor")
 size = Vector3(0.5, 0.04, 0.05)
 
-[sub_resource type="BoxMesh" id="m4"]
-material = SubResource("cor")
-size = Vector3(0.5, 0.04, 0.05)
-
-[sub_resource type="BoxMesh" id="m5"]
-material = SubResource("cor")
-size = Vector3(0.5, 0.04, 0.05)
-
-[sub_resource type="BoxMesh" id="m6"]
-material = SubResource("cor")
-size = Vector3(0.5, 0.04, 0.05)
-
-[sub_resource type="BoxMesh" id="m7"]
-material = SubResource("cor")
-size = Vector3(0.5, 0.04, 0.05)
-
-[sub_resource type="BoxMesh" id="m8"]
-material = SubResource("cor")
-size = Vector3(0.5, 0.04, 0.05)
-
-[sub_resource type="BoxMesh" id="m9"]
-material = SubResource("cor")
-size = Vector3(0.5, 0.04, 0.05)
-
-[sub_resource type="BoxMesh" id="m10"]
-material = SubResource("cor")
-size = Vector3(0.5, 0.04, 0.05)
-
-[sub_resource type="BoxMesh" id="m11"]
-material = SubResource("cor")
-size = Vector3(0.5, 0.04, 0.05)
-
 [node name="PistaPlataforma" type="StaticBody3D"]
 
 [node name="Piso" type="MeshInstance3D" parent="."]
@@ -80,40 +48,48 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.28, 1.75, -0.97)
 mesh = SubResource("m2")
 
 [node name="Degrau1" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.22, -0.97)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.16, -0.97)
 mesh = SubResource("m3")
 
 [node name="Degrau2" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.51, -0.97)
-mesh = SubResource("m4")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.38, -0.97)
+mesh = SubResource("m3")
 
 [node name="Degrau3" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, -0.97)
-mesh = SubResource("m5")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, -0.97)
+mesh = SubResource("m3")
 
 [node name="Degrau4" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.09, -0.97)
-mesh = SubResource("m6")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.82, -0.97)
+mesh = SubResource("m3")
 
 [node name="Degrau5" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.38, -0.97)
-mesh = SubResource("m7")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.04, -0.97)
+mesh = SubResource("m3")
 
 [node name="Degrau6" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.67, -0.97)
-mesh = SubResource("m8")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.26, -0.97)
+mesh = SubResource("m3")
 
 [node name="Degrau7" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.96, -0.97)
-mesh = SubResource("m9")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.48, -0.97)
+mesh = SubResource("m3")
 
 [node name="Degrau8" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.25, -0.97)
-mesh = SubResource("m10")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, -0.97)
+mesh = SubResource("m3")
 
 [node name="Degrau9" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.54, -0.97)
-mesh = SubResource("m11")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.92, -0.97)
+mesh = SubResource("m3")
+
+[node name="Degrau10" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.14, -0.97)
+mesh = SubResource("m3")
+
+[node name="Degrau11" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.36, -0.97)
+mesh = SubResource("m3")
 
 [node name="Pe" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.97)

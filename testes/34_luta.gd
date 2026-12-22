@@ -6,6 +6,7 @@ var _b: Humano
 
 
 func testar() -> void:
+	await _braco_por_fora()
 	Pessoas.moldes.merge(Tabela.ler("res://dados_do_jogo/moldes.json"))
 	_a = _criar(Vector3(14, 0, 14))
 	_b = _criar(Vector3(14, 0, 14.8))
@@ -35,7 +36,7 @@ func _golpes() -> void:
 	await teclar(KEY_Q)
 	await esperar(0.3)
 	conferir("Q entra em guarda", _a.luta.em_guarda and animacao(_a) == "guarda", animacao(_a))
-	conferir("em guarda, as mãos fecham", _a.aparencia._punho != null and _a.aparencia._punho.active and _a.aparencia._punho.influence > 0.9)
+	conferir("em guarda, as mãos fecham", _a.aparencia._dedos != null and _a.aparencia._dedos.active and _a.aparencia._dedos.fechada(".L") > 0.9 and _a.aparencia._dedos.fechada(".R") > 0.9)
 	await _mouse(MOUSE_BUTTON_LEFT, 0.05)
 	var antes_do_golpe := _b.vida.atual
 	await ate(func() -> bool: return _b.vida.atual < antes_do_golpe, 1.5)
@@ -200,3 +201,38 @@ func _mouse(botao: MouseButton, segundos: float, solta := true) -> void:
 	await esperar(segundos)
 	if solta:
 		await botao_do_mouse(Vector2(800, 450), false, botao)
+
+
+## Defendendo, o braço de trás não atravessa o peito: o tronco vira para a frente. Em guarda ele fica a uns 60 graus. Relatado pelo dono.
+func _braco_por_fora() -> void:
+	Pessoas.moldes.merge(Tabela.ler("res://dados_do_jogo/moldes.json"))
+	Pessoas.npcs["npc91"] = {"molde": "feminino", "pecas": {"cabeca": "mulher_p2", "corpo": "mulher_p2"}}
+	var quem := mundo.criar("npc91", Transform3D(Basis.IDENTITY, Vector3(-20, 0, 20))) as Humano
+	mundo.adicionar(quem)
+	quem.cabeca.definir_rotina("")
+	await esperar(0.3)
+	quem.luta.alternar_guarda()
+	await esperar(0.6)
+	quem.luta.defender(true)
+	await esperar(0.5)
+	var esqueleto: Skeleton3D = quem.find_children("*", "Skeleton3D", true, false)[0]
+	var visto := {"lado": 0.0, "vezes": 0}
+	esqueleto.skeleton_updated.connect(func() -> void:
+		var peito := esqueleto.find_bone("Chest")
+		var frente: Vector3 = quem.aparencia.global_basis.inverse() * esqueleto.global_basis * (esqueleto.get_bone_global_pose(peito).basis * esqueleto.get_bone_global_rest(peito).basis.inverse()) * Vector3.BACK
+		visto.lado = maxf(visto.lado, absf(rad_to_deg(atan2(frente.x, frente.z))))
+		visto.vezes += 1)
+	await esperar(1.5)
+	conferir("defendendo, o peito fica de frente", visto.vezes > 10 and visto.lado < 35.0, visto)
+	# achado pelo vigia: ao soltar, as mãos davam um salto
+	var passo := {"antes": {}, "maior": 0.0}
+	esqueleto.skeleton_updated.connect(func() -> void:
+		for osso: String in ["Hand.L", "Hand.R"]:
+			var onde := esqueleto.get_bone_global_pose(esqueleto.find_bone(osso)).origin
+			passo.maior = maxf(passo.maior, onde.distance_to(passo.antes.get(osso, onde)))
+			passo.antes[osso] = onde)
+	quem.luta.defender(false)
+	await esperar(0.5)
+	conferir("soltando a defesa, as mãos voltam sem salto", passo.antes.size() == 2 and passo.maior < 0.15, passo.maior)
+	mundo.retirar(quem)
+	quem.free()

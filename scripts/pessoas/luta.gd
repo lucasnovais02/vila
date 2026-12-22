@@ -6,6 +6,7 @@ extends Node
 const GOLPES := "res://dados/golpes.json"
 ## O que começa a sequência.
 const PRIMEIRO := "soco_curto"
+const FORTE := "soco_forte"
 ## Quem golpeia se vira sozinho para a pessoa mais perto, até esta distância, em metros.
 const MIRA := 1.6
 ## Em guarda, não tira os olhos de quem está até esta distância.
@@ -53,7 +54,11 @@ func _process(delta: float) -> void:
 
 ## No meio de um golpe ou com a defesa erguida, a pessoa não anda.
 func ocupada() -> bool:
-	return is_physics_processing() or defendendo
+	return golpeando() or defendendo
+
+
+func golpeando() -> bool:
+	return is_physics_processing()
 
 
 func alternar_guarda() -> void:
@@ -63,11 +68,14 @@ func alternar_guarda() -> void:
 		if not humano.aparencia.sabe("guarda"):
 			humano.fala.dizer("Não sei lutar.")
 			return
+		if humano.carregador.na_mao() != null and _da_mao("primeiro") == "":
+			humano.fala.dizer("Não dá para lutar com isto na mão.")
+			return
 		humano.carregador.soltar_mao()
 		humano.em_pe()
 		em_guarda = true
 		humano.animador.mudar_postura("guarda")
-		humano.aparencia.fechar_punho(true)
+		humano.carregador.acertar()
 
 
 func sair_da_guarda() -> void:
@@ -75,7 +83,7 @@ func sair_da_guarda() -> void:
 		interromper()
 		em_guarda = false
 		humano.animador.mudar_postura("")
-		humano.aparencia.fechar_punho(false)
+		humano.carregador.acertar()
 
 
 ## Quem a pessoa encara: a mais perto que esteja de pé, ou null.
@@ -85,8 +93,18 @@ func encarando() -> Humano:
 
 ## Toques seguidos viram uma sequência: cada golpe diz, na tabela, qual vem depois.
 func golpear_em_sequencia() -> void:
+	var primeiro := _da_mao("primeiro") if humano.carregador.na_mao() != null else PRIMEIRO
 	var seguindo := ocupada() or _continua > 0.0
-	golpear(golpes[_ultimo].get("depois", PRIMEIRO) if seguindo else PRIMEIRO)
+	golpear(golpes[_ultimo].get("depois", primeiro) if seguindo else primeiro)
+
+
+func golpear_forte() -> void:
+	golpear(_da_mao("forte") if humano.carregador.na_mao() != null else FORTE)
+
+
+## O golpe do que está na mão, ou vazio se ela não serve para lutar.
+func _da_mao(qual: String) -> String:
+	return humano.carregador.na_mao().dados().get("golpes", {}).get(qual, "")
 
 
 func golpear(nome: String) -> void:
@@ -101,9 +119,10 @@ func golpear(nome: String) -> void:
 		_acertar_a_distancia(alvo, golpes[nome].distancia)
 	_golpe = golpes[nome]
 	_ultimo = nome
-	_falta = humano.animador.fazer(nome, _golpe.ritmo)
+	_falta = humano.animador.fazer(_golpe.get("movimento", nome), _golpe.ritmo)
 	_acerta = _falta * _golpe.acerta_em
 	set_physics_process(true)
+	humano.carregador.acertar()
 
 
 func defender(sim: bool) -> void:
@@ -183,6 +202,7 @@ func _acabar() -> void:
 	set_process(true)
 	set_physics_process(false)
 	humano.animador.terminar()
+	humano.carregador.acertar()
 
 
 ## Um passo para a frente ou para trás: cada golpe tem a sua distância. É só o impulso, e a freada de sempre para no lugar certo.

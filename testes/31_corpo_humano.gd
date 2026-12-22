@@ -3,6 +3,8 @@ extends "res://testes/base.gd"
 ## e os dedos têm uma junta no meio, para o punho fechar.
 
 const CORPO := "mulher_p2"
+## Outros corpos em que o braço também não vai para trás demais. O homem tem a postura "firme", que inclina o peito e abre os braços.
+const TAMBEM: Array[String] = ["homem_p2", "homem_p5", "homem_p6", "homem_p7", "homem_p8"]
 ## Graus. Para trás, um braço não passa muito disso.
 const BRACO_PARA_TRAS := 60.0
 ## Quanto o cotovelo já precisa estar dobrado para o lado importar.
@@ -41,6 +43,25 @@ func testar() -> void:
 		# pelas posições dos ossos, que não se confundem com o giro de cada um em volta de si
 		var junta := rad_to_deg(_rumo("Hand" + lado, "Fingers" + lado).angle_to(_rumo("Fingers" + lado, "Pontas" + lado)))
 		conferir("em guarda, o dedo%s dobra, e a ponta vem junto" % lado, junta > 30.0, junta)
+	pessoa.free()
+	for corpo in TAMBEM:
+		await _braco_nao_vai_para_tras(corpo)
+
+
+func _braco_nao_vai_para_tras(corpo: String) -> void:
+	var pessoa := Montagem.montar({"cabeca": corpo, "corpo": corpo})
+	mundo.add_child(pessoa)
+	_esqueleto = pessoa.find_children("*", "Skeleton3D", true, false)[0]
+	var tocador := pessoa.animacoes
+	for animacao in tocador.get_animation_list():
+		_esqueleto.reset_bone_poses()
+		tocador.play(animacao, 0.0)
+		var atras := 0.0
+		for q in 24:
+			tocador.seek(tocador.get_animation(animacao).length * q / 24.0, true)
+			for lado: String in [".L", ".R"]:
+				atras = maxf(atras, _braco_para_tras(lado))
+		conferir("%s, %s: o braço não vai para trás demais" % [corpo, animacao], atras <= BRACO_PARA_TRAS, atras)
 	pessoa.free()
 
 

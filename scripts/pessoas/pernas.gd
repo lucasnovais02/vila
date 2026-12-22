@@ -146,7 +146,7 @@ func _seguir_velocidade(velocidade: Vector3) -> void:
 ## O caminho passa por cima de uma cerca, um muro ou uma escada.
 func _usar_passagem(detalhes: Dictionary) -> void:
 	var passagem := detalhes.owner as Passagem
-	if _andando and passagem != null and humano.pode_interagir() and not humano.carregador.esta_carregando():
+	if _andando and passagem != null and humano.pode_interagir() and not humano.carregador.esta_carregando() and passagem.serve(humano):
 		passagem.usar(humano, detalhes.link_exit_position)
 
 

@@ -45,8 +45,8 @@ func testar() -> void:
 	conferir("com o mesmo material", _peca(azul, "corpo").material_override == _peca(comum, "corpo").material_override)
 	for modelo: String in modelos:
 		var medidas := Montagem.medidas_de(modelo)
-		conferir("%s: tipo de corpo, cabelo e dois tecidos conhecidos" % modelo, medidas.tipo in ["masculino", "feminino"]
-				and medidas.brilhos[0] > 0.0 and medidas.tecidos.size() >= 1 and medidas.brilhos[1] > 0.0, medidas.brilhos)
+		conferir("%s: tipo de corpo, cabelo (ou careca) e dois tecidos conhecidos" % modelo, medidas.tipo in ["masculino", "feminino"]
+				and (medidas.brilhos[0] > 0.0 or medidas.has("careca")) and medidas.tecidos.size() >= 1 and medidas.brilhos[1] > 0.0, medidas.brilhos) # careca: o cabelo vem em peça separada
 
 	# a cabeça do fazendeiro leva junto o lugar do chapéu
 	var misto := _criar("fazendeiro", "guild_tailor")

@@ -157,7 +157,8 @@ func _carregar() -> void:
 		adicionar(item)
 		if dados.get("jogador", false) and not Engine.is_editor_hint():
 			definir_jogador(item)
-	_proximo_id = int(mapa.proximo_id)
+	# quem acrescenta objetos no fim do arquivo não mexe no proximo_id
+	_proximo_id = mapa.objetos.reduce(func(maior: int, dados: Dictionary) -> int: return maxi(maior, dados.id + 1), int(mapa.proximo_id))
 	_carregou = true
 
 

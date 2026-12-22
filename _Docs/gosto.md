@@ -1,0 +1,21 @@
+# O gosto do dono
+
+Uma linha por assunto que o dono recusou ou escolheu, com foto em `gosto.png` (vermelho: não; verde: sim). **Olhar antes de julgar um corpo ou uma pose, e comparar com a coluna do sim.**
+Refazer: `node testes/rodar.mjs aprovar gosto`. A lista é `gosto`, em `testes/estudio.json`: cada linha vira duas fotos.
+
+| Nº na foto | Não | Sim | De onde vem |
+|---|---|---|---|
+| 1 | Rosto realista (npc32) | Meio anime, olho grande (npc35) | Dono: "fora do estilo" |
+| 2 | Perfil com queixo recuado e nuca comprida. Sem foto: o conserto valeu para todas | Queixo à frente, nuca curta (npc35) | Dono: "perfil esquisito" |
+| 3 | O peito sobe junto com o braço (npc30) | Só o ombro sobe (npc34) | Achado do Claude Code, confirmado pelo dono em 21/12/2026 |
+| 4 | Mão mole na guarda (npc31) | Punho fechado (npc34) | Dono pediu mãos em punho. Punho da npc34 confirmado em 21/12/2026; as mãos ainda vão melhorar (tarefa 114) |
+| 5 | Braços duros e abertos (npc35) | À vontade (npc37) | Dono pediu nova pose. Confirmado em 21/12/2026: à vontade, braços soltos. Mas na npc37 "alguma coisa não soa natural" (tarefa 118) |
+| 6 | O fazendeiro como homem padrão (npc06) | Homem do zero, no estilo da mulher (npc37) | Dono recusou o fazendeiro e aprovou a npc37 |
+
+## Sem foto
+
+- **Não:** chibi, realista, linha preta de desenho animado, low poly sem rosto pintado.
+- **Não:** pouso de super-herói em pulo comum; ombro pontudo ao empurrar.
+- **Regra do dono:** "se você olhar e parecer esquisito ou feio, precisa de conserto". Vale mesmo que a medida passe.
+
+Quando o dono disser "ficou bom" ou "feio", acrescentar a linha aqui e em `estudio.json` na mesma hora. "Ficou bom" também pede `node testes/rodar.mjs aprovar npcNN`.

@@ -19,7 +19,7 @@ func testar() -> void:
 
 	var pavimento := cena.get_node("Cenario/Chao/raiz/praca") as MeshInstance3D
 	for rumo: Vector3 in [Medidas.NORTE, Medidas.LESTE]:
-		conferir("há estrada da praça até a ponta", range(5, 60, 5).all(func(metros: int) -> bool:
+		conferir("há estrada da praça até a beirada", range(5, 45, 5).all(func(metros: int) -> bool:
 				return not Formas.toque(pavimento, rumo * metros + Vector3.UP, Vector3.DOWN).is_empty()), rumo)
 
 	# a copa da árvore não barra ninguém

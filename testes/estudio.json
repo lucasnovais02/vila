@@ -1,0 +1,55 @@
+{
+	"ronda": ["parado:0","andar:0.25","correr:0.25","guarda:0","direto:0.35","gancho:0.4","comemorar:0.5","agachado:0","sentado:0","abaixar:0.5","cair_de_frente:0.9","levantar:0.4"],
+	"aprovacao": [["corpo","parado:0"],["corpo","andar:0.25"],["corpo","correr:0.25"],["corpo","guarda:0"],["cabeca","parado:0"],["ombros","comemorar:0.5"],["maos","guarda:0"]],
+	"mudou": {"cor":0.08,"passa_de":0.0005},
+	"gosto": [
+		{"zona":"cabeca","pose":"parado:0","lado":45,"nao":"npc32","diz_nao":"rosto realista","sim":"npc35","diz_sim":"meio anime, olho grande"},
+		{"zona":"cabeca","pose":"parado:0","lado":90,"sim":"npc35","diz_sim":"queixo à frente, nuca curta"},
+		{"zona":"ombros","pose":"comemorar:0.5","lado":0,"nao":"npc30","diz_nao":"o peito sobe com o braço","sim":"npc34","diz_sim":"só o ombro sobe"},
+		{"zona":"maos","pose":"guarda:0","lado":0,"nao":"npc31","diz_nao":"mão mole na guarda","sim":"npc34","diz_sim":"punho fechado"},
+		{"zona":"corpo","pose":"parado:0","lado":0,"nao":"npc35","diz_nao":"braços duros, abertos","sim":"npc37","diz_sim":"à vontade, braços soltos"},
+		{"zona":"corpo","pose":"parado:0","lado":0,"nao":"npc06","diz_nao":"não serve de homem padrão","sim":"npc37","diz_sim":"homem feito do zero, mesmo estilo da mulher"}
+	],
+	"zonas": {
+		"ombro": ["UpperArm.R",0.02,0.34],
+		"corpo": ["",1,2.16],
+		"cabeca": ["Head",0.13,0.46],
+		"ombros": ["Neck",-0.08,0.9],
+		"maos": ["Hand.R",-0.04,0.36],
+		"quadril": ["Hips",0,0.8],
+		"pes": ["Foot.R",0.05,0.6]
+	},
+	"amplitude": {
+		"amplitude_T": {"UpperArm":[1,0,0],"Forearm":[1,0,0]},
+		"amplitude_cima": {"UpperArm":[0.15,1,0],"Forearm":[0.1,1,0]},
+		"amplitude_frente": {"UpperArm":[0.1,0,1],"Forearm":[0,0,1]},
+		"amplitude_tras": {"UpperArm":[0.25,-0.8,-0.7],"Forearm":[0.1,-0.8,-0.6]},
+		"amplitude_cruzados": {"UpperArm":[-0.35,-0.35,1],"Forearm":[-1,0.15,0.35]},
+		"amplitude_cotovelo": {"UpperArm":[0.3,-1,0.1],"Forearm":[0.1,0.9,0.5]},
+		"amplitude_agachar": {"Thigh":[0.4,0.1,1],"Shin":[0.1,-1,-0.5]},
+		"amplitude_chute": {"so_esquerda":true,"Thigh":[0.1,0.25,1],"Shin":[0.05,0.25,1]},
+		"amplitude_abertura": {"Thigh":[0.9,-0.7,0],"Shin":[0.9,-0.7,0]},
+		"amplitude_torcer": {"vira":{"Spine":25,"Chest":25,"Neck":25,"Head":25}}
+	},
+	"vivo": {
+		"caixa": {"peca":"caixa","faz":"pegar","longe":0.45,"espera":1.6,"dura":0.4,"largo":0.85,"perto":true},
+		"defesa": {"faz":"defender","dura":0.6,"largo":0.95,"perto":true},
+		"guarda": {"faz":"guarda","dura":0.6,"largo":0.95,"perto":true},
+		"cerca": {"peca":"pista_cerca","faz":"pular","longe":1,"dura":0.8,"largo":2.7},
+		"muro_baixo": {"peca":"pista_muro_baixo","faz":"pular","longe":0.6,"dura":2,"largo":3.2},
+		"muro_alto": {"peca":"pista_muro_alto","faz":"pular","longe":0.6,"dura":4,"largo":4.2},
+		"barra": {"peca":"pista_barra","faz":"rolar","longe":1.6,"dura":1.6,"largo":2.4,"segue":true},
+		"escada": {"peca":"pista_plataforma","faz":"usar","longe":0.7,"dura":5.5,"largo":5},
+		"graveto": {"na_mao":"graveto","faz":"nada","dura":0.3,"largo":1.1,"perto":true},
+		"graveto_andando": {"na_mao":"graveto","faz":"andar","dura":1.1,"largo":2.2,"segue":true},
+		"graveto_correndo": {"na_mao":"graveto","faz":"correr","dura":0.8,"largo":2.2,"segue":true},
+		"graveto_usando": {"na_mao":"graveto","faz":"usar_da_mao","dura":1.2,"largo":2.6},
+		"caneca": {"na_mao":"caneca","faz":"nada","dura":0.3,"largo":1.1,"perto":true},
+		"caneca_bebendo": {"na_mao":"caneca","faz":"usar_da_mao","dura":2.4,"largo":1.1,"perto":true},
+		"enxada_andando": {"na_mao":"enxada","faz":"andar","dura":1.1,"largo":2.4,"segue":true},
+		"enxada_usando": {"na_mao":"enxada","faz":"usar_da_mao","dura":1.25,"largo":2.6},
+		"espada_andando": {"na_mao":"espada","faz":"andar","dura":1.1,"largo":2.4,"segue":true},
+		"espada_em_guarda": {"na_mao":"espada","faz":"guarda","dura":0.6,"largo":1.4,"perto":true},
+		"espada_golpeando": {"na_mao":"espada","faz":"golpear","dura":0.5,"largo":2.6}
+	}
+}

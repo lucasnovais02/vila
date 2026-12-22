@@ -112,6 +112,99 @@ function soltarPeito(s, id, juntas) {
 	}
 }
 
+// A pele logo abaixo do ombro, por fora, é do braço. O doador pode dar a ela metade do peso ao tronco, e então ela fica para trás quando o braço sobe: o ombro afunda.
+// ombro: da tabela preparados.json. comeca e acaba: quanto depois da junta, ao longo do braço e em partes da altura, ela passa do tronco ao braço.
+// grossura: a partir de quantas vezes a grossura do braço a pele já é do tronco.
+// O lado do peito embaixo do braço fica perto, mas de frente para o osso do braço; a pele do braço o abraça, com o osso atrás dela.
+const ABRACA = [.2, -.3];
+const TRONCO = ['Chest', 'Spine', 'Neck', 'Clavicle'];
+function grossuraDoBraco(S, juntas, l) {
+	const [a, b] = ['UpperArm', 'Forearm'].map(o => juntas[o + l]);
+	const r = S.map(s => naLinha(s.p, a, b)).filter(([t, d]) => t > .3 && t < .7).map(([, d]) => d).sort((x, y) => x - y);
+	return r[Math.floor(r.length * .25)];
+}
+// quanto do caminho de a até b o ponto já andou, e a distância dele até a linha
+function naLinha(p, a, b) {
+	const v = sub(b, a);
+	const tam = Math.hypot(...v);
+	const t = sub(p, a).reduce((r, x, k) => r + x * v[k], 0) / tam / tam;
+	const perto = som(a, esc(v, t));
+	return [t, Math.hypot(...sub(p, perto)), t * tam, perto];
+}
+function firmarOmbro(s, id, juntas, ombro, grossura) {
+	for (const l of ['.L', '.R']) {
+		const [, d, depois, perto] = naLinha(s.p, juntas['UpperArm' + l], juntas['Forearm' + l]);
+		const ate = sub(perto, s.p);
+		const frente = ate.reduce((r, x, k) => r + x * s.nor[k], 0) / (Math.hypot(...ate) * Math.hypot(...s.nor) || 1);
+		const quanto = entre(ombro.comeca, ombro.acaba, depois) * (1 - entre(grossura[l] * ombro.grossura[0], grossura[l] * ombro.grossura[1], d)) * entre(...ABRACA, frente);
+		if (!quanto)
+			continue;
+		const ossos = TRONCO.map(o => id(o) >= 0 ? id(o) : id(o + l)).filter(k => k >= 0);
+		const doTronco = ossos.reduce((r, k) => r + s.w[k], 0);
+		for (const k of ossos)
+			s.w[k] *= 1 - quanto;
+		s.w[id('UpperArm' + l)] += doTronco * quanto;
+	}
+}
+
+// Quanto a pele obedece ao braço, medido andando pela pele, e não em linha reta: as costas ficam perto do braço, mas longe pelo caminho da axila.
+// axila: da tabela preparados.json, em partes da altura. desde: quanto depois da junta, por fora, a pele já é toda do braço. largura: em quanto caminho ela passa a ser toda do tronco, na axila e em cima do ombro. Larga na axila, vira uma aba; estreita em cima, um degrau.
+const ALTURA_DO_OMBRO = [-.05, .01]; // de onde a onde, a partir da junta, a pele deixa de ser axila e passa a ser o alto do ombro
+const DO_BRACO = ['UpperArm', 'Forearm', 'Hand', 'Fingers', 'Thumb'];
+function separarBraco(S, id, juntas, { desde, largura: [embaixo, emCima] }) {
+	for (const l of ['.L', '.R']) {
+		const [ombro, cotovelo, mao] = ['UpperArm', 'Forearm', 'Hand'].map(o => juntas[o + l]);
+		const lado = Math.sign(ombro[0]);
+		const longe = (a, b) => Math.hypot(...sub(a, b));
+		const daMao = S.reduce((m, s, i) => longe(s.p, mao) < longe(S[m].p, mao) ? i : m, 0);
+		// abaixo da axila, o braço é uma ilha: desce da junta até a mão não alcançar mais o meio do corpo
+		const ilha = teto => {
+			const vistos = new Set([daMao]);
+			for (const i of vistos)
+				for (const v of S[i].viz)
+					if (S[v].p[1] < teto)
+						vistos.add(v);
+			return vistos;
+		};
+		let teto = ombro[1];
+		let braco = ilha(teto);
+		while ([...braco].some(i => S[i].p[0] * lado < 0)) {
+			teto -= .004;
+			if (teto < cotovelo[1])
+				throw Error('o braço não se separa do tronco acima do cotovelo');
+			braco = ilha(teto);
+		}
+		const caminho = S.map((_, i) => braco.has(i) ? 0 : Infinity);
+		S.forEach((s, i) => {
+			const [, , depois, perto] = naLinha(s.p, ombro, cotovelo);
+			if (depois > desde && s.p[1] >= teto && (s.p[0] - perto[0]) * lado > 0)
+				caminho[i] = 0;
+		});
+		const fila = S.map((_, i) => i).filter(i => !caminho[i]);
+		for (const i of fila)
+			for (const v of S[i].viz) {
+				const c = caminho[i] + longe(S[i].p, S[v].p);
+				if (c < caminho[v] - 1e-6 && c < emCima) {
+					caminho[v] = c;
+					fila.push(v);
+				}
+			}
+		const ossos = DO_BRACO.map(o => id(o + l));
+		S.forEach((s, i) => {
+			const largura = embaixo + (emCima - embaixo) * entre(...ALTURA_DO_OMBRO, s.p[1] - ombro[1]);
+			const quanto = 1 - entre(0, largura, Math.min(caminho[i], largura));
+			const tinha = ossos.reduce((t, k) => t + s.w[k], 0);
+			const resto = s.w.reduce((t, v) => t + v, 0) - tinha;
+			s.w = s.w.map((v, k) => ossos.includes(k) ? (tinha > 1e-6 ? v / tinha * quanto : 0) : resto > 1e-6 ? v / resto * (1 - quanto) : 0);
+			if (tinha <= 1e-6)
+				s.w[ossos[0]] += quanto;
+			if (resto <= 1e-6)
+				s.w[id('Chest')] += 1 - quanto;
+		});
+		console.log(`  axila${l} em ${teto.toFixed(3)}`);
+	}
+}
+
 // O cotovelo e o punho dobram só perto da junta. Uma dobra comprida parece uma mangueira
 const DOBRAS_DO_BRACO = [.045, .025];
 function arrumarBracos(s, id, juntas) {
@@ -138,7 +231,7 @@ function arrumarBracos(s, id, juntas) {
 }
 
 // saia: o tecido se reconhece por quanto o vermelho passa do verde. topo e barra são alturas, e largura é a do topo e quanto ela abre até o chão
-export function darEsqueleto(arq, doador, { saia, juntas }) {
+export function darEsqueleto(arq, doador, { saia, juntas, ombro, axila }) {
 	const vermelho = ([r, g]) => r > g * saia.vermelho_sobre_verde;
 	const m = ler(arq);
 	const d = ler(doador);
@@ -259,13 +352,20 @@ export function darEsqueleto(arq, doador, { saia, juntas }) {
 	for (let r = 0; r < ALISAR; r++)
 		alisar();
 	if (juntas) {
+		const grossura = ombro && { '.L': grossuraDoBraco(S, juntas, '.L'), '.R': grossuraDoBraco(S, juntas, '.R') };
 		for (const s of S) {
 			arrumarPernas(s, id, juntas);
 			soltarPeito(s, id, juntas);
+			if (ombro)
+				firmarOmbro(s, id, juntas, ombro, grossura);
 			arrumarBracos(s, id, juntas);
 		}
 		for (let r = 0; r < ALISAR_DOBRAS; r++)
 			alisar();
+		if (axila) {
+			separarBraco(S, id, juntas, axila);
+			alisar();
+		}
 	}
 	const JJ = [];
 	const WW = [];

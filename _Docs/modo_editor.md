@@ -39,6 +39,7 @@ Valem jogando e no Modo Editor. Como ele, só existem ao rodar pela Godot.
 |---|---|
 | F2 | Câmera lenta, a um quarto da velocidade. F2 de novo volta ao normal |
 | F3 | Congela o jogo inteiro, até a piscada, sem nada escrito na tela. A câmera ainda gira e aproxima. F3 ou Esc solta |
+| 9 | **Isto está estranho.** Guarda a foto, os últimos 6 segundos de quem está perto e uma frase, em `_Docs/relatos/`, para o Claude Code refazer a cena. Enter guarda, mesmo sem frase; Esc desiste |
 | F4 | Terceira pessoa. Vai para quem estiver selecionado no Modo Editor, ou para o jogador. F4 de novo volta ao normal |
 
 A faixa no topo avisa quando há **mudanças não salvas**. Fechar o jogo sem salvar perde essas mudanças.

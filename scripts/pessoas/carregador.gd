@@ -1,6 +1,6 @@
 class_name Carregador
 extends Node
-## As mãos da pessoa: segura um Carregavel por vez, ou a mão de outra pessoa.
+## As mãos da pessoa: segura um Carregavel por vez, ou a mão de outra pessoa. O que é de uma mão só, um ObjetoDeMao, deixa o corpo livre.
 
 ## O que "tipo_nas_maos" diz de quem está de mão dada. Assim o que pede mãos livres já recusa.
 const MAO := "mao"
@@ -18,8 +18,14 @@ var _mao: Humano
 var _de_mao := false
 
 
+## Com os dois braços ocupados, como por uma caixa. Quem só quer saber se há algo na mão olha "item".
 func esta_carregando() -> bool:
-	return item != null
+	return item != null and item.ocupa_os_bracos(dono.aparencia)
+
+
+## O que está em uma mão só, ou null.
+func na_mao() -> ObjetoDeMao:
+	return item as ObjetoDeMao if not esta_carregando() else null
 
 
 ## Tipo do que está nas mãos, ou vazio.
@@ -36,7 +42,7 @@ func pegar(novo: Carregavel, na_hora := false) -> bool:
 	dono.olhar_para(novo.global_position)
 	var embaixo := novo.global_position.y - dono.global_position.y < NO_CHAO
 	var espera := dono.manobra.abaixar() if embaixo and not na_hora and dono.pode_interagir() else 0.0
-	novo.ser_pego(dono, dono.aparencia.ponto_carga, novo.encaixe_nas_maos(), espera)
+	novo.ser_pego(dono, novo.onde_fica(dono.aparencia), novo.encaixe_nas_maos(dono.aparencia), espera)
 	receber(novo)
 	return true
 
@@ -44,8 +50,34 @@ func pegar(novo: Carregavel, na_hora := false) -> bool:
 ## Fica com algo que já era desta pessoa, como o chapéu que estava na cabeça.
 func receber(novo: Carregavel) -> void:
 	item = novo
-	dono.aparencia.segurar(novo)
-	_ocupar_espaco(novo)
+	if esta_carregando():
+		dono.aparencia.segurar(novo)
+		_ocupar_espaco(novo)
+	else:
+		acertar()
+
+
+## Os dedos e os braços conforme o que está na mão e o que a pessoa faz. Chamada quando algum dos dois muda.
+func acertar() -> void:
+	var objeto := na_mao()
+	var dados := objeto.dados() if objeto != null else {}
+	var punho := "punho" if dono.luta.em_guarda else ""
+	var com_as_duas := objeto != null and objeto.segundo_cabo != null and dono.uso.preso()
+	dono.aparencia.fechar_a_mao(Empunhadura.DIREITA, dados.get("pegada", punho))
+	dono.aparencia.fechar_a_mao(Empunhadura.ESQUERDA, dados.pegada if com_as_duas else punho)
+	dono.aparencia.usar_a_esquerda(objeto if com_as_duas else null)
+	if dono.uso.do_corpo_todo() or dono.luta.golpeando():
+		dono.aparencia.por_o_braco("") # o movimento leva o braço
+	elif not dono.uso.ativo():
+		var quando := "em_guarda" if dono.luta.em_guarda else "correndo" if dono.animador.acao == "correr" else ""
+		dono.aparencia.por_o_braco(dados.get(quando, dados.get("braco", "")))
+
+
+## Na aparência nova, o que está na mão ou nos braços vai para o lugar dela.
+func passar_para_a_aparencia(nova: Aparencia) -> void:
+	if item != null:
+		item.ir_ja_para(item.onde_fica(nova), item.encaixe_nas_maos(nova))
+	acertar()
 
 
 ## Tira das mãos sem largar, e devolve o que era, ou null.
@@ -105,7 +137,7 @@ func _largar() -> void:
 
 ## O volume na frente da pessoa é o do objeto.
 func _ocupar_espaco(novo: Carregavel) -> void:
-	var caixa := novo.encaixe_nas_maos() * Formas.caixa(novo)
+	var caixa := novo.encaixe_nas_maos(dono.aparencia) * Formas.caixa(novo)
 	var forma := BoxShape3D.new()
 	forma.size = caixa.size
 	forma_carga.shape = forma
@@ -114,7 +146,10 @@ func _ocupar_espaco(novo: Carregavel) -> void:
 
 
 func _esvaziar() -> void:
-	if item != null:
-		dono.aparencia.largar()
+	if item == null:
+		return
+	dono.aparencia.largar()
 	item = null
+	dono.uso.interromper()
+	acertar()
 	forma_carga.set_deferred("disabled", true)

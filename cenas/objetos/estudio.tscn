@@ -1,0 +1,89 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://shaders/grade.gdshader" id="grade"]
+
+[sub_resource type="ShaderMaterial" id="parede"]
+shader = ExtResource("grade")
+shader_parameter/propria_luz = 1.0
+
+[sub_resource type="ShaderMaterial" id="chao"]
+shader = ExtResource("grade")
+shader_parameter/propria_luz = 0.0
+
+[sub_resource type="BoxMesh" id="m_chao"]
+material = SubResource("chao")
+size = Vector3(4, 0.02, 4)
+
+[sub_resource type="BoxMesh" id="m_fundo"]
+material = SubResource("parede")
+size = Vector3(4, 2.5, 0.04)
+
+[sub_resource type="BoxMesh" id="m_lado"]
+material = SubResource("parede")
+size = Vector3(0.04, 2.5, 4)
+
+[sub_resource type="BoxShape3D" id="f_fundo"]
+size = Vector3(4, 2.5, 0.04)
+
+[sub_resource type="BoxShape3D" id="f_lado"]
+size = Vector3(0.04, 2.5, 4)
+
+[node name="Estudio" type="StaticBody3D"]
+
+[node name="Chao" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.01, 0)
+mesh = SubResource("m_chao")
+
+[node name="Fundo" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, -2.02)
+cast_shadow = 0
+mesh = SubResource("m_fundo")
+
+[node name="FormaFundo" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, -2.02)
+shape = SubResource("f_fundo")
+
+[node name="Lado" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.02, 1.25, 0)
+cast_shadow = 0
+mesh = SubResource("m_lado")
+
+[node name="FormaLado" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.02, 1.25, 0)
+shape = SubResource("f_lado")
+
+[node name="Altura05" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.95, 0.545, -1.99)
+pixel_size = 0.0016
+shaded = false
+modulate = Color(0.1, 0.1, 0.1, 1)
+outline_size = 0
+text = "0,5 m"
+font_size = 40
+
+[node name="Altura10" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.95, 1.045, -1.99)
+pixel_size = 0.0016
+shaded = false
+modulate = Color(0.1, 0.1, 0.1, 1)
+outline_size = 0
+text = "1,0 m"
+font_size = 40
+
+[node name="Altura15" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.95, 1.545, -1.99)
+pixel_size = 0.0016
+shaded = false
+modulate = Color(0.1, 0.1, 0.1, 1)
+outline_size = 0
+text = "1,5 m"
+font_size = 40
+
+[node name="Altura20" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.95, 2.045, -1.99)
+pixel_size = 0.0016
+shaded = false
+modulate = Color(0.1, 0.1, 0.1, 1)
+outline_size = 0
+text = "2,0 m"
+font_size = 40

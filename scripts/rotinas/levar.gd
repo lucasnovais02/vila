@@ -21,6 +21,7 @@ func decidir(cabeca: Cabeca) -> void:
 	elif cabeca.humano.carregador.esta_carregando():
 		_entregar(cabeca)
 	else:
+		cabeca.humano.carregador.soltar() # o que tinha em uma das mãos
 		_buscar(cabeca)
 
 

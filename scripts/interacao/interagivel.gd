@@ -14,6 +14,8 @@ const GRUPO := "interagiveis"
 @export var acao := "Usar"
 ## Tipo do objeto que precisa estar nas mãos. Vazio pede mãos livres.
 @export var exige := ""
+## Mesmo o que se leva em uma mão só atrapalha, como em uma escada.
+@export var pede_as_duas_maos := false
 ## O que a pessoa diz quando falta o que o objeto exige.
 @export var aviso := ""
 ## A que distância de "lugar_de_uso" a pessoa já consegue usar.
@@ -28,7 +30,8 @@ func _enter_tree() -> void:
 
 
 func aceita(quem: Humano) -> bool:
-	return quem.carregador.tipo_nas_maos() == exige
+	return quem.carregador.tipo_nas_maos() == exige \
+			or exige == "" and modo == Modo.USAR and not pede_as_duas_maos and quem.carregador.na_mao() != null
 
 
 ## Verdadeiro se a pessoa só não consegue porque não tem nas mãos o que o objeto exige.

@@ -1,0 +1,20 @@
+{
+	"limites": {
+		"pe_escorrega": {"passa_de": 0.6, "por": 0.25, "unidade": "m/s", "diz": "o pé apoiado escorrega"},
+		"no_chao": {"passa_de": 0.05, "por": 0.1, "unidade": "m", "diz": "entra no chão"},
+		"em_objeto": {"passa_de": 0.0, "por": 0.1, "unidade": "", "diz": "está dentro de um objeto"},
+		"no_tronco": {"passa_de": 0.02, "por": 0.1, "unidade": "m", "diz": "entra no próprio tronco"},
+		"salto": {"passa_de": 18.0, "por": 0.0, "unidade": "m/s", "diz": "pula de um lugar a outro"},
+		"corpo_pula": {"passa_de": 15.0, "por": 0.0, "unidade": "m/s", "diz": "o corpo pula de um lugar a outro"},
+		"em_pessoa": {"passa_de": 0.0, "por": 0.3, "unidade": "m", "diz": "está dentro de outra pessoa"},
+		"travada": {"passa_de": 8.0, "por": 0.0, "unidade": "s", "diz": "não sai do mesmo movimento"}
+	},
+	"raio_do_tronco": 0.1,
+	"entre_pessoas": 0.25,
+	"ossos": {
+		"no_chao": ["Head", "Hand.L", "Hand.R", "Forearm.L", "Forearm.R", "Shin.L", "Shin.R", "Toe.L", "Toe.R"],
+		"em_objeto": ["Head", "Hand.L", "Hand.R", "Fingers.L", "Fingers.R", "Forearm.L", "Forearm.R", "Shin.L", "Shin.R", "Foot.L", "Foot.R"],
+		"no_tronco": ["Hand.L", "Hand.R", "Fingers.L", "Fingers.R"],
+		"salto": ["Head", "Hand.L", "Hand.R", "Foot.L", "Foot.R"]
+	}
+}

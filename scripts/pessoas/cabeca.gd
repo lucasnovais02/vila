@@ -101,9 +101,13 @@ func definir_rotina(nome: String) -> void:
 	_espera = randf_range(1.0, 4.0) # para nem todos começarem juntos
 
 
-## Troca o que está fazendo pelo que foi pedido. Tanto faz se quem pediu é o jogador ou outro NPC.
+## Troca o que está fazendo pelo que foi pedido, ou diz por que não dá. Tanto faz se quem pediu é o jogador ou outro NPC.
 func obedecer(ordem: Rotina) -> void:
 	if humano.vida.morta():
+		return
+	var impedimento := ordem.impedimento(humano)
+	if impedimento != "":
+		humano.fala.dizer(impedimento)
 		return
 	_atencao = 0.0
 	passar_para(ordem)
@@ -129,9 +133,10 @@ func desistir(motivo: String) -> void:
 	liberar()
 
 
-## Volta a fazer o que quiser. O que tinha nas mãos era do serviço, então larga.
+## Volta a fazer o que quiser. O que tinha nos braços era do serviço, então larga. O que leva em uma mão só é dela.
 func liberar() -> void:
-	humano.carregador.soltar()
+	if humano.carregador.esta_carregando():
+		humano.carregador.soltar()
 	definir_rotina(humano.rotina)
 
 

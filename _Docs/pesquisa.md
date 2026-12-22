@@ -17,6 +17,8 @@ O Claude não conseguiu abrir estes. O dono abre no navegador e conta o que acho
 3. [ ] [World of Warcraft, peças do corpo](https://wowdev.wiki/Character_Customization)
 4. [ ] [Encaixe do pescoço](https://forums.nexusmods.com/topic/8835348-good-bye-neck-seam-the-socket-method/), de mods de Fallout
 5. [ ] [Tripo, peças juntas ou separadas](https://www.tripo3d.ai/blog/character-equipment-generate-together-separately)
+6. [ ] [Mortal Rite, um esqueleto para corpos diferentes](https://mortalrite.com/retarget-this/): metas nas mãos e nos pés. O site não respondeu
+7. [ ] [Cinco armadilhas de adaptar movimentos na Godot](https://medium.com/@nelfayran/godot-4-animation-retargeting-with-free-mocap-five-traps-that-look-like-bad-animation-42338c7d3a24): o site bloqueou a leitura automática
 
 ## O rumo desta pesquisa
 
@@ -127,7 +129,7 @@ Programas para dezenas de milhares de pessoas existem, mas perdem conversa, mão
 
 ### Progresso salvo que aguenta mudanças
 
-**O nosso ponto fraco, visto no código:** se o número da versão mudar, o jogo **joga fora o progresso inteiro** e começa do zero. E o que pertence a um objeto que saiu do mapa some na próxima gravação.
+**Feito na tarefa 60 (21/12/2026):** cópias, arquivo posto de lado, progresso de item que saiu do mapa guardado de volta e passos de versão. Como usar: `estrutura.md`, "Guardar algo no progresso". Falta só a tabela de nomes trocados, para quando o primeiro nome mudar.
 
 | Regra | Quem faz |
 |---|---|
@@ -668,6 +670,68 @@ A lista, com o que é cada um, está em `assets.md`. No site há também o **Far
 - **[Mesh2Motion](https://mesh2motion.org):** mais de 170, CC0, em GLB ou FBX. Parte é do Quaternius.
 - **[Cinevva](https://cinevva.itch.io/animations):** 260, CC0, do Quaternius e do MakeHuman.
 
+## Corpo que aceita qualquer movimento (21/12/2026)
+
+A pergunta do dono: todo movimento novo, do Mixamo ou de outro lugar, vai chegar deformado e pedir conserto? **Não.** A indústria separa o problema em três camadas, e cada uma tem ferramenta pronta. As duas fotos do dono, com o ombro murcho num soco, são da camada 1.
+
+**Como fazemos hoje (lido no código):** o `dar_esqueleto.mjs` prende cada ponto da pele aos ossos do ponto mais próximo no corpo doador, e depois aplica regras feitas à mão: "o lado do peito não pode seguir o braço, senão o ombro afunda", "o cotovelo dobra só perto da junta". Os movimentos prontos passam por uma adaptação nossa, o `animacoes_prontas.mjs`, que gira cada osso para a direção do original. Cada defeito novo vira mais uma regra.
+
+### Camada 1: como a pele segue os ossos
+
+| Jeito | O que é | Para nós |
+|---|---|---|
+| **Copiar do doador com "preenchimento"** | Estudo da Epic Games, SIGGRAPH Asia 2023 ([página](https://www.dgp.toronto.edu/~rinat/projects/RobustSkinWeightsTransfer/index.html)). Copia só onde a cópia é segura e calcula o resto pela vizinhança. Resolve justamente axila, entre as pernas e peito, onde o "ponto mais próximo" é do tronco e devia ser do braço. [Código](https://github.com/rin-23/RobustSkinWeightsTransferCode) livre (MIT), em Python. Há um complemento do Blender que usa a mesma ideia ([80.lv](https://80.lv/articles/grab-this-one-click-blender-tool-for-effortless-weight-transfers)) | **O mais direto.** Troca o nosso "ponto mais próximo" pelo método certo, sem mudar o resto da receita. O artigo em PDF não abriu: os detalhes ainda não foram lidos |
+| **Programa que monta esqueleto e pele** | AccuRIG, da Reallusion: grátis com conta, o mais elogiado para ombros em humanos, espera A-pose e sai em FBX ([teste de 2026](https://www.strayspark.studio/blog/ai-auto-rigging-showdown-2026-tripo-meshy-cascadeur-mixamo)) **[F]**. O do Tripo afunda o ombro ao levantar o braço, no mesmo teste. UniRig, código aberto do Tripo e de Tsinghua ([GitHub](https://github.com/VAST-AI-Research/UniRig)), feito para qualquer bicho, não só gente | Alternativa, se o método acima não bastar. Passo manual para o dono, fora da nossa receita |
+| **Ossos de ajuda e torção** | Um osso a mais no ombro e no braço, que gira menos, espalha a dobra ([fórum](https://polycount.com/discussion/125656/problem-rigging-skinning-arm-shoulder-in-3d-s-max)) **[F]**. A Godot 4.5 e 4.6 já fazem isso sozinhas: `CopyTransformModifier3D` e `BoneTwistDisperser3D` ([4.6](https://godotengine.org/article/inverse-kinematics-returns-to-godot-4-6/)) | Depois da pele certa, para o que sobrar no ombro e no antebraço |
+| **Forma corretiva** | O corpo ganha uma forma "certa" para o braço levantado, que entra conforme o ângulo ([exemplo](https://github.com/crspytopgn/openlinks2003/pull/253)) **[F]** | Último recurso: dá trabalho por pose |
+| Pele por quatérnio duplo | Guarda o volume na torção, mas incha o lado de fora ([Kavan, 2008](https://users.cs.utah.edu/~ladislav/kavan08geometric/kavan08geometric.pdf)). A Godot não tem; só uma [demonstração](https://godotengine.org/asset-library/asset/2062) com shader | Não vale agora |
+
+### Camada 2: levar o movimento de um esqueleto para outro
+
+- **A Godot já faz isso**, na importação: `BoneMap` e `SkeletonProfileHumanoid` ([manual](https://docs.godotengine.org/en/stable/tutorials/assets_pipeline/retargeting_3d_skeletons.html)). O manual diz: modelo em A-pose pede `Fix Silhouette`, e `Normalize Position Tracks` acerta a altura do quadril, o que evita pé escorregando entre corpos de alturas diferentes.
+- **O manual, lido inteiro:** a pose de referência é T-pose, de frente para +Z, com +Y do osso pai para o filho. `Overwrite Axis` é "a opção mais importante" para dividir movimentos, mas estraga modelos cuja pose de descanso importa. Para esses, o manual indica adaptar durante o jogo (`RetargetModifier3D`). `Unimportant Positions` desligado pode mudar o corpo. `Fix Silhouette` pode errar o pé conforme o salto; dá para excluir ossos dele.
+- **A causa mais comum de braço torto** é a pose de descanso diferente entre os dois esqueletos. O Mixamo é em T-pose; a nossa é A-pose.
+- **Um caso igual ao nosso,** em Godot ([CraterBowl #388](https://github.com/bpenwell/CraterBowl/issues/388)): Mixamo para o esqueleto da Universal Animation Library. Erro máximo de 0,2°, mas os dedos afundam até 17 cm no chão quando a mão apoia, porque os braços têm outro tamanho. A solução deles: a camada 3. Aviso deles: `Fix Silhouette` torceu o tronco em 90°.
+- **Estúdios:** um esqueleto só para todos e, para as proporções diferentes, metas nas mãos e nos pés (Mortal Rite, Proletariat). Ver "Para o dono ver com calma".
+
+### Camada 3: tocar o mundo
+
+- **Na Godot 4.6, a cinemática inversa voltou** ([anúncio](https://godotengine.org/releases/4.6/)): `TwoBoneIK3D` para pernas e braços, e mais 18 peças que mudam ossos depois da animação.
+- **Pé no chão:** um raio para baixo de cada pé e um `TwoBoneIK3D` por perna, rodando no `_physics_process` ([guia](https://www.strayspark.studio/blog/godot-46-inverse-kinematics-procedural-animation)) **[F]**. A ordem das peças importa.
+- **Mão em objeto e parede:** um raio do ombro até onde a mão quer ir; se bate, a mão para antes. Ninguém publicou isto pronto na Godot.
+- **O corpo inteiro** não atravessa parede pela cápsula, com `move_and_slide`. Braço e perna, só pela cinemática inversa.
+
+### Movimentos novos, grátis
+
+- **[KinemIQ](https://kinemiq.app/free-game-animations/):** o catálogo do site tem 537 movimentos. Baixar os grátis não gasta as 5 exportações do mês da conta do dono. **Usam o mesmo esqueleto da Universal Animation Library**, com os mesmos nomes de osso: entram na nossa receita como os do Quaternius. Os 276 de captura de gente, grátis, já estão em `_Arquivo/Biblioteca de animacoes/05 - KinemIQ mocap (ACCAD e 100STYLE)`, com o `catalog.json` e as licenças no `LEIA-ME.txt`. São 165 de andar, 44 parados, 37 golpes, 18 de mulher, e do 100STYLE 97 jeitos de andar, cada um para a frente, de lado e de costas (bravo, bêbado, mãos no bolso, braços cruzados, mancando...). Os do Quaternius do site são os que já temos.
+- **[Universal Animation Library 2](https://quaternius.itch.io/universal-animation-library-2):** a continuação da que já usamos, CC0.
+- **[Universal Base Characters](https://quaternius.com/packs/universalbasecharacters.html):** já em `_Arquivo/Biblioteca de animacoes/04`. A versão grátis traz só o corpo "Superhero", mulher e homem, em glTF: 65 ossos, os mesmos da biblioteca, **sem ossos de torção** e sem formas corretivas, 15 mil triângulos. Não é o nosso estilo. Serve de doador de pele feita por artista, nesse esqueleto.
+
+### O que isso muda para nós
+
+1. **Medir antes:** um teste que roda todos os movimentos da npc26 e lista o pior primeiro (ombro murcho, pé no chão, mão dentro de objeto).
+2. **Camada 1:** trocar o "ponto mais próximo" do `dar_esqueleto.mjs` pela cópia com preenchimento, e tirar as regras feitas à mão que ficarem sem uso.
+3. **Camada 3:** pés no chão com `TwoBoneIK3D`. Vale para todos os movimentos de uma vez.
+4. **Camada 2:** comparar a nossa adaptação com a da Godot, no mesmo teste.
+
+Cada passo se confere pelo número do teste 1, e não pelo olho do dono.
+
+## Peças por pessoa: medido (tarefa 64, 21/12/2026)
+
+`node testes/rodar.mjs medir pecas` (`testes/medir.gd`, `_medir_pecas`): 100 pessoas iguais passeando, além das ~30 do mapa, Godot 4.8 Forward+, sem vsync, 300 quadros. Duas rodadas, diferença de até 0,1 ms. Corpo `mulher_p2`; 5 peças = + `coque`, `calca_larga`, `pes_rodin`. "Juntadas" = uma MeshInstance3D com uma superfície por peça, cada peça com as próprias ligações aos ossos (binds repetidos na Skin), LOD refeito com `ImporterMesh.generate_lods`.
+
+| Caso | Quadro (câmera normal) | Quadro (longe, todos na tela) | Desenhos, longe |
+|---|---|---|---|
+| Só o mapa | 2,6 ms | | 107 |
+| 2 peças | 5,1 ms | 5,6 ms | 425 |
+| 5 peças | 5,9 ms | 6,5 ms | 548 |
+| 5 juntadas | 6,8 ms | 7,4 ms | 569 |
+
+- **Peça a mais custa ~0,3 ms por 100 pessoas** com todas na tela. 5 peças em 100 pessoas cabem folgado em 16 ms.
+- **Juntar em uma malha com várias superfícies piora** (~+0,9 ms): cada superfície continua sendo um desenho, e a malha juntada perde o recorte por peça e a compressão dos vértices. Não juntar assim.
+- O que reduziria desenhos é **uma superfície por pessoa**: mesmo material, com a folha única de imagens (tarefa 61). Não medido ainda.
+- A física (~5 ms com 100) pesa tanto quanto o desenho e não depende das peças.
+
 ## Roupas e peças: detalhes
 
 - **A roupa copia do corpo** como cada ponto segue os ossos. No Blender é o Data Transfer ([guia](https://forum.godotengine.org/t/3d-rpg-clothing-and-inventory-system-using-godot-4-and-blender/114842)).
@@ -692,7 +756,7 @@ A lista, com o que é cada um, está em `assets.md`. No site há também o **Far
 | **Corpo e roupa** | Homem e mulher devem ter a mesma malha? | Ninguém compara | Decidir pelo teste da primeira roupa |
 | | Separar sozinho a roupa do corpo em um modelo que já existe, casca só | Estudos de 2026 sem código publicado. Na prática, geram as peças separadas | Cortar à mão ou gerar separado |
 | | Emenda em estilo de planos retos, pintado à mão | A regra do osso só, que não depende do estilo | Testar na npc04 |
-| | Peso de várias malhas por pessoa, com 100 pessoas, na Godot | Só a regra: cada peça é mais um desenho, e mais um na sombra. **Ninguém mediu na Godot** | O nosso `medir` |
+| | Peso de várias malhas por pessoa, com 100 pessoas, na Godot | Só a regra: cada peça é mais um desenho, e mais um na sombra. **Ninguém mediu na Godot** | **Medido por nós (21/12/2026), ver "Peças por pessoa: medido"** |
 | | Quem já usou `set_bone_skin_scale` em jogo | Só o manual. Tem dias de vida | Tarefa 59 |
 | **Movimento** | Lista dos melhores do Mixamo | Catálogos com nomes | O dono escolher, vendo |
 | | Correr natural, passo a passo, em código | O autor do Little Polygon prometeu a parte 3, e ela não aparece no site | A palestra do Overgrowth |

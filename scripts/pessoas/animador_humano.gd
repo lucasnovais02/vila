@@ -9,6 +9,8 @@ const MISTURA_DO_CORPO_TODO := 0.12
 ## O tremor de quem apanhou, durante o hitstop: metros e idas e voltas.
 const TREMOR := 0.025
 const VAIVENS := 4
+## Quantas vezes as pernas podem ir mais rápido que o passo gravado.
+const RITMO_DOS_PASSOS := 2.5
 ## Segundos parado no fim de um movimento mostrado, antes de ele recomeçar.
 const PAUSA_DA_MOSTRA := 0.8
 ## Ações de passos. Ao trocar entre elas, a pessoa continua no mesmo pé.
@@ -47,13 +49,25 @@ var _mostrando := ""
 class ParteDoCorpo:
 	var no: Node3D
 	var osso := -1
+	## O que faltava girar no quadro anterior.
+	var _faltava := Quaternion.IDENTITY
 
+	## Vai sempre pelo mesmo lado. O "slerp" escolhe o caminho mais curto a cada quadro, e com o braço perto de meia-volta ele trocava de lado num salto.
 	func misturar(giro: Quaternion, peso: float) -> void:
-		if osso < 0:
-			no.quaternion = no.quaternion.slerp(giro, peso)
+		var esqueleto := no as Skeleton3D if osso >= 0 else null
+		var agora := esqueleto.get_bone_pose_rotation(osso) if esqueleto != null else no.quaternion
+		var falta := (agora.inverse() * giro).normalized()
+		if falta.dot(_faltava) < 0.0:
+			falta = -falta
+		_faltava = falta
+		var eixo := Vector3(falta.x, falta.y, falta.z)
+		if eixo.is_zero_approx():
+			return
+		var novo := agora * Quaternion(eixo.normalized(), 2.0 * acos(clampf(falta.w, -1.0, 1.0)) * peso)
+		if esqueleto != null:
+			esqueleto.set_bone_pose_rotation(osso, novo)
 		else:
-			var esqueleto := no as Skeleton3D
-			esqueleto.set_bone_pose_rotation(osso, esqueleto.get_bone_pose_rotation(osso).slerp(giro, peso))
+			no.quaternion = novo
 
 
 func _ready() -> void:
@@ -94,47 +108,48 @@ func _process(delta: float) -> void:
 ## Chamada a cada passo da física, com a velocidade em m/s. "para" é o rumo visto pela pessoa, e só importa em guarda.
 func mover(rapidez: float, carregando: bool, para := Vector3.BACK) -> void:
 	if carregando and _partes.size() > 1:
-		set_process(false) # as mãos ocupadas interrompem o gesto
+		_interromper_gesto() # as mãos estão ocupadas
 	if _no_ar or _corpo_todo:
 		return
 	if rapidez <= 0.15:
 		if acao != "pousar" or not _animacoes.is_playing():
 			_tocar("carregar_parado" if carregando else _postura if _postura != "" else "parado")
 	elif carregando:
-		_tocar("carregar_andar", rapidez / aparencia.passo_carregando)
+		_dar_passos("carregar_andar", rapidez / aparencia.passo_carregando)
 	elif _postura == "guarda":
 		var passo := passo_em_guarda(para)
-		_tocar(passo, rapidez / aparencia.passos_por_rumo.get(passo, aparencia.passo_andando))
+		_dar_passos(passo, rapidez / aparencia.passos_por_rumo.get(passo, aparencia.passo_andando))
 	elif encarando:
 		var passo := passo_por_rumo(para)
-		_tocar(passo, rapidez / aparencia.passos_por_rumo.get(passo, aparencia.passo_andando))
+		_dar_passos(passo, rapidez / aparencia.passos_por_rumo.get(passo, aparencia.passo_andando))
 	elif _postura == "agachado":
-		_tocar("andar_agachado", rapidez / aparencia.passo_agachado)
+		_dar_passos("andar_agachado", rapidez / aparencia.passo_agachado)
 	elif rapidez > _limite_para_correr():
-		_tocar("correr", rapidez / aparencia.passo_correndo)
+		_dar_passos("correr", rapidez / aparencia.passo_correndo)
 	else:
-		_tocar("andar", rapidez / aparencia.passo_andando)
+		_dar_passos("andar", rapidez / aparencia.passo_andando)
 
 
 func mudar_postura(nova: String) -> void:
 	_postura = nova
-	mover(0.0, false) # parada, a pessoa só seria vista daqui a pouco
+	if not acao in PASSOS: # parada, a pessoa só seria vista daqui a pouco. Andando, parar por um quadro dava um salto
+		mover(0.0, false)
 
 
-## Um movimento do corpo todo, do começo. Devolve quanto ele dura, ou zero se o modelo não o sabe. Vale até "terminar".
-func fazer(nome: String, ritmo := 1.0, ao_contrario := false) -> float:
+## Um movimento do corpo todo, do começo, ou de "desde", de 0 a 1. Devolve quanto ele dura, ou zero se o modelo não o sabe. Vale até "terminar".
+func fazer(nome: String, ritmo := 1.0, ao_contrario := false, desde := 0.0) -> float:
 	_no_ar = false
 	_corpo_todo = true
 	if not aparencia.sabe(nome):
 		return 0.0
 	if _pose == "":
-		set_process(false) # o gesto para
+		_interromper_gesto()
 	acao = ""
 	_tocar(nome, ritmo, MISTURA_DO_CORPO_TODO)
 	if ao_contrario:
 		_animacoes.play(_animacoes.current_animation, MISTURA_DO_CORPO_TODO, -1.0, true)
 	else:
-		_animacoes.seek(0.0)
+		_animacoes.seek(desde * _animacoes.current_animation_length)
 	return _animacoes.current_animation_length / ritmo
 
 
@@ -199,7 +214,13 @@ func manter(nome: String) -> void:
 func soltar_pose() -> void:
 	if _pose != "":
 		_pose = ""
-		_tempo_do_gesto = maxf(_tempo_do_gesto, _gesto.length - MISTURA_DO_GESTO)
+		_interromper_gesto()
+
+
+## Sai pelo mesmo tanto que já tinha entrado, sem salto.
+func _interromper_gesto() -> void:
+	if is_processing():
+		_tempo_do_gesto = maxf(_tempo_do_gesto, _gesto.length - minf(_tempo_do_gesto, MISTURA_DO_GESTO))
 
 
 ## Para ver um movimento, mesmo com o jogo parado e mesmo que nada no jogo o use ainda. Repete até "parar_de_mostrar".
@@ -269,6 +290,11 @@ func passo_por_rumo(para: Vector3) -> String:
 	return "andar_esquerda" if angulo > 0.0 else "andar_direita"
 
 
+## Quem ainda está freando, como quem corria e entrou em guarda, não dá os passos lentos em disparada.
+func _dar_passos(nova: String, ritmo: float) -> void:
+	_tocar(nova, minf(ritmo, RITMO_DOS_PASSOS))
+
+
 func _tocar(nova: String, ritmo := 1.0, mistura := MISTURA) -> void:
 	_animacoes.speed_scale = maxf(ritmo, 0.4)
 	if acao == nova:
@@ -279,7 +305,7 @@ func _tocar(nova: String, ritmo := 1.0, mistura := MISTURA) -> void:
 	var nome := aparencia.animacao(nova)
 	if nome == "":
 		return
-	_animacoes.play(nome, mistura)
+	_animacoes.play(nome, mistura * maxf(_animacoes.speed_scale, 1.0)) # a Godot conta a mistura no ritmo da animação, e com as pernas rápidas ela virava um salto
 	if mesmo_pe:
 		_animacoes.seek(fase * _animacoes.current_animation_length)
 

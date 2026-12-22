@@ -48,8 +48,8 @@ func testar() -> void:
 	mandar_seguir(quem)
 	mandar_seguir(pessoa(3))
 	teclado(false)
-	await andar(jogador, Vector3(-1, 0, 1), 6.0)
-	jogador.direcao = Vector3(-1, 0, 1).normalized()
+	await andar(jogador, Vector3.LEFT, 6.0)
+	jogador.direcao = Vector3.LEFT
 	await esperar(1.0)
 	camera.centralizar(jogador)
 	await foto("12_dois_seguindo")
@@ -76,8 +76,8 @@ func _puxar(quem: Humano) -> void:
 	await por(jogador, Vector3(-3, 0, 1.8), quem.global_position)
 	await teclar(KEY_E)
 	teclado(false)
-	await andar(jogador, Vector3(1, 0, 1), 3.0)
-	jogador.direcao = Vector3(1, 0, 1).normalized()
+	await andar(jogador, Vector3.BACK, 3.0)
+	jogador.direcao = Vector3.BACK
 	await esperar(0.5)
 	camera.centralizar(jogador)
 	camera.size = 4.0

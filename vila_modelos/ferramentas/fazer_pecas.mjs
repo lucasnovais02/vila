@@ -24,7 +24,7 @@ import { gravar } from './glb.mjs';
 import { deslocamentos } from './medidas.mjs';
 import { MEIOS, repartir } from './meia_dobra.mjs';
 import { lugarDasPontas, PONTAS, repartirPontas } from './pontas_dos_dedos.mjs';
-import { preencher } from './pintar_com_desenho.mjs';
+import { esticar, preencher } from './pintar_com_desenho.mjs';
 import { fechar } from './png.mjs';
 
 const LADO_DA_IMAGEM = tabela('encaixe').lado_da_imagem;
@@ -58,6 +58,39 @@ function igualarPescoco(M) {
 				rgb[o * 3 + k] += (M.pele[k] - rgb[o * 3 + k]) * Math.min(1, quanto * 1.4);
 		});
 	}
+}
+
+// Cabeça e corpo são pintados separados, e o pescoço não sabe que há um queixo em cima. Com "sombra_do_queixo" em modelos.json, de 0 a 1, este faz o lugar do igualarPescoco:
+// o tubo do pescoço vai à cor da pele, sem mexer no queixo, e escurece com a mesma conta nas duas peças. Alturas contadas do corte, em partes da altura
+const QUEIXO = { tubo: [1.15, 1.6], comeca: [-.045, -.005], acaba: [.034, .048], na_nuca: .3, embaixo: [.15, .6], tom: [.85, 1, 1.05] };
+function sombrearPescoco(M) {
+	const { w, h, rgb } = M.img;
+	const c = M.corte;
+	const forca = M.linha.sombra_do_queixo;
+	const entre = ([a, b], x) => {
+		const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+		return t * t * (3 - 2 * t);
+	};
+	const tem = new Uint8Array(w * h);
+	for (const t of M.tri)
+		preencher(t.v.map(i => [M.T[i][0] * w, M.T[i][1] * h]), w, h, (o, u) => {
+			if (tem[o])
+				return;
+			tem[o] = 1;
+			const em = (L, k) => t.v.reduce((s, i, j) => s + L[i][k] * u[j], 0);
+			const [x, y, z] = [em(M.P, 0) - c.x, em(M.P, 1) - c.y, em(M.P, 2) - c.z];
+			if (y < QUEIXO.comeca[0] || y > QUEIXO.acaba[1] || t.fio)
+				return;
+			const tubo = 1 - entre(QUEIXO.tubo, Math.hypot(x / c.l, z / c.f) * 2);
+			const liso = tubo * Math.min(1, Math.max(0, 1 - Math.abs(y) / FAIXA_DO_PESCOCO) * 1.4);
+			const daFrente = QUEIXO.na_nuca + (1 - QUEIXO.na_nuca) * entre([-c.f / 2, c.f / 2], z);
+			const escuro = forca * Math.max(tubo * daFrente, entre(QUEIXO.embaixo, -em(M.N, 1)) * entre([-.01, .01], y)) * entre(QUEIXO.comeca, y) * (1 - entre(QUEIXO.acaba, y));
+			for (let k = 0; k < 3; k++) {
+				const v = rgb[o * 3 + k] + (M.pele[k] - rgb[o * 3 + k]) * liso;
+				rgb[o * 3 + k] = v * (1 - escuro * QUEIXO.tom[k]);
+			}
+		});
+	esticar(tem, rgb, w); // a cor nova passa da beirada de cada recorte da imagem. Sem isto, a antiga vazava em riscos
 }
 
 // O mesmo, para uma parte do corpo que vem de outro modelo, como os pés
@@ -159,7 +192,7 @@ function fazer(nome) {
 				a[q] = [0, 1, 2].map(c => v.reduce((r, p) => g(r, Math.fround(p[c])), q == 'min' ? 1 / 0 : -1 / 0));
 		return J.accessors.push(a) - 1;
 	};
-	J.nodes.push({ name: 'pessoa', children: [1], extras: { pele: M.pele, tipo: M.linha.corpo, limites: M.tipo.limites, cobre: cobre.reduce((s, f) => s + 2 ** f, 0), ...((cabelo ?? M.linha).facetas ? { facetas: (cabelo ?? M.linha).facetas } : {}), ...(M.linha.cabelos.length ? {} : { careca: true }), ...(M.linha.olhos && !linha && !cabelo ? { pisca: true } : {}), afasta_a_carga: Object.fromEntries(Object.entries(MEDIDAS).flatMap(([n, m]) => m.afasta_a_carga ? [[n, m.afasta_a_carga]] : [])), brilhos: M.brilhos, tecidos: M.linha.tecidos.map(t => t.nome).slice(0, 2), ...(M.chapeu ? { chapeu: [...sub(A.cabeca(M.chapeu.assento), A.meio), M.chapeu.tamanho * A.sc] } : {}) } }, { name: 'Rig', children: [...Object.keys(pecas), 'Root'].map((_, i) => i + 2) }, ...Object.keys(pecas).map((name, mesh) => ({ name, mesh, skin: 0 })));
+	J.nodes.push({ name: 'pessoa', children: [1], extras: { pele: M.pele, tipo: M.linha.corpo, limites: M.tipo.limites, cobre: cobre.reduce((s, f) => s + 2 ** f, 0), ...((cabelo ?? M.linha).facetas ? { facetas: (cabelo ?? M.linha).facetas } : {}), ...(M.linha.cabelos.length ? {} : { careca: true }), ...(M.linha.pescoco && !cabelo && !linha ? { pescoco: M.linha.pescoco } : {}), ...(M.linha.olhos && !linha && !cabelo ? { pisca: true } : {}), afasta_a_carga: Object.fromEntries(Object.entries(MEDIDAS).flatMap(([n, m]) => m.afasta_a_carga ? [[n, m.afasta_a_carga]] : [])), brilhos: M.brilhos, tecidos: M.linha.tecidos.map(t => t.nome).slice(0, 2), ...(M.chapeu ? { chapeu: [...sub(A.cabeca(M.chapeu.assento), A.meio), M.chapeu.tamanho * A.sc] } : {}) } }, { name: 'Rig', children: [...Object.keys(pecas), 'Root'].map((_, i) => i + 2) }, ...Object.keys(pecas).map((name, mesh) => ({ name, mesh, skin: 0 })));
 	const id = Object.fromEntries(TODOS.map((o, i) => [o, i + J.nodes.length]));
 	for (const o of TODOS) {
 		const p = G[pai(o)];
@@ -199,7 +232,7 @@ function fazer(nome) {
 			return matriz(q, rot(q, G[o].P).map(v => -v));
 		}), 'MAT4', 5126, 0) });
 	if (!linha && !cabelo)
-		igualarPescoco(M);
+		(M.linha.sombra_do_queixo ? sombrearPescoco : igualarPescoco)(M);
 	J.images.push({ bufferView: por(fechar(imagemComPele(M))), mimeType: 'image/png', name: nome });
 	const saida = path.join(RAIZ, 'vila_modelos', linha ? 'roupas/' + linha.parte : cabelo ? 'cabelos' : M.linha.so_cabeca ? 'cabecas' : 'pessoas', nome + '.glb');
 	const tam = gravar(saida, J, B);

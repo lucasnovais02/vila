@@ -32,7 +32,7 @@ func decidir(cabeca: Cabeca) -> void:
 		_segurando_ha = _segurando_ha + TEMPO_ENTRE_DECISOES if _no_chao and not _ja_subiu else 0.0
 		if _segurando_ha > paciencia:
 			cansar(cabeca)
-	elif cabeca.humano.carregador.esta_carregando():
+	elif cabeca.humano.carregador.item != null:
 		cabeca.humano.carregador.soltar() # são precisas as duas mãos
 	else:
 		_alca = carga.alca_livre(cabeca.humano, _sem_acesso)

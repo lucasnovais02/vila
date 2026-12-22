@@ -1,0 +1,46 @@
+# Ferramentas que ajudam a IA
+
+O que a IA usa para ver, medir e achar defeito sem depender do olho do dono, e o que ainda vale fazer. Pesquisado em 21/12/2026. Os detalhes de uso estão no começo de cada arquivo.
+
+## Qual usar
+
+| Pergunta | Ferramenta |
+|---|---|
+| O dono viu algo estranho jogando | Tecla 9 → `_Docs/relatos/`. `rodar.mjs relato` lista; `rodar.mjs relato NOME` refaz a cena de 4 lados |
+| Este corpo está bom? | `estudio`: ronda, `amplitude`, `piores`, zona de perto |
+| A mão, a defesa ou a pista estão certas? | `estudio ... vivo` (também com a caixa, e com graveto, caneca, enxada e espada, na coluna `na_mao`) |
+| O que está errado que ninguém viu? | `vigiar`: joga sozinho e mede. Cada achado se refaz com `relato` |
+| Estraguei algo já aprovado? | `aprovar comparar` |
+| O dono gosta disto? | `gosto.png` e `gosto.md` |
+| Trava alguma combinação? | Teste `16` |
+| Documento ou código envelheceu? | `node testes/conferir_organizacao.mjs` |
+
+## O que cada uma já pagou
+
+- **Vigia (21/12/2026), no primeiro uso:** mãos saltando 38 cm em um quadro ao soltar a defesa; gesto cortado de repente; pernas em disparada ao entrar em guarda correndo (40 m/s, hoje 15); mão e canela dentro de casa e pedra (tarefa 112).
+- **Comparar aprovadas:** sem mudar nada, acusou diferença. Era o estúdio: a câmera ainda estava chegando na hora da foto, e os olhos piscavam. Fotos de lado do estúdio, antes desta data, saíram deslocadas até 3 cm.
+- **Cena da caixa no estúdio:** a mão segurava a caixa de punho fechado. A foto da pose, sem a caixa, não mostrava.
+
+**Lição:** ferramenta que nunca acusa nada precisa de prova. Estragar algo de propósito e ver se ela aponta.
+
+## O que a pesquisa diz
+
+- **[GameDevBench](https://arxiv.org/html/2602.11103):** 333 tarefas de Godot feitas por IA. **[medido]**
+  - Dar imagem ajuda: o melhor ganho foi de 41% para 52% das tarefas certas.
+  - **Vídeo sozinho costuma ajudar mais que foto parada,** e mais que os dois juntos. As nossas tiras de quadros (`filmar`, `vivo`, `relato`) são o caminho certo; foto única engana.
+  - A IA acerta mais em lógica (51%) que em 3D (38%), animação 2D e interface (32 a 33%). É onde medida e foto valem mais.
+- **[Relato com a Godot](https://dev.to/abagames/godot-is-well-suited-for-game-development-with-ai-coding-agents-2lcm):** descrever um erro de colisão em texto falhou; ligar o desenho das colisões e mandar a foto resolveu de primeira. **[um caso só]**
+- **Servidores MCP para a Godot** ([Beckett](https://forum.godotengine.org/t/beckett-zero-sidecar-mcp-server-for-godot-4-2-the-ai-sees-and-optionally-playtests-your-game/141177), [Godot MCP Runtime](https://github.com/Erodenn/godot-mcp-runtime)): deixam a IA fotografar o jogo aberto, apertar teclas e ler os nós. **Não instalar por agora:** o `rodar.mjs` já faz isso em uma cópia, sem tocar no progresso do dono, e eles mexem no jogo aberto. O que têm a mais é a conversa ao vivo (ideia 1).
+- Ninguém mediu quanto registros, repetição de partida ou verificações ajudam a IA.
+
+## O que ainda vale fazer
+
+Em ordem de retorno. Escolha do Claude Code; o dono decide. Tarefa 116.
+
+| Nº | Ideia | O que resolve |
+|---|---|---|
+| 1 | **Cena escrita na hora:** um arquivo curto diz quem, onde, com que objeto e que comandos; sai a tira de quadros e as medidas, sem escrever teste | Hoje, cada situação nova pede código. É a mais útil para ferramentas na mão |
+| 2 | **Desenho das colisões nas fotos** do `relato` e do `vivo` | Ver a causa de "mão dentro da casa", e não só o efeito |
+| 3 | **Tecla 9 guarda também as teclas apertadas,** para repetir a partida, e não só mostrar as poses | Provar que o defeito relatado sumiu |
+| 4 | **Folha de comparação de movimentos:** o mesmo movimento de várias fontes, lado a lado | A tarefa 106, o catálogo, e o dono escolhe pelo celular |
+| 5 | **Vigia maior:** todas as pessoas, várias sementes, e o que piorou desde a última vez | Rodar antes de cada entrega grande |

@@ -39,7 +39,7 @@ O que já funciona, com regras provisórias, escolhidas pelo Claude Code:
 - **Em guarda, as mãos fecham em punho.**
 - **A defesa** põe os antebraços na frente do rosto, com os cotovelos fechados, como um boxeador. Segura qualquer golpe que venha da frente. Pelas costas, não.
 - **Vida de teste, pedida pelo dono:** dez golpes, de qualquer tipo, matam. O número aparece em cima de quem se feriu. O morto fica no chão, larga tudo e não responde.
-- **F5 a F8 não servem para o jogo,** por decisão do dono: com o jogo aberto dentro da Godot, elas são da Godot. As ferramentas de teste usam os números: 5 revive, 6 desenhos, 8 troca de pessoa. O 7, o 9 e o 0 estão livres.
+- **F5 a F8 não servem para o jogo,** por decisão do dono: com o jogo aberto dentro da Godot, elas são da Godot. As ferramentas de teste usam os números: 5 revive, 6 desenhos, 8 troca de pessoa, 9 guarda o que está estranho. O 7 e o 0 estão livres.
 - **O 5 cura e revive todo mundo,** jogando ou no Modo Editor. É ferramenta de teste.
 - Quem golpeia dá um passo até o alvo, e quem apanha é empurrado. Clicar de novo no meio de um golpe emenda o próximo.
 - Os NPCs apanham e não revidam. **Inimigos, aliados e neutros ficam para depois, por decisão do dono:** primeiro o combate básico tem de estar bom.
@@ -49,17 +49,24 @@ O que já funciona, com regras provisórias, escolhidas pelo Claude Code:
 
 ## Pessoas
 
-- O jogador é um NPC como os outros. Ser o jogador é só quem o teclado controla. **Quem começa jogando é a npc26, o corpo padrão,** por decisão do dono.
-- **A npc27 fica no tatame,** para treinar luta. É a npc26 com o cabelo mais escuro.
-- **A npc28 é a do andar novo:** a npc26 com o cabelo acobreado, na fila ao lado dela. As mudanças da tarefa 88 entram só nela. **A npc26 e a npc27 não mudam mais,** por decisão do dono: servem para comparar a evolução.
-- **A npc29 é a do passo certo:** a npc28 com o cabelo loiro, ao lado dela. Em guarda e andando de lado, anda na velocidade em que o movimento foi gravado: as pernas aceleram no máximo 1,3 vez. Fica mais lenta nesses passos, por decisão do dono. A npc28 não muda mais.
+- O jogador é um NPC como os outros. Ser o jogador é só quem o teclado controla. **Quem começa jogando é a npc31,** por decisão do dono em 21/12/2026 (antes era a npc26). No mapa, é a linha com "jogador": true; troca-se no Modo Editor, com J.
+- **A npc31 é a do ombro que sobe:** a npc26 com o cabelo preto e o corpo `mulher_p4`. Anda de lado e de costas (Alt) e, nesses passos e em guarda, as pernas aceleram no máximo 1,3 vez sobre o movimento gravado, por decisão do dono. A pele logo abaixo do ombro é do braço (coluna `ombro`), a clavícula sobe quando o braço passa da altura do peito (`ombro_acompanha`), e deitada ou ajoelhada a pele não entra no chão (`pele_no_chao`). As pessoas seguintes herdam tudo isso.
+- **A npc32 é o homem novo:** o primeiro homem do zero, no estilo da mulher padrão, ao lado da npc31. Corpo e cabeça `homem_p2`, gerado no Tripo da pasta `material_corpos/homem/`, com as mesmas regras da npc31 (`ombro`, `ombro_acompanha`, `pele_no_chao`). O rosto saiu realista demais: foi substituído pela npc33. Tarefa 65.
+- **A npc33 é o homem do desenho certo:** ao lado da npc32. Corpo `homem_p3` e cabeça `careca_homem` (gerada sozinha), do desenho `_Arquivo/Referencias/chatGPT 3 - Turnaround de Personagem em Boxer Cinza.png` (o dono escolheu: olhos e nariz no semi anime da mulher), recortado em `material_corpos/homem_v3/`. Mesmas regras da npc31. Usa o cabelo `curto_franja`, no corte da npc32, que o dono aceitou como o padrão do homem.
+- **A npc34 é a das costas livres:** a npc31 de cabelo azul, ao lado da npc33, com o corpo `mulher_p5`: com o braço para cima, o peito e as costas ficam no lugar (`axila`), e o punho fecha (`punho`).
+- **A npc35 é o homem das costas livres:** a npc33 com o corpo `homem_p4`, com as mesmas duas mudanças.
+- **A npc36 é o homem à vontade:** a npc35 com os braços soltos ao lado do corpo, corpo `homem_p5` (`postura` `solta` e o conjunto de movimentos `homem`, com o parado que troca o peso de perna, o mesmo da mulher).
+- **A npc37 é o homem que pousa leve:** a npc36 com o corpo `homem_p6`: ombro liso ao empurrar e puxar (`torcao_do_braco`), e pulo e pouso discretos, os da mulher (conjunto `homem_leve`). É o homem padrão.
+- **A npc38 é o homem de pé firme:** a npc37 com um parado só dele, no corpo `homem_p7`: pés na largura dos ombros, joelhos quase retos, tronco reto e braços soltos, um pouco afastados. O tamanho do corpo é o mesmo: o dono aprovou não mexer nele antes de ver a pose.
+- **A npc39 é o homem que anda leve:** a npc38 com andar de homem do Mixamo, pele no tom da mulher, sombra embaixo do queixo, sombras dos músculos mais suaves e mamilos só pintados, sem relevo (decisão do dono). Corpo `homem_p8`, cabeça `careca_homem_2`.
 - Quem a pessoa é fica separado de como ela é. Trocar a aparência não pode quebrar nada.
 - Cada pessoa tem um número fixo (npc01, npc02...) e usa um molde, como `feminino` ou `masculino`.
 - O npc06 é o fazendeiro, adaptado por nós a partir da fazendeira, que é o npc07.
 - **Por enquanto, todos ficam parados, lado a lado, em frente às casinhas,** para escolher o corpo e os movimentos padrão. Ficar parado é o padrão de quem for criado. As características vêm depois do padrão escolhido.
 - **O fazendeiro (npc06) não serve de padrão masculino.** O dono não aprovou. Fica só até existir um homem feito do zero.
+- **Os corpos padrão são a npc34 (mulher) e a npc37 (homem),** por decisão do dono em 21/12/2026. As fotos estão em `_Docs/aprovadas/`. O homem ainda tem acertos pedidos pelo dono: tarefa 118. **A npc37 saiu do mapa em 22/12/2026,** e os homens que ficaram são a npc38 e a npc39: **a npc39 passa a ser o homem padrão,** por decisão do dono no mesmo dia. A troca nos moldes e nas fotos aprovadas é a tarefa 118.
 - **O corpo padrão** é o corpo inteiro, só com roupa de baixo lisa, sem detalhe anatômico. Precisa estar certo também de perto e por trás: um evento pode usar outra câmera.
-- O npc12, 13, 14 e do 16 ao 21 saíram do mapa, porque não servem mais de referência. Continuam na lista "FORA DO MAPA" do Modo Editor.
+- O npc10, do 12 ao 25, do 27 ao 30, o 32, o 33 e do 35 ao 37 saíram do mapa a pedido do dono (os 15 últimos em 22/12/2026). As pessoas seguintes herdaram o que eles tinham de bom, por isso as descrições acima continuam. Continuam na lista "FORA DO MAPA" do Modo Editor.
 - O npc04 e o npc05 são testes de visual com modelos de fora.
 - Por enquanto todas têm o mesmo corpo e as mesmas velocidades.
 - No futuro, os NPCs serão gerados por código, e alguns terão nome e missões importantes.
@@ -70,7 +77,8 @@ O que já funciona, com regras provisórias, escolhidas pelo Claude Code:
 | Botão | Tocar | Segurar |
 |---|---|---|
 | E, mãos | Pega. Com as mãos ocupadas, sempre solta | |
-| F, usar | Senta, fala, enche o balde | Roda com o que dá para fazer com o alvo |
+| Botão esquerdo, fora da guarda | Usa o que está na mão | |
+| F, usar | Senta, fala, enche o balde. Sem nada perto, usa o que está na mão | Roda com o que dá para fazer com o alvo |
 | G, gestos | Acena | Roda de gestos |
 | R, chapéu | Põe o que está na mão. Se já usa um, tira para a mão | |
 | C, agachar | Agacha e levanta. Correndo, rola | |
@@ -83,16 +91,21 @@ O que já funciona, com regras provisórias, escolhidas pelo Claude Code:
 - **C, Q e os botões do mouse são escolha do Claude Code,** para testar. O dono ainda vai pensar nos botões.
 - E e F são separados para ninguém pegar um balde quando queria sentar.
 - Ação nova entra em uma roda, e não em uma tecla nova. O chapéu, no R, é exceção pedida pelo dono, que ainda vai pensar melhor nos botões.
-- W A S D anda, Shift corre e Espaço pula. **Com um obstáculo na frente, Espaço passa por ele:** salta cerca e sobe em muro de até 2,3 m. O pulo comum alcança o assento de um banco. Escada é com F. **Só na npc28 e na npc29, segurando Alt,** a pessoa fica virada para onde estava e anda de lado e de costas, sem correr. Na diagonal, usa o passo mais perto (frente, lado ou costas) e gira o corpo até 45° para as pernas irem para onde ela vai; a cabeça continua no olhar.
+- W A S D anda, Shift corre e Espaço pula. **Com um obstáculo na frente, Espaço passa por ele:** salta cerca e sobe em muro de até 2,3 m. O pulo comum alcança o assento de um banco. Escada é com F. **Da npc31 em diante, segurando Alt,** a pessoa fica virada para onde estava e anda de lado e de costas, sem correr. Na diagonal, usa o passo mais perto (frente, lado ou costas) e gira o corpo até 45° para as pernas irem para onde ela vai; a cabeça continua no olhar.
 - Os NPCs ainda não reagem aos gestos.
 
 ## Como cada coisa reage
 
+- **Graveto, caneca, enxada e espada** vão na mão direita, e a pessoa anda, corre, pula, conversa e senta com eles. Subir muro e escada, não: precisa das duas mãos. Dá para pular a cerca. Escolhas do Claude Code, para testar.
+  - Usar: balança o graveto e a espada, bebe da caneca (pode andar) e capina com a enxada, com as duas mãos.
+  - **Na guarda,** a espada e o graveto golpeiam no lugar dos socos. A espada fere o dobro ou mais. Com a caneca ou a enxada não se luta.
+  - **Morador:** segurando F nele, "Pegue...", e depois "Na mão..." para usar ou largar. Ele fica com o objeto enquanto faz outras coisas, e larga se precisar das duas mãos.
 - **Banco:** cabem duas pessoas. Cada móvel terá o seu número de lugares.
 - **Caixa:** uma pessoa leva uma por vez.
 - **Poço:** exige um balde nas mãos.
 - **Caixa grande, com uma pessoa:** ela segura, não consegue erguer e fica presa até soltar com E.
-- **Caixa grande, com duas:** ela sobe e o grupo anda junto. Se faltar gente, ela desce. O jogador, se estiver segurando, dá a direção.
+- **Caixa grande, com duas:** ela sobe e o grupo anda junto. Se faltar gente, ela desce. O jogador, se estiver segurando, dá a direção. Andando, o grupo vira aos poucos até um ir atrás do outro.
+- **Caixa grande levada por moradores:** eles dão a volta no que estiver no caminho, como uma caixa pequena. Se não há caminho largo, dizem na hora, antes de chamar alguém.
 - **NPC sozinho com a caixa grande:** tenta, desiste, procura quem pediu e conta que precisa de ajuda. Se a ajuda chegar a tempo, não desiste.
 - **NPC que recebe a ordem de chamar alguém:** os dois levam a caixa grande sozinhos.
 - **Puxar:** a pessoa vem atrás, puxada pela mão, no ritmo de quem puxa. Não é andar de mãos dadas como namorados. Solta com E, ao pular, ao ficar longe ou se ela receber outra ordem. Puxando, não dá para pegar nem sentar. Se ela estiver sentada, levanta.
@@ -116,6 +129,8 @@ O que já funciona, com regras provisórias, escolhidas pelo Claude Code:
 
 **Com a câmera como o jogo abre, o norte é reto para cima na tela.** Leste é para a direita, sul para baixo e oeste para a esquerda. Vale para tudo: conversa, mapa, bússola, placas, falas e monstros.
 
+**O mundo é um quadrado reto, e o norte é um dos lados,** nunca uma ponta: o mesmo norte da Godot. Decisão do dono em 22/12/2026, para ser fácil de entender e de expandir: o mapa cresce encostando outro quadrado em um dos lados. Casas e muros ficam retos com o mapa e aparecem de frente.
+
 ## Mapa
 
-Uma pequena praça no centro, e duas estradas pavimentadas retas, dela até a ponta norte e até a ponta leste do mapa. **A do leste é da pista de obstáculos,** e tem, da praça para a ponta: cerca, barra para rolar, muro baixo, muro alto e plataforma com escada. O **tatame branco,** entre as duas estradas, é para testar o combate. As trilhas de terra continuam. Para testes, há três tapetes com nome, **X**, **Y** e **Z**, com caixas em X. **O norte é a área de testes** de construções e objetos novos, por decisão do dono. O que se compara fica lado a lado, do mesmo lado da estrada e a uma distância pequena da praça. Hoje as duas casinhas estão a oeste da estrada. A vila definitiva vem depois.
+Uma pequena praça no centro, e duas estradas pavimentadas retas, dela até o meio do lado norte e até o meio do lado leste do mapa. **A do leste é da pista de obstáculos,** e tem, da praça para a ponta: cerca, barra para rolar, muro baixo, muro alto e plataforma com escada. O **tatame branco,** entre as duas estradas, é para testar o combate. As trilhas de terra continuam. Para testes, há três tapetes com nome, **X**, **Y** e **Z**, com caixas em X. **O norte é a área de testes** de construções e objetos novos, por decisão do dono. O que se compara fica lado a lado, do mesmo lado da estrada e a uma distância pequena da praça. Hoje as duas casinhas estão a oeste da estrada. A vila definitiva vem depois.

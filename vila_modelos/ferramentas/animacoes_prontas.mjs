@@ -11,7 +11,7 @@ for (const p in PACOTES)
 
 export function conjuntoDeMovimentos(nome) {
 	const { com, ...proprios } = CONJUNTOS[nome];
-	return { ...CONJUNTOS.quaternius, ...CONJUNTOS[com], ...proprios };
+	return { ...(nome == 'quaternius' ? {} : conjuntoDeMovimentos(com ?? 'quaternius')), ...proprios };
 }
 
 // ---------- contas

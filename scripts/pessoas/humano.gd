@@ -1,7 +1,7 @@
 class_name Humano
 extends CharacterBody3D
 ## Corpo padrão de toda pessoa da vila: anda, corre, pula, faz gestos e interage.
-## O resto é de peças filhas: Carregador são as mãos, Ocupacao senta e segura, Fala fala, Luta golpeia, Manobra passa por obstáculos, Tombo cai e levanta, Vida conta o que falta para morrer, Pernas vão longe.
+## O resto é de peças filhas: Carregador são as mãos, Ocupacao senta e segura, Fala fala, Luta golpeia, Uso usa o que está na mão, Manobra passa por obstáculos, Tombo cai e levanta, Vida conta o que falta para morrer, Pernas vão longe.
 ## O tamanho do corpo é igual para todos, seja qual for a aparência, para portas e móveis servirem a qualquer um.
 ## Não decide nada. Quem decide é outro nó, que muda "direcao" e "correndo" e chama as ações.
 ## Pode ser o teclado, pelo ControleJogador, ou a Cabeca, que é a dos NPCs. Nunca os dois.
@@ -40,10 +40,10 @@ const RAPIDEZ_DE_QUEDA := 4.2
 @export var rotina := ""
 ## O que responde quando alguém fala com ela, uma frase por vez.
 @export var falas: Array = []
-## Sabe andar de lado e de costas olhando para um ponto, fora da guarda. Hoje a npc28 e a npc29: é a movimentação nova em teste.
+## Sabe andar de lado e de costas olhando para um ponto, fora da guarda. É a movimentação nova, da npc28 em diante.
 @export var anda_de_lado := false
 ## Quantas vezes, no máximo, as pernas aceleram sobre a velocidade em que o passo foi gravado, em guarda e andando de lado ou de costas.
-## Mais rápido que isso, a pessoa anda mais devagar. Zero é sem limite, como era antes. Hoje só a npc29.
+## Mais rápido que isso, a pessoa anda mais devagar. Zero é sem limite, como era antes. Da npc29 em diante, 1,3.
 @export var ritmo_maximo := 0.0
 
 ## Para onde quer ir, no plano do chão. Zero para ficar parado.
@@ -71,6 +71,7 @@ var _topo := 0.0
 @onready var manobra: Manobra = $Manobra
 @onready var ocupacao: Ocupacao = $Ocupacao
 @onready var tombo: Tombo = $Tombo
+@onready var uso: Uso = $Uso
 @onready var vestuario: Vestuario = $Vestuario
 @onready var vida: Vida = $Vida
 @onready var _corpo: CollisionShape3D = $Corpo
@@ -109,7 +110,10 @@ func _physics_process(delta: float) -> void:
 	# Usa a velocidade real: se uma pedra o segura, ele para de andar no lugar.
 	var real := get_real_velocity()
 	animador.encarando = encarando()
+	var corria := animador.acao == "correr"
 	animador.mover(Vector2(real.x, real.z).length(), carregador.esta_carregando(), global_basis.inverse() * real)
+	if carregador.item != null and corria != (animador.acao == "correr"):
+		carregador.acertar()
 
 
 func _process(delta: float) -> void:
@@ -188,7 +192,7 @@ func pode_gesticular(nome: String) -> bool:
 
 ## Pega o que está ao alcance. Com algo nas mãos, sempre solta, inclusive a mão de alguém.
 func pegar_ou_soltar() -> void:
-	if carregador.esta_carregando():
+	if carregador.item != null:
 		carregador.soltar()
 	elif carregador.de_mao_dada() != null:
 		carregador.soltar_mao()
@@ -199,11 +203,14 @@ func pegar_ou_soltar() -> void:
 		interator.interagir(Interagivel.Modo.PEGAR)
 
 
-## Usa o que está ao alcance: senta, enche o balde, fala. Sentado, levanta.
+## Usa o que está ao alcance: senta, enche o balde, fala. Sem nada perto, usa o que está na mão. Sentado, levanta.
 func usar() -> void:
 	if ocupacao.presa_por(Interagivel.Modo.USAR):
 		ocupacao.deixar()
 	elif pode_interagir() and em_pe():
+		if carregador.na_mao() != null and interator.alvo(Interagivel.Modo.USAR) == null:
+			uso.usar()
+			return
 		luta.sair_da_guarda()
 		interator.interagir(Interagivel.Modo.USAR)
 
@@ -286,8 +293,7 @@ func vestir(nova: Aparencia) -> void:
 	antiga.name = "AparenciaAntiga"
 	add_child(nova)
 	aparencia = nova
-	if carregador.esta_carregando():
-		carregador.item.reparent(nova.ponto_carga, false)
+	carregador.passar_para_a_aparencia(nova)
 	nova.herdar_maos(antiga)
 	vestuario.ajustar()
 	animador.preparar(nova)
@@ -327,7 +333,7 @@ func guardar() -> Dictionary:
 		"lugar": Posicao.para_lista(global_transform),
 		"cabeca": cabeca.guardar(mundo),
 		"chapeu": mundo.id_de(vestuario.chapeu) if vestuario.chapeu != null else 0,
-		"carrega": mundo.id_de(carregador.item) if carregador.esta_carregando() else 0,
+		"carrega": mundo.id_de(carregador.item) if carregador.item != null else 0,
 		"fala": fala.guardar(),
 		"posto": ocupacao.guardar(mundo),
 		"vida": vida.atual,
@@ -389,7 +395,7 @@ func pode_interagir() -> bool:
 
 
 func _corpo_ocupado() -> bool:
-	return tombo.preso() or luta.ocupada() or manobra.preso()
+	return tombo.preso() or luta.ocupada() or manobra.preso() or uso.preso()
 
 
 ## A velocidade, limitada pelo passo que a pessoa vai dar nesse rumo e pelo ritmo_maximo.

@@ -91,6 +91,8 @@ func _unhandled_input(evento: InputEvent) -> void:
 		humano.pegar_ou_soltar()
 	elif evento.is_action_pressed("usar"):
 		_apertar("usar", _opcoes_do_alvo())
+	elif evento.is_action_pressed("golpe"):
+		humano.uso.usar() # fora da guarda, o mesmo botão usa o que está na mão
 	elif evento.is_action_pressed("gestos"):
 		_apertar("gestos", _opcoes_de_gestos())
 	elif _segurando != "" and evento.is_action_released(_segurando):
@@ -133,7 +135,7 @@ func _contar_golpe(delta: float) -> void:
 	_golpe_ha += delta
 	if _golpe_ha >= TEMPO_DE_SEGURAR:
 		_golpe_ha = -1.0
-		humano.luta.golpear("soco_forte")
+		humano.luta.golpear_forte()
 
 
 # ---------- toque e segurar

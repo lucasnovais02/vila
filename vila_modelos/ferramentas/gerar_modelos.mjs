@@ -630,22 +630,24 @@ const trilhaX = x => 55 * Math.sin(x * .0137) + 16 * Math.sin(x * .036 + 1);
 const trilhaZ = z => 60 * Math.sin(z * .0112 + 2.6) + 14 * Math.sin(z * .031) - 31;
 
 // distância até a borda da trilha mais próxima, negativa dentro dela
-const ateTrilha = (x, z) => {
+// as curvas atravessam o mapa de quina a quina: são contadas com o mapa virado 45 graus
+const ateTrilha = (a, b) => {
+	const [x, z] = [(a + b) * Math.SQRT1_2, (b - a) * Math.SQRT1_2];
 	const d = (f, p, q) => Math.abs(q - f(p)) / Math.hypot(1, (f(p + 1) - f(p - 1)) / 2);
 	return Math.min(d(trilhaX, x, z), d(trilhaZ, z, x)) - 12 - sm(x * .09, 3, z * .09) * 7;
 };
 
 const atePraca = (x, z) => Math.hypot(x + .5, z + .5) - PRACA;
 
-// cada estrada de voxel.json vai reta da praça até a ponta do mapa. Passa por cima das trilhas.
-// Norte é para cima na tela: -X e -Z ao mesmo tempo. Em cada rumo, o primeiro número é quanto se está ao lado do meio da estrada, e o segundo, quanto se avançou nela
-const aoLeste = (x, z) => (x - z) * Math.SQRT1_2;
-const aoNorte = (x, z) => -(x + z + 1) * Math.SQRT1_2;
+// cada estrada de voxel.json vai reta da praça até a beirada do mapa. Passa por cima das trilhas.
+// Norte é para cima na tela, -Z, e leste é para a direita, +X. Em cada rumo, o primeiro número é quanto se está ao lado do meio da estrada, e o segundo, quanto se avançou nela
+const aoLeste = x => x + .5;
+const aoNorte = z => -z - .5;
 const RUMOS = {
-	norte: (x, z) => [aoLeste(x, z), aoNorte(x, z)],
-	sul: (x, z) => [-aoLeste(x, z), -aoNorte(x, z)],
-	leste: (x, z) => [-aoNorte(x, z), aoLeste(x, z)],
-	oeste: (x, z) => [aoNorte(x, z), -aoLeste(x, z)]
+	norte: (x, z) => [aoLeste(x), aoNorte(z)],
+	sul: (x, z) => [-aoLeste(x), -aoNorte(z)],
+	leste: (x, z) => [-aoNorte(z), aoLeste(x)],
+	oeste: (x, z) => [aoNorte(z), -aoLeste(x)]
 };
 // a estrada mais perto: a distância até a beirada, negativa dentro dela, e os dois números do rumo
 const naEstrada = (x, z) => CHAO.estradas.map(nome => {

@@ -18,6 +18,7 @@ func testar() -> void:
 	relogio.avancar(30.0)
 	conferir("virou o dia", relogio.dia == 2 and absf(relogio.hora - 14.0) < 0.2, relogio.texto())
 	conferir("guarda", progresso.guardar())
+	DirAccess.copy_absolute(Progresso.ARQUIVO, "user://progresso_para_testes_dados.json") # para renovar testes/dados/progresso_v1.json
 
 	await abrir()
 	await esperar(0.8)
@@ -35,8 +36,8 @@ func testar() -> void:
 	conferir("o que mudou no mapa vale o mapa", objeto("caixa").global_position.distance_to(Vector3(4, 0, -4)) < 0.1, objeto("caixa").global_position)
 	conferir("o mapa não guardou o progresso", mundo.planta_de(jogador).origin.distance_to(Vector3(1.5, 0, 1.5)) < 0.01)
 
-	# arquivo estragado não impede de jogar (o aviso é esperado, então só confere a leitura)
 	conferir("arquivo provisório não sobra", not FileAccess.file_exists(Progresso.ARQUIVO + ".tmp"))
+
 
 	# luz
 	var luz: DirectionalLight3D = cena.get_node("Sol")
@@ -71,6 +72,31 @@ func testar() -> void:
 	await abrir()
 	conferir("no primeiro dia, às 8", relogio.dia == 1 and int(relogio.hora) == 8, relogio.texto())
 
+	# um progresso da versão 1, guardado para sempre: tem de abrir inteiro em qualquer versão nova
+	DirAccess.copy_absolute("res://testes/dados/progresso_v1.json", Progresso.ARQUIVO)
+	await abrir()
+	await esperar(0.8)
+	conferir("progresso da versão 1 abre", jogador.global_position.distance_to(Vector3(12, 0, 11)) < 0.1 and relogio.dia == 2, jogador.global_position)
+
+	# nada se perde
+	progresso.guardar()
+	progresso.guardar()
+	conferir("a gravação de antes vira cópia", FileAccess.file_exists(Progresso.ARQUIVO + ".1") and FileAccess.file_exists(Progresso.ARQUIVO + ".2"))
+	var id_do_balde := str(mundo.id_de(objeto("balde")))
+	jogador.carregador.soltar()
+	progresso.guardar()
+	var balde_saiu := objeto("balde")
+	mundo.retirar(balde_saiu)
+	balde_saiu.queue_free()
+	mundo.salvar()
+	await abrir()
+	progresso.guardar()
+	conferir("o que era de um objeto que saiu do mapa é guardado de volta", _itens_gravados().has(id_do_balde))
+	Tabela.gravar_texto(Progresso.ARQUIVO, JSON.stringify({"versao": 99, "relogio": {}, "itens": {}}))
+	await abrir()
+	var de_lado := Array(DirAccess.get_files_at("user://")).filter(func(a: String) -> bool: return a.begins_with("progresso_nao_lido"))
+	conferir("progresso de versão mais nova fica de lado, intacto", de_lado.size() == 1 and FileAccess.get_file_as_string("user://" + de_lado[0]).contains("99"), de_lado)
+
 	# sair: por último, porque fecha o jogo
 	await teclar(KEY_F1)
 	editor._selecionar(objeto("banco"))
@@ -84,3 +110,7 @@ func testar() -> void:
 	menu._sair.pressed.emit()
 	await esperar(3.0)
 	conferir("sair fecha o jogo", false)
+
+
+func _itens_gravados() -> Dictionary:
+	return JSON.parse_string(FileAccess.get_file_as_string(Progresso.ARQUIVO)).itens

@@ -114,7 +114,7 @@ func _olhar_em_volta(t: Dictionary) -> Variant:
 	_proxima_olhadela = _sorte.randf_range(t.entre_olhadelas_segundos[0], t.entre_olhadelas_segundos[1])
 	_olhadela_falta = _sorte.randf_range(t.olhadela_segundos[0], t.olhadela_segundos[1])
 	var alguem := _mais_perto(t.perto_para_reparar, PI)
-	if alguem != null and _sorte.randf() < 0.6:
+	if alguem != null and _descansando <= 0.0 and _sorte.randf() < 0.6: # quem descansa não volta a olhar a mesma pessoa
 		_olhadela = alguem
 		return _olhos(alguem)
 	var lado := deg_to_rad(_sorte.randf_range(-t.olhadela_graus, t.olhadela_graus))

@@ -1,8 +1,8 @@
-// Gera construções e móveis em low poly, no estilo do npc04 e do npc05: peças tortas e chanfradas, cores sóbrias e sombra pintada.
+// Gera construções, móveis e o que se leva na mão, em low poly, no estilo do npc04 e do npc05: peças tortas e chanfradas, cores sóbrias e sombra pintada.
 // Uso, a partir da raiz do projeto: node vila_modelos/ferramentas/gerar_lowpoly.mjs
 // Medidas em metros. A frente é +Z, e o chão é y=0.
 import { gravar } from './glb.mjs';
-const CORES = { madeira: '#7d5a3c', tabua: '#99704a', porta: '#6a4a33', ferro: '#3f3833', pedra: '#857f78', reboco: '#a3957c', telha: '#8a4b38', vidro: '#2f3a40', metal: '#a08a5a' };
+const CORES = { madeira: '#7d5a3c', tabua: '#99704a', porta: '#6a4a33', galho: '#6b4f38', ferro: '#3f3833', aco: '#a9adb0', barro: '#a8623f', bebida: '#5b3420', pedra: '#857f78', reboco: '#a3957c', telha: '#8a4b38', vidro: '#2f3a40', metal: '#a08a5a' };
 const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
 const lin = c => c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4;
 const sorteio = s => () => {
@@ -78,7 +78,7 @@ function Modelo(semente) {
 	};
 	return { peca, solido, vai,
 		// blocos: [centro, tamanho] de cada bloco invisível que barra as pessoas
-		salvar(nome, blocos) {
+		salvar(nome, blocos, pasta = 'cenario') {
 			const J = { asset: { version: '2.0', generator: 'gerar_lowpoly.mjs' }, scene: 0, scenes: [{ nodes: [0] }], nodes: [{ name: nome, children: [1] }, { name: 'modelo', mesh: 0 }], meshes: [], materials: [{ name: 'lowpoly', pbrMetallicRoughness: { metallicFactor: 0, roughnessFactor: 1 } }], accessors: [], bufferViews: [] };
 			const B = [];
 			let fim = 0;
@@ -96,7 +96,7 @@ function Modelo(semente) {
 				J.nodes.push({ name: 'solido' + i + '-convcolonly', mesh: J.meshes.length });
 				J.meshes.push({ name: 'solido', primitives: [{ attributes: { POSITION: acc(v) } }] });
 			});
-			const tam = gravar(`vila_modelos/cenario/${nome}.glb`, J, B);
+			const tam = gravar(`vila_modelos/${pasta}/${nome}.glb`, J, B);
 			console.log(nome, P.length / 3, 'triângulos,', (tam / 1024 | 0) + ' KB');
 		} };
 }
@@ -216,5 +216,63 @@ function mesa() {
 	m.salvar('mesa_lowpoly', [[[0, .38, 0], [1.52, .76, .88]]]);
 }
 
-casinha();
-mesa();
+// ---------- o que se leva na mão: em pé, com o cabo em x=0 e z=0, e a frente em +Z. Os cabos das cenas contam com estas medidas
+
+function graveto() {
+	const m = Modelo(3);
+	const { peca } = m;
+	const pau = (c, t, giro) => peca('galho', c, t, { chanfro: .008, torto: .003, giro, tom: 1 });
+	pau([0, .16, 0], [.032, .34, .032]);
+	pau([.004, .45, .006], [.028, .3, .028], [.05, 0, -.03]);
+	pau([.016, .7, .008], [.021, .26, .021], [-.04, 0, -.06]);
+	pau([-.02, .58, .02], [.014, .14, .014], [.3, 0, .45]);
+	m.salvar('graveto', [], 'objetos');
+}
+
+function caneca() {
+	const m = Modelo(5);
+	const { peca } = m;
+	const LADOS = 10;
+	const R = .043;
+	const lado = 2 * R * Math.tan(Math.PI / LADOS) + .004;
+	const faixa = (y, h, r, t) => {
+		for (let i = 0; i < LADOS; i++) {
+			const a = 2 * Math.PI * i / LADOS;
+			peca('barro', [Math.sin(a) * r, y, Math.cos(a) * r], [lado, h, .008], { chanfro: .002, torto: 0, giro: [0, a, 0], tom: t });
+		}
+	};
+	faixa(.052, .1, R, 1);
+	faixa(.1, .012, R + .001, 1.15);
+	peca('barro', [0, .006, 0], [R * 1.75, .012, R * 1.75], { chanfro: .02, torto: 0, tom: .8 });
+	peca('bebida', [0, .084, 0], [R * 1.72, .004, R * 1.72], { chanfro: .002, torto: 0, tom: 1 });
+	// a asa, para -X, em volta dos dedos
+	peca('barro', [-.092, .055, 0], [.012, .062, .018], { chanfro: .004, torto: 0, tom: 1 });
+	for (const [y, g] of [[.09, -.2], [.02, .2]])
+		peca('barro', [-.07, y, 0], [.052, .012, .018], { chanfro: .004, torto: 0, tom: 1, giro: [0, 0, -g] });
+	m.salvar('caneca', [], 'objetos');
+}
+
+function enxada() {
+	const m = Modelo(9);
+	const { peca } = m;
+	peca('tabua', [0, .7, 0], [.03, 1.4, .03], { chanfro: .008, torto: .002, tom: 1 });
+	peca('ferro', [0, 1.37, .01], [.05, .06, .06], { chanfro: .01, torto: .002, tom: 1.3 });
+	peca('ferro', [0, 1.32, .11], [.15, .014, .17], { chanfro: .005, torto: .003, giro: [.45, 0, 0], tom: 1.5 });
+	m.salvar('enxada', [], 'objetos');
+}
+
+function espada() {
+	const m = Modelo(11);
+	const { peca } = m;
+	peca('metal', [0, .015, 0], [.04, .035, .04], { chanfro: .012, torto: 0 });
+	peca('porta', [0, .1, 0], [.026, .15, .032], { chanfro: .008, torto: .001 });
+	peca('metal', [0, .185, 0], [.03, .026, .17], { chanfro: .008, torto: .001 });
+	peca('aco', [0, .5, 0], [.012, .62, .046], { chanfro: .005, torto: 0, tom: 1.1 });
+	peca('aco', [0, .83, 0], [.01, .07, .03], { chanfro: .005, torto: 0, tom: 1.15 });
+	m.salvar('espada', [], 'objetos');
+}
+
+graveto();
+caneca();
+enxada();
+espada();

@@ -27,5 +27,15 @@
 	"npc26": {"molde":"feminino","nome":"De coque","pecas":{"cabeca":"careca_mulher","corpo":"mulher_p2","cabelo":"coque"}},
 	"npc27": {"molde":"feminino","nome":"Do tatame","pecas":{"cabeca":"careca_mulher","corpo":"mulher_p2","cabelo":"coque"},"cores":{"cabelo":"#2b211d"}},
 	"npc28": {"molde":"feminino","nome":"Do andar novo","pecas":{"cabeca":"careca_mulher","corpo":"mulher_p2","cabelo":"coque"},"cores":{"cabelo":"#8a4a2a"},"anda_de_lado":true},
-	"npc29": {"molde":"feminino","nome":"Do passo certo","pecas":{"cabeca":"careca_mulher","corpo":"mulher_p2","cabelo":"coque"},"cores":{"cabelo":"#d8b35a"},"anda_de_lado":true,"ritmo_maximo":1.3}
+	"npc29": {"molde":"feminino","nome":"Do passo certo","pecas":{"cabeca":"careca_mulher","corpo":"mulher_p2","cabelo":"coque"},"cores":{"cabelo":"#d8b35a"},"anda_de_lado":true,"ritmo_maximo":1.3},
+	"npc30": {"molde":"feminino","nome":"Do ombro firme","pecas":{"cabeca":"careca_mulher","corpo":"mulher_p3","cabelo":"coque"},"cores":{"cabelo":"#6b2f1f"},"anda_de_lado":true,"ritmo_maximo":1.3},
+	"npc31": {"molde":"feminino","nome":"Do ombro que sobe","pecas":{"cabeca":"careca_mulher","corpo":"mulher_p4","cabelo":"coque"},"cores":{"cabelo":"#3d3d3d"},"anda_de_lado":true,"ritmo_maximo":1.3},
+	"npc32": {"molde":"masculino","nome":"O homem novo","pecas":{"cabeca":"homem_p2","corpo":"homem_p2"},"anda_de_lado":true,"ritmo_maximo":1.3},
+	"npc33": {"molde":"masculino","nome":"O homem do desenho certo","pecas":{"cabeca":"careca_homem","corpo":"homem_p3","cabelo":"curto_franja"},"anda_de_lado":true,"ritmo_maximo":1.3},
+	"npc34": {"molde":"feminino","nome":"Das costas livres","pecas":{"cabeca":"careca_mulher","corpo":"mulher_p5","cabelo":"coque"},"cores":{"cabelo":"#4a5d8a"},"anda_de_lado":true,"ritmo_maximo":1.3},
+	"npc35": {"molde":"masculino","nome":"O homem das costas livres","pecas":{"cabeca":"careca_homem","corpo":"homem_p4","cabelo":"curto_franja"},"anda_de_lado":true,"ritmo_maximo":1.3},
+	"npc36": {"molde":"masculino","nome":"O homem à vontade","pecas":{"cabeca":"careca_homem","corpo":"homem_p5","cabelo":"curto_franja"},"anda_de_lado":true,"ritmo_maximo":1.3},
+	"npc37": {"molde":"masculino","nome":"O homem que pousa leve","pecas":{"cabeca":"careca_homem","corpo":"homem_p6","cabelo":"curto_franja"},"anda_de_lado":true,"ritmo_maximo":1.3},
+	"npc38": {"molde":"masculino","nome":"O homem de pé firme","pecas":{"cabeca":"careca_homem","corpo":"homem_p7","cabelo":"curto_franja"},"anda_de_lado":true,"ritmo_maximo":1.3},
+	"npc39": {"molde":"masculino","nome":"O homem que anda leve","pecas":{"cabeca":"careca_homem_2","corpo":"homem_p8","cabelo":"curto_franja"},"anda_de_lado":true,"ritmo_maximo":1.3}
 }

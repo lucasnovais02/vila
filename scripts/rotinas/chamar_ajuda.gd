@@ -9,6 +9,10 @@ func depois_de_falar(cabeca: Cabeca) -> void:
 	cabeca.passar_para(depois)
 
 
+func impedimento(quem: Humano) -> String:
+	return depois.impedimento(quem)
+
+
 func pedido() -> String:
 	return "Chame %s para ajudar." % destinatario.nome
 
