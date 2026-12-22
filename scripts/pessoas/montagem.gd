@@ -31,6 +31,7 @@ static func montar(pecas: Dictionary, cores := {}, medidas := {}) -> Aparencia:
 		if not abertos.has(modelo):
 			abertos[modelo] = _abrir(modelo)
 	var base := abertos[pecas.corpo]
+	aparencia.corpo = pecas.corpo
 	aparencia.add_child(base)
 
 	var do_rosto := _medidas(abertos[pecas.cabeca])

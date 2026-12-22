@@ -15,6 +15,8 @@ const RITMO_DOS_PASSOS := 2.5
 const PAUSA_DA_MOSTRA := 0.8
 ## Ações de passos. Ao trocar entre elas, a pessoa continua no mesmo pé.
 const PASSOS := ["guarda_frente", "guarda_tras", "guarda_esquerda", "guarda_direita", "andar", "andar_tras", "andar_esquerda", "andar_direita", "andar_agachado", "correr", "carregar_andar"]
+## Ações de quem está de pé no lugar. Entre elas e os passos, o pé apoiado fica onde pisou.
+const EM_PE := ["parado", "guarda", "agachado", "carregar_parado"]
 ## Fronteiras, em graus a partir da frente, entre andar para a frente, de lado e de costas: o passo mais perto do rumo.
 ## O que sobra, até 45°, o Humano acerta girando o corpo. Folga para não ficar trocando na fronteira.
 const ATE_A_FRENTE := 45.0
@@ -112,7 +114,7 @@ func mover(rapidez: float, carregando: bool, para := Vector3.BACK) -> void:
 	if _no_ar or _corpo_todo:
 		return
 	if rapidez <= 0.15:
-		if acao != "pousar" or not _animacoes.is_playing():
+		if acao != "pousar" or not _animacoes.is_playing() or _postura != "":
 			_tocar("carregar_parado" if carregando else _postura if _postura != "" else "parado")
 	elif carregando:
 		_dar_passos("carregar_andar", rapidez / aparencia.passo_carregando)
@@ -169,9 +171,22 @@ func travar(segundos: float, tremendo := false) -> void:
 		_animacoes.speed_scale = ritmo
 
 
+## Em que segundo o movimento de agora está. Se já acabou, no fim: a Godot diria zero, e quem anda por ele voltaria tudo de uma vez.
+func instante() -> float:
+	return _animacoes.current_animation_position if _animacoes.is_playing() else _animacoes.get_animation(_animacoes.assigned_animation).length
+
+
 func terminar() -> void:
 	_corpo_todo = false
 	mover(0.0, false)
+
+
+## Como em "terminar", mas ela já sai andando ou correndo a esta rapidez. "fases" diz, para cada passo, em que ponto dele o pé está, de 0 a 1.
+func terminar_andando(rapidez: float, fases: Dictionary) -> void:
+	_corpo_todo = false
+	mover(rapidez, false)
+	if fases.has(acao) and _animacoes.is_playing():
+		_animacoes.seek(fases[acao] * _animacoes.current_animation_length)
 
 
 ## Caindo de um lugar alto. Acaba em "pousar" ou em outro movimento do corpo todo.
@@ -301,13 +316,22 @@ func _tocar(nova: String, ritmo := 1.0, mistura := MISTURA) -> void:
 		return
 	var mesmo_pe := acao in PASSOS and nova in PASSOS and _animacoes.is_playing()
 	var fase := _animacoes.current_animation_position / _animacoes.current_animation_length if mesmo_pe else 0.0
+	var de_pe := (_de_pe(acao) or aparencia.investindo()) and _de_pe(nova) and mistura > 0.0
 	acao = nova
 	var nome := aparencia.animacao(nova)
 	if nome == "":
 		return
+	if de_pe:
+		aparencia.firmar_os_pes(mistura * maxf(_animacoes.speed_scale, 1.0) / _animacoes.speed_scale, nova in PASSOS)
+	else:
+		aparencia.soltar_os_pes()
 	_animacoes.play(nome, mistura * maxf(_animacoes.speed_scale, 1.0)) # a Godot conta a mistura no ritmo da animação, e com as pernas rápidas ela virava um salto
 	if mesmo_pe:
 		_animacoes.seek(fase * _animacoes.current_animation_length)
+
+
+func _de_pe(qual: String) -> bool:
+	return qual in PASSOS or qual in EM_PE
 
 
 ## Um pouco menor para quem já corre, para a animação não ficar trocando no limite.

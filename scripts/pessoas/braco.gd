@@ -1,6 +1,6 @@
 class_name Braco
 ## As contas de dobrar um braço, para a mão chegar aonde se quer. Não guarda nada. Quem usa: Maos e Empunhadura.
-## Um "contato" diz como a mão fica: "ponto", onde o meio dela encosta, "palma" e "dedos", para onde os dois apontam, e, se importar, "cotovelo".
+## Um "contato" diz como a mão fica: "ponto", onde o meio dela encosta, "palma" e "dedos", para onde os dois apontam, e, se importar, "cotovelo" e "longe", do pulso até a face da palma.
 
 ## A esquerda da pessoa é +X.
 const LADOS := {".L": 1.0, ".R": -1.0}
@@ -9,6 +9,9 @@ const ATE_A_PALMA := 0.024
 const ATE_O_MEIO := 0.075
 ## O osso de meia dobra de cada junta do braço gira metade do que ela gira. É a mesma regra do meia_dobra.mjs.
 const MEIAS_DOBRAS := {"Ombro": "UpperArm", "Cotovelo": "Forearm"}
+## Quanto a frente do quadril pesa na direção do joelho, em metros de dobra.
+const PESO_DA_FRENTE := 0.1
+const MEIAS_DA_PERNA := {"Virilha": "Thigh", "Joelho": "Shin"}
 
 
 ## Para onde apontam os dedos, o polegar e a palma, com a mão em repouso, no espaço do esqueleto.
@@ -32,7 +35,7 @@ static func por_aos_poucos(esqueleto: Skeleton3D, do_mundo: Transform3D, lado: S
 
 ## Onde a junta do pulso fica, para a palma encostar no ponto.
 static func pulso_de(contato: Dictionary) -> Vector3:
-	return contato.ponto - contato.palma * ATE_A_PALMA - contato.dedos * ATE_O_MEIO
+	return contato.ponto - contato.palma * contato.get("longe", ATE_A_PALMA) - contato.dedos * ATE_O_MEIO
 
 
 static func por_a_mao(esqueleto: Skeleton3D, do_corpo: Transform3D, lado: String, contato: Dictionary) -> void:
@@ -72,6 +75,16 @@ static func alcancar(esqueleto: Skeleton3D, braco: int, ante: int, mao: int, alv
 	_girar(esqueleto, braco, cotovelo.origin - ombro.origin, novo_cotovelo - ombro.origin)
 	var depois := esqueleto.get_bone_global_pose(ante).origin
 	_girar(esqueleto, ante, esqueleto.get_bone_global_pose(mao).origin - depois, ombro.origin + rumo * longe - depois)
+
+
+## Para onde o joelho aponta, no espaço do esqueleto: para onde o movimento o dobrou. Com a perna quase reta isso não diz nada, e vale a frente do quadril.
+static func para_o_joelho(esqueleto: Skeleton3D, lado: String) -> Vector3:
+	var coxa := esqueleto.get_bone_global_pose(esqueleto.find_bone("Thigh" + lado)).origin
+	var joelho := esqueleto.get_bone_global_pose(esqueleto.find_bone("Shin" + lado)).origin
+	var pe := esqueleto.get_bone_global_pose(esqueleto.find_bone("Foot" + lado)).origin
+	var quadril := esqueleto.find_bone("Hips")
+	var girou := esqueleto.get_bone_global_pose(quadril).basis * esqueleto.get_bone_global_rest(quadril).basis.inverse()
+	return (joelho - coxa).slide((pe - coxa).normalized()) + (girou * Vector3.BACK).normalized() * PESO_DA_FRENTE
 
 
 static func _girar(esqueleto: Skeleton3D, osso: int, de: Vector3, para: Vector3) -> void:

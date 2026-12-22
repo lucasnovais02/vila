@@ -1,0 +1,6 @@
+{"versao": 2, "proximo_id": 5, "objetos": [
+	{"id":1,"tipo":"npc01","x":0,"y":0,"z":0,"giro":0,"jogador":true},
+	{"id":2,"tipo":"npc02","x":1.5,"y":0,"z":0,"giro":0},
+	{"id":3,"tipo":"caixa","x":0,"y":0.02,"z":2,"giro":0},
+	{"id":4,"tipo":"lugar","x":-4,"y":0,"z":0,"giro":0,"nome":"X","cor":"#3f74d1"}
+]}

@@ -53,7 +53,7 @@ func _physics_process(delta: float) -> void:
 	_procura -= delta
 	_relogio += delta
 	# a curva não espera a próxima decisão: a cabeça precisa sair na frente do corpo
-	var curva_comecou := not _com_pressa and absf(humano.curva_que_falta()) > deg_to_rad(Olhar.tabela.graus_de_curva)
+	var curva_comecou := not _com_pressa and absf(humano.passo.curva_que_falta()) > deg_to_rad(Olhar.tabela.graus_de_curva)
 	if _relogio < 1.0 / DECISOES_POR_SEGUNDO and not curva_comecou:
 		return
 	_relogio = 0.0
@@ -74,7 +74,7 @@ func _decidir() -> Variant:
 	var falando := _quem_fala(t.perto_para_ouvir)
 	if falando != null:
 		return _olhos(falando)
-	var curva := humano.curva_que_falta()
+	var curva := humano.passo.curva_que_falta()
 	if absf(curva) > deg_to_rad(t.graus_de_curva):
 		_com_pressa = true
 		return humano.global_position + Vector3.UP * t.altura_dos_olhos + Vector3.BACK.rotated(Vector3.UP, humano.rotation.y + curva) * 3.0

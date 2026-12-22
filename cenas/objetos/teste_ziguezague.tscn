@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/mundo/blocos.gd" id="blocos"]
+
+[node name="TesteZiguezague" type="StaticBody3D"]
+script = ExtResource("blocos")
+cor = Color(0.45, 0.31, 0.19, 1)
+caixas = Array[AABB]([AABB(-5.33, 0, -0.08, 0.16, 1.2, 0.16), AABB(-3.83, 0, -0.08, 0.16, 1.2, 0.16), AABB(-2.33, 0, -0.08, 0.16, 1.2, 0.16), AABB(-0.83, 0, -0.08, 0.16, 1.2, 0.16), AABB(0.67, 0, -0.08, 0.16, 1.2, 0.16), AABB(2.17, 0, -0.08, 0.16, 1.2, 0.16), AABB(3.67, 0, -0.08, 0.16, 1.2, 0.16), AABB(5.17, 0, -0.08, 0.16, 1.2, 0.16)])

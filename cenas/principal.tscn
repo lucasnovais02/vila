@@ -159,10 +159,12 @@ relogio = NodePath("../Relogio")
 wait_time = 30.0
 autostart = true
 
-[node name="MenuPausa" parent="." node_paths=PackedStringArray("progresso", "relogio", "modo_editor") instance=ExtResource("menu")]
+[node name="MenuPausa" parent="." node_paths=PackedStringArray("progresso", "relogio", "modo_editor", "mundo", "camera") instance=ExtResource("menu")]
 progresso = NodePath("../Progresso")
 relogio = NodePath("../Relogio")
 modo_editor = NodePath("../ModoEditor")
+mundo = NodePath("../Mundo")
+camera = NodePath("../Camera")
 
 [node name="Gravador" type="Node" parent="." node_paths=PackedStringArray("editor")]
 script = ExtResource("gravador")

@@ -11,10 +11,11 @@ extends "res://testes/base.gd"
 ##   node testes/rodar.mjs estudio npc34 npc36 vivo           a pessoa de verdade, com os comandos e os obstáculos: todas as cenas de LISTAS.vivo
 ##   node testes/rodar.mjs estudio npc34 npc36 vivo muro_alto  uma cena. É o único jeito de ver a defesa, o punho e a pista, que o jogo monta na hora
 
+const ContatoDaMao := preload("res://testes/contato_da_mao.gd")
 ## As poses, zonas e cenas, em testes/estudio.json. Uma nova é só mais uma linha lá.
 ## "zonas": o osso no meio da foto, quanto acima dele, e quantos metros cabem no quadro. Sem osso, a altura é fixa.
 ## "amplitude": para onde aponta cada osso do lado esquerdo, com +X para a esquerda da pessoa e +Z para a frente; o direito é o espelho, menos em "so_esquerda". "vira" é a torção, em graus.
-## "vivo": "peca" é o obstáculo, "longe" é de onde a pessoa sai, "dura" é quanto se fotografa, e "largo", quantos metros cabem no quadro. "na_mao" é o que a pessoa já leva.
+## "vivo": "peca" é o obstáculo, "longe" é de onde a pessoa sai, "dura" é quanto se fotografa, e "largo", quantos metros cabem no quadro. "na_mao" é o que a pessoa já leva. "pula_a" é a quantos metros do obstáculo, vindo de "longe", ela pula, e "rola_a", rola. "rival" é quem fica na frente, a "rival_a" metros, e "golpe", qual. "com" é quem ela leva pela mão, e "jeito", como. "foco" é o osso no meio da foto: em uma mão, mede também o contato dela com o objeto.
 static var LISTAS: Dictionary = Tabela.ler("res://testes/estudio.json")
 ## Quanto a pessoa gira, e quanto a câmera sobe, em graus.
 const LADOS := [[0.0, 0.0], [45.0, 0.0], [90.0, 0.0], [180.0, 0.0]]
@@ -330,14 +331,35 @@ func _passagem(nome: String, c: Dictionary, vista: int, folha: Image, y: int, ce
 		quem.carregador.pegar(levado, true)
 		quem.virar_ja(PALCO + Vector3(0, 0, 9))
 		await esperar(0.6)
+	var rival: Humano
+	if c.has("rival"):
+		rival = mundo.criar(c.rival, Transform3D(Basis.IDENTITY, PALCO + Vector3(0, 0, c.get("rival_a", 1.0)))) as Humano
+		mundo.adicionar(rival)
+		rival.cabeca.definir_rotina("")
+		_so_na_foto(rival)
+		await por(rival, rival.global_position, PALCO)
+	var par: Humano
+	if c.has("com"):
+		par = mundo.criar(c.com, Transform3D(Basis.IDENTITY, quem.global_position + Vector3(0.45, 0, -0.55))) as Humano
+		mundo.adicionar(par)
+		_so_na_foto(par)
+		par.get_node("Mao").jeito = c.jeito
+		par.get_node("Mao").interagir(quem)
+		await esperar(0.6)
 	match c.faz:
 		"andar", "correr":
 			quem.direcao = Vector3.BACK
 			quem.correndo = c.faz == "correr"
+			if c.has("pula_a"):
+				await ate(func() -> bool: return quem.global_position.z > PALCO.z + face - c.pula_a, 5.0)
+				quem.pular()
+			if c.has("rola_a"):
+				await ate(func() -> bool: return quem.global_position.z > PALCO.z - c.rola_a, 5.0)
+				quem.manobra.rolar()
 		"golpear":
 			quem.luta.alternar_guarda()
 			await esperar(0.5)
-			quem.luta.golpear_em_sequencia()
+			quem.luta.golpear(c.golpe) if c.has("golpe") else quem.luta.golpear_em_sequencia()
 		"defender", "guarda":
 			quem.luta.alternar_guarda()
 			await esperar(0.5)
@@ -361,7 +383,9 @@ func _passagem(nome: String, c: Dictionary, vista: int, folha: Image, y: int, ce
 			meio.z = quem.global_position.z
 		if c.get("perto", false):
 			var esqueleto: Skeleton3D = quem.find_children("*", "Skeleton3D", true, false)[0]
-			meio = esqueleto.global_transform * esqueleto.get_bone_global_pose(esqueleto.find_bone("Neck")).origin
+			meio = esqueleto.global_transform * esqueleto.get_bone_global_pose(esqueleto.find_bone(c.get("foco", "Neck"))).origin
+			if par != null:
+				meio = quem.carregador._aperto.ponto
 		var giro := deg_to_rad((k * 45.0 if c.get("perto", false) else [90.0, 145.0][vista]))
 		if c.get("perto", false) and vista == 1:
 			giro += deg_to_rad(22.5)
@@ -376,11 +400,18 @@ func _passagem(nome: String, c: Dictionary, vista: int, folha: Image, y: int, ce
 		var foto := root.get_texture().get_image()
 		foto.convert(Image.FORMAT_RGBA8)
 		folha.blit_rect(foto, Rect2i(Vector2i.ZERO, QUADRO_VIVO), Vector2i(k * QUADRO_VIVO.x, y))
+	if vista == 0 and c.has("foco") and quem.carregador.item != null:
+		var medida: Dictionary = await ContatoDaMao.medir(quem, quem.carregador.item, c.foco.right(2))
+		for parte: String in medida:
+			print("MEDIDA %-16s %s %-8s falta %5.1f mm  entra %5.1f mm" % [cena_viva, nome, parte, medida[parte].falta, medida[parte].entra])
 	if quem.carregador.item != null:
 		quem.pegar_ou_soltar()
 		await esperar(1.0)
-	mundo.retirar(quem)
-	quem.free()
+	quem.carregador.soltar_mao()
+	for pessoa: Humano in [quem, par, rival]:
+		if pessoa != null:
+			mundo.retirar(pessoa)
+			pessoa.free()
 	if levado != null:
 		mundo.retirar(levado)
 		levado.free()

@@ -72,9 +72,13 @@ func _mostrar(malha: NavigationMesh, formas: NavigationMeshSourceGeometryData3D)
 		return
 	navigation_mesh = malha
 	var larga := _malha_vazia(RAIO_DE_UM_GRUPO)
-	NavigationServer3D.bake_from_source_geometry_data_async(larga, formas, func() -> void:
-		if malha == _em_calculo:
-			NavigationServer3D.region_set_navigation_mesh(_regiao_larga, larga))
+	# não pode ser uma função sem nome: se o jogo fechar no meio do cálculo, a Godot chamaria uma peça que já não existe
+	NavigationServer3D.bake_from_source_geometry_data_async(larga, formas, _mostrar_larga.bind(malha, larga))
+
+
+func _mostrar_larga(malha: NavigationMesh, larga: NavigationMesh) -> void:
+	if malha == _em_calculo:
+		NavigationServer3D.region_set_navigation_mesh(_regiao_larga, larga)
 
 
 func _malha_vazia(raio: float) -> NavigationMesh:
@@ -84,5 +88,5 @@ func _malha_vazia(raio: float) -> NavigationMesh:
 	malha.cell_height = 0.05
 	malha.agent_radius = raio
 	malha.agent_height = 1.8
-	malha.agent_max_climb = 0.1
+	malha.agent_max_climb = 0.2 # o que se sobe andando: ver Passo.DEGRAU
 	return malha

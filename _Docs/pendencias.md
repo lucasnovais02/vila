@@ -8,19 +8,19 @@ O que falta fazer e o que falta o dono conferir.
 2. O dono escolhe uma tarefa pelo número. O Claude Code faz, testa e passa para **Conferir no PC**.
 3. O dono joga o roteiro e diz os números que falharam. Os outros contam como aprovados e saem da lista.
 
-O número é fixo e nunca é reaproveitado. A próxima tarefa nova é a **155**. O porquê de cada tarefa está no `pesquisa.md`.
+O número é fixo e nunca é reaproveitado. A próxima tarefa nova é a **167**. O porquê de cada tarefa está no `pesquisa.md`.
 
 **O objetivo de agora, decidido pelo dono:** um bom padrão de corpo, feminino e masculino, no estilo da Cargo Girl. As características vêm depois dele.
 
 ## Fila: o Claude Code faz sem o dono por perto
 
-Montada em 22/12/2026, a pedido do dono, com foco na estrutura. **O dono mandou não começar nada ainda:** a lista está sendo montada com ele. Quando ele liberar: um bloco por vez, na ordem, parando no fim de cada um para mostrar. Linha sem "pronta quando" tem o detalhe na linha do mesmo número, mais abaixo. A área do leste é decisão do dono; o desenho das estações e os outros blocos são proposta do Claude Code.
+Montada em 22/12/2026, a pedido do dono, com foco na estrutura. **O dono liberou em 22/12/2026:** um bloco por vez, e seguir direto para o próximo, porque ele não pode testar agora. O que só ele confere fica em "Conferir no PC". O que cada bloco fez está em `relatorio.md`. Prontos: 118, A, 140, a 84, a 98, a 112, a 113, a 155, a 159, a 160, a 163, a 164, a 165 e B, menos a 116, que ainda falta. **Ordem do que falta:** C, J, D, E, F, 162 e 115, resto do G, resto do H, I. Dentro do bloco, a ordem das linhas. Linha sem "pronta quando" tem o detalhe na linha do mesmo número, mais abaixo.
 
-### Trabalho sem o dono por perto (proposta, falta ele aprovar)
+### Trabalho sem o dono por perto (aprovado em 22/12/2026)
 
 O dono pode ficar bastante tempo fora e não quer o projeto parado.
 
-- **Um bloco por vez.** Antes de cada um, cópia de `dados/` e `scripts/` em `_Copias/bloco_X/`, para poder voltar atrás.
+- **Um bloco por vez.** Antes de cada um, cópia de `dados/` e `scripts/` em `_Copias/bloco_X/`, para poder voltar atrás. A pasta `_Copias/` precisa ter o `.gdignore`: sem ele, a Godot acha as classes repetidas e o jogo não inicia (aconteceu em 22/12/2026; os testes não viram, porque rodam sem ela). O `conferir_organizacao.mjs` confere.
 - **Só passa ao próximo** com a suíte inteira passando e `aprovar comparar` sem mudança.
 - **Travou?** Depois da terceira tentativa, desfazer aquela tarefa, anotar o que se sabe e ir para a próxima que não dependa dela.
 - **Dúvida que é do dono:** não decidir por ele. Anotar em "Perguntas para o dono" e seguir com outra tarefa.
@@ -28,40 +28,30 @@ O dono pode ficar bastante tempo fora e não quer o projeto parado.
 - **Nada de** baixar, gastar crédito, pagar, publicar ou usar Git.
 - **No fim de cada bloco,** um relato curto em `_Docs/relatorio.md`: o que mudou, até três fotos, como testar, e as perguntas.
 
-### A. O leste vira a área de testes de movimento e combate
-
-Retângulo proposto: x de 8 a 44 e z de -14 a 6, com a estrada, a pista e o tatame dentro. O tapete Y fica fora. O norte continua sendo a área de construções e objetos.
-
-| Ordem | Nº | Tarefa | Pronta quando |
-|---|---|---|---|
-| 1 | 122 | **Limpar.** Tirar ou levar para fora pedras (16, 30, 36, 45), rocha (85), árvores (81, 84) e girassóis (90) | Nada natural dentro do retângulo, e ninguém tropeça da praça até a plataforma |
-| 2 | 123 | **Piso de teste, sem grama.** Uma lista de áreas no `voxel.json` diz onde o chão é liso e sem capim, com riscos a cada 1 m, que servem de régua. O gerador lê a lista: outra área é outra linha | Sem capim nem trilha no retângulo, e o risco de 1 m confere com a medida |
-| 3 | 124 | **Estações de movimento,** além da pista: reta de corrida com marcas a cada 5 m; ziguezague; degraus de 0,1 a 0,5 m; vãos de 0,6, 0,8 e 1,0 m; teto baixo para agachar; quedas de 1 e 3 m | O jogador passa por todas, e um teste diz o que cada pessoa consegue |
-| 4 | 125 | **Estações de combate:** o tatame, bonecos de treino que apanham e não saem do lugar, em três alturas, e um canto com parede, para lutar encurralado | O dano aparece, o boneco volta ao normal sozinho, e as quatro armas de hoje (mão, graveto, espada, chute) funcionam nele |
-| 5 | 126 | **Estações de grupo,** para a caixa grande: corredor largo, corredor estreito, e duas barreiras, uma baixa, que se pula, e outra que só se passa dando a volta. É o teste que o dono pediu antes da 12 | O grupo passa no largo, recusa o estreito com aviso, e cada pessoa escolhe certo entre pular e dar a volta |
-| 6 | 127 | **Placa com o nome em cada estação, e ir direto a ela** pelo menu de pausa. Os nomes vêm do mapa | Chegar a qualquer estação em dois cliques |
-| 7 | 128 | **Percurso automático:** um comando faz uma pessoa passar por todas as estações, filma e mede | `rodar.mjs percurso npc39` entrega as tiras e a lista do que falhou |
-
 ### B. Ferramentas de conferência
 
 Vêm cedo porque aceleram todo o resto.
 
 | Ordem | Nº | Tarefa | Pronta quando |
 |---|---|---|---|
-| 8 | 27 | Tirar só a foto pedida | |
 | 9 | 116 | Cena escrita na hora; colisões desenhadas nas fotos; a tecla 9 guarda também as teclas; vigia maior. Ordem em `ferramentas_da_ia.md` | |
-| 10 | 78 | O erro ao acaso do teste 12 | |
-| 11 | 129 | **Repartir as peças grandes:** `humano.gd` (487 linhas) e `modo_editor.gd` (449), sem mudar o que fazem | Nenhum script do jogo com mais de 350 linhas, e a suíte passa sem mexer nos testes |
 
 ### C. Defeitos que se veem
 
 | Ordem | Nº | Tarefa | Pronta quando |
 |---|---|---|---|
-| 12 | 112 | Mão e canela dentro das coisas | |
-| 13 | 113 | Pé que escorrega nas trocas | |
-| 14 | 84 | Mão dada e puxar com a palma certa | |
-| 15 | 98 | O golpe procura o alvo. Usa os bonecos da 125 | |
 | 16 | 119 | O ombro que aperta em um golpe de espada, e a 117 junto | |
+
+
+### J. Combate e arremesso (pedido do dono em 22/12/2026)
+
+A 155, resposta rápida, está pronta.
+
+| Ordem | Nº | Tarefa | Pronta quando |
+|---|---|---|---|
+| 1 | 156 | **Pesquisa funda de combate,** na internet: resposta e cancelamento, mira, distância, reação de quem apanha, peso do golpe, desequilíbrio, defesa e esquiva, e como a câmera de cima muda isso. Ler antes o `pesquisa2.md`, achados A1 a A16 | O `pesquisa.md` tem o que copiar, com links, e a ordem do que fazer |
+| 2 | 157 | **Aplicar no combate de hoje** o que a 156 mandar, um item por vez, medindo nos bonecos da 125. O que mudar a regra do jogo (tontura, golpe pelas costas) espera o dono, como na 86 | Cada item tem o antes e o depois em tira de quadros |
+| 3 | 158 | **Arremessar objetos,** também para machucar. Segurar para mirar, com a curva desenhada no chão; soltar joga. Força igual para todos: o pesado vai perto, o leve vai longe. O dano vem do peso e da velocidade na hora da batida. Quem está na frente reage; quem defende para o objeto; parede, chão e caixa rebatem. O movimento `OverhandThrow` já está baixado. O morador também sabe jogar, a pedido | Graveto, caneca, espada e caixa pequena voam, batem e param; a curva mostrada erra menos de 30 cm; objeto parado ou rolando devagar não machuca; nada atravessa parede |
 
 ### D. O mapa que cresce
 
@@ -87,6 +77,7 @@ Vêm cedo porque aceleram todo o resto.
 
 | Ordem | Nº | Tarefa | Pronta quando |
 |---|---|---|---|
+| antes | 161 | **Provar movimentos novos,** da lista do `pesquisa.md`, "Movimentos para experimentar". Primeiro os que já estão baixados | Uma tira de cada um na npc39, e o dono risca os que não quer |
 | 27 | 57 | Naturalidade barata | |
 | 28 | 88 | O que falta na movimentação básica, na próxima pessoa numerada | |
 | 29 | 101 | O resto do olhar | |
@@ -95,26 +86,24 @@ Vêm cedo porque aceleram todo o resto.
 
 | Ordem | Nº | Tarefa | Pronta quando |
 |---|---|---|---|
-| 0 | 118 | **A npc39 vira o homem padrão.** Vem antes de tudo, é curta. O resto está na linha da 118 | Moldes, fotos aprovadas e `regras_do_jogo.md` dizem npc39 |
 | 30 | 135 | **Ferramenta que age no mundo.** Uma tabela diz o que cada objeto faz em cada coisa. Primeiros casos: a caneca enche no poço, a enxada muda a terra | Os dois casos funcionam para o jogador e para um morador, ficam no progresso, e um caso novo é só uma linha |
 | 31 | 136 | **Ordem com vários passos:** "pegue a enxada, vá até Z e capine" | O morador cumpre três passos, diz em qual parou se não der, e continua depois de reabrir o jogo |
+| antes da 115 | 162 | **Pesquisar as expressões nos jogos,** pedido do dono: que rosto o personagem faz em cada situação (luta, dor, susto, esforço, alegria, tristeza, dúvida, conversa, cansaço), o que muda na sobrancelha, no olho e na boca, quanto tempo dura e como volta. Procurar jogos de rosto simples, que se lê de longe, como o nosso | Uma tabela no `mao_e_rosto.md`: situação, rosto, tempo, exemplo com link |
 | 32 | 115 | Expressões do rosto, na próxima pessoa numerada | |
 | 33 | 137 | **Tela de opções:** janela e tela cheia, tamanho da interface e trocar teclas. O volume entra com o som | As escolhas continuam depois de fechar o jogo |
 
-### H. Base reaproveitável e segurança (proposta do Claude Code, falta o sim do dono)
+### H. Base reaproveitável e segurança (aprovado pelo dono em 22/12/2026, menos a 142)
 
 | Ordem | Nº | Tarefa | Pronta quando |
 |---|---|---|---|
-| 34 | 140 | **Prova da base em outro jogo:** separar o que é do Vila (mapa, pessoas, falas) do que serve a qualquer jogo, e abrir uma cópia mínima com chão, duas pessoas e uma caixa. É o objetivo do projeto, e nunca foi provado | A cópia abre e joga sem nenhum arquivo do Vila, e o `estrutura.md` tem a receita |
 | 35 | 141 | **Salvar em qualquer momento:** fechar na escada, no golpe, com ferramenta na mão, no meio de uma ordem e com a caixa grande erguida, e reabrir | Um teste salva e reabre em cada situação, e ninguém fica preso nem perde objeto |
-| 36 | 142 | **Prova de resistência:** o jogo sozinho por horas de vila, com todos ocupados | A memória não cresce, ninguém fica preso para sempre, e nada cai para fora do mapa |
 | 37 | 143 | **Ninguém fica preso:** um vigia geral das ordens. Quem não avança por um tempo tenta outro caminho e, se não der, desiste e diz o motivo. Em dezembro de 2026, o recado ficava rodeando a pessoa para sempre | Cada rotina, posta em uma situação impossível, termina com aviso |
 | 38 | 144 | **Todos os textos em uma tabela:** falas, avisos e botões, hoje espalhados no código | Mudar uma fala não mexe em código, e o teste 23 acusa texto que falta |
 | 39 | 145 | **Quem está atrás de árvore ou rocha aparece.** A mesma receita da 32, que depois serve às casas | A silhueta aparece atrás de qualquer objeto alto |
 | 40 | 146 | **Editor: selecionar vários** e mover, girar, duplicar e apagar juntos | Mover um grupo de cinco com um Ctrl + Z só |
 | 41 | 147 | **Tela inicial, com três jogos salvos separados** | Dois jogos salvos não se misturam |
 
-### I. Cooperação: o coração do jogo (ideias, falta o sim do dono)
+### I. Cooperação: o coração do jogo (aprovadas em 22/12/2026: 148, 149, 150 e 154. As outras esperam o dono estar por perto)
 
 O estudo no `pesquisa.md`, "Cooperar sem irritar", diz que o preferido é combinar antes e fazer junto. Hoje o jogo só tem ordens.
 
@@ -133,6 +122,7 @@ O estudo no `pesquisa.md`, "Cooperar sem irritar", diz que o preferido é combin
 | Nº | Tarefa | Por que espera |
 |---|---|---|
 | 138 | **Som** | Decisão do dono em 22/12/2026: só quando houver várias coisas prontas, para fazer de uma vez. Até lá, anotar aqui o que vai precisar de som: passos por tipo de chão, golpes, pegar e largar, água do poço, enxada, vozes |
+| 142 | **Prova de resistência:** a vila rodando sozinha por horas, sem a memória crescer e sem ninguém preso | Decisão do dono em 22/12/2026: ainda é muito cedo |
 | 139 | **Gerar o jogo como programa** | Precisa baixar os arquivos de exportação da Godot. Fica para quando o dono voltar |
 
 ## Etapa 1: provar, com testes pequenos
@@ -183,7 +173,6 @@ Nenhuma depende das outras etapas. Servem para variar.
 | 32 | **Ver quem está atrás de uma casa.** É pequena: a receita está no `pesquisa.md` | A silhueta da pessoa aparece atrás de qualquer casa |
 | 33 | **Entrar em casas.** Sugestão: mesmo lugar, escondendo telhado e parede da frente. As de hoje são maciças, e os NPCs não sobem degrau maior que 0,1 m. Precisa da escolha 34 | Jogador e NPC entram e saem. O dono decide se o interior é no mesmo lugar ou em outra cena |
 | 55 | **Parar a animação de quem está fora da tela** | O `medir` mostra ganho, e quem volta à tela está na pose certa |
-| 27 | **Testes mais práticos.** Tirar só a foto pedida, como `rodar.mjs fotos 26`, e um arquivo de clique duplo que roda os testes. Serve para delegar | Pedir um número tira só aquela foto, e o clique duplo grava o resultado em um texto |
 
 ## Antes de pagar um gerador
 
@@ -201,10 +190,7 @@ Nenhuma depende das outras etapas. Servem para variar.
 | 86 | **As regras do combate.** Se a morte é de vez, quem são os inimigos, os aliados e os neutros, e como os moradores ajudam na luta. **O dono mandou esperar** o combate básico ficar bom | O dono respondeu, e está no `regras_do_jogo.md` |
 | 87 | **NPC que luta:** revida, defende quem está com ele e ataca o inimigo. Modelo: a inteligência do Overgrowth, no `pesquisa.md`, e o `pesquisa2.md` (achados A12, V11 a V14). Precisa da 86 | Um morador e o jogador vencem juntos quem um sozinho não venceria |
 | 88 | **O que falta na movimentação básica:** andar de lado e de costas fora da guarda, virar no lugar, começar e parar de correr, sentar e levantar com movimento, e pôr a caixa no chão se abaixando. Parte já está no `assets.md`. Como o ALS faz: `pesquisa2.md`, achados L1 a L8. Entra só na npc28. Já medido: o ritmo da animação acompanha a velocidade, e andando o pé apoiado escorrega só 3 a 9 cm/s | Nenhuma ação comum troca de pose de uma vez |
-| 84 | **Mão dada e puxar,** com a palma certa, como nos objetos | Vistas de perto, as mãos se encontram |
-| 98 | **O golpe procura o alvo:** o braço se ajusta um pouco para chegar à cabeça ou ao corpo de quem está na frente, como as mãos na caixa  **Como o Overgrowth faz:** três versões do golpe, alta, média e baixa, misturadas pela altura do alvo. Ver `pesquisa.md` | O punho encosta em quem apanha, em qualquer altura |
 | 101 | **O resto do olhar do Overgrowth:** correndo, alternar entre o caminho e o alvo, e o corpo se ajeitar para não perder o equilíbrio depois de virar a cabeça. A mola, o balanço ao falar e o sensor de proximidade já estão feitos | Correndo, a pessoa olha o caminho e o alvo, alternando |
-| 78 | **O teste 12 acusa, ao acaso, um erro de dentro da Godot** (`slot >= slot_max`), logo depois de reabrir o jogo, com as conferências certas. Com vários testes ao mesmo tempo, aparece em metade das vezes. Desligar o desvio das pessoas (`avoidance_enabled`) antes de trocar de mapa **não resolveu** | A causa foi achada, e o teste passa 50 vezes seguidas |
 ## Pesquisas
 
 | Nº | Assunto | Situação |
@@ -235,15 +221,13 @@ Nenhuma depende das outras etapas. Servem para variar.
 
 | Ordem | Nº | Tarefa | Pronta quando |
 |---|---|---|---|
-| parada | 118 | **O dono mandou deixar parado (21/12/2026). A npc37 segue como homem padrão.** Acertos do homem padrão, dos cinco relatos da tecla 9. **Feito em 21/12/2026** na npc38 (parado) e na npc39 (o resto). Se o dono aprovar: a npc39 vira o homem padrão, `aprovar npc39`, apagar os cinco relatos de `_Docs/relatos/` e trocar os moldes de `moldes.json`. Se ainda parecer forte demais, diminuir o músculo. O homem ainda usa Quaternius em `sentado` e `carregar_andar` | **O dono aprovou a npc39 como padrão em 22/12/2026,** e a npc37 saiu do mapa. Falta executar |
 | feita | 114 | **Segurar ferramentas. Feito (21/12/2026):** graveto, caneca, enxada e espada, para o jogador e para os moradores. Teste 45 | O dono confere |
 | feita | 31 | **O grupo com a caixa grande gira e desvia. Feito (21/12/2026):** e diz que não há caminho antes de chamar alguém. Teste 46 | O dono confere |
 | 2º | 115 | **Expressões do rosto:** luta, dor, conversa. Plano em `mao_e_rosto.md`, parte 2. O dono aprovou fazer em 22/12/2026, em uma pessoa nova | Na próxima pessoa numerada, a expressão neutra é igual ao rosto aprovado, e as outras se leem no F4 |
-| 3º | 112 | **Mão e canela dentro das coisas,** achado pelo vigia: encostada na casa ou na pedra, a mão atravessa a parede, e o soco entra na pedra. O corpo que colide é mais estreito que os braços | O vigia mostra menos da metade dos achados de hoje. Medir antes de começar, com npc34 e npc39, semente 1 |
-| 4º | 113 | **Pé que escorrega nas trocas,** achado pelo vigia: até 0,3 s ao trocar de andar para correr, e ao mudar de lado na guarda. Também um salto pequeno ao pousar já andando (até 26 m/s; o limite é 18) | O vigia não acusa nada nesses dois tipos |
 | | 117 | **O degrau pequeno no alto do ombro da npc34,** em guarda, visto de costas. Mudar a largura da `axila` não serve (`erros_e_licoes.md`). Caminho: mais pontos na malha do alto do ombro | Some na zona `ombro` do estúdio, sem o teste 40 piorar |
 | | 119 | **O ombro direito aperta no golpe `espada_esquerda`,** com o braço cruzado no peito. Achado pelo teste 40, que o deixa fora do limite do ombro (`OMBRO_RUIM`). Conter os braços (0,8) não resolveu | Sai de `OMBRO_RUIM` e o teste 40 passa |
 | | 116 | **Mais ferramentas para a IA,** na ordem de `ferramentas_da_ia.md` | A primeira (cena escrita na hora) serve à 114 |
+| | 166 | **Pé que escorrega andando logo depois de pular,** achado pelo vigia em todos: 0,7 a 1,5 m/s, por até 78 quadros (`vigiar npc40 npc41 semente=1`). Suspeita, não medida: ela anda de raspão em uma parede, e as pernas vão para a frente enquanto o corpo vai de lado | O vigia não acusa, ou se confirma que é a parede |
 
 **Bem mais para a frente**, por decisão do dono: rotina por hora, com dormir, trabalhar e passear (13), e as características físicas das pessoas.
 
@@ -251,15 +235,24 @@ Nenhuma depende das outras etapas. Servem para variar.
 
 Feitas e testadas pelo Claude Code. Falta o dono jogar. **Só o primeiro grupo ajuda a etapa de agora.** Os outros podem esperar. Todos estão parados na fila: para alguém andar, F1 e a caixinha "Anda".
 
-**0. O mais novo: mundo, mãos e grupo**
+**0. O mais novo: área de testes, mundo, mãos e grupo**
 
+- [ ] **122 a 127, a área de testes no leste:** Esc, "Ir para...", e escolher a estação. As placas se leem? Bater nos três bonecos (Q e clique). Pedir a alguém para levar a caixa grande para Largo, e depois para Estreito: neste, ele avisa que não há caminho. Falta alguma estação?
+- [ ] **159, a cerca:** a **npc40**, ruiva, ao lado da npc39. Com as duas, correr até a cerca e apertar Espaço, e depois rolar (C correndo). A npc40 mantém a corrida. Ficou natural? Se sim, vale para todos
+- [ ] **112 e 164:** encostar em casa ou muro e socar: braço, perna e corpo param na parede. E as mãos na caixa e no balde
+- [ ] **98 e 165, golpe no alvo:** a **npc41**, loira, ao lado da npc40. Com as duas, Q e a sequência, o soco forte e o chute, em alguém e nos bonecos. Na npc41 o punho encosta, e ela termina o soco forte onde o corpo chegou, sem escorregar de volta. Ficou melhor? Se sim, vale para todos
+- [ ] **84, mão dada:** E em um morador, andar, correr e virar. As mãos se encontram e os dedos fecham? Ele vem 13 cm mais perto que antes: ficou bom?
+- [ ] **113, pé no chão, em todos:** parar de andar e de correr, virar parado, mudar de lado em guarda, com F4 de perto. O pé fica onde pisou e dá um passinho, sem arrastar? O passinho agrada?
+- [ ] **155, resposta rápida:** Q e clicar: o soco começa ao apertar, e segurar o troca pelo forte. Logo depois do acerto, andar, defender ou esquivar: obedece na hora? Clicar rápido ainda emenda os quatro? Ainda parece ter fila?
+- [ ] **160, a mão no cabo:** com a npc34 e a npc39, pegar graveto, caneca, enxada e espada, de perto (F4). Os dedos fecham em volta? Na npc39 sobra um vão na palma: incomoda? As fotos são `estudio_vivo_npc34_npc39_mao_*.png`, em `_Docs/fotos`
+- [ ] **163, degrau baixo:** na estação dos degraus, andar para os dois primeiros: sobe liso, sem tranco? Daí para cima, só pulando
 - [ ] **120:** o mundo reto. W anda reto para o norte, a estrada acaba no meio do lado, e as casinhas aparecem de frente. As casas de frente agradam? A luz e as sombras continuam boas?
 - [ ] **114:** graveto, caneca, enxada e espada estão no chão, na frente de quem começa o jogo. E pega e larga, botão esquerdo usa. Andar, correr, pular. Com a espada ou o graveto, Q e golpear. Segurar F em um morador: "Pegue...". Os botões são bons? A capina e o jeito de levar a enxada no ombro convencem?
 - [ ] **31:** pedir a alguém "Chame alguém e leve..." com uma caixa pequena no meio do caminho. E levar junto com alguém: o grupo virando atrapalha?
 
 **1. Ajuda a decidir o corpo padrão**
 
-- [ ] **118:** as duas últimas da fila. A **npc38** parada: parece natural? Forte demais ainda? A **npc39** andando, de perto, no sol: a perna, a sombra do queixo e os mamilos ficaram bons?
+- [ ] **118:** a **npc39** é o homem padrão. Andando, de perto, no sol: a perna, a sombra do queixo e os mamilos ficaram bons? Ainda parece forte demais?
 - [ ] **105, ombro que sobe:** a **npc31**, de cabelo preto, com quem o jogo começa. Em guarda (Q), socar: o ombro parece bem? Segurando **Alt**, andar com W A S D: o passo de lado e de costas parece natural, ou lento demais? Os ombros sobem um pouco ao levantar o braço: parece natural ou parece que ela encolhe os ombros? Caindo, rolando e levantando: nada do corpo entra no chão?
 - [ ] **110:** com qualquer pessoa. Em guarda (Q), segurar o botão direito: o bloqueio está natural? Na pista: subir os dois muros, subir e descer a escada e pular a cerca. As mãos seguram onde deviam?
 - [ ] **A tecla 9:** jogando, apertar 9, escrever o que está estranho e Enter. Apareceu o aviso de que guardou? Usar sempre que algo parecer errado

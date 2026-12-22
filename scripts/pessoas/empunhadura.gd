@@ -12,8 +12,10 @@ const TEMPO_DA_ESQUERDA := 0.45
 
 ## O objeto cujo segundo cabo a mão esquerda segura.
 var _objeto: ObjetoDeMao
+## Onde o cabo dele fica nesta mão: ver ObjetoDeMao.ate_o_cabo.
+var _ate_o_cabo := Vector3.ZERO
 ## Cujo +Z é a frente da pessoa.
-var _pessoa: Node3D
+var _pessoa: Aparencia
 ## Onde o objeto se prende, visto pelo osso da mão.
 var _na_mao: Transform3D
 ## A pose de onde o braço vem e a de para onde vai, contadas da junta da cabeça, e quanto já foi, de 0 a 1.
@@ -26,7 +28,7 @@ var _braco: Tween
 var _outra: Tween
 
 
-func _init(de_quem: Node3D = null, na_mao := Transform3D.IDENTITY) -> void:
+func _init(de_quem: Aparencia = null, na_mao := Transform3D.IDENTITY) -> void:
 	_pessoa = de_quem
 	_na_mao = na_mao
 	name = "Empunhadura"
@@ -57,6 +59,7 @@ func usar_a_esquerda(objeto: ObjetoDeMao) -> void:
 		return
 	if objeto != null:
 		_objeto = objeto
+		_ate_o_cabo = objeto.ate_o_cabo(_pessoa)
 	if _outra != null:
 		_outra.kill()
 	active = true
@@ -108,4 +111,4 @@ func _no_cabo(esqueleto: Skeleton3D, cabo: Transform3D) -> Dictionary:
 	var cotovelo := esqueleto.global_transform * esqueleto.get_bone_global_pose(esqueleto.find_bone("Forearm" + ESQUERDA)).origin
 	var dedos := (cabo.origin - cotovelo).slide(polegar).normalized()
 	var palma := dedos.cross(polegar)
-	return {"ponto": cabo.origin - palma * _objeto.meia_grossura(), "palma": palma, "dedos": dedos, "peso": _peso_da_esquerda}
+	return {"ponto": cabo.origin - palma * _ate_o_cabo.x - dedos * _ate_o_cabo.z, "palma": palma, "dedos": dedos, "peso": _peso_da_esquerda}

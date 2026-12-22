@@ -26,7 +26,7 @@ const texto = Object.fromEntries([...scripts, ...ferramentas, ...cenas, ...tabel
 const tudo = Object.values(texto).join('\n');
 const vezes = (nome, onde = tudo) => onde.match(new RegExp(`(?<![\\w])${nome}(?![\\w])`, 'g'))?.length ?? 0;
 
-const nomes = new Set([...scripts, ...tabelas, ...ferramentas, ...cenas, ...andar('_Docs', /./), ...andar('shaders', /./)].map(p => path.basename(p)));
+const nomes = new Set([...scripts, ...tabelas, ...ferramentas, ...cenas, ...andar('_Docs', /./), ...andar('shaders', /./), ...andar('novo_jogo', /./)].map(p => path.basename(p)));
 const sumidos = [];
 for (const doc of fs.readdirSync(path.join(RAIZ, '_Docs')).filter(f => f.endsWith('.md') && !NAO_CONFERIR.includes(f)))
 	ler('_Docs/' + doc).split('\n').forEach((linha, i) => {
@@ -46,3 +46,6 @@ mostrar('Só os testes usam', scripts.filter(p => p.startsWith('scripts')).flatM
 	.filter(n => !GODOT_CHAMA.test(n) && vezes(n, Object.entries(texto).filter(([q]) => !q.startsWith('testes')).map(([, t]) => t).join('\n')) < 2 && vezes(n) > 1).map(n => `${p}  ${n}`)));
 mostrar('Tabela que ninguém lê', tabelas.filter(t => !t.startsWith('testes/dados') && !tudo.includes(path.basename(t)) && !tudo.includes(`'${path.basename(t, '.json')}'`)));
 mostrar(`Com mais de ${LINHAS_DEMAIS} linhas`, [...scripts, ...ferramentas].map(p => [p, texto[p].split('\n').length]).filter(([, n]) => n > LINHAS_DEMAIS).map(([p, n]) => `${p}  ${n}`));
+// sem isto, a Godot lê as cópias dos scripts, acha cada classe repetida, e o jogo não inicia
+const COM_COPIAS = ['_Arquivo', '_Copias', '_Docs'];
+mostrar('Pasta que a Godot não pode ler, e falta o .gdignore', COM_COPIAS.filter(p => fs.existsSync(path.join(RAIZ, p)) && !fs.existsSync(path.join(RAIZ, p, '.gdignore'))));

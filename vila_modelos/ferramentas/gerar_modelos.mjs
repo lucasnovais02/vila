@@ -655,7 +655,16 @@ const naEstrada = (x, z) => CHAO.estradas.map(nome => {
 	return { d: avanco > 0 ? Math.abs(lado) - ESTRADA : 1 / 0, lado, avanco };
 }).reduce((a, b) => b.d < a.d ? b : a);
 
-// tipos de cubo: 0 grama, 1 terra, 2 borda da praça e da estrada, 3 a 6 lajes, 7 vão entre lajes
+// o cubo onde cai um risco da régua, que se repete a cada tantos metros
+const noRisco = (cubo, cada) => {
+	const metros = Math.round((cubo + .5) * CUBO_CENARIO / cada) * cada;
+	return Math.floor(metros / CUBO_CENARIO + 1e-6) == cubo; // a sobra é do arredondamento: 11 m são 200 cubos justos
+};
+// a área de teste de voxel.json em que o cubo está, se houver. As medidas dela são em metros
+const naArea = (x, z) => CHAO.areas_de_teste.find(a =>
+	[[x, a.x], [z, a.z]].every(([c, [de, ate]]) => (c + .5) * CUBO_CENARIO > de && (c + .5) * CUBO_CENARIO < ate));
+
+// tipos de cubo: 0 grama, 1 terra, 2 borda da praça e da estrada, 3 a 6 lajes, 7 vão entre lajes, 8 piso de teste, 9 risco da régua, 10 risco forte
 const TONS = CHAO.cores;
 
 function tipo(x, z) {
@@ -675,6 +684,9 @@ function tipo(x, z) {
 		const c = Math.floor(u / L);
 		return u - c * L < vao || b - f * C < vao ? 7 : 3 + (rnd(c, 17, f) * 4 | 0);
 	}
+	const area = naArea(x, z);
+	if (area)
+		return [x, z].some(c => noRisco(c, area.risco_forte_a_cada)) ? 10 : [x, z].some(c => noRisco(c, area.risco_a_cada)) ? 9 : 8;
 	return ateTrilha(x, z) < 0 ? 1 : 0;
 }
 
@@ -785,7 +797,7 @@ function enfeites() {
 	for (let z = -META + 2; z < META - 2; z++)
 		for (let x = -META + 2; x < META - 2; x++) {
 			const r = rnd(x, 11, z);
-			if (r >= .1 || Math.min(atePraca(x, z), naEstrada(x, z).d) < 1)
+			if (r >= .1 || Math.min(atePraca(x, z), naEstrada(x, z).d) < 1 || naArea(x, z))
 				continue;
 			const b = ateTrilha(x, z);
 			const t = rnd(x, 23, z);

@@ -20,8 +20,10 @@ Ler só o que a tarefa pede.
 | `_Docs/erros_e_licoes.md` | Onde já se errou ao fazer personagem, por quê, e a ordem de conferência | Antes de gerar, julgar ou consertar um personagem, e antes de culpar o desenho ou gastar crédito |
 | `_Docs/gosto.md` e `gosto.png` | O que o dono acha bonito e feio, em fotos | Antes de julgar um corpo, um rosto ou uma pose |
 | `_Docs/ferramentas_da_ia.md` | Qual ferramenta responde a cada dúvida: estúdio, vigia, relato, aprovadas | Antes de procurar um defeito ou de criar uma ferramenta |
+| `_Docs/movimento_novo.md` | Por que um movimento sai estranho, como medir e o roteiro para o próximo entrar certo | Antes de pôr, trocar ou consertar um movimento |
 | `_Docs/mao_e_rosto.md` | Segurar ferramentas e as expressões do rosto: pesquisa e proposta | Ao mexer em mão, objeto na mão ou rosto |
 | `_Docs/relatos/` | O que o dono marcou com a tecla 9. `node testes/rodar.mjs relato` lista | Ao começar, se houver algum. Resolvido, apagar a pasta dele |
+| `_Docs/relatorio.md` | O que cada bloco da fila fez, e as perguntas para o dono | Ao começar e ao terminar um bloco |
 | `_Docs/pendencias.md` | Tarefas numeradas e o que falta o dono conferir | Ao começar e ao terminar uma tarefa |
 | `_Docs/modo_editor.md` | Manual do editor de mapa (F1) | Ao mexer no editor ou no mapa |
 | `_Docs/pesquisa.md` | O que achamos na internet: projetos parecidos, movimentos, roupas e desempenho | Antes de pesquisar de novo, ou de mexer em um desses assuntos |

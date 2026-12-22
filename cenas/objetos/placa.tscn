@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/mundo/placa.gd" id="placa"]
+
+[node name="Placa" type="StaticBody3D"]
+script = ExtResource("placa")
+cor = Color(0.45, 0.31, 0.19, 1)
+caixas = Array[AABB]([AABB(-0.04, 0, -0.04, 0.08, 0.8, 0.08), AABB(-0.55, 0.8, -0.03, 1.1, 0.46, 0.06)])
+
+[node name="Nome" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.03, 0.04)
+pixel_size = 0.004
+modulate = Color(1, 0.97, 0.9, 1)
+outline_modulate = Color(0, 0, 0, 0.6)
+text = "Placa"
+font_size = 46
+outline_size = 10
+line_spacing = -8.0
+autowrap_mode = 2
+width = 262.0

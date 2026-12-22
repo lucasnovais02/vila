@@ -42,7 +42,7 @@ func soltar() -> void:
 	if _transicao != null:
 		_transicao.kill()
 	_liberar()
-	humano.fixar_giro(humano.rotation.y)
+	humano.passo.fixar_giro(humano.rotation.y)
 
 
 ## Sai na hora para o lugar de saída.
@@ -113,7 +113,7 @@ func _deslizar_para(lugar: Vector3, giro: float) -> void:
 	# O giro mais curto, para não dar a volta inteira.
 	var alvo := humano.rotation.y + angle_difference(humano.rotation.y, giro)
 	humano.frear()
-	humano.fixar_giro(alvo)
+	humano.passo.fixar_giro(alvo)
 	_transicao = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS).set_parallel()
 	_transicao.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	_transicao.tween_property(humano, "global_position", lugar, TEMPO_DE_TRANSICAO)

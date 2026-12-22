@@ -1,0 +1,79 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/mundo/boneco.gd" id="boneco"]
+[ext_resource type="Script" path="res://scripts/pessoas/vida.gd" id="vida"]
+
+[sub_resource type="StandardMaterial3D" id="cor0"]
+albedo_color = Color(0.45, 0.31, 0.19, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="cor1"]
+albedo_color = Color(0.76, 0.63, 0.36, 1)
+roughness = 1.0
+
+[sub_resource type="CapsuleShape3D" id="forma"]
+radius = 0.2
+height = 1.7
+
+[sub_resource type="BoxMesh" id="Poste"]
+material = SubResource("cor0")
+size = Vector3(0.12, 0.8, 0.12)
+
+[sub_resource type="BoxMesh" id="Tronco"]
+material = SubResource("cor1")
+size = Vector3(0.4, 0.6, 0.26)
+
+[sub_resource type="BoxMesh" id="Bracos"]
+material = SubResource("cor0")
+size = Vector3(0.95, 0.1, 0.1)
+
+[sub_resource type="BoxMesh" id="Cabeca"]
+material = SubResource("cor1")
+size = Vector3(0.24, 0.28, 0.24)
+
+[sub_resource type="BoxMesh" id="Cinto"]
+material = SubResource("cor0")
+size = Vector3(0.42, 0.07, 0.28)
+
+[node name="BonecoDeTreino" type="StaticBody3D"]
+script = ExtResource("boneco")
+
+[node name="Forma" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
+shape = SubResource("forma")
+
+[node name="Corpo" type="Node3D" parent="."]
+
+[node name="Poste" type="MeshInstance3D" parent="Corpo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
+mesh = SubResource("Poste")
+
+[node name="Tronco" type="MeshInstance3D" parent="Corpo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0)
+mesh = SubResource("Tronco")
+
+[node name="Bracos" type="MeshInstance3D" parent="Corpo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.22, 0)
+mesh = SubResource("Bracos")
+
+[node name="Cabeca" type="MeshInstance3D" parent="Corpo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.54, 0)
+mesh = SubResource("Cabeca")
+
+[node name="Cinto" type="MeshInstance3D" parent="Corpo"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.84, 0)
+mesh = SubResource("Cinto")
+
+[node name="Vida" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.0, 0)
+visible = false
+billboard = 1
+no_depth_test = true
+render_priority = 10
+outline_render_priority = 9
+font_size = 36
+outline_size = 14
+script = ExtResource("vida")
+
+[node name="Descanso" type="Timer" parent="."]
+one_shot = true

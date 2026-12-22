@@ -1,0 +1,4 @@
+{
+	"homem": {"pecas":{"cabeca":"careca_homem_2","corpo":"homem_p8","cabelo":"curto_franja"},"nome":"Homem","falas":["Olá!"],"rotina":"","velocidade_andando":1.5,"velocidade_carregando":1,"velocidade_correndo":3.4,"anda_de_lado":true,"ritmo_maximo":1.3},
+	"mulher": {"pecas":{"cabeca":"careca_mulher","corpo":"mulher_p5","cabelo":"coque"},"nome":"Mulher","falas":["Olá!"],"rotina":"","velocidade_andando":1.5,"velocidade_carregando":1,"velocidade_correndo":3.4,"anda_de_lado":true,"ritmo_maximo":1.3}
+}

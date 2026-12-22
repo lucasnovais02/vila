@@ -1,7 +1,7 @@
 class_name Dedos
 extends SkeletonModifier3D
 ## Fecha cada mão em uma pegada, por cima do movimento: os dedos dos movimentos prontos ficam meio abertos.
-## Dobra o dedo na junta da mão, a ponta na junta do meio, e encolhe o polegar. Os graus de cada pegada estão em dados/pegadas.json.
+## Dobra o dedo na junta da mão, a ponta na junta do meio, e encolhe o polegar. Os graus comuns de cada pegada estão em dados/pegadas.json, e os de cada corpo com cada objeto, em dados/encaixes.json.
 
 const TEMPO_PARA_FECHAR := 0.12
 static var pegadas: Dictionary = Tabela.ler("res://dados/pegadas.json")
@@ -26,28 +26,33 @@ func _init() -> void:
 func _ready() -> void:
 	var esqueleto := get_skeleton()
 	for lado: String in Braco.LADOS:
-		var solta := Braco.direcoes_soltas(esqueleto, lado)
-		# girando nestes eixos, o dedo vai para o lado da palma, e o polegar, para cima dos dedos
-		var dos_dedos: Vector3 = solta.dedos.cross(solta.palma)
-		_juntas[lado] = [_junta(esqueleto, "Fingers" + lado, dos_dedos), _junta(esqueleto, "Pontas" + lado, dos_dedos),
-				_junta(esqueleto, "Thumb" + lado, solta.polegar.cross(solta.palma))]
+		_juntas[lado] = juntas(esqueleto, lado)
 		_peso[lado] = 0.0
 
 
-func _junta(esqueleto: Skeleton3D, osso: String, eixo_no_esqueleto: Vector3) -> Array:
+## Os três ossos que dobram, com os eixos.
+static func juntas(esqueleto: Skeleton3D, lado: String) -> Array:
+	var solta := Braco.direcoes_soltas(esqueleto, lado)
+	# girando nestes eixos, o dedo vai para o lado da palma, e o polegar, para cima dos dedos
+	var dos_dedos: Vector3 = solta.dedos.cross(solta.palma)
+	return [_junta(esqueleto, "Fingers" + lado, dos_dedos), _junta(esqueleto, "Pontas" + lado, dos_dedos),
+			_junta(esqueleto, "Thumb" + lado, solta.polegar.cross(solta.palma))]
+
+
+static func _junta(esqueleto: Skeleton3D, osso: String, eixo_no_esqueleto: Vector3) -> Array:
 	var i := esqueleto.find_bone(osso)
 	return [i, (esqueleto.get_bone_global_rest(i).basis.orthonormalized().inverse() * eixo_no_esqueleto).normalized()]
 
 
-## Sem pegada, a mão volta a ser a do movimento.
-func fechar(lado: String, pegada: String) -> void:
+## Recebe os graus de "dedos", "pontas" e "polegar". Vazia, a mão volta a ser a do movimento.
+func fechar(lado: String, pegada: Dictionary) -> void:
 	var de_peso := _peso[lado]
-	var para_peso := 0.0 if pegada == "" else 1.0
+	var para_peso := 0.0 if pegada.is_empty() else 1.0
 	if de_peso == 0.0 and para_peso == 0.0:
 		return
 	var para := _graus.get(lado, Vector3.ZERO) as Vector3
-	if pegada != "":
-		para = Vector3(pegadas[pegada].dedos, pegadas[pegada].pontas, pegadas[pegada].polegar)
+	if not pegada.is_empty():
+		para = Vector3(pegada.dedos, pegada.pontas, pegada.polegar)
 	var de: Vector3 = _graus[lado] if de_peso > 0.0 else para
 	if _movimentos.has(lado):
 		_movimentos[lado].kill()
@@ -69,9 +74,12 @@ func _descansar() -> void:
 
 
 func _process_modification_with_delta(_delta: float) -> void:
-	var esqueleto := get_skeleton()
 	for lado in _graus:
-		for i in 3:
-			var osso: int = _juntas[lado][i][0]
-			var fechado := esqueleto.get_bone_rest(osso).basis.get_rotation_quaternion() * Quaternion(_juntas[lado][i][1], deg_to_rad(_graus[lado][i]))
-			esqueleto.set_bone_pose_rotation(osso, esqueleto.get_bone_pose_rotation(osso).slerp(fechado, _peso[lado]))
+		dobrar(get_skeleton(), _juntas[lado], _graus[lado], _peso[lado])
+
+
+static func dobrar(esqueleto: Skeleton3D, as_juntas: Array, graus: Vector3, peso := 1.0) -> void:
+	for i in 3:
+		var osso: int = as_juntas[i][0]
+		var fechado := esqueleto.get_bone_rest(osso).basis.get_rotation_quaternion() * Quaternion(as_juntas[i][1], deg_to_rad(graus[i]))
+		esqueleto.set_bone_pose_rotation(osso, esqueleto.get_bone_pose_rotation(osso).slerp(fechado, peso))

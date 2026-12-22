@@ -41,7 +41,7 @@ O que já funciona, com regras provisórias, escolhidas pelo Claude Code:
 - **Vida de teste, pedida pelo dono:** dez golpes, de qualquer tipo, matam. O número aparece em cima de quem se feriu. O morto fica no chão, larga tudo e não responde.
 - **F5 a F8 não servem para o jogo,** por decisão do dono: com o jogo aberto dentro da Godot, elas são da Godot. As ferramentas de teste usam os números: 5 revive, 6 desenhos, 8 troca de pessoa, 9 guarda o que está estranho. O 7 e o 0 estão livres.
 - **O 5 cura e revive todo mundo,** jogando ou no Modo Editor. É ferramenta de teste.
-- Quem golpeia dá um passo até o alvo, e quem apanha é empurrado. Clicar de novo no meio de um golpe emenda o próximo.
+- Quem golpeia dá um passo até o alvo, e quem apanha é empurrado. Clicar de novo no meio de um golpe emenda o próximo. Depois do acerto, andar, defender ou esquivar interrompe a volta do golpe; antes, não.
 - Os NPCs apanham e não revidam. **Inimigos, aliados e neutros ficam para depois, por decisão do dono:** primeiro o combate básico tem de estar bom.
 - **Combate avançado, para depois do básico, por decisão do dono:** barra de desequilíbrio e tontura, aparar no tempo certo e golpe pelas costas que mata de uma vez. Como funcionam em outro jogo: `pesquisa2.md`, achados A6 a A10.
 - Cair de mais de 1 m amortece, e de mais de 3 m derruba.
@@ -56,15 +56,17 @@ O que já funciona, com regras provisórias, escolhidas pelo Claude Code:
 - **A npc34 é a das costas livres:** a npc31 de cabelo azul, ao lado da npc33, com o corpo `mulher_p5`: com o braço para cima, o peito e as costas ficam no lugar (`axila`), e o punho fecha (`punho`).
 - **A npc35 é o homem das costas livres:** a npc33 com o corpo `homem_p4`, com as mesmas duas mudanças.
 - **A npc36 é o homem à vontade:** a npc35 com os braços soltos ao lado do corpo, corpo `homem_p5` (`postura` `solta` e o conjunto de movimentos `homem`, com o parado que troca o peso de perna, o mesmo da mulher).
-- **A npc37 é o homem que pousa leve:** a npc36 com o corpo `homem_p6`: ombro liso ao empurrar e puxar (`torcao_do_braco`), e pulo e pouso discretos, os da mulher (conjunto `homem_leve`). É o homem padrão.
+- **A npc37 é o homem que pousa leve:** a npc36 com o corpo `homem_p6`: ombro liso ao empurrar e puxar (`torcao_do_braco`), e pulo e pouso discretos, os da mulher (conjunto `homem_leve`).
 - **A npc38 é o homem de pé firme:** a npc37 com um parado só dele, no corpo `homem_p7`: pés na largura dos ombros, joelhos quase retos, tronco reto e braços soltos, um pouco afastados. O tamanho do corpo é o mesmo: o dono aprovou não mexer nele antes de ver a pose.
-- **A npc39 é o homem que anda leve:** a npc38 com andar de homem do Mixamo, pele no tom da mulher, sombra embaixo do queixo, sombras dos músculos mais suaves e mamilos só pintados, sem relevo (decisão do dono). Corpo `homem_p8`, cabeça `careca_homem_2`.
+- **A npc39 é o homem que anda leve:** a npc38 com andar de homem do Mixamo, pele no tom da mulher, sombra embaixo do queixo, sombras dos músculos mais suaves e mamilos só pintados, sem relevo (decisão do dono). Corpo `homem_p8`, cabeça `careca_homem_2`. É o homem padrão, e o molde `homem` cria outros iguais.
+- **A npc40 é o homem que salta no embalo:** a npc39 com cabelo ruivo, que pula a cerca sem perder a velocidade e sai da cambalhota andando (`no_embalo`). Falta o dono comparar.
+- **A npc41 é o homem que acerta o alvo:** a npc40 com cabelo loiro. Nos golpes, o corpo vai junto e o punho encosta no rosto ou no peito de quem apanha, alto ou baixo (`golpe_no_alvo`). Falta o dono comparar.
 - Quem a pessoa é fica separado de como ela é. Trocar a aparência não pode quebrar nada.
 - Cada pessoa tem um número fixo (npc01, npc02...) e usa um molde, como `feminino` ou `masculino`.
 - O npc06 é o fazendeiro, adaptado por nós a partir da fazendeira, que é o npc07.
 - **Por enquanto, todos ficam parados, lado a lado, em frente às casinhas,** para escolher o corpo e os movimentos padrão. Ficar parado é o padrão de quem for criado. As características vêm depois do padrão escolhido.
 - **O fazendeiro (npc06) não serve de padrão masculino.** O dono não aprovou. Fica só até existir um homem feito do zero.
-- **Os corpos padrão são a npc34 (mulher) e a npc37 (homem),** por decisão do dono em 21/12/2026. As fotos estão em `_Docs/aprovadas/`. O homem ainda tem acertos pedidos pelo dono: tarefa 118. **A npc37 saiu do mapa em 22/12/2026,** e os homens que ficaram são a npc38 e a npc39: **a npc39 passa a ser o homem padrão,** por decisão do dono no mesmo dia. A troca nos moldes e nas fotos aprovadas é a tarefa 118.
+- **Os corpos padrão são a npc34 (mulher) e a npc39 (homem),** por decisão do dono. As fotos estão em `_Docs/aprovadas/`.
 - **O corpo padrão** é o corpo inteiro, só com roupa de baixo lisa, sem detalhe anatômico. Precisa estar certo também de perto e por trás: um evento pode usar outra câmera.
 - O npc10, do 12 ao 25, do 27 ao 30, o 32, o 33 e do 35 ao 37 saíram do mapa a pedido do dono (os 15 últimos em 22/12/2026). As pessoas seguintes herdaram o que eles tinham de bom, por isso as descrições acima continuam. Continuam na lista "FORA DO MAPA" do Modo Editor.
 - O npc04 e o npc05 são testes de visual com modelos de fora.
@@ -83,7 +85,7 @@ O que já funciona, com regras provisórias, escolhidas pelo Claude Code:
 | R, chapéu | Põe o que está na mão. Se já usa um, tira para a mão | |
 | C, agachar | Agacha e levanta. Correndo, rola | |
 | Q, guarda | Entra e sai da guarda | |
-| Em guarda, botão esquerdo | Cada toque é o próximo da sequência: curto, direto, gancho e gancho de baixo | Soco forte |
+| Em guarda, botão esquerdo | Sai ao apertar. Cada toque é o próximo da sequência: curto, direto, gancho e gancho de baixo | Soco forte |
 | Em guarda, botão direito | | Defende |
 | Em guarda, Espaço | Chute | |
 | Em guarda, Shift | Esquiva para trás | |
@@ -133,4 +135,4 @@ O que já funciona, com regras provisórias, escolhidas pelo Claude Code:
 
 ## Mapa
 
-Uma pequena praça no centro, e duas estradas pavimentadas retas, dela até o meio do lado norte e até o meio do lado leste do mapa. **A do leste é da pista de obstáculos,** e tem, da praça para a ponta: cerca, barra para rolar, muro baixo, muro alto e plataforma com escada. O **tatame branco,** entre as duas estradas, é para testar o combate. As trilhas de terra continuam. Para testes, há três tapetes com nome, **X**, **Y** e **Z**, com caixas em X. **O norte é a área de testes** de construções e objetos novos, por decisão do dono. O que se compara fica lado a lado, do mesmo lado da estrada e a uma distância pequena da praça. Hoje as duas casinhas estão a oeste da estrada. A vila definitiva vem depois.
+Uma pequena praça no centro, e duas estradas pavimentadas retas, dela até o meio do lado norte e até o meio do lado leste do mapa. **O leste é a área de testes de movimento e combate,** por decisão do dono em 22/12/2026: um piso claro, sem grama nem coisas da natureza, com um risco a cada metro e um mais forte a cada cinco. Na estrada fica a pista de obstáculos: cerca, barra para rolar, muro baixo, muro alto e plataforma com escada. Em volta: corrida, ziguezague, degraus, vãos, teto baixo, quedas, o **tatame branco,** bonecos que apanham, canto com parede, duas barreiras (uma se pula, a outra só se passa dando a volta) e dois corredores para o grupo da caixa grande. Cada estação tem uma placa, e Esc, "Ir para...", leva até ela. As trilhas de terra continuam. Para testes, há os tapetes **X**, **Y** e **Z**, com caixas em X, e **Largo** e **Estreito**, no fundo dos corredores. **O norte é a área de testes** de construções e objetos novos, por decisão do dono. O que se compara fica lado a lado, do mesmo lado da estrada e a uma distância pequena da praça. Hoje as duas casinhas estão a oeste da estrada. A vila definitiva vem depois.

@@ -37,5 +37,7 @@
 	"npc36": {"molde":"masculino","nome":"O homem à vontade","pecas":{"cabeca":"careca_homem","corpo":"homem_p5","cabelo":"curto_franja"},"anda_de_lado":true,"ritmo_maximo":1.3},
 	"npc37": {"molde":"masculino","nome":"O homem que pousa leve","pecas":{"cabeca":"careca_homem","corpo":"homem_p6","cabelo":"curto_franja"},"anda_de_lado":true,"ritmo_maximo":1.3},
 	"npc38": {"molde":"masculino","nome":"O homem de pé firme","pecas":{"cabeca":"careca_homem","corpo":"homem_p7","cabelo":"curto_franja"},"anda_de_lado":true,"ritmo_maximo":1.3},
-	"npc39": {"molde":"masculino","nome":"O homem que anda leve","pecas":{"cabeca":"careca_homem_2","corpo":"homem_p8","cabelo":"curto_franja"},"anda_de_lado":true,"ritmo_maximo":1.3}
+	"npc39": {"molde":"masculino","nome":"O homem que anda leve","pecas":{"cabeca":"careca_homem_2","corpo":"homem_p8","cabelo":"curto_franja"},"anda_de_lado":true,"ritmo_maximo":1.3},
+	"npc40": {"molde":"masculino","nome":"O homem que salta no embalo","pecas":{"cabeca":"careca_homem_2","corpo":"homem_p8","cabelo":"curto_franja"},"cores":{"cabelo":"#8a4a2a"},"anda_de_lado":true,"ritmo_maximo":1.3,"no_embalo":true},
+	"npc41": {"molde":"masculino","nome":"O homem que acerta o alvo","pecas":{"cabeca":"careca_homem_2","corpo":"homem_p8","cabelo":"curto_franja"},"cores":{"cabelo":"#d9b36a"},"anda_de_lado":true,"ritmo_maximo":1.3,"no_embalo":true,"golpe_no_alvo":true}
 }

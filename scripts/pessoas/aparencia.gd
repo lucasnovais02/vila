@@ -28,6 +28,10 @@ const REPETEM := ["parado", "andar", "correr", "carregar_parado", "carregar_anda
 ## Camada de desenho das pessoas, para a luz que é só delas.
 const CAMADA_DAS_PESSOAS := 2
 static var POSES_DAS_MAOS: Dictionary = Tabela.ler("res://dados/poses_das_maos.json")
+## Onde um golpe mira: o osso, quanto acima dele, e do meio até a pele, em metros.
+const MIRAS := {"cabeca": ["Head", 0.09, 0.1], "peito": ["Chest", 0.08, 0.12]}
+const OMBRO_PADRAO := Vector3(0.0, 1.3, 0.0)
+const BRACO_PADRAO := 0.5
 const PONTO_DE_CARGA_PADRAO := Vector3(0.0, 1.02, 0.3)
 const PONTO_DA_CABECA_PADRAO := Vector3(0.0, 1.68, 0.0)
 
@@ -58,6 +62,9 @@ var ponto_carga: Node3D
 ## Onde assenta um chapéu.
 var ponto_cabeca: Node3D
 
+## O modelo da peça "corpo", de quem é a mão. Vazio nos bonecos inteiros. Quem escreve é a Montagem.
+var corpo := ""
+
 ## Só nos modelos com ossos.
 var _esqueleto: Skeleton3D
 ## Vira a cabeça para onde a pessoa presta atenção. Só nos modelos com pescoço.
@@ -69,6 +76,12 @@ var _empunhadura: Empunhadura
 var _ponto_da_mao: Node3D
 ## Encosta as mãos no que a pessoa segura. Só existe nos modelos com ossos, e a partir da primeira vez.
 var _maos: Maos
+## Tira braços e pernas de dentro das paredes. Só existe a partir da primeira parede.
+var _desvio: Desvio
+## Segura o pé apoiado nas trocas de movimento. Só existe a partir da primeira.
+var _pisada: Pisada
+## O quadril e o punho de quem golpeia com o corpo todo. Só existe a partir do primeiro golpe.
+var _investida: Investida
 ## O cabelo que o chapéu esconde. Pode não haver.
 var _sem_chapeu: Node3D
 
@@ -147,8 +160,8 @@ func tem_dedos() -> bool:
 	return _esqueleto != null and Dedos.serve(_esqueleto)
 
 
-## Fecha uma mão, ".L" ou ".R", em uma pegada de dados/pegadas.json. Vazia, ela volta ao movimento.
-func fechar_a_mao(lado: String, pegada: String) -> void:
+## Fecha uma mão, ".L" ou ".R", nestes graus: ver Dedos.fechar. Vazia, ela volta ao movimento.
+func fechar_a_mao(lado: String, pegada: Dictionary) -> void:
 	if not tem_dedos():
 		return
 	if _dedos == null:
@@ -193,11 +206,12 @@ func _tem_empunhadura() -> bool:
 	return _empunhadura != null
 
 
-## As Maos são sempre as últimas: a defesa e a pista mandam mais que o resto.
+## A Pisada vem depois de quem mexe no quadril. Depois as Maos: a defesa e a pista mandam mais que o resto. E por fim o Desvio.
 func _por_no_esqueleto(peca: SkeletonModifier3D) -> void:
 	_esqueleto.add_child(peca)
-	if _maos != null:
-		_esqueleto.move_child(_maos, -1)
+	for ultima: SkeletonModifier3D in [_pisada, _maos, _desvio]:
+		if ultima != null:
+			_esqueleto.move_child(ultima, -1)
 
 
 ## Uma pose das mãos de dados/poses_das_maos.json, como a defesa.
@@ -209,16 +223,118 @@ func posar_maos(nome: String) -> void:
 
 ## Na pista, "onde" diz em que ponto cada mão se apoia. Ver Maos.apoiar. Um Callable vazio solta as duas.
 func apoiar_maos(onde: Callable, parede: Variant = null) -> void:
+	if onde.is_valid():
+		desviar(false) # na pista, a mão encosta de propósito
 	if _maos != null or (onde.is_valid() and _tem_maos()):
 		_maos.apoiar(onde, parede)
+
+
+## Onde está a junta deste ombro agora, no mundo. No modelo sem ossos, a altura de sempre.
+func ombro(lado: String) -> Vector3:
+	var osso := _esqueleto.find_bone("UpperArm" + lado) if _esqueleto != null else -1
+	if osso < 0:
+		return global_transform * OMBRO_PADRAO
+	return _esqueleto.global_transform * _esqueleto.get_bone_global_pose(osso).origin
+
+
+## Do ombro até o pulso, com o braço esticado, em metros.
+func alcance_do_braco() -> float:
+	if _esqueleto == null or not Maos.serve(_esqueleto):
+		return BRACO_PADRAO
+	var pontos: Array = ["UpperArm.L", "Forearm.L", "Hand.L"].map(func(osso: String) -> Vector3: return _esqueleto.global_transform * _esqueleto.get_bone_global_rest(_esqueleto.find_bone(osso)).origin)
+	return pontos[0].distance_to(pontos[1]) + pontos[1].distance_to(pontos[2])
+
+
+## Da junta do pulso até a face da palma, em metros.
+func grossura_da_mao() -> float:
+	return ObjetoDeMao.encaixes.get(corpo, {}).get("aberta", {}).get("palma", Braco.ATE_A_PALMA)
 
 
 ## Cria as Maos na primeira vez. Falso se o modelo não tem braços que elas saibam dobrar.
 func _tem_maos() -> bool:
 	if _maos == null and _esqueleto != null and Maos.serve(_esqueleto):
 		_maos = Maos.new(self)
-		_esqueleto.add_child(_maos)
+		_por_no_esqueleto(_maos)
 	return _maos != null
+
+
+## Perto de uma parede, os braços e as pernas não entram nela.
+func desviar(perto: bool) -> void:
+	if _desvio == null:
+		if not perto or _esqueleto == null or not Desvio.serve(_esqueleto):
+			return
+		_desvio = Desvio.new(self)
+		_por_no_esqueleto(_desvio)
+	_desvio.perto = perto
+	_desvio.active = _desvio.active or perto
+	_desvio.bracos = _maos == null or not _maos.ocupadas()
+
+
+## Um movimento de pé vira outro, e a mistura dura isto. O pé apoiado não arrasta.
+func firmar_os_pes(segundos: float, anda: bool) -> void:
+	if _pisada == null:
+		if _esqueleto == null or not Pisada.serve(_esqueleto):
+			return
+		_pisada = Pisada.new(self)
+		_por_no_esqueleto(_pisada)
+	var corpo := get_parent() as CharacterBody3D
+	var andou := corpo.get_position_delta() if corpo != null else Vector3.ZERO
+	_pisada.trocar(segundos, anda, andou - (_investida.deslocou if investindo() else Vector3.ZERO))
+
+
+func soltar_os_pes() -> void:
+	if _pisada != null:
+		_pisada.soltar()
+
+
+## Começa um golpe com o corpo todo. "com" é o osso que encosta no alvo. Devolve falso se o modelo não tem ossos para isso.
+func investir(com: String) -> bool:
+	if _esqueleto == null or not Desvio.serve(_esqueleto):
+		return false
+	if _investida == null:
+		_investida = Investida.new(self)
+		_por_no_esqueleto(_investida)
+	_investida.comecar(_quadril_em("guarda", 0.0), com)
+	return true
+
+
+## A Luta diz a ela quem apanha e quanto falta para o acerto.
+func investida() -> Investida:
+	return _investida
+
+
+func acabar_a_investida() -> void:
+	if _investida != null:
+		_investida.acabar()
+
+
+func investindo() -> bool:
+	return _investida != null and _investida.active
+
+
+## Quanto o quadril já andou, no chão, neste segundo do movimento, a partir de onde ele fica na guarda. No mundo.
+func avanco_do_golpe(acao: String, segundo: float) -> Vector3:
+	return global_basis * (_quadril_em(acao, segundo) - _quadril_em("guarda", 0.0)).slide(Vector3.UP)
+
+
+## Visto pela pessoa.
+func _quadril_em(acao: String, segundo: float) -> Vector3:
+	var gravado := animacoes.get_animation(animacao(acao))
+	var quadril := _esqueleto.find_bone("Hips")
+	for trilha in gravado.get_track_count():
+		if gravado.track_get_type(trilha) == Animation.TYPE_POSITION_3D and gravado.track_get_path(trilha).get_concatenated_subnames() == &"Hips":
+			var pai := _esqueleto.get_bone_parent(quadril)
+			var do_pai := _esqueleto.get_bone_global_rest(pai) if pai >= 0 else Transform3D.IDENTITY
+			return global_transform.affine_inverse() * _esqueleto.global_transform * do_pai * gravado.position_track_interpolate(trilha, segundo)
+	return Vector3.ZERO
+
+
+## Onde um golpe encosta, no mundo: o meio da parte mirada, e a grossura dela.
+func mira(parte: String) -> Vector4:
+	var linha: Array = MIRAS[parte]
+	var osso := _esqueleto.find_bone(linha[0]) if _esqueleto != null else -1
+	var onde := _esqueleto.global_transform * _esqueleto.get_bone_global_pose(osso).origin if osso >= 0 else global_transform * OMBRO_PADRAO
+	return Vector4(onde.x, onde.y + linha[1], onde.z, linha[2])
 
 
 func largar_pose() -> void:

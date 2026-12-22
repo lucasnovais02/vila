@@ -1,0 +1,134 @@
+class_name Investida
+extends SkeletonModifier3D
+## O golpe com o corpo todo. O quadril, que o movimento joga para a frente, fica em cima do corpo que colide, e quem anda esse caminho é a Luta. E o punho, ou o pé, chega ao alvo.
+## Sem isto, só o desenho ia à frente, e atravessava quem estivesse lá.
+
+## O punho sai do movimento no máximo isto, em metros. Mais longe que isso, o golpe passa perto.
+const ALCANCA := 0.32
+## Do osso dos dedos até a face do punho, e do osso da ponta do pé até a face dele, em metros.
+const MEIO_PUNHO := 0.05
+## Quanto a altura do golpe muda para chegar à parte preferida, em metros.
+const PUXA := 0.15
+## O mais baixo que um golpe pega, abaixo do peito.
+const ATE_A_BARRIGA := 0.25
+## Com o braço todo esticado e ainda longe, o quadril vai junto, no máximo isto, em metros.
+const QUADRIL_VAI := 0.08
+## Segundos para ir ao alvo antes do acerto, e para largar depois.
+const ANTES := 0.16
+const DEPOIS := 0.2
+## Segundos para o quadril voltar a ser só o do movimento, no fim.
+const TEMPO_PARA_SOLTAR := 0.3
+## Raiz, dobra e ponta do membro que golpeia, pelo osso que encosta.
+const MEMBROS := {"Fingers": ["UpperArm", "Forearm", "Hand"], "Toe": ["Thigh", "Shin", "Foot"]}
+
+var _pessoa: Node3D
+## Onde o quadril fica na guarda, no chão, visto pela pessoa.
+var _parado := Vector3.ZERO
+var _golpeando := false
+## Quanto o quadril saiu do lugar do movimento no último quadro, no mundo. A Pisada precisa saber: ela lê o movimento antes disso.
+var deslocou := Vector3.ZERO
+var _solta_em := 0.0
+## O osso que encosta, como "Fingers.L". Vazio, o golpe não procura o alvo.
+var _com := ""
+## Quem apanha: o peito e a cabeça, com a grossura de cada um, qual o golpe prefere, e de que lado ele vem. Ver Aparencia.mira.
+var _peito := Vector4.ZERO
+var _cabeca := Vector4.ZERO
+var _prefere := ""
+var _rumo := Vector3.ZERO
+## Onde o punho encosta, no mundo. Depois do acerto não muda mais.
+var encosta := Vector3.INF
+## Quantos segundos faltam para o acerto.
+var _falta := 0.0
+
+
+func _init(de_quem: Node3D = null) -> void:
+	_pessoa = de_quem
+	name = "Investida"
+	active = false
+
+
+func comecar(parado: Vector3, com: String) -> void:
+	_parado = parado
+	_com = com
+	_golpeando = true
+	_rumo = Vector3.ZERO
+	_falta = INF
+	encosta = Vector3.INF
+	active = true
+
+
+## A cada passo da física, até o acerto.
+func mirar(peito: Vector4, cabeca: Vector4, prefere: String, rumo: Vector3) -> void:
+	_peito = peito
+	_cabeca = cabeca
+	_prefere = prefere
+	_rumo = rumo
+
+
+## Quantos segundos faltam para o acerto. Depois dele, é negativo.
+func contar(falta: float) -> void:
+	_falta = falta
+
+
+func acabar() -> void:
+	if _golpeando:
+		_golpeando = false
+		_solta_em = TEMPO_PARA_SOLTAR
+
+
+func _process_modification_with_delta(delta: float) -> void:
+	var esqueleto := get_skeleton()
+	if not _golpeando:
+		_solta_em -= delta
+		if _solta_em <= 0.0:
+			active = false
+			return
+	deslocou = Vector3.ZERO
+	_por_o_quadril(esqueleto, 1.0 if _golpeando else _solta_em / TEMPO_PARA_SOLTAR)
+	var peso := smoothstep(0.0, 1.0, 1.0 - _falta / ANTES) if _falta > 0.0 else 1.0 - smoothstep(0.0, 1.0, -_falta / DEPOIS)
+	if _golpeando and _rumo != Vector3.ZERO and peso > 0.0:
+		_levar_ao_alvo(esqueleto, peso)
+
+
+func _por_o_quadril(esqueleto: Skeleton3D, quanto: float) -> void:
+	var onde := esqueleto.global_transform * esqueleto.get_bone_global_pose(esqueleto.find_bone("Hips")).origin
+	_mover_o_quadril(esqueleto, (_pessoa.global_transform * _parado - onde).slide(Vector3.UP) * quanto)
+
+
+func _mover_o_quadril(esqueleto: Skeleton3D, quanto: Vector3) -> void:
+	deslocou += quanto
+	var quadril := esqueleto.find_bone("Hips")
+	var pai := esqueleto.get_bone_parent(quadril)
+	var do_pai := esqueleto.global_basis * (esqueleto.get_bone_global_pose(pai).basis if pai >= 0 else Basis.IDENTITY)
+	esqueleto.set_bone_pose_position(quadril, esqueleto.get_bone_pose_position(quadril) + do_pai.inverse() * quanto)
+
+
+## O punho vai à altura em que o golpe já vem, e só puxa um pouco para a parte preferida: assim o braço não entorta, e serve a quem é alto ou baixo.
+func _na_pele(altura: float) -> Vector3:
+	var y := clampf(move_toward(altura, _cabeca.y if _prefere == "cabeca" else _peito.y, PUXA), _peito.y - ATE_A_BARRIGA, _cabeca.y)
+	var onde := _peito.lerp(_cabeca, clampf(inverse_lerp(_peito.y, _cabeca.y, y), 0.0, 1.0))
+	return Vector3(onde.x, y, onde.z) - _rumo * (onde.w + MEIO_PUNHO)
+
+
+func _levar_ao_alvo(esqueleto: Skeleton3D, peso: float) -> void:
+	var lado := _com.right(2)
+	var membro: Array = MEMBROS[_com.trim_suffix(lado)]
+	var punho := esqueleto.global_transform * esqueleto.get_bone_global_pose(esqueleto.find_bone(_com)).origin
+	if _falta > 0.0 or encosta == Vector3.INF:
+		encosta = _na_pele(punho.y)
+	var anda := (encosta - punho).limit_length(ALCANCA) * peso
+	var ponta := esqueleto.find_bone(membro[2] + lado)
+	var raiz := esqueleto.find_bone(membro[0] + lado)
+	var dobra := esqueleto.find_bone(membro[1] + lado)
+	var junta := esqueleto.global_transform * esqueleto.get_bone_global_pose(raiz).origin
+	var pulso := esqueleto.global_transform * esqueleto.get_bone_global_pose(ponta).origin
+	var cotovelo := esqueleto.global_transform * esqueleto.get_bone_global_pose(dobra).origin
+	var longe := (pulso + anda).distance_to(junta) - (junta.distance_to(cotovelo) + cotovelo.distance_to(pulso)) * 0.99
+	if longe > 0.0:
+		var vai := _rumo * minf(longe * 1.1, QUADRIL_VAI)
+		_mover_o_quadril(esqueleto, vai)
+		anda -= vai
+	var antes := esqueleto.get_bone_global_pose(ponta)
+	Braco.alcancar(esqueleto, raiz, dobra, ponta, antes.origin + esqueleto.global_basis.inverse() * anda)
+	Braco.por_giro(esqueleto, ponta, antes.basis.get_rotation_quaternion())
+	Braco.meio_dobrar(esqueleto, lado, Braco.MEIAS_DOBRAS if membro[0] == "UpperArm" else Braco.MEIAS_DA_PERNA)

@@ -8,6 +8,8 @@ const GRUPO := "lugares"
 ## Tudo o que cobre o chão entra aqui e tem "contem", para o capim não atravessar.
 const SEM_CAPIM := "sem_capim"
 const LADO := 2.2
+## Que parte da largura do tapete o nome pode ocupar.
+const PARTE_DO_NOME := 0.8
 ## Posições dentro do tapete, do centro para fora: cada caixa ou pessoa ocupa uma.
 const VAO := 0.7
 const VAGAS := [
@@ -33,12 +35,20 @@ func _enter_tree() -> void:
 func _ready() -> void:
 	if nome == "":
 		_batizar()
-	$Nome.text = nome
+	_escrever($Nome)
 	var material := StandardMaterial3D.new()
 	material.vertex_color_use_as_albedo = true
 	material.albedo_color = Color(cor)
 	material.roughness = 1.0
 	malha.material_override = material
+
+
+## Nome comprido encolhe para caber no tapete.
+func _escrever(rotulo: Label3D) -> void:
+	rotulo.text = nome
+	var fonte := rotulo.font if rotulo.font != null else ThemeDB.fallback_font
+	var largura := fonte.get_string_size(nome, HORIZONTAL_ALIGNMENT_LEFT, -1, rotulo.font_size).x
+	rotulo.pixel_size = minf(rotulo.pixel_size, LADO * PARTE_DO_NOME / largura)
 
 
 ## O que o Mundo grava na linha deste item, além da posição.

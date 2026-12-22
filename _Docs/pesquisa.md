@@ -716,6 +716,52 @@ A pergunta do dono: todo movimento novo, do Mixamo ou de outro lugar, vai chegar
 
 Cada passo se confere pelo número do teste 1, e não pelo olho do dono.
 
+## Movimentos e parkour (22/12/2026)
+
+### Por que um salto de cerca parece falso
+
+Conferir nesta ordem. As causas são das fontes; a ordem é do Claude Code.
+
+1. **Perde o embalo.** O salto rápido apoia uma mão só, passa as pernas de lado e quase não interrompe a corrida ([Mocap Online](https://mocaponline.com/blogs/mocap-news/parkour-animation-games-guide)). A freada e uma perna depois da outra é a queixa de jogadores em outro jogo ([Bohemia](https://feedback.bistudio.com/T96108)).
+2. **O apoio escorrega.** A mão na cerca e o pé do impulso ficam presos no lugar enquanto tocam.
+3. **Um movimento só para tudo.** Altura, largura e velocidade diferentes pedem ajuste do caminho do corpo, e não esticar a animação inteira ([Gears of War 4](https://history.siggraph.org/wp-content/uploads/2022/09/2017-Talks-Bollo_High-Performance-Animation-in-Gears-of-War-4.pdf)). Andando e correndo deviam ser dois saltos.
+4. **A volta ao passo.** Se a corrida recomeça com o pé trocado, o passo falha (a mesma palestra).
+
+### Movimentos para experimentar
+
+| Grupo | Já baixado, sem uso (Quaternius) | Falta achar ou fazer |
+|---|---|---|
+| Descanso e conversa | `Sitting_Enter`, `Sitting_Exit`, `Sitting_Talking_Loop`, `Idle_Talking_Loop`, `Idle_FoldArms_Loop` | sentar no chão, encostar na parede |
+| Trabalho | `PickUp_Table`, `Farm_Harvest`, `Farm_PlantSeed`, `Farm_Watering`, `TreeChopping_Loop`, `Fixing_Kneeling`, `Consume` | varrer, martelar |
+| Luz | `Idle_Torch_Loop`, `Idle_Lantern_Loop` | andar com tocha |
+| Combate | `OverhandThrow`, `Sword_Block`, `Sword_Dash`, `Shield_OneShot` | empurrão, tropeço, cambalear ferido |
+| Deslocamento | os jeitos de andar do 100STYLE (KinemIQ): mancando, mãos no bolso | virar no lugar, arrancar e frear, deslizar agachado, rolar ao cair do alto, pendurar na beirada, equilibrar em viga, engatinhar |
+| Em dupla | | dar pezinho, ajudar a levantar, amparar, entregar na mão |
+
+Os pacotes vendidos juntam quase sempre os mesmos: arrancar, frear, virar no lugar, pular obstáculo, subir, pendurar, deslizar e rolar ao cair ([Unity](https://assetstore.unity.com/packages/3d/animations/locomotion-anim-bundle-pack-282989), [Fab](https://www.fab.com/listings/a821a0ae-bbe7-4ee5-a29e-eeca36b01540)). Não achei a lista de movimentos de jogos de vila como Zelda ou Stardew.
+
+### Resposta aos comandos
+
+Só o começo, para a 155. A pesquisa funda é a 156.
+
+- Toque guardado precisa de prazo curto, e o mais novo substitui o antigo ([explicação](https://medium.com/@yosispring/input-buffering-action-canceling-and-also-forbidden-knowledge-47a3f8a95151)).
+- Golpe sem trecho que se possa interromper deixa a luta dura. O comum é liberar esquiva e outro golpe logo depois do acerto ([Bugnet](https://bugnet.io/blog/how-to-fix-attack-canceling-feeling-unresponsive)).
+- Parada no impacto: 30 a 50 ms no golpe leve e 60 a 100 no forte, segundo um texto só **[R]**. As nossas vão de 60 a 140.
+
+### Arremesso
+
+A curva da mira se desenha simulando a queda passo a passo, com a mesma gravidade ([fórum da Godot](https://forum.godotengine.org/t/need-help-predicting-trajectory/139526)). Depois de rebater, a previsão não vale. Dano por peso e velocidade: não achei fonte.
+
+## Galeria do Tripo (22/12/2026)
+
+Olhada pela busca do site (`studio.tripo3d.ai/pt?keyword=...`), só as miniaturas da primeira tela de cada busca, sem baixar nada. Buscas: hand painted anime character, anime head, hairstyle, hair, stylized hair, facial expression, low poly head, low poly stylized villager, farmer.
+
+- **Estilo igual ao nosso: não achei.** Os anime são lisos e muito detalhados, de estatueta. Os mais próximos são `mikudancing` (menina de uniforme, em T) e `etomeoni` (cabeça de homem facetada).
+- **Rosto:** a cabeça do `etomeoni` mostra tristeza só com a sobrancelha inclinada, a pálpebra baixa e a boca reta. Lê-se bem de longe: é a referência mais útil para a 115.
+- **Expressões:** quase nada. O `kbbhargav2005` tem uma folha com olhos, narizes, bocas e sobrancelhas soltos, no caminho de trocar partes do rosto.
+- **Cabelo:** o melhor grupo. Mechas grossas, que combinam com o nosso: `carla.godinho` (curto, masculino), `zicore.sec` (longo com franja), `Mirelune` (coque solto), `zasakraea` (quatro cortes) e `gutrezen1` (peças de cabelo separadas). Servem de ideia para desenhos nossos.
+- **Fora do pedido:** `Jorge Garcia` tem um fazendeiro com a enxada no ombro, boa pose para comparar com a nossa.
+
 ## Peças por pessoa: medido (tarefa 64, 21/12/2026)
 
 `node testes/rodar.mjs medir pecas` (`testes/medir.gd`, `_medir_pecas`): 100 pessoas iguais passeando, além das ~30 do mapa, Godot 4.8 Forward+, sem vsync, 300 quadros. Duas rodadas, diferença de até 0,1 ms. Corpo `mulher_p2`; 5 peças = + `coque`, `calca_larga`, `pes_rodin`. "Juntadas" = uma MeshInstance3D com uma superfície por peça, cada peça com as próprias ligações aos ossos (binds repetidos na Skin), LOD refeito com `ImporterMesh.generate_lods`.

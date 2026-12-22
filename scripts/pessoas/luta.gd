@@ -4,6 +4,8 @@ extends Node
 ## Serve ao jogador e aos NPCs. Por enquanto, nenhum NPC ataca por conta própria.
 
 const GOLPES := "res://dados/golpes.json"
+## Tudo o que pode apanhar: as pessoas e os bonecos de treino. Cada um responde "aceita_golpe" e "apanhar".
+const ALVOS := "alvos"
 ## O que começa a sequência.
 const PRIMEIRO := "soco_curto"
 const FORTE := "soco_forte"
@@ -11,6 +13,11 @@ const FORTE := "soco_forte"
 const MIRA := 1.6
 ## Em guarda, não tira os olhos de quem está até esta distância.
 const ENCARA := 4.0
+## Pedido no meio de um golpe, espera por ele no máximo este tempo, em segundos. O pedido mais novo apaga o anterior.
+const VALIDADE_DO_PEDIDO := 0.45
+## Segundos depois do acerto até a pessoa poder largar o golpe para andar, defender ou esquivar. Golpe pesado tem o seu, em "solta" na tabela.
+const SOLTA := 0.08
+const ESQUIVA := "esquivar"
 ## Segundos depois de um golpe em que o próximo toque continua a sequência.
 const TEMPO_DA_SEQUENCIA := 0.5
 ## Hitstop: os dois param um instante quando o golpe acerta, e quem apanha treme. Sem ele, o golpe parece passar pelo ar.
@@ -31,10 +38,19 @@ var em_guarda := false
 var defendendo := false
 
 var _golpe: Dictionary = {}
-## Golpe pedido no meio de outro. Sai assim que o primeiro tiver chance de acertar, sem esperar o braço voltar.
+## Golpe, ou esquiva, pedido no meio de um golpe, e há quanto tempo. Sai assim que o primeiro tiver chance de acertar, sem esperar o braço voltar.
 var _seguinte := ""
+var _pedido_ha := 0.0
+## Segundos desde o começo do golpe, e desde que ele teve chance de acertar.
+var _ha := 0.0
+var _voltando_ha := 0.0
 ## Segundos até acertar e até o golpe acabar.
 var _acerta := 0.0
+var _acertou := false
+## Só em quem tem "golpe_no_alvo": em quem mira, e quanto do caminho do golpe já andou.
+var _alvo: Node3D
+var _investindo := false
+var _andou := Vector3.ZERO
 var _falta := 0.0
 ## O último golpe, e quanto falta para a sequência dele não valer mais.
 var _ultimo := ""
@@ -86,8 +102,8 @@ func sair_da_guarda() -> void:
 		humano.carregador.acertar()
 
 
-## Quem a pessoa encara: a mais perto que esteja de pé, ou null.
-func encarando() -> Humano:
+## Quem a pessoa encara: o alvo mais perto que esteja de pé, ou null.
+func encarando() -> Node3D:
 	return _na_frente(ENCARA, -1.0) if em_guarda else null
 
 
@@ -98,7 +114,11 @@ func golpear_em_sequencia() -> void:
 	golpear(golpes[_ultimo].get("depois", primeiro) if seguindo else primeiro)
 
 
-func golpear_forte() -> void:
+## Quem segura o botão já começou o soco comum ao apertar. "segurado_ha" diz há quanto tempo: se foi este toque que o começou, o forte toma o lugar dele.
+func golpear_forte(segurado_ha := 0.0) -> void:
+	if golpeando() and _acerta > 0.0 and _ha <= segurado_ha:
+		_acabar()
+		humano.frear()
 	golpear(_da_mao("forte") if humano.carregador.na_mao() != null else FORTE)
 
 
@@ -108,26 +128,59 @@ func _da_mao(qual: String) -> String:
 
 
 func golpear(nome: String) -> void:
-	if not em_guarda or defendendo or humano.tombo.preso() or humano.manobra.preso() or not humano.is_on_floor():
+	if not em_guarda or humano.tombo.preso() or humano.manobra.preso() or not humano.is_on_floor():
 		return
-	if ocupada():
-		_seguinte = nome
+	if golpeando():
+		_pedir(nome)
 		return
+	defender(false)
 	var alvo := _na_frente(MIRA, -1.0)
 	if alvo != null:
 		humano.olhar_para(alvo.global_position)
-		_acertar_a_distancia(alvo, golpes[nome].distancia)
+		_acertar_a_distancia(alvo, golpes[nome].distancia - (golpes[nome].get("mais_perto", 0.0) if humano.golpe_no_alvo else 0.0))
 	_golpe = golpes[nome]
 	_ultimo = nome
 	_falta = humano.animador.fazer(_golpe.get("movimento", nome), _golpe.ritmo)
 	_acerta = _falta * _golpe.acerta_em
+	_ha = 0.0
+	_voltando_ha = 0.0
+	_alvo = alvo
+	_acertou = false
+	_andou = Vector3.ZERO
+	_investindo = humano.golpe_no_alvo and humano.aparencia.investir(_golpe.get("com", ""))
 	set_physics_process(true)
 	humano.carregador.acertar()
 
 
-func defender(sim: bool) -> void:
-	if sim == defendendo or sim and (not em_guarda or ocupada() or humano.tombo.preso()):
+## Uma esquiva curta. No meio de um golpe, sai logo depois do acerto.
+func esquivar() -> void:
+	if golpeando() and not _pode_largar():
+		_pedir(ESQUIVA)
 		return
+	interromper()
+	if humano.pode_interagir():
+		humano.manobra.esquivar()
+
+
+func _pedir(nome: String) -> void:
+	_seguinte = nome
+	_pedido_ha = 0.0
+
+
+## Já teve chance de acertar, e o braço só está voltando.
+func _pode_largar() -> bool:
+	return _acerta <= 0.0 and _voltando_ha >= _golpe.get("solta", SOLTA)
+
+
+## Quem quer se defender no meio de um golpe chama de novo a cada instante: ergue os braços assim que der.
+func defender(sim: bool) -> void:
+	if sim == defendendo or sim and (not em_guarda or humano.tombo.preso() or humano.manobra.preso()):
+		return
+	if sim and golpeando():
+		_seguinte = "" # defender é o pedido mais novo
+		if not _pode_largar():
+			return
+		_acabar()
 	defendendo = sim
 	# os antebraços na frente do rosto. O corpo continua na guarda
 	if sim:
@@ -171,6 +224,7 @@ func _ferir(golpe: Dictionary, para_longe: Vector3, pelas_costas: bool) -> void:
 ## Os relógios esperam o hitstop, para o golpe não acabar antes do movimento.
 func parar(segundos: float) -> void:
 	_falta += segundos
+	_voltando_ha -= segundos
 
 
 ## O golpe para no meio e a defesa cai. A guarda continua.
@@ -182,13 +236,25 @@ func interromper() -> void:
 
 func _physics_process(delta: float) -> void:
 	_falta -= delta
-	if _acerta > 0.0:
+	_ha += delta
+	_pedido_ha += delta
+	if _pedido_ha > VALIDADE_DO_PEDIDO:
+		_seguinte = ""
+	if _acerta <= 0.0:
+		_voltando_ha += delta
+	else:
 		_acerta -= delta
-		if _acerta <= 0.0:
-			var alvo := _na_frente(_golpe.alcance, NA_FRENTE)
-			if alvo != null:
-				alvo.luta.apanhar(humano, _golpe)
-	if _falta <= 0.0 or _seguinte != "" and _acerta <= 0.0:
+	if _investindo:
+		_investir()
+	if _acerta <= 0.0 and not _acertou:
+		_acertou = true
+		var alvo := _na_frente(_golpe.alcance, NA_FRENTE)
+		if alvo != null:
+			alvo.call("apanhar", humano, _golpe)
+	if _seguinte == ESQUIVA:
+		if _pode_largar():
+			esquivar()
+	elif _falta <= 0.0 or _seguinte != "" and _acerta <= 0.0 or humano.direcao != Vector3.ZERO and _pode_largar():
 		var seguinte := _seguinte
 		_acabar()
 		if seguinte != "":
@@ -196,6 +262,8 @@ func _physics_process(delta: float) -> void:
 
 
 func _acabar() -> void:
+	humano.aparencia.acabar_a_investida()
+	_investindo = false
 	_acerta = 0.0
 	_seguinte = ""
 	_continua = TEMPO_DA_SEQUENCIA
@@ -205,18 +273,31 @@ func _acabar() -> void:
 	humano.carregador.acertar()
 
 
+## O corpo anda o que o quadril anda no movimento, e para em quem estiver na frente. O punho vai à pele do alvo, no lugar que a tabela diz.
+func _investir() -> void:
+	var instante := humano.animador.instante()
+	var ate := humano.aparencia.avanco_do_golpe(_ultimo if not _golpe.has("movimento") else _golpe.movimento, instante) * minf(instante / (AnimadorHumano.MISTURA_DO_CORPO_TODO * _golpe.ritmo), 1.0)
+	humano.move_and_collide(ate - _andou)
+	_andou = ate
+	var investida := humano.aparencia.investida()
+	investida.contar(_acerta if _acerta > 0.0 else -_voltando_ha)
+	# longe demais, ou sem alvo, o golpe é só o movimento
+	if _acerta > 0.0 and is_instance_valid(_alvo) and _golpe.has("mira") and _ate(_alvo).length() < _golpe.alcance:
+		investida.mirar(_alvo.call("mira", "peito"), _alvo.call("mira", "cabeca"), _golpe.mira, _ate(_alvo).normalized())
+
+
 ## Um passo para a frente ou para trás: cada golpe tem a sua distância. É só o impulso, e a freada de sempre para no lugar certo.
-func _acertar_a_distancia(alvo: Humano, distancia: float) -> void:
+func _acertar_a_distancia(alvo: Node3D, distancia: float) -> void:
 	var falta := _ate(alvo).length() - distancia
 	humano.velocity += _ate(alvo).normalized() * signf(falta) * sqrt(2.0 * humano.aceleracao * absf(falta))
 
 
-## A pessoa mais perto, entre as que estão de pé.
-func _na_frente(alcance: float, quanto: float) -> Humano:
-	var escolhido: Humano = null
+## O alvo mais perto, entre os que estão de pé.
+func _na_frente(alcance: float, quanto: float) -> Node3D:
+	var escolhido: Node3D = null
 	var menor := alcance
-	for outro: Humano in get_tree().get_nodes_in_group(Humano.GRUPO):
-		if outro == humano or outro.tombo.no_chao() or absf(outro.global_position.y - humano.global_position.y) > DIFERENCA_DE_ALTURA:
+	for outro: Node3D in get_tree().get_nodes_in_group(ALVOS):
+		if outro == humano or not outro.call("aceita_golpe") or absf(outro.global_position.y - humano.global_position.y) > DIFERENCA_DE_ALTURA:
 			continue
 		var longe := _ate(outro).length()
 		if longe < menor and _de_frente(outro, quanto):
@@ -225,9 +306,9 @@ func _na_frente(alcance: float, quanto: float) -> Humano:
 	return escolhido
 
 
-func _de_frente(outro: Humano, quanto: float) -> bool:
+func _de_frente(outro: Node3D, quanto: float) -> bool:
 	return _ate(outro).normalized().dot(humano.global_basis.z) >= quanto
 
 
-func _ate(outro: Humano) -> Vector3:
+func _ate(outro: Node3D) -> Vector3:
 	return (outro.global_position - humano.global_position).slide(Vector3.UP)

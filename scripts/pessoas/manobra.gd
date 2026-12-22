@@ -32,7 +32,7 @@ static var tabela: Dictionary = Tabela.ler(TABELA)
 @export var humano: Humano
 
 ## Cada passo tem "acao". "mover" recebe o andamento, de 0 a 1, e diz onde o corpo fica. "pelo_chao" é o rumo de quem só desliza, e uma parede segura.
-## "dura" troca a duração, "ao_contrario" faz de trás para a frente, e "desde" começa no meio do movimento. "apoio" diz onde cada mão encosta: ver Maos.apoiar. "parede" é a beirada do que ela sobe.
+## "dura" troca a duração, "ao_contrario" faz de trás para a frente, e "desde" começa no meio do movimento. "de" e "ate" são o trecho do movimento que se usa, e "embalo", a rapidez com que ela entra e sai, em m/s. "apoio" diz onde cada mão encosta: ver Maos.apoiar. "parede" é a beirada do que ela sobe.
 var _passos: Array[Dictionary] = []
 var _passo := {}
 var _tempo := 0.0
@@ -54,19 +54,20 @@ func transpor() -> bool:
 	var plano := _planejar()
 	if plano.is_empty() or humano.carregador.item != null and tabela[plano.acao].maos.has(Empunhadura.DIREITA):
 		return false # a mão direita está ocupada
-	humano.fixar_giro(atan2(plano.rumo.x, plano.rumo.z))
-	_comecar([{"acao": plano.acao, "mover": plano.mover, "apoio": plano.apoio, "parede": plano.parede}])
+	humano.passo.fixar_giro(atan2(plano.rumo.x, plano.rumo.z))
+	_comecar([plano])
 	return true
 
 
 ## O caminho que o corpo faria se a pessoa passasse agora pelo que está na frente, ou o da manobra que está fazendo. Para os desenhos de conferência.
 func prever(amostras := 16) -> PackedVector3Array:
 	var pode := humano.pode_interagir() and not humano.carregador.esta_carregando()
-	var mover: Callable = _passo.get("mover", Callable()) if preso() else _planejar().get("mover", Callable()) if pode else Callable()
+	var plano := _passo if preso() else _planejar() if pode else {}
+	var mover: Callable = plano.get("mover", Callable())
 	var pontos := PackedVector3Array()
 	if mover.is_valid():
 		for q in amostras + 1:
-			pontos.append(mover.call(float(q) / amostras))
+			pontos.append(mover.call(lerpf(plano.get("de", 0.0), plano.get("ate", 1.0), float(q) / amostras)))
 	return pontos
 
 
@@ -84,10 +85,11 @@ func _planejar() -> Dictionary:
 	if altura < BAIXO or altura > MAIS_ALTO:
 		return {}
 	if altura <= CERCA:
-		for fundura in FINAS:
-			var chegada: Vector3 = ponto + rumo * (fundura + tabela.pular_cerca.passa)
-			if absf(_altura_em(ponto + rumo * fundura)) < 0.3 and absf(_altura_em(chegada)) < 0.3 and humano.cabe_em(chegada):
-				return _plano("pular_cerca", ponto, rumo, altura, fundura, ponto.distance_to(humano.global_position))
+		for acao: String in ["pular_cerca_no_embalo", "pular_cerca"] if humano.no_embalo else ["pular_cerca"]: # sem espaço para sair correndo, vale o pulo curto
+			for fundura in FINAS:
+				var chegada: Vector3 = ponto + rumo * (fundura + tabela[acao].passa)
+				if absf(_altura_em(ponto + rumo * fundura)) < 0.3 and absf(_altura_em(chegada)) < 0.3 and humano.cabe_em(chegada):
+					return _plano(acao, ponto, rumo, altura, fundura, ponto.distance_to(humano.global_position))
 	var acao := "subir_parede" if altura <= MURO else "subir_na_beirada"
 	if not humano.cabe_em(ponto + rumo * tabela[acao].passa + Vector3.UP * altura):
 		return {}
@@ -95,11 +97,38 @@ func _planejar() -> Dictionary:
 
 
 func _plano(acao: String, ponto: Vector3, rumo: Vector3, altura: float, fundura := 0.0, longe := -1.0) -> Dictionary:
-	if not humano.aparencia.levam.has(acao):
+	if not humano.aparencia.levam.has(_movimento(acao)):
 		return {}
 	var beirada := ponto + Vector3.UP * altura
-	return {"acao": acao, "rumo": rumo, "parede": Transform3D(Basis(Vector3.UP.cross(rumo), Vector3.UP, rumo), beirada) if fundura == 0.0 else null,
-			"mover": _pelo_caminho(acao, ponto, rumo, altura, fundura, longe), "apoio": _na_beirada(tabela[acao].maos, beirada, rumo)}
+	var plano := {"acao": acao, "rumo": rumo, "parede": Transform3D(Basis(Vector3.UP.cross(rumo), Vector3.UP, rumo), beirada) if fundura == 0.0 else null,
+			"apoio": _na_beirada(tabela[acao].maos, beirada, rumo)}
+	if tabela[acao].has("encosta") and tabela[acao].has("sai"):
+		plano.merge(_no_embalo(acao, ponto, rumo, altura, fundura, longe))
+	else:
+		plano.mover = _pelo_caminho(acao, ponto, rumo, altura, fundura, longe)
+	return plano
+
+
+## O nome do movimento desta linha da tabela.
+func _movimento(acao: String) -> String:
+	return tabela[acao].get("movimento", acao)
+
+
+## Passa a uma velocidade só, a que trazia. O movimento começa no ponto em que falta, até o obstáculo, a distância de verdade. Quem pula de mais perto perde só o começo, até "entra_ate".
+func _no_embalo(acao: String, ponto: Vector3, rumo: Vector3, altura: float, fundura: float, longe: float) -> Dictionary:
+	var linha: Dictionary = tabela[acao]
+	var nome := _movimento(acao)
+	var de := 0.0
+	while de < linha.entra_ate and linha.encosta - humano.aparencia.caminho(nome, de).x > longe:
+		de += 0.01
+	var ate: float = linha.ate
+	var depois: float = fundura + linha.passa
+	var gravada: float = (longe + depois) / ((ate - de) * humano.aparencia.duracao(nome))
+	var ritmo := clampf(Vector2(humano.velocity.x, humano.velocity.z).length() / gravada, linha.ritmo[0], linha.ritmo[1])
+	var mover := func(instante: float) -> Vector3:
+		var frente := lerpf(-longe, depois, inverse_lerp(de, ate, instante))
+		return ponto + rumo * frente + Vector3.UP * maxf(0.0, altura - linha.livra) * _por_cima(frente, 0.0)
+	return {"mover": mover, "de": de, "ate": ate, "ritmo": ritmo, "embalo": rumo * gravada * ritmo}
 
 
 ## "pe" é onde a escada toca o chão, com +Z para o lado em que ela encosta.
@@ -159,7 +188,7 @@ func _na_beirada(maos: Dictionary, beirada: Vector3, rumo: Vector3) -> Callable:
 	return func(lado: String, mao: Vector3) -> Dictionary:
 		if not maos.has(lado):
 			return {}
-		var agora := _tempo / _dura
+		var agora := _instante()
 		var folga := TEMPO_DA_MAO / _dura
 		var peso := smoothstep(maos[lado][0] - folga, maos[lado][0], agora) * (1.0 - smoothstep(maos[lado][1], maos[lado][1] + folga, agora))
 		if agora < maos[lado][0] or not pousou.has(lado):
@@ -193,7 +222,7 @@ func _na_escada(pe: Transform3D, altura: float, meia_largura: float, descendo: b
 	var sobe: float = altura - do_topo - primeiro
 	var dura := sobe / humano.velocidade_na_escada
 	var apoio := _nas_varas(pe, altura, meia_largura)
-	humano.fixar_giro(atan2(rumo.x, rumo.z))
+	humano.passo.fixar_giro(atan2(rumo.x, rumo.z))
 	var degraus := {
 		"acao": "subir_escada", "ao_contrario": descendo, "dura": dura, "apoio": apoio,
 		"desde": fposmod(-dura * tabela.subir_escada.ritmo / humano.aparencia.duracao("subir_escada"), 1.0),
@@ -209,7 +238,7 @@ func _na_escada(pe: Transform3D, altura: float, meia_largura: float, descendo: b
 func _pelo_chao(acao: String) -> void:
 	if humano.aparencia.levam.has(acao):
 		_comecar([{"acao": acao, "pelo_chao": humano.global_basis.z}])
-		humano.encolher(true)
+		humano.estatura.encolher(true)
 
 
 # ---------- fazer
@@ -227,28 +256,33 @@ func _proximo() -> void:
 	_tempo = 0.0
 	_andou = 0.0
 	_de_onde = humano.global_position
-	var feito := humano.animador.fazer(_passo.acao, tabela[_passo.acao].ritmo, _passo.get("ao_contrario", false), _passo.get("desde", 0.0))
+	var feito := humano.animador.fazer(_movimento(_passo.acao), _passo.get("ritmo", tabela[_passo.acao].ritmo), _passo.get("ao_contrario", false), _passo.get("desde", _passo.get("de", 0.0)))
 	humano.aparencia.apoiar_maos(_passo.get("apoio", Callable()), _passo.get("parede"))
-	_dura = _passo.get("dura", feito)
+	_dura = _passo.get("dura", feito * (_passo.get("ate", 1.0) - _passo.get("de", 0.0)))
+
+
+## Em que ponto do movimento gravado ela está, de 0 a 1.
+func _instante() -> float:
+	return lerpf(_passo.get("de", 0.0), _passo.get("ate", 1.0), minf(_tempo / _dura, 1.0))
 
 
 func _physics_process(delta: float) -> void:
 	_tempo += delta
 	var ao_contrario: bool = _passo.get("ao_contrario", false)
-	var andamento := minf(_tempo / _dura, 1.0)
+	var andamento := _instante()
 	if ao_contrario:
 		andamento = 1.0 - andamento
 	if _passo.has("mover"):
 		# começa de onde a pessoa está, e encosta aos poucos no caminho certo
 		var certo: Vector3 = _passo.mover.call(andamento)
-		var inicio: Vector3 = _passo.mover.call(1.0 if ao_contrario else 0.0)
+		var inicio: Vector3 = _passo.mover.call(1.0 if ao_contrario else _passo.get("de", 0.0))
 		humano.global_position = (_de_onde + certo - inicio).lerp(certo, smoothstep(0.0, 1.0, _tempo / TEMPO_PARA_ENCOSTAR))
 	elif _passo.has("pelo_chao"):
 		var andou := humano.aparencia.caminho(_passo.acao, andamento).x
 		humano.move_and_collide(_passo.pelo_chao * (andou - _andou))
 		_andou = andou
-	humano.virar_aos_poucos(delta)
-	if _tempo < _dura:
+	humano.passo.virar_aos_poucos(delta)
+	if _tempo < _dura and not _pode_sair_andando():
 		return
 	if _passos.is_empty():
 		_acabar()
@@ -256,11 +290,23 @@ func _physics_process(delta: float) -> void:
 		_proximo()
 
 
+## Já está quase em pé, e quer ir para algum lugar.
+func _pode_sair_andando() -> bool:
+	return humano.no_embalo and _instante() >= tabela[_passo.acao].get("solta", INF) and humano.direcao != Vector3.ZERO
+
+
 func _acabar() -> void:
+	if _pode_sair_andando():
+		_passo.embalo = humano.global_basis.z * humano.velocidade_andando
+	var embalo: Vector3 = _passo.get("embalo", Vector3.ZERO) if _tempo >= _dura or _pode_sair_andando() else Vector3.ZERO # interrompida no meio, para
 	set_physics_process(false)
-	humano.encolher(false)
+	humano.estatura.encolher(false)
 	humano.aparencia.apoiar_maos(Callable())
-	humano.animador.terminar()
+	if embalo != Vector3.ZERO and not humano.agachado:
+		humano.velocity = embalo
+		humano.animador.terminar_andando(humano.velocity.length(), tabela[_passo.acao].sai)
+	else:
+		humano.animador.terminar()
 
 
 # ---------- medir

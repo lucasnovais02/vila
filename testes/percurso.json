@@ -1,0 +1,22 @@
+{
+	"como_funciona": "Uma linha por placa do mapa. x e z são metros a partir da placa. comeca: onde a pessoa aparece, com y se for no alto. passos: [ação, valor, valor]. fim: onde deve acabar, com y. Ações: andar, correr e saltar (andando) [x, z], pular, agachar, levantar, rolar, usar, guarda, golpes [quantos], esperar [segundos].",
+	"estacoes": {
+		"Cerca": {"comeca": [-3, 2.3], "passos": [["correr", 0.3, 2.3], ["pular"], ["correr", 3.4, 2.3]], "fim": [3.4, 0, 2.3]},
+		"Barra": {"comeca": [-3, 2.3], "passos": [["correr", -0.2, 2.3], ["rolar"], ["andar", 3.4, 2.3]], "fim": [3.4, 0, 2.3]},
+		"Muro baixo": {"comeca": [-2, 2.3], "passos": [["andar", 0.2, 2.3], ["pular"], ["andar", 3.6, 2.3], ["esperar", 1.5]], "fim": [3.6, 0, 2.3]},
+		"Muro alto": {"comeca": [-2, 2.3], "passos": [["andar", 0.2, 2.3], ["pular"], ["andar", 3.6, 2.3], ["esperar", 2]], "fim": [3.6, 0, 2.3]},
+		"Plataforma": {"comeca": [-1, 2.3], "passos": [["andar", 0.05, 2.3], ["usar"], ["andar", 1.6, 2.3]], "fim": [1.6, 2.6, 2.3]},
+		"Corrida": {"comeca": [0.8, 0.8], "passos": [["correr", 30.8, 0.8]], "fim": [30.8, 0, 0.8]},
+		"Ziguezague": {"comeca": [1.05, 0.8], "passos": [["andar", 2.55, -0.6], ["andar", 4.05, 0.8], ["andar", 5.55, -0.6], ["andar", 7.05, 0.8], ["andar", 8.55, -0.6], ["andar", 10.05, 0.8], ["andar", 12.6, -0.6]], "fim": [12.6, 0, -0.6]},
+		"Degraus": {"comeca": [6, 1], "passos": [["andar", 6, 0.6], ["saltar", 6, -0.6]], "fim": [6, 0.5, -0.6]},
+		"Vãos": {"comeca": [1.8, 1], "passos": [["andar", 1.8, -1.5], ["andar", 3.2, -1.5], ["andar", 3.2, 1], ["andar", 4.9, 1], ["andar", 4.9, -1.5]], "fim": [4.9, 0, -1.5]},
+		"Teto baixo": {"comeca": [1.5, 1.6], "passos": [["agachar"], ["andar", 1.5, -2.6], ["levantar"], ["esperar", 0.5]], "fim": [1.5, 0, -2.6]},
+		"Quedas": {"comeca": [0, -0.6], "passos": [["pular"], ["andar", 2.4, -0.6], ["pular"], ["andar", 4.4, -0.6], ["pular"], ["andar", 5.7, 1.6], ["esperar", 3.5]], "fim": [5.7, 0, 1.6]},
+		"Bonecos": {"comeca": [0, 0.6], "passos": [["guarda"], ["golpes", 4], ["guarda"]], "bate_em": "boneco", "folga": 0.9, "fim": [0, 0, 0.6]},
+		"Barreiras": {"comeca": [5.1, 0.6], "passos": [["andar", 5.1, -0.7], ["pular"], ["andar", 5.1, -3.4], ["andar", 0, -3.4], ["andar", 0, -6]], "fim": [0, 0, -6]},
+		"Tatame": {"comeca": [3, -1], "passos": [["guarda"], ["andar", 3, -2.5], ["andar", 4.2, -2.5], ["golpes", 3], ["guarda"]], "folga": 0.9, "fim": [4.2, 0, -2.5]},
+		"Canto": {"comeca": [1.6, 0], "passos": [["andar", 0.8, -2.8], ["guarda"], ["golpes", 2], ["guarda"]], "fim": [0.8, 0, -2.8]},
+		"Corredor largo": {"comeca": [-2.5, 0.8], "passos": [["correr", -2.5, -5.2]], "fim": [-2.5, 0, -5.2]},
+		"Corredor estreito": {"comeca": [1.6, 0.8], "passos": [["correr", 1.6, -5.2]], "fim": [1.6, 0, -5.2]}
+	}
+}

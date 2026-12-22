@@ -1,0 +1,93 @@
+# Movimento novo: do arquivo ao jogo sem retrabalho
+
+Pedido do dono em 22/12/2026: guardar por que os movimentos saíram errados, por que não foi visto antes, e o que fazer para o próximo entrar certo de primeira. Ler antes de pôr, trocar ou consertar qualquer movimento. Os passos de converter o arquivo estão no `estrutura.md`, "Movimento novo, passo a passo". Aqui está o que decide se ele fica natural.
+
+**A regra que resume tudo:** o movimento gravado quase sempre está bom. O que o estraga é a ligação dele com o jogo: por onde se entra, por onde se sai, onde se apoia e quem anda com o corpo. Medir essas quatro coisas **antes** de escolher números para a tabela.
+
+## Na ordem
+
+1. **Raio-x:** `node testes/rodar.mjs movimento npc39 NOME`. Leva dois segundos. Todo AVISO se resolve ou se explica.
+2. **Tabela com os números medidos**, nunca com os de olho:
+
+| O raio-x diz | Vai para |
+|---|---|
+| "Hand.L parado de 0.32 a 0.58, em z 1.28" | `encosta` = 1.28, e `maos` = o trecho, com um pouco de folga, em `manobras.json` |
+| "o fim emenda com correr em 0.36 (0.7)" | `sai`: a fase do passo em que ela sai. Procurar um fim com número baixo: até 0,7 é bom, acima de 1,1 é longe e pede outro corte (`ate`) |
+| "a velocidade cai" | Movimento de quem vem correndo: uma velocidade só, a que a pessoa trazia. Ver `_no_embalo`, em `manobra.gd` |
+| "golpe direto: Fingers.R chega a 1.26 m, em 0.28. Distância certa: 1.40" | `com`, `acerta_em` e `distancia`, em `golpes.json`. Muito diferente do que está na tabela: `mais_perto`, só para quem tem `golpe_no_alvo` |
+| "o quadril sai 0.76 m do lugar" | Golpe: `com` em `golpes.json`, e a Investida cuida. Manobra: `"leva": true` no `animacoes.json` |
+
+3. **Decidir quando ele solta o jogador:** a partir de que instante andar, defender ou esquivar interrompe. `solta`, em `manobras.json` (parte do movimento) ou em `golpes.json` (segundos depois do acerto). Sem isso, sobra fila de ações.
+4. **Filmar chegando e saindo,** e não só o movimento: cena em `estudio.json`, com `longe` e `pula_a` ou `rola_a`, ao lado da pessoa anterior: `estudio npc39 npc40 vivo cerca_correndo`.
+5. **Medir a velocidade quadro a quadro,** com o jogo rodando, como no teste `49`. Foto não mostra tranco.
+6. `vigiar npcNN`, `percurso npcNN` e a suíte.
+7. **Movimento que muda o jeito de uma pessoa** vai na próxima pessoa numerada, para o dono comparar.
+
+## Que tipo de movimento é?
+
+Cada tipo já tem quem cuide dele. Achar a linha antes de escrever código: quase sempre é só tabela.
+
+| Tipo | O que preencher | Quem cuida sozinho | Conferir com |
+|---|---|---|---|
+| **Passo:** andar, correr, novo jeito de andar | Nome em `PASSOS`, no `animador_humano.gd`. A velocidade em que o pé não desliza é medida na conversão | `Pisada` nas trocas | Teste `51`, com a troca nova na lista |
+| **Postura parada:** guarda, agachado, outro parado | Nome em `EM_PE` | `Pisada` | Teste `51` |
+| **Golpe com a mão ou o pé** | Linha em `golpes.json`: `acerta_em`, `com` e `distancia` saem do raio-x; `mira` e `solta` | `Investida`, em quem tem `golpe_no_alvo` | Teste `53`, com o golpe na lista; cena `..._no_rival`; `percurso npc41` |
+| **Golpe com arma** | Linha em `golpes.json` e `golpes` do objeto. Sem `com`: a arma **ainda não mira** | `Empunhadura` segura | `34` e `45` |
+| **Atravessar algo:** cerca, muro, escada | Linha em `manobras.json` e `"leva": true` no `animacoes.json` | `Manobra` e `Maos` | Testes `36`, `37`, `49`; `percurso` |
+| **Rolar, esquivar** | O mesmo, com `solta` e `sai` | `Manobra` | Testes `48` e `49` |
+| **Gesto só do braço** | Os ossos que mexem, em `gestos` do modelo | `AnimadorHumano.gesticular` | `filmar` |
+| **Usar ferramenta, segurar objeto** | `poses_das_maos.json`, e `encaixar npcNN` em corpo novo | `Empunhadura`, `Dedos`, `Maos` | Teste `45`; cena `mao_...` |
+| **Duas pessoas juntas** | Um ponto comum aos dois, como o `Aperto` | `Maos.apoiar` | Teste `52` como modelo |
+| **Tipo que não está aqui** | Responder às quatro perguntas da regra acima, e só então criar uma peça | | Um teste que falhe sem a peça |
+
+**A ordem dos ajustes no corpo importa.** Cada um parte do que o anterior deixou: `Olhar`; `Dedos`, `Empunhadura` e `Investida`; `Pisada`; `Maos`; e `Desvio`, por último. Quem decide é `_por_no_esqueleto`, em `aparencia.gd`. Peça que move o quadril vem antes da `Pisada`. Fora desse momento, ler um osso devolve o movimento puro, sem ajuste nenhum.
+
+**Toda peça nova nasce com:** um jeito de desligar, para comparar; entrada e saída aos poucos; e um teste que falhe sem ela.
+
+## Causas já encontradas
+
+| O que se vê | Causa | Como se mede | Conserto |
+|---|---|---|---|
+| "Está estranho e não sei dizer por quê", em salto ou escalada | `encosta` errada: o jogo encolhia a corrida antes do obstáculo e disparava depois. Na cerca, a tabela dizia 2,05 m, e a mão apoia em 1,28 | Raio-x: AVISO de `encosta` | O número do raio-x |
+| Tranco ao começar | `frear()` zera a velocidade ao começar a manobra | Velocidade a cada 0,07 s: 3,4 → 1,7 | Entrar no ritmo de quem vinha: `embalo` |
+| Tranco ao acabar | `terminar()` volta para o parado, e ela arranca de novo do zero | 4,5 → 0,5 → 3,4 | `terminar_andando`, com a velocidade e a fase do passo |
+| Corpo que anda aos soquinhos | O caminho gravado tem quadros repetidos | Oito partes do raio-x muito desiguais | Velocidade única, e a mão presa no lugar |
+| Mão que escorrega no apoio | O gravado também escorrega (16 cm na cerca) | Raio-x: "escorrega" | Prender no ponto em que pousou: `maos` |
+| Comando que demora | O jogo espera soltar o botão, ou o movimento acabar | Teste `48`: do toque à reação | Agir ao apertar; `solta`; pedido guardado com prazo |
+| Golpe que atravessa parede ou pessoa | O quadril vai à frente, e o corpo que colide fica | Raio-x: "o quadril sai"; teste `53` | `investida.gd`, com `golpe_no_alvo`: não precisa converter o movimento de novo. Nos outros, `desvio.gd` recua na parede |
+| Golpe que acerta o ar, ou o ombro em vez do rosto | O movimento não sabe onde o alvo está; ou o `acerta_em` marca o braço já voltando (o `direto` dizia 0,36, e o punho chega ao máximo em 0,28) | Raio-x: "chega a", "no acerto", "distância certa", e AVISO se o braço já voltou | `com` e `mira` em `golpes.json`; o punho vai à altura em que já vem, e puxa só 15 cm |
+| Pé que pula ao acabar um golpe | Duas peças em sequência, e a segunda leu o corpo antes da correção da primeira | Teste `53`, e `vigiar` com interrupções | Quem corrige guarda quanto deslocou, e quem vem depois desconta |
+| Corpo puxado para trás de uma vez, no fim de um golpe | O movimento acaba um quadro antes, a Godot passa a dizer que ele está no segundo zero, e quem anda por ele volta tudo | `percurso npc41`: "maior rapidez" (era 8,6 m/s). **O teste `53` não reproduz** | `AnimadorHumano.instante()`, nunca `current_animation_position` direto |
+| Mão que atravessa ou não toca o objeto | Um número só para mãos de tamanhos diferentes | `estudio ... vivo mao_graveto`, em milímetros | `rodar.mjs encaixar npcNN` |
+| Pé que arrasta ao trocar de passo, ao parar e ao virar parado | A mistura: em 0,2 s as pernas atravessam de uma pose à outra com o pé no chão, a até 5 m/s. **Não é** a fase do passo: acertar "o mesmo pé" por corpo foi medido e piorou | Teste `51`: centímetros que o pé apoiado desliza, com e sem a peça | `pisada.gd` prende o pé. Ação nova de quem está de pé entra em `EM_PE` ou `PASSOS`, no `animador_humano.gd` |
+| Joelho que dobra para trás quando se move o pé | Perna quase reta: a direção do joelho tirada do quadril até ele aponta para qualquer lado | Teste `51`, e `filmar` | `Braco.para_o_joelho`, sempre que uma conta mover um pé |
+| Duas pessoas que se tocam e não se encontram | Cada uma faz o seu movimento, e cada corpo se atualiza em um momento do quadro | Teste `52`: distância entre as palmas, com os dois já atualizados no mesmo quadro | Um ponto comum, calculado uma vez por quadro: `aperto.gd`. Serve de molde para golpe que acerta, abraço e ajuda para levantar |
+| Braço que cai de uma vez ao soltar | Quem dava o ponto foi apagado na hora | Teste `52`: salto da mão | Guardar quem dá o ponto até o braço voltar |
+| Mão ou braço que salta | Um ajuste liga ou desliga de uma vez | `vigiar`: "pula de um lugar a outro" | Todo ajuste entra e sai aos poucos |
+| Conserto que não faz efeito em quem está parado | Parado, golpeando, conta como descanso, e o passo da física é pulado | Imprimir o estado durante o defeito | Não pôr verificação depois do descanso, em `humano.gd` |
+
+## Por que eu não tinha visto antes
+
+1. **Olhei o movimento sozinho, e não a chegada e a saída.** As cenas do estúdio começavam com a pessoa parada a um metro da cerca. O defeito só existe correndo.
+2. **Confiei em foto.** Cada pose da cerca estava certa. O erro era de tempo, e tempo não aparece em foto.
+3. **O teste perguntava "passou?", e não "passou como?".** O `36` e o `37` conferem se ela chega ao outro lado, e ela chegava.
+4. **O número da tabela foi escolhido até a foto ficar boa,** e a mão presa no lugar escondia o resto. Um ajuste por cima esconde a causa.
+5. **"Não sei dizer por quê" foi lido como gosto.** Era defeito que se mede. Quando o dono sente e não sabe explicar, medir primeiro velocidade, apoio e atraso, nesta ordem.
+6. **Aceitei a primeira suspeita sem medir.** No pé que arrasta, parecia óbvio que era pé trocado, e a tabela ficou pronta antes da medida que a desmentiu. Medir quadro a quadro primeiro: movimento, ritmo, velocidade do corpo e do pé.
+7. **Todas as medidas passavam, e o joelho estava ao contrário.** Só o filme mostrou. Conta nova que mexe em osso: filmar sempre, comparar com ela desligada, e pôr no teste o que o filme mostrou.
+8. **Ajustei distância de olho, três vezes, e piorou.** O punho não faltava, sobrava: ela estava perto demais. A conta com a medida que eu já tinha resolveu de primeira.
+9. **O vigia mostrava, e ficou na lista:** 42 vezes um membro dentro de parede.
+10. **A suíte inteira passava, e ainda havia dois defeitos** na npc41: o `vigiar` achou o pé que pulava, e o `percurso`, o tranco. Os três são obrigatórios em movimento novo.
+
+## O que ainda não está resolvido
+
+- Pé que escorrega andando logo depois de pular (166). Suspeita: anda de raspão em uma parede.
+- Agachada e colada em parede, o joelho ainda entra nela.
+- As armas não procuram o alvo.
+- O gosto do dono: nenhuma medida diz se ficou bonito. Só ele jogando.
+
+## Ferramenta nova precisa acusar o que já se sabe
+
+E não acusar o que está certo: medir também o caso sem defeito. A régua do pé marcava 43 cm em uma corrida boa, porque contava o pé passando rente ao chão.
+
+O raio-x, na primeira versão, **não** acusou o erro da cerca. Só passou a servir depois de afinado contra ele. Antes de confiar em uma medida, rodá-la em um defeito conhecido.

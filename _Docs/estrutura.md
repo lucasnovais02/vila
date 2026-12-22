@@ -22,6 +22,13 @@ O código trata de **corpos** e **ações**. O visual é uma camada por cima, e 
 | ObjetoDeMao | Um Carregavel de uma mão só, que não atrapalha andar, correr nem pular. Diz onde se segura | Quem o segura |
 | Uso | Usa o que está na mão: um movimento do corpo todo, ou poses do braço | O que cada objeto faz |
 | Atencao | Escolhe para onde a pessoa olha: o oponente, quem fala, para onde vai virar, e o que está em volta | Como a cabeça vira |
+| Estatura | Em pé, agachado ou encolhido, e se o corpo cabe em um lugar | Por que mudou |
+| Passo | Velocidade, giro, inclinação na curva, degrau de até 0,2 m e altura da queda | Para onde a pessoa quer ir |
+| ProgressoDaPessoa | O que se salva de uma pessoa | Quando salvar |
+| Aperto | De mão dada, diz o ponto em que as duas mãos se encontram, uma vez por quadro. Quem leva os braços são as Maos | Por que estão de mão dada |
+| Investida | No golpe com o corpo todo, mantém o quadril em cima do corpo que colide e leva o punho à pele do alvo. Quem anda o caminho é a Luta | Que golpe é, nem quem apanha |
+| Pisada | Prende no chão o pé apoiado enquanto um movimento de pé vira outro, e na virada parada. Longe demais, dá um passinho | Que movimento é |
+| Desvio | Tira tronco, braços e pernas de dentro das paredes, por último | O que é a parede |
 | Luta | Guarda, golpes e defesa, para jogador e NPC | O que acontece com quem apanha |
 | Manobra | Passa por cerca, muro e escada, rola, esquiva e abaixa. Mede o obstáculo e escolhe o movimento pela altura | Que obstáculo é |
 | Impacto | As lascas que voam quando um golpe acerta | Quem bateu |
@@ -46,6 +53,10 @@ O código trata de **corpos** e **ações**. O visual é uma camada por cima, e 
 | CargaPesada | Junta a força de quem segura as alças, sobe e leva o grupo. Com dois, vira para um ir atrás do outro, e acha o rumo para dar a volta em algo | Quem são as pessoas, nem por que ajudam |
 | Roda | Mostra opções e faz a escolhida | O que as opções são |
 | Pedidos | Monta a lista do que se pode pedir a uma pessoa | Quem vai entregar a ordem |
+| Alvos | Quem pode apanhar é quem está no grupo `Luta.ALVOS` e responde `aceita_golpe` e `apanhar`: as pessoas e o Boneco | Quem bateu |
+| Blocos | Um obstáculo feito de uma lista de caixas, na própria cena | Para que serve |
+| Boneco | Apanha, balança e volta ao normal sozinho | Quem bateu |
+| Placa | Um nome no mapa para onde o menu de pausa leva | O que há ao lado dela |
 | Lugar | Um ponto do mapa com nome, e as vagas dentro dele | O que fazem com ele |
 | FichaDaPessoa | Mostra tudo o que está acoplado a uma pessoa, e lista os movimentos por classe. Coluna nova nas tabelas aparece sozinha | Como mudar |
 | ListaDoEditor | Mostra pessoas e objetos em grupos que abrem e fecham, e avisa o que foi escolhido | O que o Modo Editor faz com a escolha |
@@ -88,15 +99,17 @@ A Godot ignora `testes/`, `_Docs/` e `_Arquivo/`, por causa do arquivo `.gdignor
 
 **`dados/movimentos.json`** é a classificação dos movimentos: a classe, se o jogo já usa (`no_jogo`), e o nome que aparece na ficha. A ordem é a da ficha. Todo movimento gravado em um corpo precisa estar aqui, e o teste `32` confere.
 
-**`dados/golpes.json`** tem uma linha por golpe: `ritmo`; a `parada`, que é o hitstop, em segundos; em que parte do movimento ele `acerta_em`, de 0 a 1; a `distancia` de quem golpeia até o alvo e o `alcance`, em metros; o `dano`; quanto `empurra`, em m/s; a `reacao` de quem apanha, ou `derruba`; e em `depois`, o golpe seguinte da sequência. Golpe novo é uma linha aqui e o movimento de mesmo nome, ou o da coluna `movimento`, em `animacoes.json`. Só precisa de botão se não entrar na sequência. A vida cheia é `TOTAL`, em `vida.gd`.
+**`dados/golpes.json`** tem uma linha por golpe: `ritmo`; a `parada`, que é o hitstop, em segundos; em que parte do movimento ele `acerta_em`, de 0 a 1; a `distancia` de quem golpeia até o alvo e o `alcance`, em metros; o `dano`; quanto `empurra`, em m/s; a `reacao` de quem apanha, ou `derruba`; em quantos segundos depois do acerto se `solta` para andar, defender ou esquivar (sem ela, 0,08); e em `depois`, o golpe seguinte da sequência. Só para quem tem `golpe_no_alvo`: `com`, o osso que encosta (`Fingers.L`, `Toe.L`); `mira`, a parte preferida (`cabeca` ou `peito`); e `mais_perto`, quanto encurtar a `distancia`. A distância certa é o alcance do punho no acerto mais 0,15 m. Golpe novo é uma linha aqui e o movimento de mesmo nome, ou o da coluna `movimento`, em `animacoes.json`. Só precisa de botão se não entrar na sequência. A vida cheia é `TOTAL`, em `vida.gd`.
 
-**`dados/manobras.json`** tem o `ritmo` de cada manobra. Nas que atravessam algo, `encosta` é quanto a pessoa anda, no movimento gravado, até tocar o obstáculo, e `passa` é quanto vai além dele. `maos`: em que parte do movimento, de 0 a 1, cada mão fica apoiada na beirada; ela fica onde pousou, a 7 cm da borda. Movimento novo de passar por cima precisa de `maos`, nem que vazio. Em `subir_escada`, `comeca` é a altura do corpo no primeiro degrau.
+**`dados/manobras.json`** tem o `ritmo` de cada manobra. Nas que atravessam algo, `encosta` é quanto a pessoa anda, no movimento gravado, até tocar o obstáculo, e `passa` é quanto vai além dele. `maos`: em que parte do movimento, de 0 a 1, cada mão fica apoiada na beirada; ela fica onde pousou, a 7 cm da borda. Movimento novo de passar por cima precisa de `maos`, nem que vazio. `movimento` é o nome do movimento, se a linha tiver outro. `sai` diz em que fase do andar e do correr a pessoa continua, `ate` onde o movimento é cortado, `entra_ate` quanto do começo se pode pular, e `solta`, a partir de que parte ela já pode sair andando: só para quem é `no_embalo`. Em `subir_escada`, `comeca` é a altura do corpo no primeiro degrau.
 
 **`dados/olhar.json`** diz quanto cada osso vira (peito, pescoço e cabeça), os limites em graus, as duas molas da cabeça (calma e rápida: força e freio), o balanço de quem fala, e as distâncias e os tempos do sensor de proximidade e das olhadelas.
 
 **`dados/poses_das_maos.json`** tem as poses das mãos sem objeto, como a defesa. Para a mão esquerda, vista pela pessoa: onde fica o meio da mão, para onde a palma olha, para onde apontam os dedos e para onde vai o cotovelo. A direita é o espelho. A peça Maos faz a pose por cima de qualquer movimento. Com `direita` no lugar de `esquerda`, a pose é só do braço direito, com o que está na mão: é da Empunhadura, e pode ter `tronco`, em graus para a frente.
 
-**`dados/pegadas.json`** tem as pegadas da mão: graus de `dedos`, `pontas` e `polegar`. Nas de segurar, a `meia_grossura` do cabo, em metros, e quanto ele `inclina` para os dedos, em graus.
+**`dados/encaixes.json`** é gerado por `rodar.mjs encaixar npcNN`: para cada corpo e objeto de mão, os graus de cada junta e onde o cabo fica (`palma` e `meio`, em metros a partir do pulso). `aberta` é a mão espalmada em uma face, como a da caixa. Corpo novo ou objeto novo: rodar de novo. Sem linha, valem os números de `pegadas.json`.
+
+**`dados/pegadas.json`** tem as pegadas comuns da mão: graus de `dedos`, `pontas` e `polegar`. Nas de segurar, a `meia_grossura` do cabo, em metros, e quanto ele `inclina` para os dedos, em graus.
 
 **`dados/objetos_de_mao.json`** tem uma linha por objeto de uma mão, com o nome do `tipo` da cena: a `pegada`; a pose do `braco`, e as de quando está `correndo` e `em_guarda`, se tiver; `usar`, com um `movimento` ou uma lista de `poses` (pose, segundos até chegar, segundos parado), `vezes` e `parada`; e os `golpes` (`primeiro` e `forte`), se servir para lutar.
 
@@ -116,6 +129,8 @@ A Godot ignora `testes/`, `_Docs/` e `_Arquivo/`, por causa do arquivo `.gdignor
 | `rotina` | Nome de um arquivo de `scripts/rotinas/`, ou vazio para ficar parado |
 | `velocidade_...` | `andando`, `carregando` e `correndo`, em metros por segundo |
 | `anda_de_lado` | `true`: anda de lado e de costas olhando para um ponto (`humano.encarar`), fora da guarda. Da npc28 em diante |
+| `no_embalo` | `true`: pula a cerca sem perder a velocidade e sai da cambalhota andando. Da npc40 em diante |
+| `golpe_no_alvo` | `true`: o corpo que colide vai junto no golpe, e o punho encosta em quem apanha. Da npc41 em diante |
 | `ritmo_maximo` | Quantas vezes as pernas podem acelerar sobre a velocidade gravada do passo, em guarda e andando de lado. Mais rápido que isso, a pessoa anda mais devagar. Zero é sem limite. Da npc29 em diante, 1,3 |
 
 Qualquer propriedade de `humano.gd` pode virar coluna, sem mudar código.
@@ -301,9 +316,25 @@ Um `StaticBody3D` com forma de colisão. O jogador já passa: a `Manobra` mede o
 | Até 2,3 m | Pula, se pendura e sobe |
 | Mais alto | Nada: precisa de escada |
 
+**Obstáculo de caixas retas:** uma cena com `blocos.gd` e a lista `caixas` já aparece e barra. Copiar de `teste_degraus.tscn`.
+
 Para os NPCs também passarem, um nó com `passagem.gd`, com um ponto de cada lado. Escada: dois nós com `escada.gd`, no pé e no alto, que apontam para o mesmo `Pe`. Copiar de `pista_cerca.tscn` e `pista_plataforma.tscn`.
 
 **Degraus de escada:** de 0,22 em 0,22 m, contados do alto para baixo, com o alto valendo como degrau. É o passo do movimento gravado: com outro espaço, mãos e pés seguram o ar. A altura total é livre, porque o movimento é acertado pelo alto. `meia_largura`, no `escada.gd`, é do meio até a vara: acima do último degrau a mão vai para ela.
+
+### Começar outro jogo com esta base
+
+`node novo_jogo/criar.mjs "C:/pasta/nova" "Nome do jogo"`, e abrir a pasta na Godot. A pasta tem de estar vazia.
+
+- `novo_jogo/base.json` diz o que vai junto. O que uma cena usa vai sozinho. Peça nova que sirva a qualquer jogo entra lá, se não estiver em `scripts/`.
+- `novo_jogo/comeco/` é o que cada jogo tem de seu: mapa, moldes, pessoas e chão. Substitui o do Vila.
+- A cena principal é a do Vila, sem `Enfeites` e `praca`. Se um nó desses mudar de nome, o script para e avisa.
+
+### Criar uma estação de teste
+
+1. O obstáculo, como acima, com nome começado em `teste_`, e a linha dele em `mundo.json`.
+2. Uma `placa` ao lado, com o `nome` na linha dela. Ela entra sozinha no "Ir para..." do menu.
+3. O que se faz nela, em `testes/percurso.json`, com o mesmo nome da placa. Sem isso, o `percurso` reclama.
 
 ### Pôr uma opção na roda
 
@@ -408,7 +439,7 @@ O passo 2 usa o `abrir_pessoa.mjs`, que descobre o que é cabelo, pele e tecido,
 
 **Só um pedaço, ou mais contido.** Uma entrada do `animacoes.json` pode ter um quarto item: `de` e `ate`, em segundos, `bracos` e `pernas`, de 0 a 1, para quanto do movimento fica, `virar`, para o que veio de costas, e `no_chao`, para o corpo não subir, porque no pulo quem levanta a pessoa é o jogo. `desce`: em metros, para o que foi gravado com a pessoa já no alto (a escada). `vira_cotovelo`: para o movimento de fora que dobra o cotovelo para fora (a espada). `fora_do_chao`: o chão fica para trás (subir parede, beirada, escada); a regra `pele_no_chao` não vale nele. `abre_bracos`: em graus, cada braço se afasta do corpo e o antebraço continua caído; para quem tem costas largas. `em_pe`: `{pes, joelhos, tronco}`, para um parado gravado em corpo fino: metros que cada pé vai para fora, graus que dobra a perna de apoio, e inclinação média do tronco contada da pose do desenho. O balanço do movimento continua. O teste `44` confere os dois.
 
-**Movimento novo, passo a passo:**
+**Movimento novo, passo a passo** (converter o arquivo; para ligá-lo ao jogo, seguir o `movimento_novo.md`):
 
 1. Baixar em FBX, 30 quadros, sem pele, e pôr em `_Arquivo/Biblioteca de animacoes/00 - Mixamo`, na pasta do assunto.
 2. `medir limites mixamo`. Com asterisco, conter com `bracos` ou escolher outro.
@@ -504,7 +535,7 @@ Peça nova é uma linha em `cenario.json`: nome, arquivo, colisão e, se preciso
 | `tronco` | Um bloco só no pé. Árvores e postes: dá para passar embaixo da copa |
 | vazio | Dá para atravessar. Flores |
 
-O começo do nome agrupa na lista, como `arvore_` e `flores_`. Os NPCs só sobem degrau de até 0,1 m.
+O começo do nome agrupa na lista, como `arvore_` e `flores_`. Andando, sobe-se degrau de até 0,2 m (`Passo.DEGRAU`).
 
 ### Low poly nosso
 
@@ -513,6 +544,7 @@ O começo do nome agrupa na lista, como `arvore_` e `flores_`. Os NPCs só sobem
 ### O chão e o tamanho
 
 - A praça e as estradas pavimentadas são do `gerar_modelos.mjs`. Em `voxel.json`, `estradas` diz os rumos: `norte`, `sul`, `leste` ou `oeste`. Acrescentar um nome e rodar o script faz outra.
+- **Piso de teste:** `areas_de_teste`, em `voxel.json`, em metros. Cada linha é um retângulo sem capim nem trilha, com a régua de riscos. As estradas passam por cima dele.
 - Para mudar o tamanho do mapa: `MAPA` em `gerar_modelos.mjs` e, em `principal.tscn`, as paredes e o piso de `Limites`.
 - Manter o jogo leve: cubos iguais do chão são unidos em retângulos, e o que se repete é montado por código.
 - O GitHub aceita até 100 MB por arquivo. Se um chegar perto, propor outra forma ao dono.
@@ -523,15 +555,17 @@ O começo do nome agrupa na lista, como `arvore_` e `flores_`. Os NPCs só sobem
 node testes/rodar.mjs          confere tudo
 node testes/rodar.mjs 08       só o teste 08
 node testes/rodar.mjs 0        uma parte. Com 0, 1 e 2 ao mesmo tempo, a suíte inteira leva um minuto e meio
-node testes/rodar.mjs fotos    tira as fotos para o dono
+node testes/rodar.mjs fotos    tira as fotos para o dono. Com números no fim, só essas
 node testes/rodar.mjs medir    mede o peso com 100 pessoas
 node testes/rodar.mjs medir pecas    100 pessoas iguais com 2 peças, 5 peças e 5 juntadas em uma malha (tarefa 64)
 node testes/rodar.mjs estudio npc31 npc33    a ronda: 12 poses, 4 ângulos, uma pessoa por linha. A aprovada primeiro. 8 segundos
 node testes/rodar.mjs estudio npc31 npc33 ombros comemorar:0.5 defeitos    uma zona, uma pose no instante 0.5, e a pele pintada
 node testes/rodar.mjs filmar npc26    joga com a pessoa e guarda cada movimento em uma tira de fotos
 node testes/rodar.mjs filmar npc26 devagar bracos    em câmera lenta, com o triplo das fotos, e só as cenas com esse começo
+node testes/rodar.mjs percurso npc39    passa por todas as estações da área de testes, filma e diz o que falhou. Com o nome de uma, só ela. 2 minutos
+node testes/rodar.mjs novo_jogo    cria um jogo novo só com a base e joga nele. Rodar ao mudar a cena principal ou criar tabela
 node testes/rodar.mjs relato    lista o que o dono marcou com a tecla 9. Com o nome, refaz a cena, de 4 lados
-node testes/rodar.mjs vigiar npc34 npc37    joga sozinho com cada uma, ao acaso, e anota o que passa dos limites
+node testes/rodar.mjs vigiar npc34 npc39    joga sozinho com cada uma, ao acaso, e anota o que passa dos limites
 node testes/rodar.mjs aprovar npc34    guarda as fotos de quem o dono aprovou, em _Docs/aprovadas
 node testes/rodar.mjs aprovar comparar    o que mudou desde a aprovação
 node testes/conferir_organizacao.mjs    documento, função e tabela que envelheceram. Não abre a Godot
@@ -539,6 +573,8 @@ node testes/conferir_organizacao.mjs    documento, função e tabela que envelhe
 
 Rodam em uma cópia, sem tocar no mapa nem no progresso do dono. Coisa nova ganha teste no arquivo do assunto, ou em um novo com o próximo número.
 
+- **Resposta de um cálculo da Godot em segundo plano** (`..._async`) vai para uma função com nome, nunca para uma sem nome: se a peça sumir antes, dá erro ao acaso.
+- **Erro ao acaso só aparece com o computador cheio:** rodar o mesmo teste dezenas de vezes, 12 ao mesmo tempo, cada um com a sua pasta em `APPDATA`.
 - **Defeito relatado vira teste antes de ser corrigido.** Assim há certeza da causa, e ele não volta.
 - **Toda ordem nova entra no `15`**, que confere se ela funciona com a pessoa sentada ou de mãos ocupadas.
 - **O `40` mede a pele, e não só os ossos,** dos corpos da lista `CORPOS` em todos os movimentos. Mostra os piores em linhas `MEDIDA`: triângulos que dobram, esmagam ou esticam, pele que chega perto demais do osso, a do ombro à parte, contra o osso do braço, pele abaixo do chão e as juntas que mais erram. As mãos contam à parte. Triângulo menor que 1 cm² (`MENOR_QUE_SE_VE`) não conta: não aparece na câmera, e as dobras de pano e os dedos davam milhares de erros falsos. A medida do ombro com o braço para cima (comemorar, acenar) acusa um defeito real: ver a tarefa 108. Os limites no começo do arquivo são os números de hoje: baixá-los a cada melhoria.

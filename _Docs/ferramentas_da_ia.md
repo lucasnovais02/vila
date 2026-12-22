@@ -8,8 +8,11 @@ O que a IA usa para ver, medir e achar defeito sem depender do olho do dono, e o
 |---|---|
 | O dono viu algo estranho jogando | Tecla 9 → `_Docs/relatos/`. `rodar.mjs relato` lista; `rodar.mjs relato NOME` refaz a cena de 4 lados |
 | Este corpo está bom? | `estudio`: ronda, `amplitude`, `piores`, zona de perto |
+| A mão encosta no objeto sem entrar? | `estudio ... vivo mao_graveto` (e `mao_caneca`, `mao_enxada`, `mao_enxada_outra`, `mao_espada`, `mao_balde`, `mao_caixa`; de duas pessoas, sem medida: `mao_dada`, `mao_puxando`; de golpe em alguém: `direto_no_rival`, `gancho_no_rival`, `soco_forte_no_rival`): oito ângulos de perto e, em milímetros, quanto cada parte da mão falta ou entra. Para consertar um objeto de mão, `encaixar npcNN` |
 | A mão, a defesa ou a pista estão certas? | `estudio ... vivo` (também com a caixa, e com graveto, caneca, enxada e espada, na coluna `na_mao`) |
+| Este movimento novo vai ficar natural? | `movimento npcNN NOME`: velocidade, apoios, emendas e avisos. Roteiro: `movimento_novo.md` |
 | O que está errado que ninguém viu? | `vigiar`: joga sozinho e mede. Cada achado se refaz com `relato` |
+| Esta pessoa ainda passa por tudo: cerca, muros, escada, quedas, golpes? | `percurso npcNN`: tiras e o que falhou |
 | Estraguei algo já aprovado? | `aprovar comparar` |
 | O dono gosta disto? | `gosto.png` e `gosto.md` |
 | Trava alguma combinação? | Teste `16` |

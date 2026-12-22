@@ -30,6 +30,8 @@ const SO_NA_GODOT := [["Modo Editor", "F1"], ["Câmera lenta", "F2"], ["Congelar
 @export var progresso: Progresso
 @export var relogio: Relogio
 @export var modo_editor: ModoEditor
+@export var mundo: Mundo
+@export var camera: CameraIsometrica
 
 ## Botão que pediu para confirmar, e espera o segundo clique.
 var _confirmando: Button
@@ -43,6 +45,10 @@ var _confirmando: Button
 @onready var _sair: Button = %Sair
 @onready var _voltar: Button = %Voltar
 @onready var _lista: GridContainer = %Lista
+@onready var _abrir_placas: Button = %AbrirPlacas
+@onready var _placas: Control = %Placas
+@onready var _lista_de_placas: GridContainer = %ListaDePlacas
+@onready var _voltar_das_placas: Button = %VoltarDasPlacas
 
 
 func _ready() -> void:
@@ -52,6 +58,8 @@ func _ready() -> void:
 	_recomecar.pressed.connect(_ao_recomecar)
 	_sair.pressed.connect(_ao_sair)
 	_voltar.pressed.connect(_mostrar_inicio.bind(_abrir_controles))
+	_abrir_placas.pressed.connect(_mostrar_placas)
+	_voltar_das_placas.pressed.connect(_mostrar_inicio.bind(_abrir_placas))
 	for linha: Array in CONTROLES:
 		_acrescentar(linha[0], (linha[2] if linha.size() > 2 else "") + Teclas.nomes(linha[1]))
 	_acrescentar("Abrir este menu", "Esc")
@@ -70,6 +78,8 @@ func _unhandled_input(evento: InputEvent) -> void:
 		_abrir()
 	elif _controles.visible:
 		_mostrar_inicio(_abrir_controles)
+	elif _placas.visible:
+		_mostrar_inicio(_abrir_placas)
 	else:
 		_fechar()
 	get_viewport().set_input_as_handled()
@@ -79,6 +89,7 @@ func _abrir() -> void:
 	get_tree().paused = true
 	show()
 	_titulo.text = "Dia %d, %s" % [relogio.dia, relogio.texto()]
+	_abrir_placas.visible = OS.has_feature("editor") and get_tree().get_node_count_in_group(Placa.GRUPO) > 0
 	_mostrar_inicio(_continuar)
 	progresso.guardar()
 
@@ -119,6 +130,7 @@ func _esquecer_confirmacao() -> void:
 func _mostrar_inicio(foco: Button) -> void:
 	_esquecer_confirmacao()
 	_controles.hide()
+	_placas.hide()
 	_inicio.show()
 	foco.grab_focus()
 
@@ -127,6 +139,31 @@ func _mostrar_controles() -> void:
 	_inicio.hide()
 	_controles.show()
 	_voltar.grab_focus()
+
+
+## As placas do mapa, da mais perto da praça à mais longe.
+func _mostrar_placas() -> void:
+	for antigo in _lista_de_placas.get_children():
+		antigo.free()
+	var placas := get_tree().get_nodes_in_group(Placa.GRUPO)
+	placas.sort_custom(func(a: Placa, b: Placa) -> bool: return a.global_position.length() < b.global_position.length())
+	for placa: Placa in placas:
+		var botao := Button.new()
+		botao.text = placa.nome
+		botao.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		botao.pressed.connect(_ir_para.bind(placa))
+		_lista_de_placas.add_child(botao)
+	_inicio.hide()
+	_placas.show()
+	(_lista_de_placas.get_child(0) as Button).grab_focus()
+
+
+func _ir_para(placa: Placa) -> void:
+	var quem := mundo.jogador as Humano
+	quem.parar_tudo()
+	quem.aparecer_em(placa.chegada())
+	camera.centralizar(quem)
+	_fechar()
 
 
 func _acrescentar(descricao: String, teclas: String) -> void:

@@ -16,6 +16,8 @@ var item: Carregavel
 ## Com quem está de mão dada. Os dois apontam um para o outro.
 var _mao: Humano
 var _de_mao := false
+## Continua depois de soltar: é ele que diz de onde o braço volta, aos poucos.
+var _aperto: Aperto
 
 
 ## Com os dois braços ocupados, como por uma caixa. Quem só quer saber se há algo na mão olha "item".
@@ -61,10 +63,14 @@ func receber(novo: Carregavel) -> void:
 func acertar() -> void:
 	var objeto := na_mao()
 	var dados := objeto.dados() if objeto != null else {}
-	var punho := "punho" if dono.luta.em_guarda else ""
+	var punho: Dictionary = Dedos.pegadas.punho if dono.luta.em_guarda else {}
+	var pegada := objeto.pegada(dono.aparencia) if objeto != null else punho
 	var com_as_duas := objeto != null and objeto.segundo_cabo != null and dono.uso.preso()
-	dono.aparencia.fechar_a_mao(Empunhadura.DIREITA, dados.get("pegada", punho))
-	dono.aparencia.fechar_a_mao(Empunhadura.ESQUERDA, dados.pegada if com_as_duas else punho)
+	var da_mao: Dictionary = {Empunhadura.DIREITA: pegada, Empunhadura.ESQUERDA: pegada if com_as_duas else punho}
+	if _de_mao:
+		da_mao[_aperto.lado_de(dono)] = Dedos.pegadas.outra_mao
+	for lado: String in da_mao:
+		dono.aparencia.fechar_a_mao(lado, da_mao[lado])
 	dono.aparencia.usar_a_esquerda(objeto if com_as_duas else null)
 	if dono.uso.do_corpo_todo() or dono.luta.golpeando():
 		dono.aparencia.por_o_braco("") # o movimento leva o braço
@@ -77,6 +83,8 @@ func acertar() -> void:
 func passar_para_a_aparencia(nova: Aparencia) -> void:
 	if item != null:
 		item.ir_ja_para(item.onde_fica(nova), item.encaixe_nas_maos(nova))
+	elif de_mao_dada() != null:
+		_aperto.ligar(dono)
 	acertar()
 
 
@@ -103,8 +111,9 @@ func pousar_em(ponto: Vector3) -> void:
 ## Pega a mão de outra pessoa. "lado" é 1 se ela está à esquerda, -1 à direita.
 ## As poses são o começo do nome, como "puxar": o lado completa.
 func dar_a_mao(outra: Humano, lado: float, minha_pose: String, pose_dela: String) -> void:
-	_segurar(outra, lado, minha_pose)
-	outra.carregador._segurar(dono, -lado, pose_dela)
+	var aperto := Aperto.new(dono, outra, lado)
+	_segurar(outra, aperto, lado, minha_pose)
+	outra.carregador._segurar(dono, aperto, -lado, pose_dela)
 
 
 ## Solta a mão dos dois lados. Pode ser chamada de qualquer um, a qualquer hora.
@@ -121,18 +130,23 @@ func de_mao_dada() -> Humano:
 	return _mao if _de_mao else null
 
 
-func _segurar(outra: Humano, lado: float, pose: String) -> void:
+func _segurar(outra: Humano, aperto: Aperto, lado: float, pose: String) -> void:
 	_mao = outra
+	_aperto = aperto
 	_de_mao = true
 	# A frente é +Z, então a esquerda da pessoa é +X.
 	dono.animador.manter(pose + ("_esquerda" if lado > 0.0 else "_direita"))
+	acertar()
 
 
 func _largar() -> void:
-	if _de_mao:
-		dono.animador.soltar_pose()
+	var estava := _de_mao
 	_mao = null
 	_de_mao = false
+	if estava:
+		dono.animador.soltar_pose()
+		dono.aparencia.apoiar_maos(Callable())
+		acertar()
 
 
 ## O volume na frente da pessoa é o do objeto.

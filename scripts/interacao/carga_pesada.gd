@@ -62,7 +62,7 @@ func _physics_process(delta: float) -> void:
 	for alca: Alca in _ocupadas():
 		alca.ocupante.global_position = alca.onde_ficar()
 		alca.ocupante.rotation.y = alca.global_rotation.y
-		alca.ocupante.fixar_giro(alca.global_rotation.y)
+		alca.ocupante.passo.fixar_giro(alca.global_rotation.y)
 	if not _erguida and is_on_floor() and _ocupadas().is_empty():
 		set_physics_process(false) # parada no chão, não gasta nada
 		_erguer(false)

@@ -1,0 +1,196 @@
+extends "res://testes/base.gd"
+## Acha como cada corpo segura cada objeto de mão: onde o cabo fica na palma e quanto cada junta dobra, para encostar sem entrar. rodar.mjs grava o resultado em dados/encaixes.json.
+##   node testes/rodar.mjs encaixar npc34 npc39     os corpos dessas pessoas, com todos os objetos de dados/objetos_de_mao.json
+## Corpo novo ou objeto novo: rodar de novo. Sem linha na tabela, valem os números de dados/pegadas.json.
+
+## O cabo é visto em corte, e só o que está a até esta distância do meio dele, em metros: a caneca não é a alça.
+const PERTO := 0.03
+const CORTES := [-0.02, 0.0, 0.02]
+const MANDA := 0.5
+## O que se tenta: graus de cada junta, e metros da junta do pulso até o cabo.
+const DEDOS := [56, 64, 72, 80, 88, 96, 104, 112]
+const PONTAS := [50, 60, 70, 80, 90, 100, 110]
+const POLEGAR := [0, 10, 20, 30, 40, 50, 60, 70]
+const MEIO := [0.06, 0.066, 0.072, 0.078, 0.084, 0.09, 0.096]
+const PALMA := [0.0, 0.004, 0.008, 0.012, 0.016, 0.02, 0.024, 0.028, 0.032]
+## Da mão aberta, os graus que se tentam em cada junta: para trás é negativo.
+const ABERTOS := [-40, -30, -20, -10, 0, 10]
+## A pele cede isto sem aparecer, em metros. O que passa pesa dez vezes mais que um vão. Dez graus longe da pegada comum pesam como um vão de 1 mm, para a mão fechar em volta, e não só apoiar por baixo.
+const CEDE := 0.0015
+const PESO_DE_ENTRAR := 10.0
+const PESO_DO_GRAU := 0.0001
+
+var _pessoa: Aparencia
+var _esqueleto: Skeleton3D
+var _juntas: Array
+## Da mão direita: [o ponto, os ossos, os pesos, a parte].
+var _pele: Array[Array] = []
+
+
+func testar() -> void:
+	var npcs: Dictionary = Tabela.ler("res://dados_do_jogo/npcs.json")
+	var moldes: Dictionary = Tabela.ler("res://dados_do_jogo/moldes.json")
+	for nome in OS.get_cmdline_user_args().slice(1):
+		var pecas: Dictionary = moldes[npcs[nome].molde].get("pecas", {}).merged(npcs[nome].pecas, true)
+		_pessoa = Montagem.montar(pecas)
+		root.add_child(_pessoa)
+		await quadros()
+		_pessoa.animacoes.stop(true)
+		_esqueleto = _pessoa.find_children("*", "Skeleton3D", true, false)[0]
+		_esqueleto.reset_bone_poses()
+		_juntas = Dedos.juntas(_esqueleto, ".R")
+		_ler_a_pele()
+		var linha := {}
+		for tipo: String in ObjetoDeMao.tabela:
+			linha[tipo] = _procurar(tipo)
+			conferir("%s segura %s" % [nome, tipo], linha[tipo].entra < 5.0, linha[tipo])
+			print("MEDIDA %s %s %s" % [nome, tipo, linha[tipo]])
+			linha[tipo].erase("entra")
+			linha[tipo].erase("falta")
+		linha.aberta = _abrir()
+		conferir("%s encosta a mão aberta" % nome, linha.aberta.entra < 5.0, linha.aberta)
+		print("MEDIDA %s mão aberta %s" % [nome, linha.aberta])
+		linha.aberta.erase("entra")
+		print("ENCAIXE %s" % JSON.stringify({pecas.corpo: linha}))
+		_pessoa.free()
+
+
+func _ler_a_pele() -> void:
+	_pele.clear()
+	for malha: MeshInstance3D in _pessoa.find_children("*", "MeshInstance3D", true, false):
+		if malha.skin == null or not malha.is_visible_in_tree():
+			continue
+		for s in malha.mesh.get_surface_count():
+			var dados := malha.mesh.surface_get_arrays(s)
+			var pontos: PackedVector3Array = dados[Mesh.ARRAY_VERTEX]
+			var n: int = dados[Mesh.ARRAY_WEIGHTS].size() / pontos.size()
+			for p in pontos.size():
+				var presos: Array[Array] = []
+				var parte := ""
+				for i in range(p * n, p * n + n):
+					var peso: float = dados[Mesh.ARRAY_WEIGHTS][i]
+					if peso > 0.0:
+						var b: int = dados[Mesh.ARRAY_BONES][i]
+						var osso := _esqueleto.find_bone(malha.skin.get_bind_name(b)) if malha.skin.get_bind_name(b) != &"" else malha.skin.get_bind_bone(b)
+						presos.append([osso, malha.skin.get_bind_pose(b) * pontos[p], peso])
+						if peso > MANDA:
+							parte = _esqueleto.get_bone_name(osso)
+				if parte in ["Hand.R", "Fingers.R", "Pontas.R", "Thumb.R"]:
+					_pele.append([presos, parte])
+
+
+## A pele de algumas partes, vista pelo ponto da mão, com as juntas dobradas assim.
+func _dobrar(dedos: float, pontas: float, polegar: float, quais: Array) -> Array[Array]:
+	Dedos.dobrar(_esqueleto, _juntas, Vector3(dedos, pontas, polegar))
+	var de_la := _na_mao().affine_inverse() * _esqueleto.global_transform
+	var poses := {}
+	var pontos: Array[Array] = []
+	for v in _pele:
+		if v[1] in quais:
+			var lugar := Vector3.ZERO
+			for preso: Array in v[0]:
+				if not poses.has(preso[0]):
+					poses[preso[0]] = de_la * _esqueleto.get_bone_global_pose(preso[0])
+				lugar += poses[preso[0]] * (preso[1] as Vector3) * preso[2]
+			pontos.append([lugar, v[1]])
+	return pontos
+
+
+func _na_mao() -> Transform3D:
+	var ponto := _pessoa.ponto_da_mao()
+	return _esqueleto.global_transform * _esqueleto.get_bone_global_pose(_esqueleto.find_bone("Hand.R")) * ponto.transform
+
+
+func _procurar(tipo: String) -> Dictionary:
+	var objeto := (load("res://cenas/objetos/%s.tscn" % tipo) as PackedScene).instantiate() as ObjetoDeMao
+	root.add_child(objeto)
+	var comum: Dictionary = Dedos.pegadas[ObjetoDeMao.tabela[tipo].pegada]
+	var corte := _cortar(objeto)
+	objeto.free()
+	# do ponto da mão para o cabo, sem o lugar dele
+	var deitado := Basis(Vector3.RIGHT, deg_to_rad(comum.inclina)).inverse()
+	# o polegar não depende dos outros dedos: o melhor dele para cada lugar do cabo
+	var do_polegar := {}
+	for polegar: float in POLEGAR:
+		var pele := _dobrar(0.0, 0.0, polegar, ["Thumb.R"])
+		for meio: float in MEIO:
+			for palma: float in PALMA:
+				var nota := _dar_nota(pele, corte, deitado, _centro(palma, meio, comum))
+				nota.nota += PESO_DO_GRAU * absf(polegar - comum.polegar)
+				var onde := Vector2(palma, meio)
+				if nota.nota < do_polegar.get(onde, {"nota": INF}).nota:
+					do_polegar[onde] = nota.merged({"polegar": polegar})
+	var melhor := {"nota": INF}
+	for dedos: float in DEDOS:
+		for pontas: float in PONTAS:
+			var pele := _dobrar(dedos, pontas, 0.0, ["Hand.R", "Fingers.R", "Pontas.R"])
+			for onde: Vector2 in do_polegar:
+				var nota := _dar_nota(pele, corte, deitado, _centro(onde.x, onde.y, comum))
+				var com: Dictionary = do_polegar[onde]
+				nota.nota += com.nota + PESO_DO_GRAU * (absf(dedos - comum.dedos) + absf(pontas - comum.pontas))
+				if nota.nota < melhor.nota:
+					melhor = {"nota": nota.nota, "dedos": dedos, "pontas": pontas, "polegar": com.polegar, "palma": snappedf(onde.x, 0.001), "meio": snappedf(onde.y, 0.001),
+							"entra": snappedf(maxf(nota.entra, com.entra) * 1000.0, 0.1), "falta": snappedf(maxf(nota.falta, com.falta) * 1000.0, 0.1)}
+	melhor.erase("nota")
+	return melhor
+
+
+## A mão aberta contra uma face reta, como a da caixa: cada parte abre até encostar, e a palma fica onde a parte mais saliente toca.
+func _abrir() -> Dictionary:
+	var melhor := {"nota": INF}
+	for dedos: float in ABERTOS:
+		for pontas: float in ABERTOS:
+			for polegar: float in ABERTOS:
+				var perto := {}
+				for v in _dobrar(dedos, pontas, polegar, ["Hand.R", "Fingers.R", "Pontas.R", "Thumb.R"]):
+					perto[v[1]] = maxf(perto.get(v[1], -INF), (v[0] as Vector3).x) # +X sai da palma
+				var face: float = perto.values().max()
+				var vaos: float = perto.values().reduce(func(soma: float, x: float) -> float: return soma + face - x, 0.0)
+				var nota := vaos + PESO_DO_GRAU * (absf(dedos) + absf(pontas) + absf(polegar))
+				if nota < melhor.nota:
+					melhor = {"nota": nota, "dedos": dedos, "pontas": pontas, "polegar": polegar, "palma": snappedf(Braco.ATE_A_PALMA + face - CEDE, 0.001), "entra": CEDE * 1000.0}
+	melhor.erase("nota")
+	return melhor
+
+
+func _centro(palma: float, meio: float, comum: Dictionary) -> Vector3:
+	return Vector3(comum.meia_grossura + palma - Braco.ATE_A_PALMA, 0, meio - Braco.ATE_O_MEIO)
+
+
+## O contorno do cabo, visto pela ponta: os cantos, em volta do meio dele.
+func _cortar(objeto: ObjetoDeMao) -> PackedVector2Array:
+	var pontos := PackedVector2Array()
+	for malha: MeshInstance3D in objeto.find_children("*", "MeshInstance3D", true, false):
+		var do_cabo := objeto.cabo.global_transform.affine_inverse() * malha.global_transform
+		var faces := malha.mesh.get_faces()
+		for f in range(0, faces.size(), 3):
+			for k in 3:
+				var a := do_cabo * faces[f + k]
+				var b := do_cabo * faces[f + (k + 1) % 3]
+				for y: float in CORTES:
+					if (a.y - y) * (b.y - y) < 0.0:
+						var c := a.lerp(b, (y - a.y) / (b.y - a.y))
+						if Vector2(c.x, c.z).length() < PERTO:
+							pontos.append(Vector2(c.x, c.z))
+	return Geometry2D.convex_hull(pontos)
+
+
+func _dar_nota(pele: Array[Array], corte: PackedVector2Array, deitado: Basis, centro: Vector3) -> Dictionary:
+	var entra := 0.0
+	var faltas := {}
+	for v in pele:
+		var p: Vector3 = deitado * ((v[0] as Vector3) - centro)
+		var longe := _ate_o_corte(Vector2(p.x, p.z), corte)
+		entra = maxf(entra, -longe)
+		faltas[v[1]] = minf(faltas.get(v[1], INF), maxf(longe, 0.0))
+	var falta: float = faltas.values().max()
+	return {"nota": PESO_DE_ENTRAR * maxf(0.0, entra - CEDE) + faltas.values().reduce(func(soma: float, f: float) -> float: return soma + f, 0.0), "entra": entra, "falta": falta}
+
+
+## Negativa do lado de dentro.
+func _ate_o_corte(p: Vector2, corte: PackedVector2Array) -> float:
+	var fora := -INF
+	for i in corte.size() - 1:
+		var aresta := corte[i + 1] - corte[i]
+		fora = maxf(fora, (p - corte[i]).dot(Vector2(aresta.y, -aresta.x).normalized()))
+	return fora

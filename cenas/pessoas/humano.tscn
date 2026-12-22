@@ -17,6 +17,8 @@
 [ext_resource type="Script" path="res://scripts/pessoas/uso.gd" id="uso"]
 [ext_resource type="Script" path="res://scripts/pessoas/vestuario.gd" id="vestuario"]
 [ext_resource type="Script" path="res://scripts/pessoas/vida.gd" id="vida"]
+[ext_resource type="Script" path="res://scripts/pessoas/passo.gd" id="passo"]
+[ext_resource type="Script" path="res://scripts/pessoas/estatura.gd" id="estatura"]
 
 [sub_resource type="CapsuleShape3D" id="corpo"]
 radius = 0.22
@@ -93,6 +95,15 @@ humano = NodePath("..")
 [node name="Manobra" type="Node" parent="." node_paths=PackedStringArray("humano")]
 script = ExtResource("manobra")
 humano = NodePath("..")
+
+[node name="Passo" type="Node" parent="." node_paths=PackedStringArray("humano")]
+script = ExtResource("passo")
+humano = NodePath("..")
+
+[node name="Estatura" type="Node" parent="." node_paths=PackedStringArray("humano", "_corpo")]
+script = ExtResource("estatura")
+humano = NodePath("..")
+_corpo = NodePath("../Corpo")
 
 [node name="Tombo" type="Node" parent="." node_paths=PackedStringArray("humano")]
 script = ExtResource("tombo")

@@ -83,7 +83,8 @@ func _longe_da_mao(lado: String, cabo: Transform3D, item: ObjetoDeMao) -> float:
 	var solta := Braco.direcoes_soltas(_esqueleto, lado)
 	var osso := _esqueleto.get_bone_global_rest(_esqueleto.find_bone("Hand" + lado)).basis.orthonormalized().inverse()
 	var giro := mao.basis.orthonormalized() * osso
-	var meio: Vector3 = mao.origin + giro * (solta.dedos * Braco.ATE_O_MEIO + solta.palma * (Braco.ATE_A_PALMA + item.meia_grossura()))
+	var ate := item.ate_o_cabo(_quem.aparencia)
+	var meio: Vector3 = mao.origin + giro * (solta.dedos * (Braco.ATE_O_MEIO + ate.z) + solta.palma * (Braco.ATE_A_PALMA + ate.x))
 	var daqui := cabo.affine_inverse() * meio
 	return Vector2(daqui.x, daqui.z).length()
 

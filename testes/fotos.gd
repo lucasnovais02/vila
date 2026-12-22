@@ -1,25 +1,51 @@
 extends "res://testes/base.gd"
 ## Tira as fotos que o dono vê pelo celular. Usa o mapa de verdade, em uma cópia.
+## Só algumas, pelo número: node testes/rodar.mjs fotos 26 28
+
+
+## Cada parte e os números das fotos dela, na ordem em que são tiradas.
+const PARTES := {
+	"_horas": [1, 2, 3, 4], "_conversa": [5, 6, 9, 10, 11, 12], "_puxar": [26, 27], "_pedidos": [13, 14, 15, 16, 17, 18], "_caixa_grande": [19, 20],
+	"_desistir_e_avisar": [21, 22], "_levar_os_dois": [23, 24, 25], "_editor_e_menu": [7, 8], "_area_de_testes": [28, 29],
+}
+
+## Os números pedidos. Vazio é todas.
+var _so: Array = []
 
 
 func testar() -> void:
+	_so = Array(OS.get_cmdline_user_args().slice(1)).map(func(numero: String) -> int: return numero.to_int())
 	await esperar_caminhos()
+	for parte: String in PARTES:
+		if _so.is_empty() or PARTES[parte].any(func(numero: int) -> bool: return numero in _so):
+			relogio.hora = 10.0
+			_aproximar(7.0)
+			await call(parte, pessoa(2))
+
+
+func foto(nome: String) -> void:
+	if _so.is_empty() or nome.to_int() in _so:
+		await super(nome)
+
+
+func _aproximar(metros: float) -> void:
+	camera.size = metros
+	camera._zoom_alvo = metros
+
+
+func _horas(_quem: Humano) -> void:
 	for momento: Array in [["1_manha", 8.0], ["2_tarde", 17.0], ["3_por_do_sol", 18.6], ["4_noite", 22.0]]:
 		relogio.hora = momento[1]
-		camera.size = 12.0
-		camera._zoom_alvo = 12.0
+		_aproximar(12.0)
 		await esperar(0.3)
 		await foto(momento[0])
 	camera.centralizar(pessoa(3))
-	camera.size = 5.0
-	camera._zoom_alvo = 5.0
+	_aproximar(5.0)
 	await quadros()
 	await foto("4_noite_de_perto")
 
-	relogio.hora = 10.0
-	camera.size = 7.0
-	camera._zoom_alvo = 7.0
-	var quem := pessoa(2)
+
+func _conversa(quem: Humano) -> void:
 	quem.cabeca.definir_rotina("")
 	pessoa(3).cabeca.definir_rotina("")
 	await por(quem, Vector3(-1.2, 0, 3.2))
@@ -56,16 +82,29 @@ func testar() -> void:
 	jogador.direcao = Vector3.ZERO
 	teclado(true)
 
-	await _puxar(quem)
-	await _pedidos(quem)
-	await _caixa_grande(quem)
-	await _desistir_e_avisar(quem)
-	await _levar_os_dois(quem)
+
+func _editor_e_menu(_quem: Humano) -> void:
 	await teclar(KEY_F1)
 	await foto("7_lista_do_editor")
 	await teclar(KEY_F1)
 	await teclar(KEY_ESCAPE)
 	await foto("8_menu")
+	await teclar(KEY_ESCAPE)
+
+
+## O leste inteiro, visto como no jogo, e o "Ir para..." do menu.
+func _area_de_testes(_quem: Humano) -> void:
+	relogio.hora = 11.0
+	camera.livre = true
+	camera._foco = Vector3(26, 0, -4)
+	_aproximar(24.0)
+	await quadros()
+	await foto("28_area_de_testes")
+	camera.livre = false
+	await teclar(KEY_ESCAPE)
+	menu._mostrar_placas()
+	await foto("29_ir_para")
+	await teclar(KEY_ESCAPE)
 
 
 func _puxar(quem: Humano) -> void:
@@ -80,15 +119,13 @@ func _puxar(quem: Humano) -> void:
 	jogador.direcao = Vector3.BACK
 	await esperar(0.5)
 	camera.centralizar(jogador)
-	camera.size = 4.0
-	camera._zoom_alvo = 4.0
+	_aproximar(4.0)
 	await quadros()
 	await foto("26_puxar_andando")
 	jogador.direcao = Vector3.ZERO
 	await esperar(1.5)
 	await foto("27_puxar_parados")
-	camera.size = 7.0
-	camera._zoom_alvo = 7.0
+	_aproximar(7.0)
 	jogador.carregador.soltar_mao()
 	teclado(true)
 

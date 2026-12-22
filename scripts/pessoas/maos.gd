@@ -16,8 +16,6 @@ const TEMPO_PARA_CHEGAR := 0.25
 ## Apoiando-se na pista, ou empurrando, o corpo todo vai até tantos metros na direção da mão que não alcança, e o braço fica quase esticado.
 const CORPO_VAI_ATE := 0.35
 const QUASE_ESTICADO := 0.98
-## O osso de meia dobra de cada junta da perna. Ver Braco.MEIAS_DOBRAS.
-const MEIAS_DA_PERNA := {"Virilha": "Thigh", "Joelho": "Shin"}
 ## Subindo em algo, da junta dos dedos do pé até a sola, e até a ponta deles.
 const ATE_A_SOLA := 0.03
 const ATE_A_PONTA := 0.07
@@ -34,7 +32,10 @@ var jeito := Jeito.LADOS
 var peso := 0.0
 
 ## Cujo +Z é a frente da pessoa.
-var _pessoa: Node3D
+var _pessoa: Aparencia
+## Como a mão aberta deste corpo encosta em uma face: ver "aberta" em dados/encaixes.json. Vazio, os dedos ficam em repouso.
+var _aberta := {}
+var _juntas: Dictionary[String, Array] = {}
 var _movimento: Tween
 var _frente := 0.0
 ## Na pista, quem diz onde cada mão se apoia é a Manobra. Ver "apoiar".
@@ -46,15 +47,27 @@ var _contatos: Dictionary[String, Dictionary] = {}
 var _medido_em := Transform3D(Basis(), Vector3.INF)
 
 
+## Se as mãos estão em alguma coisa: um objeto, um apoio ou outra mão.
+func ocupadas() -> bool:
+	return active and (objeto != null or _apoio.is_valid())
+
+
 ## Se este esqueleto tem braços que ela sabe dobrar.
 static func serve(esqueleto: Skeleton3D) -> bool:
 	return ["UpperArm.L", "Forearm.L", "Hand.L", "Fingers.L", "Thumb.L"].all(func(osso: String) -> bool: return esqueleto.find_bone(osso) >= 0)
 
 
-func _init(de_quem: Node3D = null) -> void:
+func _init(de_quem: Aparencia = null) -> void:
 	_pessoa = de_quem
 	name = "Maos"
 	active = false
+
+
+func _ready() -> void:
+	if _pessoa != null and Dedos.serve(get_skeleton()):
+		_aberta = ObjetoDeMao.encaixes.get(_pessoa.corpo, {}).get("aberta", {})
+		for lado: String in Braco.LADOS:
+			_juntas[lado] = Dedos.juntas(get_skeleton(), lado)
 
 
 func segurar(qual: Node3D, como: Jeito) -> void:
@@ -92,7 +105,7 @@ func soltar(segundos := TEMPO_PARA_CHEGAR) -> void:
 		_mudar_peso(0.0, segundos)
 
 
-## Em cada quadro, "onde" recebe o lado e o lugar em que o movimento pôs a mão, no mundo, e devolve o contato, também no mundo, com "peso", de 0 a 1. Vazio, a mão fica livre.
+## Em cada quadro, "onde" recebe o lado e o lugar em que o movimento pôs a mão, no mundo, e devolve o contato, também no mundo, com "peso", de 0 a 1. Vazio, a mão fica livre. Com "so_o_braco", o corpo não vai atrás da mão que não alcança.
 ## Com "parede", os pés também não entram nela: ver _parede.
 func apoiar(onde: Callable, parede: Variant = null) -> void:
 	if not onde.is_valid():
@@ -236,7 +249,7 @@ func _contato(de: Vector3, rumo: Vector3, na_beirada: Vector3, dedos: Vector3) -
 		var fora := (mundo.basis.inverse() * (achado.normal as Vector3)).slide(Vector3.UP)
 		if fora.dot(-rumo) > 0.5 * fora.length() and fora.length() > 0.5: # relevo pequeno, como um friso, não vira a mão
 			palma = -fora.normalized()
-	return {"ponto": ponto, "palma": palma, "dedos": dedos.slide(palma).normalized()}
+	return {"ponto": ponto, "palma": palma, "dedos": dedos.slide(palma).normalized(), "longe": _aberta.get("palma", Braco.ATE_A_PALMA)}
 
 
 # ---------- dobrar o braço
@@ -249,6 +262,8 @@ func _apoiar_as_duas(esqueleto: Skeleton3D) -> void:
 		var contato: Dictionary = _apoio.call(lado, esqueleto.global_transform * esqueleto.get_bone_global_pose(esqueleto.find_bone("Fingers" + lado)).origin)
 		if not contato.is_empty() and contato.peso > 0.0:
 			contatos[lado] = contato
+			if contato.get("so_o_braco", false):
+				continue
 			var esta: Vector3 = _quanto_falta(esqueleto, lado, do_mundo * Braco.pulso_de(contato)) * contato.peso
 			falta = esta if esta.length() > falta.length() else falta
 	_aproximar(esqueleto, falta)
@@ -272,9 +287,9 @@ func _tirar_o_pe(esqueleto: Skeleton3D, do_mundo: Transform3D, lado: String) -> 
 		return
 	var sai := parede.basis * (Vector3.FORWARD * dentro if dentro < abaixo else Vector3.UP * abaixo)
 	var virado := esqueleto.get_bone_global_pose(pe)
-	Braco.alcancar(esqueleto, esqueleto.find_bone("Thigh" + lado), esqueleto.find_bone("Shin" + lado), pe, virado.origin + do_mundo.basis * sai)
+	Braco.alcancar(esqueleto, esqueleto.find_bone("Thigh" + lado), esqueleto.find_bone("Shin" + lado), pe, virado.origin + do_mundo.basis * sai, Braco.para_o_joelho(esqueleto, lado))
 	Braco.por_giro(esqueleto, pe, virado.basis.get_rotation_quaternion())
-	Braco.meio_dobrar(esqueleto, lado, MEIAS_DA_PERNA)
+	Braco.meio_dobrar(esqueleto, lado, Braco.MEIAS_DA_PERNA)
 
 
 func _aproximar(esqueleto: Skeleton3D, falta: Vector3) -> void:
@@ -301,6 +316,9 @@ func _quanto_falta(esqueleto: Skeleton3D, lado: String, pulso: Vector3) -> Vecto
 
 
 func _abrir_a_mao(esqueleto: Skeleton3D, lado: String) -> void:
+	if not _aberta.is_empty():
+		Dedos.dobrar(esqueleto, _juntas[lado], Vector3(_aberta.dedos, _aberta.pontas, _aberta.polegar))
+		return
 	for dedo: String in DEDOS:
 		var osso := esqueleto.find_bone(dedo + lado)
 		if osso >= 0:

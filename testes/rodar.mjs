@@ -3,21 +3,25 @@
 //   node testes/rodar.mjs            todos os testes
 //   node testes/rodar.mjs 03         só os que começam com 03
 //   node testes/rodar.mjs 0          só os de 01 a 09. Com 0, 1 e 2 ao mesmo tempo, cada parte usa a sua cópia
-//   node testes/rodar.mjs fotos      tira as fotos, em _Docs/fotos
+//   node testes/rodar.mjs fotos      tira as fotos, em _Docs/fotos. Com números no fim, só essas
 //   node testes/rodar.mjs medir      mede o peso do jogo com muita gente
 //   node testes/rodar.mjs filmar npc26   joga com a pessoa e guarda cada movimento em uma tira de quadros, em _Docs/fotos
 //   node testes/rodar.mjs filmar npc26 devagar bracos   o mesmo em câmera lenta, com o triplo dos quadros, e só as cenas que começam com esse nome
 //   node testes/rodar.mjs estudio npc31 npc33   as duas no estúdio, em 12 poses e 4 ângulos, com os defeitos da pele contados. Também: amplitude, piores e vivo. Ver testes/estudio.gd
+//   node testes/rodar.mjs percurso npc39     passa por todas as estações da área de testes, filma e diz o que falhou. Com "Cerca" no fim, só ela. Ver testes/percurso.gd
+//   node testes/rodar.mjs novo_jogo         cria um jogo novo só com a base e joga nele. Ver novo_jogo/criar.mjs
+//   node testes/rodar.mjs encaixar npc34 npc39   acha como cada corpo segura cada objeto de mão, e grava em dados/encaixes.json. Ver testes/encaixar.gd
+//   node testes/rodar.mjs movimento npc39 pular_cerca   o raio-x de um movimento: velocidade, apoios, emendas e avisos. Ver _Docs/movimento_novo.md
 //   node testes/rodar.mjs relato            os relatos da tecla 9 que estão em _Docs/relatos
 //   node testes/rodar.mjs relato 2026-12-21_20-32-10   refaz um deles, visto de quatro lados. Com npc31 no fim, foca nela; com "inteiro", usa os 6 segundos
-//   node testes/rodar.mjs vigiar npc34 npc37   joga sozinho com cada uma, ao acaso, e anota o que passa dos limites. Ver testes/vigiar.gd
+//   node testes/rodar.mjs vigiar npc34 npc39   joga sozinho com cada uma, ao acaso, e anota o que passa dos limites. Ver testes/vigiar.gd
 //   node testes/rodar.mjs aprovar npc34     guarda as fotos de quem o dono aprovou. "aprovar comparar" mostra o que mudou desde então, e "aprovar gosto" refaz _Docs/gosto.png. Ver testes/aprovar.gd
 // Se a Godot estiver em outro lugar, informar na variável de ambiente GODOT.
 import fs from 'node:fs';import os from 'node:os';import path from 'node:path';import{spawnSync}from'node:child_process';import{fileURLToPath}from'node:url';
 const RAIZ=path.join(path.dirname(fileURLToPath(import.meta.url)),'..');
 const GODOT=process.env.GODOT||'C:/Godot_v4.8/Godot_v4.8-stable_win64_console.exe';
 const LIMITE=240_000; // ms por teste
-const filtro=process.argv[2]??'',fotos=filtro=='fotos',solto=['fotos','medir','filmar','estudio','relato','vigiar','aprovar'].includes(filtro),janela=solto&&filtro!='vigiar'; // os soltos usam o mapa do dono
+const filtro=process.argv[2]??'',fotos=filtro=='fotos',solto=['fotos','medir','filmar','estudio','relato','vigiar','aprovar','percurso','novo_jogo','encaixar','movimento'].includes(filtro),novoJogo=filtro=='novo_jogo',janela=solto&&!['vigiar','novo_jogo','encaixar','movimento'].includes(filtro); // os soltos usam o mapa do dono
 const PARTE=/^\d$/.test(filtro)?'_'+filtro:'',COPIA=path.join(os.tmpdir(),'vila_testes'+PARTE),FOTOS=path.join(RAIZ,'_Docs/fotos');
 
 const godot=(...args)=>{const r=spawnSync(GODOT,['--path',COPIA,...args],{encoding:'utf8',timeout:LIMITE,maxBuffer:1<<26});return{saida:(r.stdout??'')+(r.stderr??''),estourou:r.error?.code=='ETIMEDOUT'}};
@@ -26,11 +30,12 @@ const problemas=t=>t.split('\n').filter(l=>/^(FALHA|ERROR|SCRIPT ERROR|WARNING)/
 
 if(filtro=='relato'&&!process.argv[3]){const r=path.join(RAIZ,'_Docs/relatos');for(const p of fs.existsSync(r)?fs.readdirSync(r):[]){const d=JSON.parse(fs.readFileSync(path.join(r,p,'relato.json'),'utf8'));console.log(`${p}  ${d.tipos[d.centro]}  ${d.frase||'(sem frase)'}`)}process.exit(0)}
 fs.rmSync(COPIA,{recursive:true,force:true});fs.mkdirSync(COPIA,{recursive:true});
-for(const p of['.godot','cenas','dados','scripts','shaders','testes','vila_modelos','icon.svg','icon.svg.import'])if(fs.existsSync(path.join(RAIZ,p)))fs.cpSync(path.join(RAIZ,p),path.join(COPIA,p),{recursive:true});
+if(novoJogo){const r=spawnSync('node',[path.join(RAIZ,'novo_jogo/criar.mjs'),COPIA,'Vila testes'],{encoding:'utf8'});console.log(r.stdout.trim());if(r.status)process.exit(1);fs.mkdirSync(path.join(COPIA,'testes'));for(const a of['base.gd','novo_jogo.gd'])fs.copyFileSync(path.join(RAIZ,'testes',a),path.join(COPIA,'testes',a))}
+else for(const p of['.godot','cenas','dados','scripts','shaders','testes','vila_modelos','icon.svg','icon.svg.import'])if(fs.existsSync(path.join(RAIZ,p)))fs.cpSync(path.join(RAIZ,p),path.join(COPIA,p),{recursive:true});
 // outro nome de jogo, para o progresso salvo ficar em outra pasta
-fs.writeFileSync(path.join(COPIA,'project.godot'),fs.readFileSync(path.join(RAIZ,'project.godot'),'utf8').replace(/config\/name="[^"]*"/,'config/name="Vila testes'+PARTE+'"'));
+if(!novoJogo)fs.writeFileSync(path.join(COPIA,'project.godot'),fs.readFileSync(path.join(RAIZ,'project.godot'),'utf8').replace(/config\/name="[^"]*"/,'config/name="Vila testes'+PARTE+'"'));
 // as tabelas de verdade, para conferir se todas as pessoas do jogo podem ser criadas
-fs.cpSync(path.join(RAIZ,'dados'),path.join(COPIA,'dados_do_jogo'),{recursive:true});
+if(!novoJogo)fs.cpSync(path.join(RAIZ,'dados'),path.join(COPIA,'dados_do_jogo'),{recursive:true});
 const importar=problemas(godot('--headless','--import').saida);
 if(importar.length){console.log('Erro ao importar o projeto:\n'+importar.join('\n'));process.exit(1)}
 
@@ -38,7 +43,7 @@ const arquivos=fs.readdirSync(path.join(RAIZ,'testes')).filter(f=>solto?f==filtr
 if(!arquivos.length){console.log('Nenhum teste começa com '+filtro);process.exit(1)}
 if(solto)fs.mkdirSync(FOTOS,{recursive:true});
 if(filtro=='vigiar')fs.rmSync(path.join(FOTOS,'vigia'),{recursive:true,force:true});
-if(fotos){fs.rmSync(FOTOS,{recursive:true,force:true});fs.mkdirSync(FOTOS,{recursive:true})}
+if(fotos&&!process.argv[3]){fs.rmSync(FOTOS,{recursive:true,force:true});fs.mkdirSync(FOTOS,{recursive:true})}
 let ruins=0;
 for(const a of arquivos){
  // mapa e tabelas próprios, para o teste não depender do que o dono arrumou
@@ -46,6 +51,7 @@ for(const a of arquivos){
  const t0=Date.now(),{saida,estourou}=godot(...(janela?[]:['--headless','--fixed-fps','60']),'-s','res://testes/'+a,'--',FOTOS,...process.argv.slice(3));
  const maus=problemas(saida),fim=/^FIM (\d+)/m.exec(saida),ok=fim&&!maus.length&&!estourou;if(!ok)ruins++;
  if(!ok||arquivos.length==1)console.log(`${ok?'PASSOU':'FALHOU'}  ${a.padEnd(24)} ${fim?.[1]??0} conferências, ${((Date.now()-t0)/1000).toFixed(0)} s`);
+ if(filtro=='encaixar'&&ok){const f=path.join(RAIZ,'dados/encaixes.json'),t=JSON.parse(fs.readFileSync(f,'utf8'));for(const l of saida.split('\n'))if(l.startsWith('ENCAIXE '))Object.assign(t,JSON.parse(l.slice(8)));fs.writeFileSync(f,'{\n'+Object.keys(t).sort().map(c=>`\t"${c}": {\n`+Object.entries(t[c]).map(([o,e])=>`\t\t"${o}": `+JSON.stringify(e)).join(',\n')+'\n\t}').join(',\n')+'\n}\n')}
  for(const l of saida.split('\n'))if(l.startsWith('MEDIDA'))console.log('        '+l);
  if(!ok)console.log([...new Set(maus)].slice(0,12).map(l=>'        '+l).join('\n')+(estourou?'\n        passou do tempo':!fim?'\n        parou antes do fim':''))}
 console.log(ruins?`\n${ruins} com problema`:fotos?'\nFotos em _Docs/fotos':`Tudo certo, ${arquivos.length} teste(s)`);process.exit(ruins?1:0);

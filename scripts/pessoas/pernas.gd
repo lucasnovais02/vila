@@ -86,7 +86,7 @@ func andar(delta: float) -> Andamento:
 			return Andamento.SEM_CAMINHO
 		_tentar_sair()
 	else:
-		caminho.velocity = _rumo(proximo) * humano.velocidade_maxima()
+		caminho.velocity = _rumo(proximo) * humano.passo.velocidade_maxima()
 	return Andamento.INDO
 
 
@@ -140,7 +140,7 @@ func tem_caminho(de: Vector3, ate: Vector3) -> bool:
 ## A Godot devolve a velocidade já ajustada para não bater em pessoas e caixas.
 func _seguir_velocidade(velocidade: Vector3) -> void:
 	if _andando and _desvio <= 0.0:
-		humano.direcao = (velocidade / humano.velocidade_maxima()).slide(Vector3.UP).limit_length(1.0)
+		humano.direcao = (velocidade / humano.passo.velocidade_maxima()).slide(Vector3.UP).limit_length(1.0)
 
 
 ## O caminho passa por cima de uma cerca, um muro ou uma escada.

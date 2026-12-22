@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/mundo/blocos.gd" id="blocos"]
+[ext_resource type="Script" path="res://scripts/mundo/passagem.gd" id="passagem"]
+
+[node name="TesteBarreiraBaixa" type="StaticBody3D"]
+script = ExtResource("blocos")
+cor = Color(0.45, 0.31, 0.19, 1)
+caixas = Array[AABB]([AABB(-3.05, 0, -0.05, 0.1, 0.9, 0.1), AABB(-0.05, 0, -0.05, 0.1, 0.9, 0.1), AABB(2.95, 0, -0.05, 0.1, 0.9, 0.1), AABB(-3, 0.12, -0.03, 6, 0.16, 0.06), AABB(-3, 0.4, -0.03, 6, 0.16, 0.06), AABB(-3, 0.68, -0.03, 6, 0.16, 0.06)])
+
+[node name="Passagem1" type="NavigationLink3D" parent="."]
+start_position = Vector3(-1.5, 0, -0.8)
+end_position = Vector3(-1.5, 0, 1.1)
+script = ExtResource("passagem")
+
+[node name="Passagem2" type="NavigationLink3D" parent="."]
+start_position = Vector3(1.5, 0, -0.8)
+end_position = Vector3(1.5, 0, 1.1)
+script = ExtResource("passagem")

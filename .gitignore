@@ -8,3 +8,7 @@
 
 # Pasta de arquivos, modelos, arquivo morto, de lixo a reutilizavel
 /_Arquivo
+
+
+# Copias de antes de cada bloco de trabalho. O Git ja guarda as versoes
+/_Copias/

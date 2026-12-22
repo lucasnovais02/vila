@@ -64,6 +64,8 @@ func _physics_process(delta: float) -> void:
 	humano.direcao = camera.direcao_das_teclas()
 	humano.correndo = Input.is_action_pressed("correr")
 	_encarar(Input.is_action_pressed("encarar"))
+	if humano.luta.em_guarda and Input.is_action_pressed("defender"):
+		humano.luta.defender(true) # apertado no meio de um golpe ou de um tombo, vale assim que der
 	_mostrar_dica(_dica_pegar, _tecla_pegar, Interagivel.Modo.PEGAR)
 	_mostrar_dica(_dica_usar, _tecla_usar, Interagivel.Modo.USAR)
 	if _dica_pegar.visible and _dica_usar.visible \
@@ -109,21 +111,20 @@ func _unhandled_input(evento: InputEvent) -> void:
 
 # ---------- luta
 
-## Em guarda: tocar é a sequência de socos, segurar é o soco forte, o pulo vira chute, e correr vira esquiva. Devolve se o botão era de luta.
+## Em guarda: apertar já começa o soco da sequência, e continuar segurando o troca pelo forte. o pulo vira chute, e correr vira esquiva. Devolve se o botão era de luta.
 func _lutar(evento: InputEvent) -> bool:
 	if evento.is_action("golpe"):
 		if evento.is_pressed():
 			_golpe_ha = 0.0
-		elif _golpe_ha >= 0.0:
-			_golpe_ha = -1.0
 			humano.luta.golpear_em_sequencia()
+		else:
+			_golpe_ha = -1.0
 	elif evento.is_action("defender"):
 		humano.luta.defender(evento.is_pressed())
 	elif evento.is_action_pressed("pular"):
 		humano.luta.golpear("chute")
 	elif evento.is_action_pressed("correr"):
-		if humano.pode_interagir():
-			humano.manobra.esquivar()
+		humano.luta.esquivar()
 	else:
 		return false
 	return true
@@ -135,7 +136,7 @@ func _contar_golpe(delta: float) -> void:
 	_golpe_ha += delta
 	if _golpe_ha >= TEMPO_DE_SEGURAR:
 		_golpe_ha = -1.0
-		humano.luta.golpear_forte()
+		humano.luta.golpear_forte(TEMPO_DE_SEGURAR + delta)
 
 
 # ---------- toque e segurar

@@ -5,7 +5,7 @@ extends Rotina
 
 ## Os jeitos de levar alguém: onde a pessoa vai, em metros, e a pose do braço de cada um.
 const JEITOS := {
-	"puxar": {"ao_lado": 0.3, "atras": 0.75, "quem_leva": "puxar", "quem_vai": "ser_puxado"},
+	"puxar": {"ao_lado": 0.3, "atras": 0.62, "quem_leva": "puxar", "quem_vai": "ser_puxado"},
 	"mao_dada": {"ao_lado": 0.6, "atras": 0.1, "quem_leva": "mao", "quem_vai": "mao"},
 }
 const SOLTA_DE := 1.5
@@ -31,10 +31,10 @@ func decidir(cabeca: Cabeca) -> void:
 	var querida := lider.get_real_velocity() + (vaga - eu.global_position) * FIRMEZA
 	querida.y = 0.0
 	eu.correndo = lider.correndo
-	eu.direcao = (querida / eu.velocidade_maxima()).limit_length(PRESSA)
+	eu.direcao = (querida / eu.passo.velocidade_maxima()).limit_length(PRESSA)
 	if eu.direcao.length() < 0.05: # chegou: olha para onde quem leva olha
 		eu.direcao = Vector3.ZERO
-		eu.fixar_giro(lider.rotation.y)
+		eu.passo.fixar_giro(lider.rotation.y)
 
 
 func ao_sair(cabeca: Cabeca) -> void:

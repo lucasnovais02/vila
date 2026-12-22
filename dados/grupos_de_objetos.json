@@ -6,5 +6,5 @@
 	"MÓVEIS": ["banco", "mesa_"],
 	"PARA CARREGAR": ["balde", "caixa", "chapeu_"],
 	"FERRAMENTAS": ["caneca", "enxada", "espada", "graveto"],
-	"TESTES": ["lugar", "pista_", "tatame"]
+	"TESTES": ["boneco_", "lugar", "pista_", "placa", "tatame", "teste_"]
 }

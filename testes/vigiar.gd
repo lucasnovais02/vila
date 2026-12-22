@@ -1,7 +1,7 @@
 extends "res://testes/base.gd"
 ## O vigia: joga sozinho com cada pessoa, fazendo de tudo ao acaso perto de tudo o que há no mapa do dono, e mede a pose final em todos os quadros.
 ## O que passa do limite de testes/vigia.json vira um relato em _Docs/fotos/vigia/, igual ao da tecla 9, que o relato.gd refaz.
-## Uso: node testes/rodar.mjs vigiar [npc34 npc37] [semente=2] [minutos=3]. Sem nomes, as três últimas pessoas do mapa.
+## Uso: node testes/rodar.mjs vigiar [npc34 npc39] [semente=2] [minutos=3]. Sem nomes, as três últimas pessoas do mapa.
 ## Não aprova nem reprova: mostra onde olhar. Decidir pela foto se é defeito ou se o limite está errado.
 
 const TABELA := "res://testes/vigia.json"
