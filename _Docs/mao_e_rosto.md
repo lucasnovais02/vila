@@ -85,3 +85,103 @@ Não há movimento de enxada. A nossa capina é feita por poses do braço e do t
 ## O que o dono decide
 
 - Os desenhos da folha: feitos pelo ChatGPT, no estilo das cabeças, ou pintados por código.
+
+## Expressões do rosto (tarefa 162, 22/12/2026)
+
+Para a 115. Completa o que está acima. **[S]** é sugestão do Claude: não veio de fonte. **[R]** é lido em resumo, não no original. Sem marca, foi lido na fonte. Medium, Animation Mentor e a wiki de Stardew bloquearam a leitura, e o que vem deles é **[R]**. Nenhum jogo foi visto rodando: do código se sabe quando o rosto troca, não como é o desenho.
+
+### O que mais importa
+
+1. **O rosto se lê de mais longe do que o "De longe o rosto não se lê", lá em cima, diz.** Em um estudo com fotos, a leitura só cai abaixo de 20 × 30 pixels, e em 10 × 15 quase acaba. O nosso rosto tem uns 45 pixels de altura no zoom em que o jogo abre (conta abaixo).
+2. **O Wind Waker escolhe o rosto por uma lista em ordem:** vale a primeira situação verdadeira. É simples e serve de modelo para a peça Rosto.
+3. **O corpo carrega metade.** Em quase toda situação, o guia de desenho descreve também a cabeça: cai no cansaço, vai para trás no susto.
+
+### 1. Situação por situação
+
+As três colunas do rosto seguem o guia do Tuts+, menos onde há [S]. **Todos os tempos e voltas são [S]**, porque nenhum jogo publicou os seus. Ponto de partida: expressão de gente dura de 0,5 a 4 s **[R]**.
+
+| Situação | Sobrancelha | Olho | Boca | Quanto dura | Como volta |
+|---|---|---|---|---|---|
+| **Luta** (em guarda) | Baixa, junta no meio | Fixo, um pouco fechado [S] | Reta, apertada | Enquanto encara o inimigo | 1 s depois de acabar |
+| **Dor** (apanhou) | Baixa sobre o olho, com a ponta de dentro para cima | Fechado ou apertado | Cantos para baixo, dentes à mostra | A parada do golpe e mais 0,4 s | Para luta, ou cansaço se a vida está baixa |
+| **Susto** | Bem alta e redonda | O mais aberto possível | Aberta, estreita | 0,6 s | Para medo, se há perigo. Senão, dúvida por 1 s |
+| **Medo** (perigo continua) | Ponta de dentro para cima | Bem aberto, fixo no perigo | Pequena, apertada | Enquanto há perigo | 1 s depois |
+| **Esforço** [S] | Baixa | Apertado | Dentes cerrados | No golpe: do impulso ao acerto. Com peso: o tempo todo, mais fraco | No golpe, na hora. Com peso, um sopro de 0,5 s |
+| **Alegria** | Alta e redonda | Aberto. No sorriso forte, fechado em arco [S] | Sorriso aberto | 2 s | Sorriso pequeno por 1 s, depois neutro |
+| **Tristeza** | Ponta de dentro para cima, a de fora caída | Pálpebra caída por fora | Cantos para baixo | 3 s, ou a conversa toda | Devagar: a boca primeiro, a sobrancelha por último |
+| **Dúvida** | Franzida, ou uma mais alta que a outra | Um pouco apertado, olhando para baixo | Pequena, apertada | 1,5 s, ou até responder | Neutro. Se entendeu, sobrancelha alta por 0,3 s |
+| **Conversa** | A da emoção | A da emoção | Alterna fechada, meio aberta e aberta | Enquanto o texto aparece | Boca fecha no fim do texto, e a emoção fica mais 1 s |
+| **Cansaço** | Ponta de dentro para cima | Meio fechado | Entreaberta | Enquanto a vida ou o fôlego está baixo | Aos poucos, ao descansar |
+
+**Trocar o desenho de uma vez** é o normal com desenhos trocados. Para suavizar sem desenho extra [S]: trocar durante uma piscada nas mudanças calmas, e seco em dor e susto. A sobrancelha quase sempre vem primeiro, e nem tudo muda no mesmo quadro **[R]**: 1 ou 2 quadros antes da boca bastam [S].
+
+### O que os jogos fazem
+
+- **Wind Waker,** a ordem do código, do mais forte ao mais fraco: rosto mandado pela cena; erguendo ou carregando algo; vida baixa ou maldição; logo depois de levar dano; pegando fogo; confuso; peso; vento; inimigo na mira ou arma pronta; música de chefe; olhando fixo para alguém; objeto na mão; ladeira; correndo a 90% ou mais; parado; normal.
+  - Vários desses usam **o mesmo rosto**: mira de inimigo, chefe, ladeira e depois do dano são um só. Doze piscadas de base cobrem o dia a dia, e cada uma já pisca com a sua cara.
+  - Os rostos de ação são à parte e andam junto do movimento: golpe, dano, queda, pegar, arremessar, escada, beber, alegria, surpresa.
+  - O rosto de vida baixa some quando ele se defende ou mira alguém: a luta ganha do cansaço.
+  - Parado, às vezes troca o rosto por sorteio, para não parecer estátua.
+- **Ocarina of Time:** a tabela de rostos tem dor, com olho apertado e boca aberta, e susto, com olho arregalado e boca meio aberta. O código avisa que essas linhas ficaram sem uso: no jogo, o rosto de ação vem gravado junto do movimento. A piscada tem 2 quadros meio fechado, 2 fechado e 2 meio fechado, com intervalo sorteado de 20 a 99 quadros.
+- **Mario 64:** só o olho muda, com aberto, meio fechado, fechado e "morto". Meio fechado faz sono e ofegar com pouca vida. Pisca sempre duas vezes seguidas.
+- **Animal Crossing:** toda emoção forte vem com **um sinal acima da cabeça**: exclamação para ideia ou vontade de falar, nuvem escura para triste ou doente, fumaça para raiva, notas para feliz. Conversar pode mudar o humor do morador, e triste ou bravo ele recusa conversa.
+- **Stardew Valley:** a conversa usa um retrato grande, com poucos rostos: normal, feliz, triste, amor e raiva **[R]**.
+
+### 2. O que se lê de longe e o que só aparece de perto
+
+Conta nossa, em tela de 1080 de altura, com a cabeça em 29 cm (6 cabeças em 1,76 m) e sem descontar a inclinação da câmera, que encolhe mais. Confirmar em foto.
+
+| Câmera | Altura do rosto | O que esperar |
+|---|---|---|
+| Mais longe (16) | uns 20 pixels | Quase nada. Só o corpo |
+| Limite do estudo (uns 10) | uns 30 pixels | Alegria e susto. O resto confunde |
+| Como o jogo abre (7) | uns 45 pixels | As que mudam muito o contorno do olho ou da boca |
+| Mais perto (3,5) | uns 90 pixels | Todas |
+| F4, ao entrar | uns 110 pixels | Todas, com detalhe |
+
+- **De longe, no estudo:** alegria e susto ganham em qualquer tamanho. Raiva e tristeza são médias. Medo e nojo são ruins até de perto.
+- **As confusões:** triste parece neutro, e raiva parece triste ou nojo.
+- **O estudo é com foto de gente, de frente.** O nosso rosto é visto de cima, e a franja pode tapar a sobrancelha. Mas o olho é maior e o desenho pode exagerar.
+- **Aparece de longe [S]:** boca aberta escura, olho fechado ou arregalado, inclinação forte da sobrancelha. **Só de perto [S]:** uma sobrancelha mais alta, pálpebra um pouco baixa, boca reta contra boca normal, dentes.
+- **O que isso muda [S]:** tristeza, medo, dúvida e cansaço precisam do corpo (cabeça baixa, recuo, ombro caído) para valer na câmera normal.
+
+### 3. Por quais começar [S]
+
+1. **Neutra,** com a piscada de hoje: é a prova de que apagar a sobrancelha e a boca não estragou o rosto aprovado.
+2. **Dor:** curta, forte, com hora certa para entrar, e o olho fechado já existe na pálpebra.
+3. **Alegria:** a que melhor se lê de longe, e a que mais serve a um jogo de cooperar.
+4. **Susto:** lê-se tão bem quanto a alegria. Depende de um olho arregalado, que a pálpebra não faz: é desenho novo.
+5. **Conversa:** só boca, três desenhos, e aparece o tempo todo.
+6. **Esforço e luta:** dividem a sobrancelha baixa. O esforço também conta que carregar junto é pesado.
+7. **Cansaço e tristeza:** dividem a sobrancelha e a pálpebra a meio. Mudam na boca e no corpo.
+8. **Dúvida e medo** por último: as mais fáceis de confundir.
+
+**Para a proposta acima [S]:**
+
+- Faltam nela `cansada` e `duvida`. `medo` junta duas coisas: separar o susto, curto, do medo, que dura.
+- A ordem de quem ganha, em uma coluna da tabela: dor, susto, esforço, medo, luta, fala, alegria e tristeza, dúvida, cansaço, neutra.
+- 6 sobrancelhas e 8 bocas bastam. Falta só o olho arregalado e, talvez, o olho em arco do sorriso.
+
+### Perguntas para o dono
+
+1. **Sinal acima da cabeça,** como a exclamação do Animal Crossing: quer, ou só rosto e corpo?
+2. **Exagero:** discreto, como o rosto de hoje, ou de anime, com boca bem aberta e olho em arco?
+3. **Vida baixa:** a pessoa fica com cara de cansada o tempo todo, ou só parada?
+
+### 4. De onde veio
+
+| Fonte | O que foi tirado |
+|---|---|
+| [Wind Waker, código refeito por fãs](https://github.com/zeldaret/tww/blob/main/src/d/actor/d_a_player_main.cpp): `checkNormalFace`, `checkRestHPAnime` | A ordem das situações e a luta ganhar do cansaço |
+| [Wind Waker, lista dos rostos](https://github.com/zeldaret/tww/blob/main/include/d/actor/d_a_player.h) | Os rostos de base e os de ação. O sentido foi deduzido dos nomes |
+| [Ocarina, rostos](https://github.com/zeldaret/oot/blob/main/src/code/z_player_lib.c) e [piscada](https://github.com/zeldaret/oot/blob/main/src/code/z_actor.c) | Dor, susto e os quadros da piscada |
+| [Mario 64, piscada](https://github.com/n64decomp/sm64/blob/master/src/game/mario_misc.c) e [parado](https://github.com/n64decomp/sm64/blob/master/src/game/mario_actions_stationary.c) | Piscada dupla, olho meio fechado |
+| [Nookipedia, Reaction](https://nookipedia.com/wiki/Reaction) | Sinais acima da cabeça e humor |
+| [Estudo do tamanho do rosto](https://pmc.ncbi.nlm.nih.gov/articles/PMC3702732) | O limite em pixels, a ordem e as confusões |
+| [Smith e Schyns, 2009](https://eprints.gla.ac.uk/64201) | Há expressões de longe e de perto. Só o resumo foi lido **[R]** |
+| [Tuts+, expressões](https://design.tutsplus.com/tutorials/human-anatomy-fundamentals-mastering-facial-expressions--cms-21140) | Sobrancelha, olho, boca e cabeça de cada situação |
+| [Duração em gente](https://arxiv.org/pdf/2512.05669) | De 0,5 a 4 s **[R]** |
+| [Animation Mentor](https://www.animationmentor.com/?p=3653) | A sobrancelha vem primeiro **[R]** |
+| [Códigos dos retratos de Stardew](https://community.playstarbound.com/threads/dialogue-and-portrait-symbols-question.138542/) | Os rostos da conversa **[R]**, de um fórum achado pela busca |
+
+**Procurado e não achado:** quanto dura cada expressão em um jogo, e uma palestra sobre rosto visto de cima.
