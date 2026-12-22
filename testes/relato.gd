@@ -1,6 +1,7 @@
 extends "res://testes/base.gd"
 ## Refaz um relato da tecla 9 e o fotografa de quatro lados, com a pose exata de cada osso. Abre uma janela.
-## Uso: node testes/rodar.mjs relato 2026-12-21_20-32-10 [npc31] [inteiro]. Sai em _Docs/fotos/relato_*.png. Sem o nome, o rodar.mjs lista os relatos.
+## Uso: node testes/rodar.mjs relato 2026-12-21_20-32-10 [npc31] [inteiro] [colisoes]. Sai em _Docs/fotos/relato_*.png. Sem o nome, o rodar.mjs lista os relatos.
+## Com "colisoes", os corpos que batem aparecem por cima, transparentes: laranja no que não anda, azul em gente e no que se empurra.
 ## Colunas: os instantes, do mais antigo ao do relato. Linhas: como o dono via, de lado, de frente e por trás.
 
 const COLUNAS := 8
@@ -15,6 +16,9 @@ const CORTA := 0.8
 const JUNTO := 1.3
 ## Graus em volta da pessoa. INF é o lado da câmera do jogo.
 const VISTAS: Array[float] = [INF, 90.0, 0.0, 215.0]
+
+const PARADO := Color(1.0, 0.45, 0.0, 0.35)
+const ANDA := Color(0.1, 0.5, 1.0, 0.3)
 
 var _bonecos := {}
 var _camera: Camera3D
@@ -35,6 +39,8 @@ func testar() -> void:
 		return
 	print("MEDIDA %s, às %s: %s" % [dados.tipos[foco], dados.hora, dados.frase if dados.frase != "" else "(sem frase)"])
 	_preparar(dados, momentos)
+	if "colisoes" in pedido:
+		_desenhar_colisoes()
 	var folha := Image.create(QUADRO.x * COLUNAS, QUADRO.y * VISTAS.size(), false, Image.FORMAT_RGBA8)
 	var da_camera := Gravador.lugar(dados.camera).basis
 	for c in COLUNAS:
@@ -61,6 +67,22 @@ func testar() -> void:
 	folha.save_png(pedido[0].path_join("relato_%s_%s.png" % [pedido[1].get_file(), dados.tipos[foco]]))
 
 
+func _desenhar_colisoes() -> void:
+	for item: Node3D in _bonecos.values():
+		for forma: CollisionShape3D in item.find_children("*", "CollisionShape3D", true, false):
+			if forma.shape == null or forma.disabled or not forma.get_parent() is PhysicsBody3D:
+				continue
+			var desenho := MeshInstance3D.new()
+			desenho.mesh = forma.shape.get_debug_mesh()
+			desenho.material_override = StandardMaterial3D.new()
+			desenho.material_override.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			desenho.material_override.no_depth_test = true
+			desenho.material_override.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			desenho.material_override.albedo_color = PARADO if forma.get_parent() is StaticBody3D else ANDA
+			desenho.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+			forma.add_child(desenho)
+
+
 func _estados(p: Dictionary) -> String:
 	var texto := ""
 	for nome: String in ["guarda", "defendendo", "manobra", "caindo", "ocupada"]:
@@ -71,20 +93,7 @@ func _estados(p: Dictionary) -> String:
 
 ## Tira tudo o que está perto no mapa de hoje e põe o que havia no relato, parado.
 func _preparar(dados: Dictionary, momentos: Array) -> void:
-	Pessoas.npcs.merge(dados.npcs, true)
-	var centro := Gravador.lugar(momentos[-1].pessoas.values()[0].onde).origin
-	for item: Node3D in mundo.itens.duplicate():
-		if item is Humano or not item.is_inside_tree() or item.global_position.distance_to(centro) < Gravador.PERTO * 1.5:
-			if item.get_parent() == mundo:
-				mundo.retirar(item)
-			else:
-				mundo.itens.erase(item) # estava nas mãos de alguém
-			item.queue_free()
-	for id: String in dados.tipos:
-		var item := mundo.criar(dados.tipos[id], Transform3D.IDENTITY)
-		if item != null:
-			mundo.adicionar(item)
-			_bonecos[id] = item
+	_bonecos = repor(dados, momentos[-1])
 	relogio.hora = 11.0
 	for filho in cena.find_children("*", "CanvasLayer", true, false):
 		filho.hide()

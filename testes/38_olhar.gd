@@ -48,6 +48,21 @@ func testar() -> void:
 		olhou = olhou or _a.atencao.ponto != null
 	conferir("parada, olha em volta de vez em quando", olhou)
 
+	# apagada no Modo Editor, a pessoa existe para o Ctrl + Z, mas saiu do mapa
+	for de_que_jeito: String in ["prestando atenção", "fixando", "de olhadela"]:
+		mundo.retirar(_b)
+		_a.atencao._ate = 1.0 if de_que_jeito == "prestando atenção" else 0.0
+		_a.atencao._em_quem = _b
+		_a.atencao._achado = _b if de_que_jeito == "fixando" else null
+		_a.atencao._procura = 1.0
+		_a.atencao._descansando = 0.0 if de_que_jeito == "fixando" else 1.0
+		_a.atencao._olhadela = _b if de_que_jeito == "de olhadela" else null
+		_a.atencao._olhadela_falta = 1.0
+		_a.atencao._proxima_olhadela = 1.0
+		await esperar(0.3)
+		conferir("%s: quem saiu do mapa não é mais olhado" % de_que_jeito, _a.atencao.ponto == null, _a.atencao.ponto)
+		mundo.adicionar(_b)
+
 	_a.morrer()
 	await esperar(1.0)
 	conferir("quem morre não olha nada", _a.atencao.ponto == null)

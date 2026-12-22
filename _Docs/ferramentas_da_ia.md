@@ -7,11 +7,15 @@ O que a IA usa para ver, medir e achar defeito sem depender do olho do dono, e o
 | Pergunta | Ferramenta |
 |---|---|
 | O dono viu algo estranho jogando | Tecla 9 → `_Docs/relatos/`. `rodar.mjs relato` lista; `rodar.mjs relato NOME` refaz a cena de 4 lados |
+| O defeito relatado sumiu? | `cena relato=NOME`: repete as teclas gravadas com o código de agora, e mede |
+| E se ela fizer isto, aqui, com aquilo na frente? | `cena ARQUIVO.json [npcNN]`: quem, onde, com que objetos e que comandos. Sai a tira e as medidas, sem escrever teste. Formato no começo de `testes/cena.gd` |
+| Foi a colisão? | `relato NOME colisoes`: laranja, o que é parado; azul, gente e o que se move |
 | Este corpo está bom? | `estudio`: ronda, `amplitude`, `piores`, zona de perto |
 | A mão encosta no objeto sem entrar? | `estudio ... vivo mao_graveto` (e `mao_caneca`, `mao_enxada`, `mao_enxada_outra`, `mao_espada`, `mao_balde`, `mao_caixa`; de duas pessoas, sem medida: `mao_dada`, `mao_puxando`; de golpe em alguém: `direto_no_rival`, `gancho_no_rival`, `soco_forte_no_rival`): oito ângulos de perto e, em milímetros, quanto cada parte da mão falta ou entra. Para consertar um objeto de mão, `encaixar npcNN` |
 | A mão, a defesa ou a pista estão certas? | `estudio ... vivo` (também com a caixa, e com graveto, caneca, enxada e espada, na coluna `na_mao`) |
 | Este movimento novo vai ficar natural? | `movimento npcNN NOME`: velocidade, apoios, emendas e avisos. Roteiro: `movimento_novo.md` |
 | O que está errado que ninguém viu? | `vigiar`: joga sozinho e mede. Cada achado se refaz com `relato` |
+| A entrega grande piorou alguém? | `vigiar todas sementes=1,2 minutos=1`: compara com `testes/vigia_antes.json`. Aceita a mudança, repetir com `guardar`. 4 minutos |
 | Esta pessoa ainda passa por tudo: cerca, muros, escada, quedas, golpes? | `percurso npcNN`: tiras e o que falhou |
 | Estraguei algo já aprovado? | `aprovar comparar` |
 | O dono gosta disto? | `gosto.png` e `gosto.md` |
@@ -23,6 +27,8 @@ O que a IA usa para ver, medir e achar defeito sem depender do olho do dono, e o
 - **Vigia (21/12/2026), no primeiro uso:** mãos saltando 38 cm em um quadro ao soltar a defesa; gesto cortado de repente; pernas em disparada ao entrar em guarda correndo (40 m/s, hoje 15); mão e canela dentro de casa e pedra (tarefa 112).
 - **Comparar aprovadas:** sem mudar nada, acusou diferença. Era o estúdio: a câmera ainda estava chegando na hora da foto, e os olhos piscavam. Fotos de lado do estúdio, antes desta data, saíram deslocadas até 3 cm.
 - **Cena da caixa no estúdio:** a mão segurava a caixa de punho fechado. A foto da pose, sem a caixa, não mostrava.
+
+- **Vigia com a medida do joelho, e a `cena` (22/12/2026):** joelho dobrado ao contrário, até 17 cm, em golpe perto de parede. O vigia achou, a `cena` com e sem o muro provou a causa em segundos, e o teste `50` ficou com a medida.
 
 **Lição:** ferramenta que nunca acusa nada precisa de prova. Estragar algo de propósito e ver se ela aponta.
 
@@ -38,12 +44,9 @@ O que a IA usa para ver, medir e achar defeito sem depender do olho do dono, e o
 
 ## O que ainda vale fazer
 
-Em ordem de retorno. Escolha do Claude Code; o dono decide. Tarefa 116.
+Em ordem de retorno. Escolha do Claude Code; o dono decide. Entra com a 161 e a 106.
 
 | Nº | Ideia | O que resolve |
 |---|---|---|
-| 1 | **Cena escrita na hora:** um arquivo curto diz quem, onde, com que objeto e que comandos; sai a tira de quadros e as medidas, sem escrever teste | Hoje, cada situação nova pede código. É a mais útil para ferramentas na mão |
-| 2 | **Desenho das colisões nas fotos** do `relato` e do `vivo` | Ver a causa de "mão dentro da casa", e não só o efeito |
-| 3 | **Tecla 9 guarda também as teclas apertadas,** para repetir a partida, e não só mostrar as poses | Provar que o defeito relatado sumiu |
 | 4 | **Folha de comparação de movimentos:** o mesmo movimento de várias fontes, lado a lado | A tarefa 106, o catálogo, e o dono escolhe pelo celular |
-| 5 | **Vigia maior:** todas as pessoas, várias sementes, e o que piorou desde a última vez | Rodar antes de cada entrega grande |
+

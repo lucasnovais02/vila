@@ -32,7 +32,7 @@ O código trata de **corpos** e **ações**. O visual é uma camada por cima, e 
 | Luta | Guarda, golpes e defesa, para jogador e NPC | O que acontece com quem apanha |
 | Manobra | Passa por cerca, muro e escada, rola, esquiva e abaixa. Mede o obstáculo e escolhe o movimento pela altura | Que obstáculo é |
 | Impacto | As lascas que voam quando um golpe acerta | Quem bateu |
-| Gravador | Guarda os últimos 6 segundos de quem está perto: lugar, movimento e a pose final de cada osso. Só ao rodar pela Godot | O que é defeito |
+| Gravador | Guarda os últimos 6 segundos de quem está perto: lugar, movimento, a pose final de cada osso e os comandos apertados. Só ao rodar pela Godot | O que é defeito |
 | Relato | A tecla 9: a pergunta, a foto e o arquivo em `_Docs/relatos/` | Como refazer a cena |
 | Desenhos | Os desenhos de conferência da tecla 6: olhar, alcance dos golpes, caminho de pulos e subidas, mãos e caminho dos NPCs | O que cada um quer dizer no jogo |
 | Tombo | Balançar, cair, ir ao chão e levantar | Se foi um golpe ou uma queda |
@@ -407,7 +407,7 @@ Escutar o sinal `hora_cheia` do `Relogio`, ou ler `hora`. As cores do céu são 
 
 ### Mudar quem é o jogador
 
-No Modo Editor, selecionar a pessoa e apertar J. No código, é `definir_jogador`, no `Mundo`. O teclado desliga a Cabeca de quem ele controla.
+No Modo Editor, selecionar a pessoa e apertar 8. No código, é `definir_jogador`, no `Mundo`. O teclado desliga a Cabeca de quem ele controla.
 
 ### Criar um comando de teclado
 
@@ -567,7 +567,9 @@ node testes/rodar.mjs percurso npc39    passa por todas as estações da área d
 node testes/rodar.mjs novo_jogo    cria um jogo novo só com a base e joga nele. Rodar ao mudar a cena principal ou criar tabela
 node testes/rodar.mjs relato    lista o que o dono marcou com a tecla 9. Com o nome, refaz a cena, de 4 lados
 node testes/rodar.mjs vigiar npc34 npc39    joga sozinho com cada uma, ao acaso, e anota o que passa dos limites
-node testes/rodar.mjs aprovar npc34    guarda as fotos de quem o dono aprovou, em _Docs/aprovadas
+node testes/rodar.mjs vigiar todas sementes=1,2 minutos=1    todas as pessoas, e o que piorou desde a base. Com guardar, troca a base
+node testes/rodar.mjs cena ARQUIVO.json npc34    joga uma cena escrita em um arquivo curto, mede e fotografa. Com relato=NOME, repete as teclas de um relato
+node testes/rodar.mjs aprovar npc34    guarda as fotos de quem o dono aprovou, em _Docs/aprovadas. A que mudou vai antes para _Docs/aprovadas/antigas, com a data
 node testes/rodar.mjs aprovar comparar    o que mudou desde a aprovação
 node testes/conferir_organizacao.mjs    documento, função e tabela que envelheceram. Não abre a Godot
 ```
@@ -587,7 +589,8 @@ Rodam em uma cópia, sem tocar no mapa nem no progresso do dono. Coisa nova ganh
   - **`vivo`,** com ou sem o nome da cena (`defesa`, `guarda`, `cerca`, `muro_baixo`, `muro_alto`, `barra`, `escada`): a pessoa de verdade, com os comandos e os obstáculos. **É o único jeito de ver o que o jogo monta na hora:** defesa, punho, olhar e pista. Diz quantos centímetros da pele entram no obstáculo ou no chão; obstáculo que não é caixa não é medido.
   - Uso: rodar a ronda, ler a tabela `MEDIDA`, abrir só as poses em que a nova está pior que a aprovada, e nessas usar zona e `defeitos`. Parada, tudo tem de dar zero.
   - A tabela diz em que peça está o defeito, mas não vê tudo, e às vezes sobe quando o corpo melhora: ao consertar a axila, os defeitos saíram das costas e se juntaram nela, onde são naturais. Decidir pela foto e pela medida juntas. Olhar sempre `cabeca`, `maos` e `ombros` de corpo novo, **com o corpo aprovado na linha de cima**: a mão em garra parecia defeito da npc33 e era de todos.
-- **O vigia (`testes/vigiar.gd`) acha o que ninguém procurou.** Os limites e os ossos medidos estão em `testes/vigia.json`. Não aprova nem reprova. Cada achado vira um relato em `_Docs/fotos/vigia/`, e a frase diz a última ação e os três últimos movimentos. Mede só a última pose de cada quadro: em uma troca de movimento, o esqueleto é atualizado duas vezes.
+- **O vigia (`testes/vigiar.gd`) acha o que ninguém procurou.** Os limites e os ossos medidos estão em `testes/vigia.json`. Não aprova nem reprova. Cada achado vira um relato em `_Docs/fotos/vigia/`, e a frase diz a última ação e os três últimos movimentos. Mede só a última pose de cada quadro: em uma troca de movimento, o esqueleto é atualizado duas vezes. A base de comparação é `testes/vigia_antes.json`.
+- **A cena (`testes/cena.gd`) usa os limites do vigia** e deixa um relato em `_Docs/fotos/cenas/NOME/`. O replay de um relato só vale se o código e a pessoa não mudaram o caminho dela: ele diz a quantos metros terminou do lugar gravado.
 - **Aprovar (`testes/aprovar.gd`) só depois de o dono dizer que ficou bom.** O nome do arquivo é o pedido, e por ele a foto é refeita. Tolerância em `mudou`, de `testes/estudio.json`.
 - **Câmera ou pessoa que muda de lugar para uma foto** precisa de `PHYSICS_INTERPOLATION_MODE_OFF`. Senão, ainda está chegando na hora da foto.
 - **O `influence` das peças de esqueleto da Godot não devolve o movimento em zero** se o osso está muito dobrado (50 graus de erro no cotovelo). O `Maos` mistura sozinho, com `peso`.

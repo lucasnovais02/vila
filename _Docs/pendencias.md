@@ -8,13 +8,13 @@ O que falta fazer e o que falta o dono conferir.
 2. O dono escolhe uma tarefa pelo número. O Claude Code faz, testa e passa para **Conferir no PC**.
 3. O dono joga o roteiro e diz os números que falharam. Os outros contam como aprovados e saem da lista.
 
-O número é fixo e nunca é reaproveitado. A próxima tarefa nova é a **167**. O porquê de cada tarefa está no `pesquisa.md`.
+O número é fixo e nunca é reaproveitado. A próxima tarefa nova é a **168**. O porquê de cada tarefa está no `pesquisa.md`.
 
 **O objetivo de agora, decidido pelo dono:** um bom padrão de corpo, feminino e masculino, no estilo da Cargo Girl. As características vêm depois dele.
 
 ## Fila: o Claude Code faz sem o dono por perto
 
-Montada em 22/12/2026, a pedido do dono, com foco na estrutura. **O dono liberou em 22/12/2026:** um bloco por vez, e seguir direto para o próximo, porque ele não pode testar agora. O que só ele confere fica em "Conferir no PC". O que cada bloco fez está em `relatorio.md`. Prontos: 117, 118, 119, A, 140, a 84, a 98, a 112, a 113, a 155, a 159, a 160, a 163, a 164, a 165 e B, menos a 116, que ainda falta. **Ordem do que falta:** a da tabela "Duas sessões", abaixo. Dentro do bloco, a ordem das linhas. Linha sem "pronta quando" tem o detalhe na linha do mesmo número, mais abaixo.
+Montada em 22/12/2026, a pedido do dono, com foco na estrutura. **O dono liberou em 22/12/2026:** um bloco por vez, e seguir direto para o próximo, porque ele não pode testar agora. O que só ele confere fica em "Conferir no PC". O que cada bloco fez está em `relatorio.md`. Prontos: 116, 117, 118, 119, A, 140, a 84, a 98, a 112, a 113, a 155, a 159, a 160, a 163, a 164, a 165, a 166 e B. **Prontas na `branch01`, esperando o dono juntar:** 63, 137, 146, 156 e 162. Depois de juntar: suíte inteira, com o `novo_jogo`. **Ordem do que falta:** a da tabela "Duas sessões", abaixo. Dentro do bloco, a ordem das linhas. Linha sem "pronta quando" tem o detalhe na linha do mesmo número, mais abaixo.
 
 ### Trabalho sem o dono por perto (aprovado em 22/12/2026)
 
@@ -34,36 +34,20 @@ Divisão feita pelo Claude Code, a pedido do dono. O critério é quais arquivos
 
 | Quem | Tarefas, na ordem | Mexe em |
 |---|---|---|
-| **Auxiliar** (`vila_branch01`) | 162, 156, 63 | Só documento |
-| | 146, 137, 147 | `scripts/interface/` e, na 147, `progresso.gd` |
+| **Auxiliar** (`vila_branch01`) | 147 | `scripts/interface/` e `progresso.gd`. Só depois de juntar as branches, com o ok do dono |
 | | 121, 131, 132, 145 | `scripts/mundo/`, `gerar_modelos.mjs`, `principal.tscn`, `shaders/`. As mais demoradas |
 | | 134, 143, 136 | `scripts/rotinas/`, `pedidos.gd` e `cabeca.gd` |
-| **Principal** (`vila`) | 116, 166, 133, 157, 158, resto do E, F, 115 | `scripts/pessoas/`, modelos, movimentos e testes de corpo |
+| **Principal** (`vila`) | 133, 157, 167, 158, resto do E, F, 115 | `scripts/pessoas/`, modelos, movimentos e testes de corpo |
 | **Uma de cada vez,** com a outra parada e as branches juntas | 144, 141, 135, I | Tocam em quase tudo |
 
 - **A auxiliar faz uma tarefa e para.** O dono pede à principal para conferir, junta as branches, e as duas partem do mesmo ponto. Quanto mais tempo separadas, pior o conflito.
-- **Quem espera quem:** 157 espera a 156; 115, a 162; 134, a 133 (a régua) e a 131; 132, a 55 (as duas tratam de quem está fora da tela); 148, a 63 (ensinar a cooperar).
+- **Quem espera quem:** 157, 167 e 158 esperam as branches juntas; 134, a 133 (a régua) e a 131; 132, a 55 (as duas tratam de quem está fora da tela).
 - **158, em duas partes:** a principal faz o arremesso do jogador; a ordem de jogar, para o morador, mexe em `pedidos.gd` e em rotina, e só entra com as branches juntas.
-- **Teclas novas:** a 137 muda como as teclas são guardadas. Juntar as branches antes da 158, que cria uma.
+- **Teclas novas:** a 137 mudou como as teclas são guardadas. A da 158 entra no Mapa de Entrada, em `CONTROLES` e em `TROCAVEIS`, no `tela_de_opcoes.gd`.
 - **Só a principal** muda `pendencias.md`, `relatorio.md` e `regras_do_jogo.md`, e só ela cria pessoa numerada. A auxiliar conta o que fez na conversa, e o dono repassa.
 - **Números da auxiliar,** para não repetir: testes do 70 em diante. Tarefa nova, quem numera é a principal.
 - **`dados/mundo.json`:** a auxiliar não muda. Na 121, se o formato precisar mudar, ela para e pergunta ao dono.
 - **Antes de testar:** cada pasta usa a sua cópia. `medir` só com a outra parada: as duas dividem o mesmo processador.
-
-### B. Ferramentas de conferência
-
-Vêm cedo porque aceleram todo o resto.
-
-| Ordem | Nº | Tarefa | Pronta quando |
-|---|---|---|---|
-| 9 | 116 | Cena escrita na hora; colisões desenhadas nas fotos; a tecla 9 guarda também as teclas; vigia maior. Ordem em `ferramentas_da_ia.md` | |
-
-### C. Defeitos que se veem
-
-| Ordem | Nº | Tarefa | Pronta quando |
-|---|---|---|---|
-| 17 | 166 | O pé que escorrega andando logo depois de pular | |
-
 
 ### J. Combate e arremesso (pedido do dono em 22/12/2026)
 
@@ -71,8 +55,7 @@ A 155, resposta rápida, está pronta.
 
 | Ordem | Nº | Tarefa | Pronta quando |
 |---|---|---|---|
-| 1 | 156 | **Pesquisa funda de combate,** na internet: resposta e cancelamento, mira, distância, reação de quem apanha, peso do golpe, desequilíbrio, defesa e esquiva, e como a câmera de cima muda isso. Ler antes o `pesquisa2.md`, achados A1 a A16 | O `pesquisa.md` tem o que copiar, com links, e a ordem do que fazer |
-| 2 | 157 | **Aplicar no combate de hoje** o que a 156 mandar, um item por vez, medindo nos bonecos da 125. O que mudar a regra do jogo (tontura, golpe pelas costas) espera o dono, como na 86 | Cada item tem o antes e o depois em tira de quadros |
+| 2 | 157 | **Aplicar no combate de hoje** o que a 156 mandar, na ordem de "Ordem do que aplicar", no `pesquisa.md`, um item por vez, medindo nos bonecos da 125. O que mudar a regra do jogo (tontura, golpe pelas costas) espera o dono, como na 86 | Cada item tem o antes e o depois em tira de quadros |
 | 3 | 158 | **Arremessar objetos,** também para machucar. Segurar para mirar, com a curva desenhada no chão; soltar joga. Força igual para todos: o pesado vai perto, o leve vai longe. O dano vem do peso e da velocidade na hora da batida. Quem está na frente reage; quem defende para o objeto; parede, chão e caixa rebatem. O movimento `OverhandThrow` já está baixado. O morador também sabe jogar, a pedido | Graveto, caneca, espada e caixa pequena voam, batem e param; a curva mostrada erra menos de 30 cm; objeto parado ou rolando devagar não machuca; nada atravessa parede |
 
 ### D. O mapa que cresce
@@ -110,9 +93,7 @@ A 155, resposta rápida, está pronta.
 |---|---|---|---|
 | 30 | 135 | **Ferramenta que age no mundo.** Uma tabela diz o que cada objeto faz em cada coisa. Primeiros casos: a caneca enche no poço, a enxada muda a terra | Os dois casos funcionam para o jogador e para um morador, ficam no progresso, e um caso novo é só uma linha |
 | 31 | 136 | **Ordem com vários passos:** "pegue a enxada, vá até Z e capine" | O morador cumpre três passos, diz em qual parou se não der, e continua depois de reabrir o jogo |
-| antes da 115 | 162 | **Pesquisar as expressões nos jogos,** pedido do dono: que rosto o personagem faz em cada situação (luta, dor, susto, esforço, alegria, tristeza, dúvida, conversa, cansaço), o que muda na sobrancelha, no olho e na boca, quanto tempo dura e como volta. Procurar jogos de rosto simples, que se lê de longe, como o nosso | Uma tabela no `mao_e_rosto.md`: situação, rosto, tempo, exemplo com link |
 | 32 | 115 | Expressões do rosto, na próxima pessoa numerada | |
-| 33 | 137 | **Tela de opções:** janela e tela cheia, tamanho da interface e trocar teclas. O volume entra com o som | As escolhas continuam depois de fechar o jogo |
 
 ### H. Base reaproveitável e segurança (aprovado pelo dono em 22/12/2026, menos a 142)
 
@@ -122,7 +103,6 @@ A 155, resposta rápida, está pronta.
 | 37 | 143 | **Ninguém fica preso:** um vigia geral das ordens. Quem não avança por um tempo tenta outro caminho e, se não der, desiste e diz o motivo. Em dezembro de 2026, o recado ficava rodeando a pessoa para sempre | Cada rotina, posta em uma situação impossível, termina com aviso |
 | 38 | 144 | **Todos os textos em uma tabela:** falas, avisos e botões, hoje espalhados no código | Mudar uma fala não mexe em código, e o teste 23 acusa texto que falta |
 | 39 | 145 | **Quem está atrás de árvore ou rocha aparece.** A mesma receita da 32, que depois serve às casas | A silhueta aparece atrás de qualquer objeto alto |
-| 40 | 146 | **Editor: selecionar vários** e mover, girar, duplicar e apagar juntos | Mover um grupo de cinco com um Ctrl + Z só |
 | 41 | 147 | **Tela inicial, com três jogos salvos separados** | Dois jogos salvos não se misturam |
 
 ### I. Cooperação: o coração do jogo (aprovadas em 22/12/2026: 148, 149, 150 e 154. As outras esperam o dono estar por perto)
@@ -131,7 +111,8 @@ O estudo no `pesquisa.md`, "Cooperar sem irritar", diz que o preferido é combin
 
 | Nº | Ideia | O que permite |
 |---|---|---|
-| 148 | **O morador propõe e pede ajuda:** oferta ou pergunta, com sim ou não. Recusou, aceita sem insistir | Sair do "só dou ordens" |
+| 167 | **"1 de 2" na caixa grande,** enquanto falta gente para erguer. Temporário, só durante o desenvolvimento. Aprovado pelo dono em 22/12/2026. Em `scripts/interacao/` | O jogador entende que precisa de alguém |
+| 148 | **O morador propõe e pede ajuda:** oferta ou pergunta, com sim ou não. Recusou, aceita sem insistir. **O dono, em 22/12/2026:** ainda é cedo. Não é o começo do jogo; pode virar um cenário de teste | Sair do "só dou ordens" |
 | 149 | **Ações em dupla por tabela:** quem começa, quem acompanha, onde cada um fica. Serve para pezinho no muro, erguer e entregar | Ação nova em dupla sem código novo |
 | 150 | **Entregar um objeto na mão de outra pessoa,** e pedir o que ela tem | Dividir ferramentas |
 | 151 | **Baú e estoque:** guardar, tirar e contar. O morador sabe onde buscar | Obras e plantio com material |
@@ -217,7 +198,6 @@ Nenhuma depende das outras etapas. Servem para variar.
 
 | Nº | Assunto | Situação |
 |---|---|---|
-| 63 | **O que ainda está raso:** som e voz, interface, e como outros jogos ensinam o jogador a cooperar | Aberta. Nenhuma trava as etapas. A de ensinar a cooperar vem antes de o NPC propor ajuda |
 | | Os 5 links no alto do `pesquisa.md`, que o Claude não conseguiu abrir | Com o dono, sem pressa. A palestra do Overgrowth ajuda a etapa 4 |
 
 ## Em espera
@@ -246,12 +226,12 @@ Nenhuma depende das outras etapas. Servem para variar.
 | feita | 114 | **Segurar ferramentas. Feito (21/12/2026):** graveto, caneca, enxada e espada, para o jogador e para os moradores. Teste 45 | O dono confere |
 | feita | 31 | **O grupo com a caixa grande gira e desvia. Feito (21/12/2026):** e diz que não há caminho antes de chamar alguém. Teste 46 | O dono confere |
 | 2º | 115 | **Expressões do rosto:** luta, dor, conversa. Plano em `mao_e_rosto.md`, parte 2. O dono aprovou fazer em 22/12/2026, em uma pessoa nova | Na próxima pessoa numerada, a expressão neutra é igual ao rosto aprovado, e as outras se leem no F4 |
-| | 116 | **Mais ferramentas para a IA,** na ordem de `ferramentas_da_ia.md` | A primeira (cena escrita na hora) serve à 114 |
-| | 166 | **Pé que escorrega andando logo depois de pular,** achado pelo vigia em todos: 0,7 a 1,5 m/s, por até 78 quadros (`vigiar npc40 npc41 semente=1`). Suspeita, não medida: ela anda de raspão em uma parede, e as pernas vão para a frente enquanto o corpo vai de lado | O vigia não acusa, ou se confirma que é a parede |
 
 **Bem mais para a frente**, por decisão do dono: rotina por hora, com dormir, trabalhar e passear (13), e as características físicas das pessoas.
 
 ## Conferir no PC
+
+**Da 166 e da 116 (22/12/2026), com a npc41:** correr reto por uns 10 s, e ver se o pé patina e se o ritmo da corrida agrada; andar e correr de raspão em uma parede e em uma pedra: o corpo vira para acompanhar; socar bem perto de um muro: o joelho não dobra para trás.
 
 Feitas e testadas pelo Claude Code. Falta o dono jogar. **Só o primeiro grupo ajuda a etapa de agora.** Os outros podem esperar. Todos estão parados na fila: para alguém andar, F1 e a caixinha "Anda".
 

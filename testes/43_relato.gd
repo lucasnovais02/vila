@@ -13,6 +13,10 @@ func testar() -> void:
 	await esperar(1.0)
 	jogador.luta.alternar_guarda()
 	await esperar(Gravador.SEGUNDOS)
+	await segurar(KEY_D)
+	await esperar(0.5)
+	await soltar(KEY_D)
+	await esperar(0.2)
 	await _tecla(KEY_9)
 	conferir("9 abre a caixa e o jogo espera", relato.visible and paused)
 	var antes := jogador
@@ -30,6 +34,9 @@ func testar() -> void:
 	conferir("com os últimos segundos, e só eles", dados.momentos.size() == int(Gravador.SEGUNDOS * Gravador.POR_SEGUNDO), dados.momentos.size())
 	var ele: Dictionary = dados.momentos[-1].pessoas[str(mundo.id_de(jogador))]
 	conferir("ele estava em guarda, no lugar certo", ele.guarda and Gravador.lugar(ele.onde).origin.distance_to(jogador.global_position) < 0.05, ele.acao)
+	var andou: Array = dados.comandos.filter(func(c: Array) -> bool: return "andar_direita" in c[1])
+	conferir("com as teclas apertadas, uma vez só", andou.size() == 1 and dados.comandos[-1][1].is_empty(), dados.comandos)
+	conferir("e quanto tempo ficaram apertadas", absf(dados.comandos[-1][0] - andou[0][0] - 0.5) < 0.1)
 	conferir("com a pose de cada osso", ele.ossos.size() == _ossos(jogador) and ele.ossos.size() > 0, ele.ossos.size())
 
 	await _tecla(KEY_9)

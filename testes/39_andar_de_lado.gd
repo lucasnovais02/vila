@@ -58,7 +58,7 @@ func _rumos() -> void:
 		conferir("%s: continua olhando para a frente" % caso[1], absf(angle_difference(_nova.rotation.y, 0.0)) < 0.15, _nova.rotation.y)
 		conferir("%s: é o movimento certo" % caso[1], animacao(_nova) == caso[1], animacao(_nova))
 		conferir("%s: não corre" % caso[1], rapidez(_nova) <= _nova.velocidade_andando + 0.02, rapidez(_nova))
-		var escorrega := await _escorregar(_nova)
+		var escorrega := await escorregar(_nova)
 		conferir("%s: o pé não escorrega" % caso[1], escorrega < ESCORREGA, escorrega)
 		var quadril: float = await _giro_do_quadril(_nova)
 		conferir("%s: o quadril fica quase de frente" % caso[1], quadril < QUADRIL, quadril)
@@ -102,7 +102,7 @@ func _diagonais() -> void:
 		_nova.encarar(ABERTO + Vector3.BACK * 1000.0)
 		_nova.direcao = rumo.normalized()
 		await esperar(0.8)
-		var escorrega := await _escorregar(_nova)
+		var escorrega := await escorregar(_nova)
 		conferir("na diagonal %s: o pé não escorrega" % rumo, escorrega < ESCORREGA, [escorrega, animacao(_nova)])
 		conferir("e continua olhando para a frente", absf(angle_difference(_nova.rotation.y, 0.0)) < 0.15, _nova.rotation.y)
 		_nova.direcao = Vector3.ZERO
@@ -166,26 +166,3 @@ func _giro_do_quadril(quem: Humano) -> float:
 		var frente := quem.global_basis.inverse() * (esqueleto.global_basis * esqueleto.get_bone_global_pose(osso).basis.z)
 		maior = maxf(maior, rad_to_deg(absf(atan2(frente.x, frente.z))))
 	return maior
-
-
-## m/s que anda o pé mais parado entre os que tocam o chão, na média de dois segundos.
-func _escorregar(quem: Humano) -> float:
-	var esqueleto := quem.aparencia.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
-	var pes: Array[int] = [esqueleto.find_bone("Toe.L"), esqueleto.find_bone("Toe.R")]
-	var antes: Array[Vector3] = []
-	for pe in pes:
-		antes.append(esqueleto.global_transform * esqueleto.get_bone_global_pose(pe).origin)
-	var soma := 0.0
-	var vezes := 0
-	for q in 120:
-		await physics_frame
-		var menor := INF
-		for i in pes.size():
-			var agora := esqueleto.global_transform * esqueleto.get_bone_global_pose(pes[i]).origin
-			if agora.y - quem.global_position.y < 0.05:
-				menor = minf(menor, Vector2(agora.x - antes[i].x, agora.z - antes[i].z).length() * Engine.physics_ticks_per_second)
-			antes[i] = agora
-		if menor < INF:
-			soma += menor
-			vezes += 1
-	return soma / maxi(vezes, 1)

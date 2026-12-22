@@ -1,6 +1,7 @@
 class_name Gravador
 extends Node
 ## Lembra os últimos segundos de quem está perto do jogador: lugar, o que fazia e a pose final de cada osso, já com as mãos, o punho e o olhar.
+## Lembra também os comandos apertados, para o testes/cena.gd jogar o mesmo de novo.
 ## Guarda a pose, e não imagens: assim o relato pode ser refeito e visto de qualquer lado, pelo testes/relato.gd.
 ## Como o Observador, só existe ao rodar pela Godot.
 
@@ -10,11 +11,16 @@ const POR_SEGUNDO := 10.0
 ## Quem e o que está até esta distância, em metros, e no máximo quantas pessoas, da mais perto à mais longe.
 const PERTO := 8.0
 const PESSOAS := 6
+## Comandos que não mexem na pessoa.
+const SO_DA_TELA: Array[String] = ["zoom_aproximar", "zoom_afastar"]
 
 @export var editor: ModoEditor
 
 ## Do mais antigo ao mais novo: {"tempo", "pessoas": {id: ...}, "objetos": {id: planta}}.
 var momentos: Array[Dictionary] = []
+## Só as mudanças: [tempo, comandos apertados, giro da câmera em graus].
+var comandos: Array[Array] = []
+var por_segundo := POR_SEGUNDO
 
 var _tempo := 0.0
 var _falta := 0.0
@@ -28,16 +34,19 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	_tempo += delta
+	_anotar_comandos()
 	_falta -= delta
 	if _falta > 0.0:
 		return
-	_falta += 1.0 / POR_SEGUNDO
+	_falta += 1.0 / por_segundo
 	var centro := editor.em_exame()
 	if centro == null:
 		return
 	momentos.append(_agora(centro.global_position))
-	if momentos.size() > SEGUNDOS * POR_SEGUNDO:
+	if momentos.size() > SEGUNDOS * por_segundo:
 		momentos.pop_front()
+	while comandos.size() > 1 and not momentos.is_empty() and comandos[1][0] <= momentos[0].tempo:
+		comandos.pop_front() # fica o que já estava apertado no começo
 
 
 ## Quem estava no centro, e tudo o que é preciso para refazer a cena.
@@ -53,7 +62,19 @@ func relato() -> Dictionary:
 	for tipo: String in tipos.values():
 		if Pessoas.existe(tipo):
 			linhas[tipo] = Pessoas.npcs[tipo]
-	return {"centro": mundo.id_de(editor.em_exame()), "tipos": tipos, "npcs": linhas, "momentos": momentos}
+	return {"centro": mundo.id_de(editor.em_exame()), "tipos": tipos, "npcs": linhas, "comandos": comandos, "momentos": momentos}
+
+
+## Os comandos do jogo que mexem na pessoa.
+static func da_pessoa() -> Array[StringName]:
+	return InputMap.get_actions().filter(func(comando: StringName) -> bool: return not comando.begins_with("ui_") and comando not in SO_DA_TELA)
+
+
+func _anotar_comandos() -> void:
+	var apertados := da_pessoa().filter(func(comando: StringName) -> bool: return Input.is_action_pressed(comando)).map(func(comando: StringName) -> String: return comando)
+	var giro := snappedf(rad_to_deg(editor.camera.global_rotation.y), 0.1)
+	if comandos.is_empty() or comandos[-1][1] != apertados or comandos[-1][2] != giro:
+		comandos.append([snappedf(_tempo, 0.001), apertados, giro])
 
 
 ## Um lugar em 12 números: os três eixos e a posição.

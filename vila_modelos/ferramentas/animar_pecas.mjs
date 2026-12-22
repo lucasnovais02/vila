@@ -153,7 +153,7 @@ function traduzir(pac, nome, M, repete, { de = 0, ate, virar, vira_cotovelo } = 
 	}
 	// se a animação anda de verdade, o pé no chão não se mexe, e a rapidez é a do corpo. Nos passos para um rumo, em qualquer direção do chão
 	const [x0, , z0] = r.sobe.slice(0, 3), [x1, , z1] = r.sobe.slice(-3);
-	const avanco = (PASSOS_POR_RUMO.test(M.acao) ? Math.hypot(x1 - x0, z1 - z0) : z1 - z0) / an.dur;
+	const avanco = (PASSOS_POR_RUMO.test(M.acao) ? Math.hypot(x1 - x0, z1 - z0) : z1 - z0) / dura;
 	// quem repete fica no lugar: o jogo é que move a pessoa
 	if (repete) {
 		const s = r.sobe;
@@ -163,10 +163,16 @@ function traduzir(pac, nome, M, repete, { de = 0, ate, virar, vira_cotovelo } = 
 			for (let i = 0; i < n; i++)
 				s[i * 3 + c] -= d * i / (n - 1);
 		}
+		// um trecho cortado não acaba na pose em que começou: a diferença se espalha pelo trecho, e a volta não dá tranco
+		if (ate)
+			for (const [osso, v] of Object.entries(r).filter(([o]) => o != 'sobe')) {
+				const falta = mul(v.slice(0, 4), inv(v.slice(-4)));
+				r[osso] = [...Array(n)].flatMap((_, i) => mul(meio(PARADO, falta, i / (n - 1)), v.slice(i * 4, i * 4 + 4)));
+			}
 	}
 	// rapidez em que o pé não desliza: a de um pé para trás enquanto está no chão
 	const chao = Math.min(...Object.values(pes).flat().map(p => p[1]));
-	const anda = Object.values(pes).flatMap(v => v.slice(1).map((p, i) => [p, v[i]]).filter(([a, b]) => a[1] < chao + .03 && b[1] < chao + .03).map(([a, b]) => (PASSOS_POR_RUMO.test(M.acao) ? Math.hypot(b[0] - a[0], b[2] - a[2]) : b[2] - a[2]) / (an.dur / (n - 1)))).sort((a, b) => a - b);
+	const anda = Object.values(pes).flatMap(v => v.slice(1).map((p, i) => [p, v[i]]).filter(([a, b]) => a[1] < chao + .03 && b[1] < chao + .03).map(([a, b]) => (PASSOS_POR_RUMO.test(M.acao) ? Math.hypot(b[0] - a[0], b[2] - a[2]) : b[2] - a[2]) / (dura / (n - 1)))).sort((a, b) => a - b);
 	return { t, giros: r, rapidez: (anda[anda.length >> 1] ?? 0) * k + avanco };
 }
 

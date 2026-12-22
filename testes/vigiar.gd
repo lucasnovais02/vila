@@ -1,10 +1,12 @@
 extends "res://testes/base.gd"
 ## O vigia: joga sozinho com cada pessoa, fazendo de tudo ao acaso perto de tudo o que há no mapa do dono, e mede a pose final em todos os quadros.
 ## O que passa do limite de testes/vigia.json vira um relato em _Docs/fotos/vigia/, igual ao da tecla 9, que o relato.gd refaz.
-## Uso: node testes/rodar.mjs vigiar [npc34 npc39] [semente=2] [minutos=3]. Sem nomes, as três últimas pessoas do mapa.
+## Uso: node testes/rodar.mjs vigiar [npc34 npc39] [sementes=1,2,3] [minutos=3] [guardar]. Sem nomes, as três últimas pessoas do mapa; com "todas", todas.
+## No fim, compara com testes/vigia_antes.json, que o "guardar" escreve. Só vale com as mesmas sementes e minutos.
 ## Não aprova nem reprova: mostra onde olhar. Decidir pela foto se é defeito ou se o limite está errado.
 
 const TABELA := "res://testes/vigia.json"
+const ANTES := "res://testes/vigia_antes.json"
 ## Segundos em cada lugar, e entre uma ação e outra.
 const NO_LUGAR := Vector2(6, 12)
 const ENTRE_ACOES := Vector2(0.15, 1.6)
@@ -12,6 +14,9 @@ const ENTRE_ACOES := Vector2(0.15, 1.6)
 const PE_APOIADO := 0.05
 ## De cada tipo de achado, quantos a lista mostra.
 const MOSTRAR := 8
+## Piorou: tantas vezes mais quadros que antes, e pelo menos tantos a mais. Abaixo disto é o acaso.
+const PIOROU := 1.5
+const A_MAIS := 30
 
 var _limites: Dictionary
 var _ossos: Dictionary
@@ -26,6 +31,8 @@ var _corpo_antes := Transform3D.IDENTITY
 var _agora := {}
 var _corpo_agora := Transform3D.IDENTITY
 var _quadro := -1
+## Para onde o quadril aponta, no quadro a medir.
+var _frente := Vector3.BACK
 ## Chave → há quantos segundos passa do limite sem parar.
 var _dura := {}
 ## Chave → {"pior", "vezes", "frase"}.
@@ -41,19 +48,16 @@ var _acoes: Array[Array] = [["", 0.0]]
 
 func testar() -> void:
 	var pedido := OS.get_cmdline_user_args()
-	_pasta = pedido[0].path_join("vigia")
-	_t = Tabela.ler(TABELA)
-	_limites = _t.limites
-	_ossos = _t.ossos
+	_ler_limites(pedido[0].path_join("vigia"))
 	var nomes: Array[String] = []
 	var minutos := 2.0
-	var semente := 1
+	var sementes: Array[int] = [1]
 	for p in pedido.slice(1):
 		if p.begins_with("minutos="):
 			minutos = float(p.get_slice("=", 1))
-		elif p.begins_with("semente="):
-			semente = int(p.get_slice("=", 1))
-		else:
+		elif p.begins_with("semente"):
+			sementes.assign(Array(p.get_slice("=", 1).split(",")).map(func(s: String) -> int: return int(s)))
+		elif p != "guardar":
 			nomes.append(p)
 	var gente := mundo.itens.filter(func(i: Node3D) -> bool: return i is Humano)
 	if nomes.is_empty():
@@ -61,18 +65,31 @@ func testar() -> void:
 			nomes.append(mundo.tipo_de(quem))
 	teclado(false)
 	for quem: Humano in gente:
-		if mundo.tipo_de(quem) in nomes:
-			seed(semente)
-			await _vigiar(quem, minutos * 60.0)
+		if (mundo.tipo_de(quem) in nomes or "todas" in nomes) and not quem.aparencia.find_children("*", "Skeleton3D", true, false).is_empty():
+			for semente in sementes:
+				seed(semente)
+				await _vigiar(quem, minutos * 60.0)
 	_mostrar()
+	_comparar("%s de %.1f min" % [sementes, minutos], "guardar" in pedido)
 	conferir("vigiou", true)
 
 
-func _vigiar(quem: Humano, segundos: float) -> void:
+func _ler_limites(pasta: String) -> void:
+	_pasta = pasta
+	_t = Tabela.ler(TABELA)
+	_limites = _t.limites
+	_ossos = _t.ossos
+
+
+func _comecar_a_medir(quem: Humano) -> void:
 	_quem = quem
 	mundo.definir_jogador(quem)
 	_esqueleto = quem.aparencia.find_children("*", "Skeleton3D", true, false)[0]
 	_esqueleto.skeleton_updated.connect(_ao_atualizar)
+
+
+func _vigiar(quem: Humano, segundos: float) -> void:
+	_comecar_a_medir(quem)
 	var falta := 0.0
 	while segundos > 0.0:
 		if falta <= 0.0:
@@ -184,8 +201,9 @@ func _ao_atualizar() -> void:
 		_medir(_agora, _corpo_agora)
 	_quadro = Engine.get_process_frames()
 	_corpo_agora = _quem.global_transform
+	_frente = frente_do_quadril(_esqueleto)
 	_agora = {}
-	for nome in ["Hips", "Neck", "Head", "Hand.L", "Hand.R", "Fingers.L", "Fingers.R", "Forearm.L", "Forearm.R", "Shin.L", "Shin.R", "Foot.L", "Foot.R", "Toe.L", "Toe.R"]:
+	for nome in ["Hips", "Neck", "Head", "Hand.L", "Hand.R", "Fingers.L", "Fingers.R", "Forearm.L", "Forearm.R", "Thigh.L", "Thigh.R", "Shin.L", "Shin.R", "Foot.L", "Foot.R", "Toe.L", "Toe.R"]:
 		_agora[nome] = _esqueleto.global_transform * _esqueleto.get_bone_global_pose(_esqueleto.find_bone(nome)).origin
 
 
@@ -219,6 +237,8 @@ func _medir(agora: Dictionary, corpo: Transform3D) -> void:
 	for osso: String in _ossos.em_objeto:
 		var objeto := _dentro(agora[osso])
 		_ver("em_objeto", osso, 1.0 if objeto != "" else 0.0, delta, objeto)
+	for lado: String in Braco.LADOS:
+		_ver("joelho", "Shin" + lado, joelho_ao_contrario(agora["Thigh" + lado], agora["Shin" + lado], agora["Foot" + lado], _frente), delta)
 	var junto := 0.0
 	for outro: Humano in get_nodes_in_group(Humano.GRUPO):
 		if outro != _quem and not outro.vida.morta() and absf(outro.global_position.y - corpo.origin.y) < 1.0:
@@ -278,10 +298,32 @@ func _guardar(chave: String, frase: String) -> void:
 
 
 func _mostrar() -> void:
-	print("MEDIDA %d achados. Refazer um: node testes/rodar.mjs relato ../fotos/vigia/NOME" % _achados.size())
+	print("MEDIDA %d achados. Refazer um: node testes/rodar.mjs relato ../fotos/%s/NOME" % [_achados.size(), _pasta.get_file()])
 	for tipo: String in _limites:
 		var chaves := _achados.keys().filter(func(c: String) -> bool: return _achados[c].tipo == tipo)
 		chaves.sort_custom(func(a: String, b: String) -> bool: return _achados[a].vezes > _achados[b].vezes)
 		print("MEDIDA --- %s: %d" % [_limites[tipo].diz, chaves.size()])
 		for chave: String in chaves.slice(0, MOSTRAR):
 			print("MEDIDA %5d quadros  %-48s %s" % [_achados[chave].vezes, chave, _achados[chave].frase])
+
+
+## Soma os quadros de cada tipo e pessoa: um achado muda de nome com o acaso, e a soma, bem menos.
+func _comparar(jeito: String, guardar: bool) -> void:
+	var somas := {}
+	for chave: String in _achados:
+		var nome := chave.substr(0, chave.find("npc")) + RegEx.create_from_string("npc\\d+").search(chave).get_string()
+		somas[nome] = somas.get(nome, 0) + _achados[chave].vezes
+	if guardar:
+		print("VIGIA ", JSON.stringify({"jeito": jeito, "somas": somas}))
+		return
+	if not FileAccess.file_exists(ANTES):
+		return
+	var antes := Tabela.ler(ANTES)
+	if antes.jeito != jeito:
+		print("MEDIDA --- sem comparação: o guardado foi com %s, e este, com %s" % [antes.jeito, jeito])
+		return
+	print("MEDIDA --- o que piorou desde o guardado:")
+	for nome: String in somas:
+		var era: float = antes.somas.get(nome, 0.0)
+		if somas[nome] > era * PIOROU and somas[nome] > era + A_MAIS:
+			print("MEDIDA     %-28s de %d para %d quadros" % [nome, era, somas[nome]])

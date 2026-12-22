@@ -69,7 +69,7 @@ func _decidir() -> Variant:
 	var oponente := humano.luta.encarando()
 	if oponente != null:
 		return _olhos(oponente)
-	if _ate > 0.0 and is_instance_valid(_em_quem):
+	if _ate > 0.0 and _no_mapa(_em_quem):
 		return _olhos(_em_quem)
 	var falando := _quem_fala(t.perto_para_ouvir)
 	if falando != null:
@@ -91,7 +91,7 @@ func _sensor(t: Dictionary) -> Humano:
 	if _procura <= 0.0:
 		_procura = 1.0 / PROCURAS_POR_SEGUNDO
 		_achado = _mais_perto(t.perto_para_fixar, deg_to_rad(t.graus_para_o_lado))
-	var perto := _achado if is_instance_valid(_achado) else null
+	var perto := _achado if _no_mapa(_achado) else null
 	if perto != _fixado:
 		_fixado = perto
 		_fixando = _sorte.randf_range(t.fixar_segundos[0], t.fixar_segundos[1])
@@ -107,7 +107,7 @@ func _olhar_em_volta(t: Dictionary) -> Variant:
 	if humano.direcao != Vector3.ZERO:
 		return null
 	if _olhadela != null and _olhadela_falta > 0.0:
-		return _olhadela if _olhadela is Vector3 else _olhos(_olhadela) if is_instance_valid(_olhadela) else null
+		return _olhadela if _olhadela is Vector3 else _olhos(_olhadela) if _no_mapa(_olhadela) else null
 	_olhadela = null
 	if _proxima_olhadela > 0.0:
 		return null
@@ -120,6 +120,11 @@ func _olhar_em_volta(t: Dictionary) -> Variant:
 	var lado := deg_to_rad(_sorte.randf_range(-t.olhadela_graus, t.olhadela_graus))
 	_olhadela = humano.global_position + Vector3.UP * (t.altura_dos_olhos - 0.3) + humano.global_basis.z.rotated(Vector3.UP, lado) * 4.0
 	return _olhadela
+
+
+## Quem foi apagado no Modo Editor ainda existe, para o Ctrl + Z. Sem tipo, porque quem foi liberado não passa por um.
+func _no_mapa(quem: Variant) -> bool:
+	return is_instance_valid(quem) and quem.is_inside_tree()
 
 
 func _olhos(quem: Node3D) -> Vector3:

@@ -21,7 +21,7 @@ Os nomes de lá são genéricos. O que vale é esta tabela, com o que foi visto 
 | `Breathing Idle` | Parado, respirando | `parado` |
 | `Pull Heavy Object` | Puxa algo pesado, andando de costas | |
 | `Slow Run` | Corrida leve, 3,1 m/s. Os braços ficam mais longe do peito que na `Treadmill Running` | `correr`, no conjunto `mulher` |
-| `Treadmill Running` | Corrida firme, sem sair do lugar | `correr` |
+| `Treadmill Running` | Corrida firme, sem sair do lugar, que acelera de 2,5 a 4,8 m/s. Usamos só um ciclo, de 4,467 a 5,117 s | `correr` |
 | `Conversa/Talking - conversa` | Conversa comum, em pé | |
 | `Conversa/Talking - pergunta` | Pergunta com uma mão | |
 | `Homem - andar/Standard Walk` | Andar comum de homem, sem sair do lugar, 35 quadros. Baixado em 21/12/2026 com `In Place` ligado | `andar`, no conjunto `homem_anda` |

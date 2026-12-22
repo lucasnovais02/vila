@@ -3,6 +3,7 @@
 		"pe_escorrega": {"passa_de": 0.6, "por": 0.25, "unidade": "m/s", "diz": "o pé apoiado escorrega"},
 		"no_chao": {"passa_de": 0.05, "por": 0.1, "unidade": "m", "diz": "entra no chão"},
 		"em_objeto": {"passa_de": 0.0, "por": 0.1, "unidade": "", "diz": "está dentro de um objeto"},
+		"joelho": {"passa_de": 0.02, "por": 0.05, "unidade": "m", "diz": "dobra o joelho para trás"},
 		"no_tronco": {"passa_de": 0.02, "por": 0.1, "unidade": "m", "diz": "entra no próprio tronco"},
 		"salto": {"passa_de": 18.0, "por": 0.0, "unidade": "m/s", "diz": "pula de um lugar a outro"},
 		"corpo_pula": {"passa_de": 15.0, "por": 0.0, "unidade": "m/s", "diz": "o corpo pula de um lugar a outro"},

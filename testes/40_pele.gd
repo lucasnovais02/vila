@@ -16,13 +16,13 @@ const CORPOS := {
 	"mulher_p3": {"cabeca": "careca_mulher", "ruins": 1018, "volume": 0.04, "ombro": 0.03, "chao": 13},
 	"mulher_p4": {"cabeca": "careca_mulher", "ruins": 1123, "volume": 0.02, "ombro": 0.03, "chao": 6},
 	"homem_p2": {"cabeca": "homem_p2", "ruins": 883, "volume": 0.01, "ombro": 0.09, "chao": 3},
-	"homem_p3": {"cabeca": "careca_homem", "ruins": 2196, "volume": 0.02, "ombro": 0.14, "chao": 4},
+	"homem_p3": {"cabeca": "careca_homem", "ruins": 2199, "volume": 0.02, "ombro": 0.14, "chao": 4},
 	"mulher_p5": {"cabeca": "careca_mulher", "ruins": 1071, "volume": 0.02, "ombro": 0.28, "chao": 6, "cruza": true},
 	"homem_p4": {"cabeca": "careca_homem", "ruins": 2787, "volume": 0.02, "ombro": 0.38, "chao": 4},
-	"homem_p5": {"cabeca": "careca_homem", "ruins": 2675, "volume": 0.05, "ombro": 0.38, "chao": 4},
-	"homem_p6": {"cabeca": "careca_homem", "ruins": 2587, "volume": 0.03, "ombro": 0.38, "chao": 6},
-	"homem_p7": {"cabeca": "careca_homem", "ruins": 2610, "volume": 0.03, "ombro": 0.38, "chao": 6},
-	"homem_p8": {"cabeca": "careca_homem_2", "ruins": 2610, "volume": 0.03, "ombro": 0.38, "chao": 6, "cruza": true},
+	"homem_p5": {"cabeca": "careca_homem", "ruins": 2677, "volume": 0.05, "ombro": 0.38, "chao": 4},
+	"homem_p6": {"cabeca": "careca_homem", "ruins": 2589, "volume": 0.03, "ombro": 0.38, "chao": 6},
+	"homem_p7": {"cabeca": "careca_homem", "ruins": 2612, "volume": 0.03, "ombro": 0.38, "chao": 6},
+	"homem_p8": {"cabeca": "careca_homem_2", "ruins": 2612, "volume": 0.03, "ombro": 0.38, "chao": 6, "cruza": true},
 }
 ## Ossos do ombro: a pele deles, no primeiro trecho do braço, é medida contra o osso do braço.
 const OMBRO: Array[String] = ["Clavicle", "Ombro", "UpperArm"]

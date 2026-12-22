@@ -144,6 +144,46 @@ func arrastar(de: Vector3, para: Vector3) -> void:
 	await esperar(0.05)
 
 
+# ---------- relatos
+
+## Tira do mapa todas as pessoas, menos uma, e o que está perto do lugar.
+func esvaziar(centro: Vector3, menos: Humano = null) -> void:
+	for item: Node3D in mundo.itens.duplicate():
+		if item != menos and (item is Humano or not item.is_inside_tree() or item.global_position.distance_to(centro) < Gravador.PERTO * 1.5):
+			if item.get_parent() == mundo:
+				mundo.retirar(item)
+			else:
+				mundo.itens.erase(item) # estava nas mãos de alguém
+			item.queue_free()
+
+
+## Tira o que está perto no mapa de hoje e põe o que havia no relato, no instante pedido. Devolve id → item.
+func repor(dados: Dictionary, momento: Dictionary) -> Dictionary:
+	Pessoas.npcs.merge(dados.npcs, true)
+	var centro := Gravador.lugar(momento.pessoas.values()[0].onde).origin
+	esvaziar(centro)
+	var postos := {}
+	for id: String in dados.tipos:
+		var item := mundo.criar(dados.tipos[id], Gravador.lugar(momento.objetos[id]) if momento.objetos.has(id) else Transform3D.IDENTITY)
+		if item != null:
+			mundo.adicionar(item)
+			postos[id] = item
+	return postos
+
+
+## O quanto o joelho dobra para trás, em metros. Negativo é para a frente, o certo. "frente" é a do quadril. Com a perna esticada para a frente, não dá para saber, e vale zero.
+static func joelho_ao_contrario(coxa: Vector3, joelho: Vector3, pe: Vector3, frente: Vector3) -> float:
+	var eixo := (pe - coxa).normalized()
+	var para := frente.slide(eixo)
+	return 0.0 if para.length() < 0.5 else -(joelho - coxa).slide(eixo).dot(para.normalized())
+
+
+## Para onde o quadril aponta, no mundo.
+static func frente_do_quadril(esqueleto: Skeleton3D) -> Vector3:
+	var quadril := esqueleto.find_bone("Hips")
+	return (esqueleto.global_basis * esqueleto.get_bone_global_pose(quadril).basis * esqueleto.get_bone_global_rest(quadril).basis.inverse() * Vector3.BACK).normalized()
+
+
 # ---------- coisas do mapa
 
 ## O objeto deste tipo no mapa. "qual" escolhe entre vários iguais.
@@ -249,3 +289,26 @@ func _brilho(imagem: Image) -> float:
 			soma += imagem.get_pixel(x, y).get_luminance()
 			pontos += 1
 	return soma / pontos * 255.0
+
+
+## m/s que anda o pé mais parado entre os que tocam o chão, na média de dois segundos.
+func escorregar(quem: Humano) -> float:
+	var esqueleto := quem.aparencia.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
+	var pes: Array[int] = [esqueleto.find_bone("Toe.L"), esqueleto.find_bone("Toe.R")]
+	var antes: Array[Vector3] = []
+	for pe in pes:
+		antes.append(esqueleto.global_transform * esqueleto.get_bone_global_pose(pe).origin)
+	var soma := 0.0
+	var vezes := 0
+	for q in 120:
+		await physics_frame
+		var menor := INF
+		for i in pes.size():
+			var agora := esqueleto.global_transform * esqueleto.get_bone_global_pose(pes[i]).origin
+			if agora.y - quem.global_position.y < 0.05:
+				menor = minf(menor, Vector2(agora.x - antes[i].x, agora.z - antes[i].z).length() * Engine.physics_ticks_per_second)
+			antes[i] = agora
+		if menor < INF:
+			soma += menor
+			vezes += 1
+	return soma / maxi(vezes, 1)

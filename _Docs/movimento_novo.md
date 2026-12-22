@@ -57,6 +57,7 @@ Cada tipo já tem quem cuide dele. Achar a linha antes de escrever código: quas
 | Golpe que atravessa parede ou pessoa | O quadril vai à frente, e o corpo que colide fica | Raio-x: "o quadril sai"; teste `53` | `investida.gd`, com `golpe_no_alvo`: não precisa converter o movimento de novo. Nos outros, `desvio.gd` recua na parede |
 | Golpe que acerta o ar, ou o ombro em vez do rosto | O movimento não sabe onde o alvo está; ou o `acerta_em` marca o braço já voltando (o `direto` dizia 0,36, e o punho chega ao máximo em 0,28) | Raio-x: "chega a", "no acerto", "distância certa", e AVISO se o braço já voltou | `com` e `mira` em `golpes.json`; o punho vai à altura em que já vem, e puxa só 15 cm |
 | Pé que pula ao acabar um golpe | Duas peças em sequência, e a segunda leu o corpo antes da correção da primeira | Teste `53`, e `vigiar` com interrupções | Quem corrige guarda quanto deslocou, e quem vem depois desconta |
+| Joelho que dobra para trás em golpe perto de parede | O desvio empurrava o joelho para fora da parede, sem limite de lado | `vigiar`: "dobra o joelho para trás"; `cena` com e sem o muro; teste `50` | `JOELHO_NA_FRENTE`, em `desvio.gd`: o cotovelo pode ir para trás, o joelho não. Em troca, a canela pode entrar na parede por instantes |
 | Corpo puxado para trás de uma vez, no fim de um golpe | O movimento acaba um quadro antes, a Godot passa a dizer que ele está no segundo zero, e quem anda por ele volta tudo | `percurso npc41`: "maior rapidez" (era 8,6 m/s). **O teste `53` não reproduz** | `AnimadorHumano.instante()`, nunca `current_animation_position` direto |
 | Mão que atravessa ou não toca o objeto | Um número só para mãos de tamanhos diferentes | `estudio ... vivo mao_graveto`, em milímetros | `rodar.mjs encaixar npcNN` |
 | Pé que arrasta ao trocar de passo, ao parar e ao virar parado | A mistura: em 0,2 s as pernas atravessam de uma pose à outra com o pé no chão, a até 5 m/s. **Não é** a fase do passo: acertar "o mesmo pé" por corpo foi medido e piorou | Teste `51`: centímetros que o pé apoiado desliza, com e sem a peça | `pisada.gd` prende o pé. Ação nova de quem está de pé entra em `EM_PE` ou `PASSOS`, no `animador_humano.gd` |
@@ -64,6 +65,8 @@ Cada tipo já tem quem cuide dele. Achar a linha antes de escrever código: quas
 | Joelho que dobra para trás quando se move o pé | Perna quase reta: a direção do joelho tirada do quadril até ele aponta para qualquer lado | Teste `51`, e `filmar` | `Braco.para_o_joelho`, sempre que uma conta mover um pé |
 | Duas pessoas que se tocam e não se encontram | Cada uma faz o seu movimento, e cada corpo se atualiza em um momento do quadro | Teste `52`: distância entre as palmas, com os dois já atualizados no mesmo quadro | Um ponto comum, calculado uma vez por quadro: `aperto.gd`. Serve de molde para golpe que acerta, abraço e ajuda para levantar |
 | Braço que cai de uma vez ao soltar | Quem dava o ponto foi apagado na hora | Teste `52`: salto da mão | Guardar quem dá o ponto até o braço voltar |
+| Pé que patina depois de alguns segundos andando ou correndo | O clipe tem vários segundos e muda de rapidez no caminho: a `Treadmill Running` acelera de 2,5 a 4,8 m/s, e o jogo usa uma rapidez só | Teste `51`, "a partir de 75% do movimento". Clipe de passo com mais de 1,5 s é suspeito | `de` e `ate` em `animacoes.json`: um ciclo só, no trecho cuja rapidez é a do jogo, começando no mesmo pé do `andar`. O `traduzir` fecha a emenda |
+| Pé que escorrega de raspão em parede ou pedra | O corpo olha para onde quer ir, e desliza para outro lado | Teste `50`, "de raspão"; `vigiar` | `Passo._desvio_do_passo`: o corpo que se vê vira para onde vai de verdade, até `VIRA_NA_PAREDE` |
 | Mão ou braço que salta | Um ajuste liga ou desliga de uma vez | `vigiar`: "pula de um lugar a outro" | Todo ajuste entra e sai aos poucos |
 | Conserto que não faz efeito em quem está parado | Parado, golpeando, conta como descanso, e o passo da física é pulado | Imprimir o estado durante o defeito | Não pôr verificação depois do descanso, em `humano.gd` |
 
@@ -82,8 +85,9 @@ Cada tipo já tem quem cuide dele. Achar a linha antes de escrever código: quas
 
 ## O que ainda não está resolvido
 
-- Pé que escorrega andando logo depois de pular (166). Suspeita: anda de raspão em uma parede.
+- Carregando algo de raspão em uma parede, o pé ainda escorrega: virar o corpo levaria junto o que está nas mãos.
 - Agachada e colada em parede, o joelho ainda entra nela.
+- npc06, ao subir parede: joelho para trás por 4 quadros. Pessoa antiga; não investigado.
 - As armas não procuram o alvo.
 - O gosto do dono: nenhuma medida diz se ficou bonito. Só ele jogando.
 

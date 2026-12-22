@@ -14,6 +14,8 @@ const VIRADA := 1.0
 const TEMPO_DA_VIRADA := 0.1
 ## Com que pressa o corpo que se vê alcança o que já subiu.
 const PRESSA_NO_DEGRAU := 14.0
+## Até quanto o corpo que se vê vira para acompanhar a parede em que raspa, em radianos.
+const VIRA_NA_PAREDE := PI / 2.5
 
 @export var humano: Humano
 
@@ -37,12 +39,23 @@ func _process(delta: float) -> void:
 
 ## Na diagonal, olhando para um ponto, o passo tocado é o mais perto do rumo (frente, lado ou costas).
 ## O corpo gira o que falta, até 45°, para as pernas irem para onde a pessoa vai. A cabeça continua no Olhar.
+## O mesmo para quem raspa em uma parede: quer ir para um lado e desliza para outro.
 func _desvio_do_passo() -> float:
 	var plana := Vector3(humano.velocity.x, 0.0, humano.velocity.z)
-	if not humano.encarando() or plana.length() < 0.15 or not AnimadorHumano.RUMO_DO_PASSO.has(humano.animador.acao):
+	if plana.length() < 0.15:
 		return 0.0
 	var para := humano.global_basis.inverse() * plana
+	if _raspando():
+		return clampf(atan2(para.x, para.z), -VIRA_NA_PAREDE, VIRA_NA_PAREDE)
+	if not humano.encarando() or not AnimadorHumano.RUMO_DO_PASSO.has(humano.animador.acao):
+		return 0.0
 	return angle_difference(AnimadorHumano.RUMO_DO_PASSO[humano.animador.acao], atan2(para.x, para.z))
+
+
+## Anda para a frente encostada em algo que a desvia. Com as mãos ocupadas, o corpo não vira: levaria junto o que ela segura.
+func _raspando() -> bool:
+	return humano.is_on_wall() and humano.animador.acao in ["andar", "correr"] and humano.rumo() != Vector3.ZERO \
+			and not humano.encarando() and not humano.carregador.esta_carregando()
 
 
 # ---------- virar

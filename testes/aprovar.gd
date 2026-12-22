@@ -1,10 +1,11 @@
 extends "res://testes/estudio.gd"
 ## As fotos que o dono aprovou e o gosto dele, na sala do estúdio. As listas são "aprovacao", "mudou" e "gosto" de testes/estudio.json.
-##   node testes/rodar.mjs aprovar npc34        guarda como a npc34 está hoje, em _Docs/aprovadas/. SÓ quando o dono disser que ficou bom
+##   node testes/rodar.mjs aprovar npc34        guarda como a npc34 está hoje, em _Docs/aprovadas/. SÓ quando o dono disser que ficou bom. A que mudou vai antes para _Docs/aprovadas/antigas/, com a data em que deixou de valer
 ##   node testes/rodar.mjs aprovar comparar     refaz todas as aprovadas e mostra só as que mudaram, em _Docs/fotos/mudou_*.png: a aprovada, a de agora e a diferença em vermelho
 ##   node testes/rodar.mjs aprovar gosto        a folha "assim não, assim sim": _Docs/gosto.png. O porquê de cada linha fica em _Docs/gosto.md
 
 const APROVADAS := "../aprovadas"
+const ANTIGAS := "antigas"
 ## A diferença é medida na foto deste tantas vezes menor: a borda serrilhada não conta.
 const MENOS := 4
 const VERMELHO := Color(1.0, 0.1, 0.05)
@@ -25,12 +26,25 @@ func testar() -> void:
 
 func _aprovar(pasta: String, nomes: PackedStringArray) -> void:
 	conferir("disse quem foi aprovado", not nomes.is_empty())
-	DirAccess.make_dir_recursive_absolute(pasta.path_join(APROVADAS))
+	var aqui := pasta.path_join(APROVADAS)
+	DirAccess.make_dir_recursive_absolute(aqui.path_join(ANTIGAS))
+	var quando := Time.get_datetime_string_from_system().replace(":", "h").left(16)
 	for nome in nomes:
 		for par: Array in LISTAS.aprovacao:
 			var folha := await _folha(nome, par[0], par[1])
 			# o nome do arquivo é o pedido inteiro: é por ele que a foto é refeita
-			folha.save_webp(pasta.path_join(APROVADAS).path_join("%s-%s-%s.webp" % [nome, par[0], par[1].replace(":", "@")]), true, 0.95)
+			var foto := "%s-%s-%s" % [nome, par[0], par[1].replace(":", "@")]
+			var arquivo := aqui.path_join(foto + ".webp")
+			if FileAccess.file_exists(arquivo):
+				var antes := Image.load_from_file(arquivo)
+				antes.convert(Image.FORMAT_RGBA8)
+				if _diferenca(antes, folha).parte <= LISTAS.mudou.passa_de:
+					continue
+				if DirAccess.rename_absolute(arquivo, aqui.path_join(ANTIGAS).path_join("%s (ate %s).webp" % [foto, quando])) != OK:
+					conferir("%s: a antiga foi guardada" % foto, false)
+					continue
+				print("MEDIDA trocada: ", foto)
+			folha.save_webp(arquivo, true, 0.95)
 
 
 func _comparar(pasta: String) -> void:

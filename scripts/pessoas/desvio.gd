@@ -13,6 +13,8 @@ const TRONCO := {"Hips": 0.14, "Chest": 0.14, "Head": 0.12}
 const FOLGA := 0.035
 ## Com que rapidez uma parte recua e volta, em m/s: de uma vez, ela daria um salto.
 const RAPIDEZ := 6.0
+## Quanto o joelho que desvia ainda aponta para a frente, em metros de dobra.
+const JOELHO_NA_FRENTE := 0.1
 ## Mais deitado que isto é chão, e não parede.
 const CHAO := 0.6
 ## A altura do meio do corpo de onde os raios saem não passa disto, em metros a partir dos pés.
@@ -94,9 +96,13 @@ func _recuar(esqueleto: Skeleton3D, lado: String, membro: Array, meias: Dictiona
 	var dobra := esqueleto.find_bone(membro[1] + lado)
 	var ponta := esqueleto.find_bone(membro[2] + lado)
 	var antes := esqueleto.get_bone_global_pose(ponta)
-	var para_a_dobra: Variant = Braco.para_o_joelho(esqueleto, lado) if membro == PERNA else null
+	var do_joelho := Braco.para_o_joelho(esqueleto, lado) if membro == PERNA else Vector3.ZERO
+	var para_a_dobra: Variant = do_joelho if membro == PERNA else null
 	if da_dobra != Vector3.ZERO:
 		para_a_dobra = esqueleto.get_bone_global_pose(dobra).origin + do_mundo * da_dobra * 2.0 - esqueleto.get_bone_global_pose(raiz).origin
+		if membro == PERNA: # o cotovelo pode ir para trás; o joelho, só para o lado
+			var frente := do_joelho.normalized()
+			para_a_dobra = para_a_dobra.slide(frente) + frente * maxf(para_a_dobra.dot(frente), JOELHO_NA_FRENTE)
 	Braco.alcancar(esqueleto, raiz, dobra, ponta, antes.origin + do_mundo * sai, para_a_dobra)
 	Braco.por_giro(esqueleto, ponta, antes.basis.get_rotation_quaternion())
 	Braco.meio_dobrar(esqueleto, lado, meias)

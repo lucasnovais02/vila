@@ -14,17 +14,18 @@
 //   node testes/rodar.mjs movimento npc39 pular_cerca   o raio-x de um movimento: velocidade, apoios, emendas e avisos. Ver _Docs/movimento_novo.md
 //   node testes/rodar.mjs relato            os relatos da tecla 9 que estão em _Docs/relatos
 //   node testes/rodar.mjs relato 2026-12-21_20-32-10   refaz um deles, visto de quatro lados. Com npc31 no fim, foca nela; com "inteiro", usa os 6 segundos
+//   node testes/rodar.mjs cena _Docs/fotos/cenas/x.json   joga uma cena escrita em um arquivo curto, mede e fotografa. No lugar do arquivo, relato=NOME joga de novo um relato da tecla 9. Ver testes/cena.gd
 //   node testes/rodar.mjs vigiar npc34 npc39   joga sozinho com cada uma, ao acaso, e anota o que passa dos limites. Ver testes/vigiar.gd
 //   node testes/rodar.mjs aprovar npc34     guarda as fotos de quem o dono aprovou. "aprovar comparar" mostra o que mudou desde então, e "aprovar gosto" refaz _Docs/gosto.png. Ver testes/aprovar.gd
 // Se a Godot estiver em outro lugar, informar na variável de ambiente GODOT.
 import fs from 'node:fs';import os from 'node:os';import path from 'node:path';import{spawnSync}from'node:child_process';import{fileURLToPath}from'node:url';
 const RAIZ=path.join(path.dirname(fileURLToPath(import.meta.url)),'..');
 const GODOT=process.env.GODOT||'C:/Godot_v4.8/Godot_v4.8-stable_win64_console.exe';
-const LIMITE=240_000; // ms por teste
-const filtro=process.argv[2]??'',fotos=filtro=='fotos',solto=['fotos','medir','filmar','estudio','relato','vigiar','aprovar','percurso','novo_jogo','encaixar','movimento'].includes(filtro),novoJogo=filtro=='novo_jogo',janela=solto&&!['vigiar','novo_jogo','encaixar','movimento'].includes(filtro); // os soltos usam o mapa do dono
+const filtro=process.argv[2]??'',fotos=filtro=='fotos',solto=['fotos','medir','filmar','estudio','relato','vigiar','aprovar','percurso','novo_jogo','encaixar','movimento','cena'].includes(filtro),novoJogo=filtro=='novo_jogo',janela=solto&&!['vigiar','novo_jogo','encaixar','movimento','cena'].includes(filtro); // os soltos usam o mapa do dono
 // O nome da pasta do projeto entra na cópia e no progresso: duas pastas do mesmo projeto (git worktree) testam ao mesmo tempo sem uma apagar a da outra
 const PARTE='_'+path.basename(path.resolve(RAIZ))+(/^\d$/.test(filtro)?'_'+filtro:''),COPIA=path.join(os.tmpdir(),'vila_testes'+PARTE),FOTOS=path.join(RAIZ,'_Docs/fotos');
 
+const LIMITE=filtro=='vigiar'?1_800_000:240_000; // ms por teste
 const godot=(...args)=>{const r=spawnSync(GODOT,['--path',COPIA,...args],{encoding:'utf8',timeout:LIMITE,maxBuffer:1<<26});return{saida:(r.stdout??'')+(r.stderr??''),estourou:r.error?.code=='ETIMEDOUT'}};
 // O aviso da Jolt aparece só porque o teste roda mais rápido que o tempo real. O do progresso posto de lado, o teste 10 provoca de propósito.
 const problemas=t=>t.split('\n').filter(l=>/^(FALHA|ERROR|SCRIPT ERROR|WARNING)/.test(l)&&!l.includes('Jolt Physics job system')&&!l.includes('O progresso salvo não pôde ser lido'));
@@ -46,13 +47,17 @@ if(solto)fs.mkdirSync(FOTOS,{recursive:true});
 if(filtro=='vigiar')fs.rmSync(path.join(FOTOS,'vigia'),{recursive:true,force:true});
 if(fotos&&!process.argv[3]){fs.rmSync(FOTOS,{recursive:true,force:true});fs.mkdirSync(FOTOS,{recursive:true})}
 let ruins=0;
+const pedidos=process.argv.slice(3).map(p=>filtro=='cena'&&p.endsWith('.json')?path.resolve(p):p);
 for(const a of arquivos){
  // mapa e tabelas próprios, para o teste não depender do que o dono arrumou
  if(!solto)fs.cpSync(path.join(RAIZ,'testes/dados'),path.join(COPIA,'dados'),{recursive:true});
- const t0=Date.now(),{saida,estourou}=godot(...(janela?[]:['--headless','--fixed-fps','60']),'-s','res://testes/'+a,'--',FOTOS,...process.argv.slice(3));
+ const t0=Date.now(),{saida,estourou}=godot(...(janela?[]:['--headless','--fixed-fps','60']),'-s','res://testes/'+a,'--',FOTOS,...pedidos);
  const maus=problemas(saida),fim=/^FIM (\d+)/m.exec(saida),ok=fim&&!maus.length&&!estourou;if(!ok)ruins++;
  if(!ok||arquivos.length==1)console.log(`${ok?'PASSOU':'FALHOU'}  ${a.padEnd(24)} ${fim?.[1]??0} conferências, ${((Date.now()-t0)/1000).toFixed(0)} s`);
  if(filtro=='encaixar'&&ok){const f=path.join(RAIZ,'dados/encaixes.json'),t=JSON.parse(fs.readFileSync(f,'utf8'));for(const l of saida.split('\n'))if(l.startsWith('ENCAIXE '))Object.assign(t,JSON.parse(l.slice(8)));fs.writeFileSync(f,'{\n'+Object.keys(t).sort().map(c=>`\t"${c}": {\n`+Object.entries(t[c]).map(([o,e])=>`\t\t"${o}": `+JSON.stringify(e)).join(',\n')+'\n\t}').join(',\n')+'\n}\n')}
+ for(const l of saida.split('\n'))if(l.startsWith('VIGIA '))fs.writeFileSync(path.join(RAIZ,'testes/vigia_antes.json'),JSON.stringify(JSON.parse(l.slice(6)),null,'\t')+'\n');
  for(const l of saida.split('\n'))if(l.startsWith('MEDIDA'))console.log('        '+l);
  if(!ok)console.log([...new Set(maus)].slice(0,12).map(l=>'        '+l).join('\n')+(estourou?'\n        passou do tempo':!fim?'\n        parou antes do fim':''))}
+// a cena deixa um relato pronto: as fotos são dele
+if(filtro=='cena'&&!ruins)process.exit(spawnSync('node',[fileURLToPath(import.meta.url),'relato','../fotos/cenas/'+path.basename(pedidos[0].replace('relato=',''),'.json'),'inteiro','colisoes'],{stdio:'inherit'}).status);
 console.log(ruins?`\n${ruins} com problema`:fotos?'\nFotos em _Docs/fotos':`Tudo certo, ${arquivos.length} teste(s)`);process.exit(ruins?1:0);

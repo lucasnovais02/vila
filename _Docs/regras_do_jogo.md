@@ -17,6 +17,7 @@ O que o dono já decidiu sobre como o jogo funciona e aparece. O que é escolha 
 
 - **Os moradores vão lembrar do que o jogador fez** (ajudou, bateu, roubou) e tratá-lo de outro jeito, por decisão do dono. Fica para depois do movimento: tarefa 103.
 - Por enquanto os NPCs são obedientes e sempre aceitam, para facilitar os testes.
+- O foco é a estrutura, e não a história. Morador pedindo ajuda não é o começo do jogo, por decisão do dono em 22/12/2026: tarefa 148.
 - Um NPC pode dar a outro a mesma ordem que o jogador daria.
 - Ninguém espera para sempre: quem cansa desiste e avisa quem pediu.
 
@@ -49,7 +50,7 @@ O que já funciona, com regras provisórias, escolhidas pelo Claude Code:
 
 ## Pessoas
 
-- O jogador é um NPC como os outros. Ser o jogador é só quem o teclado controla. **Quem começa jogando é a npc31,** por decisão do dono em 21/12/2026 (antes era a npc26). No mapa, é a linha com "jogador": true; troca-se no Modo Editor, com J.
+- O jogador é um NPC como os outros. Ser o jogador é só quem o teclado controla. **Quem começa jogando é a npc31,** por decisão do dono em 21/12/2026 (antes era a npc26). No mapa, é a linha com "jogador": true; troca-se no Modo Editor, com 8.
 - **A npc31 é a do ombro que sobe:** a npc26 com o cabelo preto e o corpo `mulher_p4`. Anda de lado e de costas (Alt) e, nesses passos e em guarda, as pernas aceleram no máximo 1,3 vez sobre o movimento gravado, por decisão do dono. A pele logo abaixo do ombro é do braço (coluna `ombro`), a clavícula sobe quando o braço passa da altura do peito (`ombro_acompanha`), e deitada ou ajoelhada a pele não entra no chão (`pele_no_chao`). As pessoas seguintes herdam tudo isso.
 - **A npc32 é o homem novo:** o primeiro homem do zero, no estilo da mulher padrão, ao lado da npc31. Corpo e cabeça `homem_p2`, gerado no Tripo da pasta `material_corpos/homem/`, com as mesmas regras da npc31 (`ombro`, `ombro_acompanha`, `pele_no_chao`). O rosto saiu realista demais: foi substituído pela npc33. Tarefa 65.
 - **A npc33 é o homem do desenho certo:** ao lado da npc32. Corpo `homem_p3` e cabeça `careca_homem` (gerada sozinha), do desenho `_Arquivo/Referencias/chatGPT 3 - Turnaround de Personagem em Boxer Cinza.png` (o dono escolheu: olhos e nariz no semi anime da mulher), recortado em `material_corpos/homem_v3/`. Mesmas regras da npc31. Usa o cabelo `curto_franja`, no corte da npc32, que o dono aceitou como o padrão do homem.
@@ -95,6 +96,7 @@ O que já funciona, com regras provisórias, escolhidas pelo Claude Code:
 - Ação nova entra em uma roda, e não em uma tecla nova. O chapéu, no R, é exceção pedida pelo dono, que ainda vai pensar melhor nos botões.
 - W A S D anda, Shift corre e Espaço pula. **Com um obstáculo na frente, Espaço passa por ele:** salta cerca e sobe em muro de até 2,3 m. O pulo comum alcança o assento de um banco. Escada é com F. **Da npc31 em diante, segurando Alt,** a pessoa fica virada para onde estava e anda de lado e de costas, sem correr. Na diagonal, usa o passo mais perto (frente, lado ou costas) e gira o corpo até 45° para as pernas irem para onde ela vai; a cabeça continua no olhar.
 - Os NPCs ainda não reagem aos gestos.
+- **Som e voz:** cedo demais, por decisão do dono em 22/12/2026. Voz por letras ou som curto, como em Breath of the Wild, decide-se depois, pela arte dos personagens.
 
 ## Como cada coisa reage
 

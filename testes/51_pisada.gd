@@ -31,6 +31,9 @@ const RENTE := 0.005
 const JOELHO := 0.02
 ## O que se aceita que o pé apoiado deslize em 0,4 s, em metros. A corrida feminina, sem troca nenhuma, já chega a 0,16: é do movimento. Sem a Pisada, as trocas iam até 1,1.
 const ACEITA := 0.2
+## Um clipe longo pode mudar de rapidez no caminho, como o da esteira, que acelerava: o pé só patinava depois de 5 s. Daí, medir também a partir destas partes dele.
+const PARTES_DO_CLIPE := [0.1, 0.5, 0.75]
+const PATINA := 0.5
 ## Em guarda, a pessoa fica de frente para o rival.
 const RIVAL := Vector3(0, 0, 3)
 
@@ -56,6 +59,7 @@ func testar() -> void:
 		_quem.cabeca.definir_rotina("")
 		_esqueleto = _quem.aparencia.find_children("*", "Skeleton3D", true, false)[0]
 		_esqueleto.skeleton_updated.connect(_olhar)
+		await _correr_o_clipe_todo(nome)
 		var total := [0.0, 0.0]
 		for troca: String in TROCAS:
 			var deu := []
@@ -106,10 +110,7 @@ func _olhar() -> void:
 	if not _olhando:
 		return
 	for lado: String in Braco.LADOS:
-		var coxa := _osso("Thigh" + lado)
-		var eixo := (_osso("Foot" + lado) - coxa).normalized()
-		var frente := _quem.aparencia.global_basis.z.slide(eixo).normalized()
-		_ao_contrario = maxf(_ao_contrario, -(_osso("Shin" + lado) - coxa).slide(eixo).dot(frente))
+		_ao_contrario = maxf(_ao_contrario, joelho_ao_contrario(_osso("Thigh" + lado), _osso("Shin" + lado), _osso("Foot" + lado), frente_do_quadril(_esqueleto)))
 	var menor := INF
 	for osso: String in ["Toe.L", "Toe.R"]:
 		var onde := _osso(osso)
@@ -122,3 +123,18 @@ func _olhar() -> void:
 
 func _osso(nome: String) -> Vector3:
 	return _esqueleto.global_transform * _esqueleto.get_bone_global_pose(_esqueleto.find_bone(nome)).origin
+
+
+func _correr_o_clipe_todo(nome: String) -> void:
+	for parte: float in PARTES_DO_CLIPE:
+		await por(_quem, LUGAR + Vector3(0, 0, -8), LUGAR)
+		_quem.direcao = Vector3.BACK
+		_quem.correndo = true
+		await esperar(0.6)
+		_quem.aparencia.animacoes.seek(parte * _quem.aparencia.animacoes.current_animation_length)
+		await esperar(0.1)
+		var patina := await escorregar(_quem)
+		conferir("%s, correndo, a partir de %.0f%% do movimento: o pé não patina" % [nome, parte * 100], patina < PATINA, patina)
+	_quem.direcao = Vector3.ZERO
+	_quem.correndo = false
+	await esperar(0.4)

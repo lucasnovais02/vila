@@ -2,13 +2,39 @@
 
 Um trecho por bloco pronto, do mais novo ao mais antigo. A cópia de antes de cada bloco fica em `_Copias/bloco_X/`.
 
+## As duas branches juntas, em teste (22/12/2026)
+
+- Uma cópia com a `main` e a `branch01` misturadas, sem usar o Git: nenhum conflito, 55 testes e o `novo_jogo` passam. **Falta o dono juntar de verdade.**
+- **Defeito antigo achado e consertado na `main`:** quem olhava para alguém apagado no Modo Editor continuava olhando para quem já não estava no mapa. Em `atencao.gd`, `_no_mapa`; teste `38`. Aparecia só às vezes, na parte 0 da suíte.
+
+## 166: o pé que escorrega (22/12/2026)
+
+Eram duas causas, e nenhuma era o pulo.
+
+- **De raspão em parede ou pedra:** a pessoa olhava para um lado e deslizava para outro. Agora o corpo que se vê vira para onde ela vai. Vale para todos.
+- **A corrida dos homens patinava depois de 5 s:** o movimento foi gravado de alguém acelerando em uma esteira. Agora é um ciclo só, no trecho em que o pé anda a 3,4 m/s, que é a velocidade do jogo. Os 22 corpos que usam essa corrida foram refeitos, e só ela mudou neles.
+- **Vigia, em todas as pessoas:** de 31 para 15 casos de pé escorregando, os que sobram com até 12 quadros. A `em_objeto` da npc26 subiu de 74 para 123 quadros: não investigado.
+- **Testes:** `50` (de raspão) e `51` (correr o clipe todo), provados com o código e o modelo antigos. No `40`, cinco limites subiram 2 ou 3 triângulos em 2600, porque as poses medidas são outras.
+- **Aprovadas:** a da npc39 correndo mudou de pose. A nova está guardada, e a antiga, em `_Docs/aprovadas/antigas/`.
+- **Não entrou:** de raspão carregando algo.
+- Cópia de antes: `_Copias/bloco_166/`. **O bloco C terminou.**
+
+## 116: ferramentas para achar defeito (22/12/2026)
+
+- **Cena escrita na hora:** um arquivo curto diz quem, onde, com o quê e que comandos. Sai a tira de fotos e as medidas.
+- **Tecla 9 guarda os comandos.** A cena repetida terminou a 0,00 m do lugar gravado.
+- **Colisões nas fotos** do relato, transparentes.
+- **Vigia maior:** todas as pessoas, várias sementes, medida do joelho e comparação com a última vez.
+- **Defeito achado e consertado:** em golpe perto de parede, o joelho da frente dobrava ao contrário, até 17 cm. O teste 50 acusa o código antigo e passa no novo. Em troca, a canela entra na parede por instantes: na npc41, de 44 para 100 quadros em duas partidas de um minuto.
+- Suíte inteira passou. Aprovadas: as mesmas 3 da npc34, da 117. Cópia do desvio antigo: `_Copias/bloco_C4/desvio_antes.gd`.
+- **Não entrou:** a folha de comparação de movimentos, que fica para a 161.
+
 ## 119 e 117: o ombro (22/12/2026)
 
 - **119, na npc34 e em quem usa o `homem_p8` (39, 40 e 41):** no segundo golpe de espada, o braço cruzava o peito 46 graus além do meio, e o ombro virava uma bola. Agora para em 22, com a clavícula ajudando. Os corpos antigos continuam como eram.
 - **117, na npc34:** o dente no alto do ombro quase sumiu. Sobra uma quina de poucos milímetros. O corpo todo dela melhorou: 1174 para 1071 defeitos somados.
-- **Aprovadas:** 3 da npc34 mudaram, só na linha do ombro. As fotos aprovadas não foram trocadas: ver as perguntas.
+- **Aprovadas:** 3 da npc34 mudaram, só na linha do ombro. As fotos aprovadas foram trocadas em 22/12/2026, com o ok do dono. As antigas estão em `_Docs/aprovadas/antigas/`.
 - Suíte inteira passou. Cópia de antes: `_Copias/bloco_C4/`. Cena nova no estúdio: `espada_cruzada`.
-- **O bloco C terminou,** menos a 166.
 
 ## 98 e 165: golpe no alvo, na npc41 (22/12/2026)
 
@@ -101,5 +127,5 @@ Um trecho por bloco pronto, do mais novo ao mais antigo. A cópia de antes de ca
 
 ## Perguntas para o dono
 
-- **117:** o ombro da npc34 ficou mais liso, e três fotos aprovadas dela mudaram só ali. Posso guardar as novas no lugar? (`aprovar npc34`)
+- **157, combate:** o dono não quis decidir as três perguntas da 156 (22/12/2026) e pediu o padrão de mercado. A própria 156 responde a 1 e a 2 com fontes; a 3 tem fonte só para a direção importar. Proposta do Claude Code, ainda sem o ok dele: sim para as três, no fim da 157, cada uma ligada por um valor em tabela, para ele comparar jogando.
 - **155:** o clique dado no meio de um golpe vale por 0,45 s, e não pelos 0,25 combinados, porque o soco curto leva 0,43 s para acertar: com 0,25, clicar duas vezes bem rápido daria um soco só, e a regra é emendar. Fica assim, ou prefere 0,25? É um número só, `VALIDADE_DO_PEDIDO`, em `luta.gd`. Não segura o trabalho.

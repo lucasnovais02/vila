@@ -19,7 +19,7 @@
 	"mixamo": {
 		"com": "acoes",
 		"parado": ["mixamo","Breathing Idle",true],
-		"correr": ["mixamo","Treadmill Running",true],
+		"correr": ["mixamo","Treadmill Running",true,{"de":4.467,"ate":5.117}],
 		"carregar_parado": ["mixamo","Carregando Objeto Pessoa/Carrying",true],
 		"carregar_andar": ["mixamo","Carregando Objeto Pessoa/Walking_with_box",true]
 	},
@@ -63,7 +63,7 @@
 		"esquivar": ["mixamo","Combate/Dodging Back",false,{"ate":1.5,"leva":true,"de":0.3}],
 		"rolar": ["mixamo","Parkour/Stand To Roll",false,{"leva":true,"ate":2,"de":0.25}]
 	},
-	"homem": {"com":"acoes","parado":["mixamo","Parado/Idle - trocando o peso",true],"correr":["mixamo","Treadmill Running",true]},
+	"homem": {"com":"acoes","parado":["mixamo","Parado/Idle - trocando o peso",true],"correr":["mixamo","Treadmill Running",true,{"de":4.467,"ate":5.117}]},
 	"homem_leve": {"com":"homem","pular":["mixamo","Pular/Jump - no lugar 2",false,{"de":0.55,"ate":1.0,"bracos":0.45,"pernas":0.6,"no_chao":true}],"pousar":["mixamo","Pular/Jump - no lugar 2",false,{"de":1.0,"ate":1.6,"bracos":0.5,"no_chao":true}]},
 	"homem_em_pe": {"com":"homem_leve","parado":["mixamo","Parado/Idle - trocando o peso",true,{"abre_bracos":7,"em_pe":{"pes":0.05,"joelhos":8,"tronco":2}}]},
 	"homem_anda": {"com":"homem_em_pe","andar":["mixamo","Homem - andar/Standard Walk",true,{"abre_bracos":9}]},
