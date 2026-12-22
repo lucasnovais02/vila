@@ -150,6 +150,7 @@ function firmarOmbro(s, id, juntas, ombro, grossura) {
 // Quanto a pele obedece ao braço, medido andando pela pele, e não em linha reta: as costas ficam perto do braço, mas longe pelo caminho da axila.
 // axila: da tabela preparados.json, em partes da altura. desde: quanto depois da junta, por fora, a pele já é toda do braço. largura: em quanto caminho ela passa a ser toda do tronco, na axila e em cima do ombro. Larga na axila, vira uma aba; estreita em cima, um degrau.
 const ALTURA_DO_OMBRO = [-.05, .01]; // de onde a onde, a partir da junta, a pele deixa de ser axila e passa a ser o alto do ombro
+const PERTO_DO_OMBRO = .1; // até onde, em volta da junta, o alto do ombro é alisado a mais: "alisa_em_cima" diz quantas vezes
 const DO_BRACO = ['UpperArm', 'Forearm', 'Hand', 'Fingers', 'Thumb'];
 function separarBraco(S, id, juntas, { desde, largura: [embaixo, emCima] }) {
 	for (const l of ['.L', '.R']) {
@@ -339,13 +340,14 @@ export function darEsqueleto(arq, doador, { saia, juntas, ombro, axila }) {
 		const t = s.w.reduce((a, b) => a + b, 0);
 		s.w = s.w.map(v => v / t);
 	}
-	const alisar = () => {
+	const alisar = (quanto = () => .5) => {
 		const novo = S.map(s => {
 			const m = new Float64Array(n);
 			for (const v of s.viz)
 				for (let k = 0; k < n; k++)
 					m[k] += S[v].w[k] / s.viz.size;
-			return s.w.map((v, k) => v * .5 + m[k] * .5);
+			const q = quanto(s);
+			return s.w.map((v, k) => v * (1 - q) + m[k] * q);
 		});
 		S.forEach((s, i) => s.w = novo[i]);
 	};
@@ -365,6 +367,13 @@ export function darEsqueleto(arq, doador, { saia, juntas, ombro, axila }) {
 		if (axila) {
 			separarBraco(S, id, juntas, axila);
 			alisar();
+			// só o alto do ombro, perto da junta: a axila e o braço ficam como estão
+			const alto = s => Math.max(...['.L', '.R'].map(l => {
+				const v = sub(s.p, juntas['UpperArm' + l]);
+				return .5 * entre(...ALTURA_DO_OMBRO, v[1]) * (1 - entre(PERTO_DO_OMBRO / 2, PERTO_DO_OMBRO, Math.hypot(...v)));
+			}));
+			for (let r = 0; r < (axila.alisa_em_cima ?? 0); r++)
+				alisar(alto);
 		}
 	}
 	const JJ = [];

@@ -22,7 +22,8 @@ const RAIZ=path.join(path.dirname(fileURLToPath(import.meta.url)),'..');
 const GODOT=process.env.GODOT||'C:/Godot_v4.8/Godot_v4.8-stable_win64_console.exe';
 const LIMITE=240_000; // ms por teste
 const filtro=process.argv[2]??'',fotos=filtro=='fotos',solto=['fotos','medir','filmar','estudio','relato','vigiar','aprovar','percurso','novo_jogo','encaixar','movimento'].includes(filtro),novoJogo=filtro=='novo_jogo',janela=solto&&!['vigiar','novo_jogo','encaixar','movimento'].includes(filtro); // os soltos usam o mapa do dono
-const PARTE=/^\d$/.test(filtro)?'_'+filtro:'',COPIA=path.join(os.tmpdir(),'vila_testes'+PARTE),FOTOS=path.join(RAIZ,'_Docs/fotos');
+// O nome da pasta do projeto entra na cópia e no progresso: duas pastas do mesmo projeto (git worktree) testam ao mesmo tempo sem uma apagar a da outra
+const PARTE='_'+path.basename(path.resolve(RAIZ))+(/^\d$/.test(filtro)?'_'+filtro:''),COPIA=path.join(os.tmpdir(),'vila_testes'+PARTE),FOTOS=path.join(RAIZ,'_Docs/fotos');
 
 const godot=(...args)=>{const r=spawnSync(GODOT,['--path',COPIA,...args],{encoding:'utf8',timeout:LIMITE,maxBuffer:1<<26});return{saida:(r.stdout??'')+(r.stderr??''),estourou:r.error?.code=='ETIMEDOUT'}};
 // O aviso da Jolt aparece só porque o teste roda mais rápido que o tempo real. O do progresso posto de lado, o teste 10 provoca de propósito.

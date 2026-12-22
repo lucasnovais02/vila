@@ -2,6 +2,14 @@
 
 Um trecho por bloco pronto, do mais novo ao mais antigo. A cópia de antes de cada bloco fica em `_Copias/bloco_X/`.
 
+## 119 e 117: o ombro (22/12/2026)
+
+- **119, na npc34 e em quem usa o `homem_p8` (39, 40 e 41):** no segundo golpe de espada, o braço cruzava o peito 46 graus além do meio, e o ombro virava uma bola. Agora para em 22, com a clavícula ajudando. Os corpos antigos continuam como eram.
+- **117, na npc34:** o dente no alto do ombro quase sumiu. Sobra uma quina de poucos milímetros. O corpo todo dela melhorou: 1174 para 1071 defeitos somados.
+- **Aprovadas:** 3 da npc34 mudaram, só na linha do ombro. As fotos aprovadas não foram trocadas: ver as perguntas.
+- Suíte inteira passou. Cópia de antes: `_Copias/bloco_C4/`. Cena nova no estúdio: `espada_cruzada`.
+- **O bloco C terminou,** menos a 166.
+
 ## 98 e 165: golpe no alvo, na npc41 (22/12/2026)
 
 - O corpo que colide vai com o quadril: no soco forte ficava 76 cm para trás, e agora 5. Ninguém entra em ninguém.
@@ -93,4 +101,5 @@ Um trecho por bloco pronto, do mais novo ao mais antigo. A cópia de antes de ca
 
 ## Perguntas para o dono
 
+- **117:** o ombro da npc34 ficou mais liso, e três fotos aprovadas dela mudaram só ali. Posso guardar as novas no lugar? (`aprovar npc34`)
 - **155:** o clique dado no meio de um golpe vale por 0,45 s, e não pelos 0,25 combinados, porque o soco curto leva 0,43 s para acertar: com 0,25, clicar duas vezes bem rápido daria um soco só, e a regra é emendar. Fica assim, ou prefere 0,25? É um número só, `VALIDADE_DO_PEDIDO`, em `luta.gd`. Não segura o trabalho.

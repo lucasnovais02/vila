@@ -17,16 +17,16 @@ const CORPOS := {
 	"mulher_p4": {"cabeca": "careca_mulher", "ruins": 1123, "volume": 0.02, "ombro": 0.03, "chao": 6},
 	"homem_p2": {"cabeca": "homem_p2", "ruins": 883, "volume": 0.01, "ombro": 0.09, "chao": 3},
 	"homem_p3": {"cabeca": "careca_homem", "ruins": 2196, "volume": 0.02, "ombro": 0.14, "chao": 4},
-	"mulher_p5": {"cabeca": "careca_mulher", "ruins": 1173, "volume": 0.02, "ombro": 0.16, "chao": 6},
+	"mulher_p5": {"cabeca": "careca_mulher", "ruins": 1071, "volume": 0.02, "ombro": 0.28, "chao": 6, "cruza": true},
 	"homem_p4": {"cabeca": "careca_homem", "ruins": 2787, "volume": 0.02, "ombro": 0.38, "chao": 4},
 	"homem_p5": {"cabeca": "careca_homem", "ruins": 2675, "volume": 0.05, "ombro": 0.38, "chao": 4},
 	"homem_p6": {"cabeca": "careca_homem", "ruins": 2587, "volume": 0.03, "ombro": 0.38, "chao": 6},
 	"homem_p7": {"cabeca": "careca_homem", "ruins": 2610, "volume": 0.03, "ombro": 0.38, "chao": 6},
-	"homem_p8": {"cabeca": "careca_homem_2", "ruins": 2628, "volume": 0.03, "ombro": 0.38, "chao": 6},
+	"homem_p8": {"cabeca": "careca_homem_2", "ruins": 2610, "volume": 0.03, "ombro": 0.38, "chao": 6, "cruza": true},
 }
 ## Ossos do ombro: a pele deles, no primeiro trecho do braço, é medida contra o osso do braço.
 const OMBRO: Array[String] = ["Clavicle", "Ombro", "UpperArm"]
-## Movimentos em que o ombro já se sabe ruim. Ficam fora só do limite do ombro. Tarefa 119.
+## Movimentos em que o ombro dos corpos sem "braco_cruza" (modelos.json) já se sabe ruim. Ficam fora só do limite do ombro.
 const OMBRO_RUIM: Array[String] = ["espada_esquerda"]
 const TRECHO_DO_OMBRO := 0.4
 ## Quadros medidos em cada movimento.
@@ -128,7 +128,7 @@ func _medir_corpo(corpo: String, limite: Dictionary) -> void:
 	conferir("%s: a pele do corpo não piora" % corpo, total <= limite.ruins, total)
 	conferir("%s: nenhum ponto da pele chega mais perto do osso que hoje" % corpo, murchos[0].volume >= limite.volume - 0.005, murchos[0].volume)
 	conferir("%s: a pele não entra no chão em mais movimentos que hoje" % corpo, afundam.size() <= limite.chao, afundam.size())
-	var do_limite: Dictionary = ombros.filter(func(item: Dictionary) -> bool: return item.nome not in OMBRO_RUIM)[0]
+	var do_limite: Dictionary = ombros.filter(func(item: Dictionary) -> bool: return limite.get("cruza", false) or item.nome not in OMBRO_RUIM)[0]
 	conferir("%s: nem no ombro" % corpo, do_limite.ombro >= limite.ombro - 0.005, "%s %.3f" % [do_limite.nome, do_limite.ombro])
 	conferir("%s: parada, a pele não murcha" % corpo, repouso.volume > MURCHO, repouso.volume)
 	conferir("%s: parada, o pé está no chão" % corpo, absf(repouso.chao) < FUNDO, repouso.chao)

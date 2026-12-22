@@ -14,7 +14,7 @@ O número é fixo e nunca é reaproveitado. A próxima tarefa nova é a **167**.
 
 ## Fila: o Claude Code faz sem o dono por perto
 
-Montada em 22/12/2026, a pedido do dono, com foco na estrutura. **O dono liberou em 22/12/2026:** um bloco por vez, e seguir direto para o próximo, porque ele não pode testar agora. O que só ele confere fica em "Conferir no PC". O que cada bloco fez está em `relatorio.md`. Prontos: 118, A, 140, a 84, a 98, a 112, a 113, a 155, a 159, a 160, a 163, a 164, a 165 e B, menos a 116, que ainda falta. **Ordem do que falta:** C, J, D, E, F, 162 e 115, resto do G, resto do H, I. Dentro do bloco, a ordem das linhas. Linha sem "pronta quando" tem o detalhe na linha do mesmo número, mais abaixo.
+Montada em 22/12/2026, a pedido do dono, com foco na estrutura. **O dono liberou em 22/12/2026:** um bloco por vez, e seguir direto para o próximo, porque ele não pode testar agora. O que só ele confere fica em "Conferir no PC". O que cada bloco fez está em `relatorio.md`. Prontos: 117, 118, 119, A, 140, a 84, a 98, a 112, a 113, a 155, a 159, a 160, a 163, a 164, a 165 e B, menos a 116, que ainda falta. **Ordem do que falta:** a da tabela "Duas sessões", abaixo. Dentro do bloco, a ordem das linhas. Linha sem "pronta quando" tem o detalhe na linha do mesmo número, mais abaixo.
 
 ### Trabalho sem o dono por perto (aprovado em 22/12/2026)
 
@@ -28,6 +28,28 @@ O dono pode ficar bastante tempo fora e não quer o projeto parado.
 - **Nada de** baixar, gastar crédito, pagar, publicar ou usar Git.
 - **No fim de cada bloco,** um relato curto em `_Docs/relatorio.md`: o que mudou, até três fotos, como testar, e as perguntas.
 
+### Duas sessões (desde 22/12/2026)
+
+Divisão feita pelo Claude Code, a pedido do dono. O critério é quais arquivos cada tarefa muda, e não só o tempo: duas sessões na mesma peça dão conflito na hora de juntar.
+
+| Quem | Tarefas, na ordem | Mexe em |
+|---|---|---|
+| **Auxiliar** (`vila_branch01`) | 162, 156, 63 | Só documento |
+| | 146, 137, 147 | `scripts/interface/` e, na 147, `progresso.gd` |
+| | 121, 131, 132, 145 | `scripts/mundo/`, `gerar_modelos.mjs`, `principal.tscn`, `shaders/`. As mais demoradas |
+| | 134, 143, 136 | `scripts/rotinas/`, `pedidos.gd` e `cabeca.gd` |
+| **Principal** (`vila`) | 116, 166, 133, 157, 158, resto do E, F, 115 | `scripts/pessoas/`, modelos, movimentos e testes de corpo |
+| **Uma de cada vez,** com a outra parada e as branches juntas | 144, 141, 135, I | Tocam em quase tudo |
+
+- **A auxiliar faz uma tarefa e para.** O dono pede à principal para conferir, junta as branches, e as duas partem do mesmo ponto. Quanto mais tempo separadas, pior o conflito.
+- **Quem espera quem:** 157 espera a 156; 115, a 162; 134, a 133 (a régua) e a 131; 132, a 55 (as duas tratam de quem está fora da tela); 148, a 63 (ensinar a cooperar).
+- **158, em duas partes:** a principal faz o arremesso do jogador; a ordem de jogar, para o morador, mexe em `pedidos.gd` e em rotina, e só entra com as branches juntas.
+- **Teclas novas:** a 137 muda como as teclas são guardadas. Juntar as branches antes da 158, que cria uma.
+- **Só a principal** muda `pendencias.md`, `relatorio.md` e `regras_do_jogo.md`, e só ela cria pessoa numerada. A auxiliar conta o que fez na conversa, e o dono repassa.
+- **Números da auxiliar,** para não repetir: testes do 70 em diante. Tarefa nova, quem numera é a principal.
+- **`dados/mundo.json`:** a auxiliar não muda. Na 121, se o formato precisar mudar, ela para e pergunta ao dono.
+- **Antes de testar:** cada pasta usa a sua cópia. `medir` só com a outra parada: as duas dividem o mesmo processador.
+
 ### B. Ferramentas de conferência
 
 Vêm cedo porque aceleram todo o resto.
@@ -40,7 +62,7 @@ Vêm cedo porque aceleram todo o resto.
 
 | Ordem | Nº | Tarefa | Pronta quando |
 |---|---|---|---|
-| 16 | 119 | O ombro que aperta em um golpe de espada, e a 117 junto | |
+| 17 | 166 | O pé que escorrega andando logo depois de pular | |
 
 
 ### J. Combate e arremesso (pedido do dono em 22/12/2026)
@@ -127,7 +149,7 @@ O estudo no `pesquisa.md`, "Cooperar sem irritar", diz que o preferido é combin
 
 ## Etapa 1: provar, com testes pequenos
 
-**É aqui que estamos.** São dois testes que decidem como será o corpo padrão. Cada um em uma cópia, sem mudar o jogo, e o dono vê a foto antes de qualquer coisa entrar.
+A ordem de hoje é a da Fila, no alto. Desta etapa, falta só o dono escolher na 59. São dois testes que decidem como será o corpo padrão. Cada um em uma cópia, sem mudar o jogo, e o dono vê a foto antes de qualquer coisa entrar.
 
 | Ordem | Nº | Tarefa | O que decide | Pronta quando |
 |---|---|---|---|---|
@@ -149,7 +171,7 @@ Precisa das etapas 1 e 2.
 
 | Ordem | Nº | Tarefa | Pronta quando |
 |---|---|---|---|
-| 3º | 65 | **Os dois corpos padrão,** feminino e masculino, com escala, pescoço e tamanho do crânio fixados. A mulher caminha para ser a npc25, com cabelo. **O homem padrão caminha para ser a npc33, `homem_p3` (21/12/2026),** careca, do desenho no estilo da mulher. **A cabeça:** gerada junto com o corpo, o rosto saiu chato, com o olho pintado na borda. Agora é a `careca_homem`: só a cabeça, gerada das 4 vistas da folha do dono recortadas e ampliadas 4x (`homem_v3/careca/`), com `tamanho_da_cabeca` 1,13 como a da mulher e `tapar` (põe o branco do olho, que faltava na malha). As sobrancelhas inclinadas e a boca séria vêm do desenho. A npc32 (`homem_p2`) tem o rosto fora do estilo. O cabelo é o `curto_franja`. **O ombro da npc33 erra mais que o da npc32** no teste `40` (1839 contra 751, quase tudo no osso `Ombro`), por ser mais musculoso: a junta do ombro foi testada em 3 lugares, e o melhor ficou em `UpperArm` 0,765 e 0,112. A "virilha" que errava muito no teste `40` eram triângulos menores que 1 cm² nas dobras do pano da cueca, que se desdobram quando a perna sobe (achado em 21/12/2026: 85 cm de altura, atrás, quase tudo "estica" em triângulos de 0,1 a 1 cm²). O `40` passou a ignorar triângulos menores que 1 cm²; aí o homem tem o corpo com menos erro dos novos (751, contra 1001 da npc31) e a virilha igual à da mulher. Ver `_Docs/material_corpos/pedido.md` | O dono aprova os dois, parados e em movimento |
+| 3º | 65 | **Os dois corpos padrão,** feminino e masculino, com escala, pescoço e tamanho do crânio fixados. **O homem padrão é a npc39 (`homem_p8`); a mulher, a npc34 (`mulher_p5`).** O que segue é a história da npc33, `homem_p3`, careca, do desenho no estilo da mulher. **A cabeça:** gerada junto com o corpo, o rosto saiu chato, com o olho pintado na borda. Agora é a `careca_homem`: só a cabeça, gerada das 4 vistas da folha do dono recortadas e ampliadas 4x (`homem_v3/careca/`), com `tamanho_da_cabeca` 1,13 como a da mulher e `tapar` (põe o branco do olho, que faltava na malha). As sobrancelhas inclinadas e a boca séria vêm do desenho. A npc32 (`homem_p2`) tem o rosto fora do estilo. O cabelo é o `curto_franja`. **O ombro da npc33 erra mais que o da npc32** no teste `40` (1839 contra 751, quase tudo no osso `Ombro`), por ser mais musculoso: a junta do ombro foi testada em 3 lugares, e o melhor ficou em `UpperArm` 0,765 e 0,112. A "virilha" que errava muito no teste `40` eram triângulos menores que 1 cm² nas dobras do pano da cueca, que se desdobram quando a perna sobe (achado em 21/12/2026: 85 cm de altura, atrás, quase tudo "estica" em triângulos de 0,1 a 1 cm²). O `40` passou a ignorar triângulos menores que 1 cm²; aí o homem tem o corpo com menos erro dos novos (751, contra 1001 da npc31) e a virilha igual à da mulher. Ver `_Docs/material_corpos/pedido.md` | O dono aprova os dois, parados e em movimento |
 | 4º | 66 | **As primeiras roupas.** A `calca_larga` já serve nos dois corpos, em gordo e magro, e muda de cor. Faltam a camisa e separar o calçado da calça, feitos no Tripo. Os pedidos estão no `_Docs/material_corpos/pedido.md`. Depois, vestir e tirar pelo jogo | Camisa, calça e calçado trocados um a um, pelo jogo |
 
 ## Etapa 4: o movimento padrão
@@ -158,7 +180,7 @@ Não depende das etapas 2 e 3, e pode ser feita no meio delas.
 
 | Ordem | Nº | Tarefa | Pronta quando |
 |---|---|---|---|
-| 1º | 57 | **Naturalidade barata,** por cima dos movimentos que já temos: cada pessoa começa em um ponto diferente, olha em volta, inclina ao arrancar, frear e virar, e olha para quem fala | Duas pessoas paradas não respiram juntas, e a cabeça vira para quem fala |
+| 1º | 57 | **Naturalidade barata,** por cima dos movimentos que já temos: cada pessoa começa em um ponto diferente, olha em volta, inclina ao arrancar, frear e virar, e olha para quem fala. **Já feito:** olhar em volta e para quem fala (`atencao.gd`) e inclinar na curva (`passo.gd`). Falta o ponto de partida diferente e a inclinação ao arrancar e frear | Duas pessoas paradas não respiram juntas, e a cabeça vira para quem fala |
 | junto | 62 | Quem está parado não calcula a inclinação na curva | O `medir` não piora, e a curva continua igual |
 | 2º | 54 | **Enxugar os movimentos:** guardar só os quadros que fazem falta | Cada corpo guarda menos da metade dos quadros, e os testes 20, 21 e 22 passam |
 | 3º | 56 | **Jeitos de se mexer:** uma tabela diz, ação por ação, de onde vem o movimento, e cada pessoa tem o seu | Duas pessoas com o mesmo corpo andam diferente, e a ficha troca o jeito |
@@ -189,7 +211,7 @@ Nenhuma depende das outras etapas. Servem para variar.
 | 75 | **Pesquisa funda de braços, ombros e pescoço:** como outros jogos pequenos resolvem as dobras. Pedido do dono | O `pesquisa.md` diz o que copiar, com os links |
 | 86 | **As regras do combate.** Se a morte é de vez, quem são os inimigos, os aliados e os neutros, e como os moradores ajudam na luta. **O dono mandou esperar** o combate básico ficar bom | O dono respondeu, e está no `regras_do_jogo.md` |
 | 87 | **NPC que luta:** revida, defende quem está com ele e ataca o inimigo. Modelo: a inteligência do Overgrowth, no `pesquisa.md`, e o `pesquisa2.md` (achados A12, V11 a V14). Precisa da 86 | Um morador e o jogador vencem juntos quem um sozinho não venceria |
-| 88 | **O que falta na movimentação básica:** andar de lado e de costas fora da guarda, virar no lugar, começar e parar de correr, sentar e levantar com movimento, e pôr a caixa no chão se abaixando. Parte já está no `assets.md`. Como o ALS faz: `pesquisa2.md`, achados L1 a L8. Entra só na npc28. Já medido: o ritmo da animação acompanha a velocidade, e andando o pé apoiado escorrega só 3 a 9 cm/s | Nenhuma ação comum troca de pose de uma vez |
+| 88 | **O que falta na movimentação básica:** andar de lado e de costas fora da guarda, virar no lugar, começar e parar de correr, sentar e levantar com movimento, e pôr a caixa no chão se abaixando. **Já feito:** virar no lugar e parar de correr sem arrastar o pé (113), em todos, e se abaixar para pegar a caixa (95). Parte já está no `assets.md`. Como o ALS faz: `pesquisa2.md`, achados L1 a L8. Entra só na próxima pessoa numerada. Já medido: o ritmo da animação acompanha a velocidade, e andando o pé apoiado escorrega só 3 a 9 cm/s | Nenhuma ação comum troca de pose de uma vez |
 | 101 | **O resto do olhar do Overgrowth:** correndo, alternar entre o caminho e o alvo, e o corpo se ajeitar para não perder o equilíbrio depois de virar a cabeça. A mola, o balanço ao falar e o sensor de proximidade já estão feitos | Correndo, a pessoa olha o caminho e o alvo, alternando |
 ## Pesquisas
 
@@ -224,8 +246,6 @@ Nenhuma depende das outras etapas. Servem para variar.
 | feita | 114 | **Segurar ferramentas. Feito (21/12/2026):** graveto, caneca, enxada e espada, para o jogador e para os moradores. Teste 45 | O dono confere |
 | feita | 31 | **O grupo com a caixa grande gira e desvia. Feito (21/12/2026):** e diz que não há caminho antes de chamar alguém. Teste 46 | O dono confere |
 | 2º | 115 | **Expressões do rosto:** luta, dor, conversa. Plano em `mao_e_rosto.md`, parte 2. O dono aprovou fazer em 22/12/2026, em uma pessoa nova | Na próxima pessoa numerada, a expressão neutra é igual ao rosto aprovado, e as outras se leem no F4 |
-| | 117 | **O degrau pequeno no alto do ombro da npc34,** em guarda, visto de costas. Mudar a largura da `axila` não serve (`erros_e_licoes.md`). Caminho: mais pontos na malha do alto do ombro | Some na zona `ombro` do estúdio, sem o teste 40 piorar |
-| | 119 | **O ombro direito aperta no golpe `espada_esquerda`,** com o braço cruzado no peito. Achado pelo teste 40, que o deixa fora do limite do ombro (`OMBRO_RUIM`). Conter os braços (0,8) não resolveu | Sai de `OMBRO_RUIM` e o teste 40 passa |
 | | 116 | **Mais ferramentas para a IA,** na ordem de `ferramentas_da_ia.md` | A primeira (cena escrita na hora) serve à 114 |
 | | 166 | **Pé que escorrega andando logo depois de pular,** achado pelo vigia em todos: 0,7 a 1,5 m/s, por até 78 quadros (`vigiar npc40 npc41 semente=1`). Suspeita, não medida: ela anda de raspão em uma parede, e as pernas vão para a frente enquanto o corpo vai de lado | O vigia não acusa, ou se confirma que é a parede |
 
@@ -238,6 +258,7 @@ Feitas e testadas pelo Claude Code. Falta o dono jogar. **Só o primeiro grupo a
 **0. O mais novo: área de testes, mundo, mãos e grupo**
 
 - [ ] **122 a 127, a área de testes no leste:** Esc, "Ir para...", e escolher a estação. As placas se leem? Bater nos três bonecos (Q e clique). Pedir a alguém para levar a caixa grande para Largo, e depois para Estreito: neste, ele avisa que não há caminho. Falta alguma estação?
+- [ ] **119 e 117, o ombro:** com a npc34 e a npc39, pegar a espada, Q e clicar duas vezes. No segundo golpe, o ombro direito fica inteiro? E a npc34 em guarda, de costas (F4): o dente no alto do ombro sumiu?
 - [ ] **159, a cerca:** a **npc40**, ruiva, ao lado da npc39. Com as duas, correr até a cerca e apertar Espaço, e depois rolar (C correndo). A npc40 mantém a corrida. Ficou natural? Se sim, vale para todos
 - [ ] **112 e 164:** encostar em casa ou muro e socar: braço, perna e corpo param na parede. E as mãos na caixa e no balde
 - [ ] **98 e 165, golpe no alvo:** a **npc41**, loira, ao lado da npc40. Com as duas, Q e a sequência, o soco forte e o chute, em alguém e nos bonecos. Na npc41 o punho encosta, e ela termina o soco forte onde o corpo chegou, sem escorregar de volta. Ficou melhor? Se sim, vale para todos
