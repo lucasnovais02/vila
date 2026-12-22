@@ -1,6 +1,6 @@
 class_name Rotulo
 extends Label3D
-## Texto no mundo que mantém o mesmo tamanho na tela em qualquer zoom.
+## Texto no mundo que mantém o mesmo tamanho na tela em qualquer zoom, e segue o tamanho da interface.
 
 const GRUPO := "rotulos"
 const ESCALA := 0.00055
@@ -15,4 +15,4 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	var camera := get_viewport().get_camera_3d() as CameraIsometrica
 	if camera != null:
-		pixel_size = camera.altura_visivel(global_position) * ESCALA
+		pixel_size = camera.altura_visivel(global_position) * ESCALA * get_window().content_scale_factor

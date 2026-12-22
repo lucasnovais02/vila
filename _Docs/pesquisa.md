@@ -752,6 +752,195 @@ Só o começo, para a 155. A pesquisa funda é a 156.
 
 A curva da mira se desenha simulando a queda passo a passo, com a mesma gravidade ([fórum da Godot](https://forum.godotengine.org/t/need-help-predicting-trajectory/139526)). Depois de rebater, a previsão não vale. Dano por peso e velocidade: não achei fonte.
 
+## Combate: a pesquisa funda (tarefa 156, 22/12/2026)
+
+Para a 157. Não repete os achados A1 a A16 do `pesquisa2.md`, a luta do Overgrowth nem o hitstop, que estão mais acima. **[S]** é sugestão do Claude: não veio de fonte. "Nosso" é medido por conta, pela duração dos movimentos e por `golpes.json`, sem rodar o jogo: confirmar nos bonecos da 125.
+
+### O que mais importa
+
+1. **O primeiro soco é o mais lento da sequência,** e é ele que o jogador sente. Leva 0,43 s para acertar, e os seguintes, de 0,27 a 0,34. No Veloren, golpe comum acerta em 0,15 a 0,25 s.
+2. **Quem apanha não tem como sair.** O balanço dura uns 0,9 s, e o próximo soco chega em 0,3. Como a sequência termina derrubando, o primeiro acerto vale os quatro. Com NPC que revida, isso vale contra o jogador também.
+3. **Quem cai fica fora da luta uns 6 s.** O nocaute mais longo do Veloren dura 3.
+4. **O golpe vai no mais perto, e não em quem o jogador quer.** Com um inimigo só, não se nota. Com três, erra.
+
+### 1. Os nossos tempos ao lado dos de outros
+
+| | Nosso | Outros | Fonte |
+|---|---|---|---|
+| Golpe comum, até acertar | Curto 0,43 s. Direto 0,27. Gancho 0,31. Gancho de baixo 0,34 | 0,15 a 0,25 s | Veloren, espada e machado: preparo de 0,10 a 0,20, e acerto no meio do golpe |
+| Golpe comum, inteiro | 0,79 a 1,17 s, mas emenda no acerto | 0,3 a 0,4 s | Veloren |
+| Golpe forte, até acertar | Soco 0,76 s. Chute 0,85. Espada de cima 0,67 | Até 1 s de carga, à escolha do jogador | Veloren, `heavy_slam` |
+| Espada comum | 0,26 e 0,32 s | 0,15 a 0,25 s | Veloren |
+| Balançar | 0,9 s, sem saída | 0,4 s o leve, 0,7 o médio, 1,5 o pesado | Veloren, `poise.rs` |
+| | | No máximo 0,6 s, com saída em 0,1 | Overgrowth |
+| No chão, até levantar | 2,2 caindo, 1 parado, 2,9 levantando: uns 6 s | 3 s | Veloren |
+| Esquiva | 0,8 s, imune do começo ao fim, sem poder interromper | 0,05 de preparo, 0,36 andando, 0,125 de volta | Veloren, rolamento |
+
+O golpe de mão vazia do Veloren acerta na hora e demora 0,9 s para voltar: rápido para sair, caro para errar.
+
+### 2. Resposta e cancelamento
+
+- **Dois jeitos de aceitar o botão,** e um bom jogo usa os dois: guardar o pedido até a janela abrir, ou obedecer na hora, se ela já está aberta. O pedido guardado pode ser trocado por outro. **Já temos os dois** ([designer do God of War](https://www.gamedeveloper.com/game-platforms/combat-canceled-i-god-of-war-i-action-game-design)).
+- **Antes do acerto, os jogos se dividem** (mesma fonte):
+
+| Jogo | Antes do acerto | Para quem |
+|---|---|---|
+| Ninja Gaiden | Nada interrompe | Quem quer aprender o sistema |
+| God of War | Defesa, esquiva e pulo interrompem quase todo golpe comum. Andar, só depois do acerto. Os golpes mais fortes, nada interrompe | Quem quer que o jogo faça o que ele espera |
+
+- Hoje somos o Ninja Gaiden. **[S]** O do God of War combina mais: o combate não é o único foco, o jogador não é forte, e defender a tempo é cooperar. **Muda uma regra escrita:** pergunta 1.
+- **[S] O soco curto:** aumentar o `ritmo` de 1,3 para uns 2,0 dá 0,28 s. Se ficar feio, cortar o começo parado do movimento, como o `trim` do A2.
+
+### 3. Mira: em quem o golpe vai
+
+- **O que os outros fazem** ([motor Ravenwhisp, passo a passo](https://ravenwhisp.github.io/Ravenwhisp/blog/implementing-directional-target-selection-for-player-combat)): tiram os mortos e os longe, tiram quem está fora de um cone na direção pedida, e dão nota aos que sobram. **A direção pesa mais que a distância.** O alvo só troca se o novo for claramente melhor.
+- Uma nota pronta e simples: ângulo vezes distância, e ganha a menor ([Edward McNeill](https://www.gamedeveloper.com/design/selecting-by-weighted-angle)).
+- **Pegar o inimigo sem travar a mira** é um dos truques que o designer do Nier Automata cita ([quatro designers](https://www.gamesradar.com/four-veteran-combat-designers-on-how-to-make-a-battle-system-memorable)).
+- **[S] Para nós:** `_na_frente` ganha a direção que o jogador aperta.
+  - Com direção: a nota acima, em um cone de 120°.
+  - Sem direção: continua em quem já estava encarando, enquanto ele estiver a até 4 m e de pé. Hoje troca sozinho quando outro chega mais perto.
+  - Vale igual para o NPC, com a direção do alvo dele.
+
+### 4. Distância
+
+- O nosso passo até o alvo e o empurrão já fazem o que o Overgrowth faz com o ímã.
+- **[S]** Conferir se o empurrão não tira o alvo do alcance do próximo soco: os quatro empurram de 1,5 a 1,6 m/s, e cada um tem o seu `alcance`. O teste é acertar os quatro em um boneco, com ele encostado na parede e solto.
+- **[S]** Golpe que não alcança ninguém deve custar mais para voltar que golpe que acerta. É o que dá sentido à distância. Hoje os dois soltam no mesmo tempo.
+
+### 5. Reação de quem apanha
+
+- **A reação cresce com o golpe.** No Smash, o tempo preso é calculado pela força do empurrão ([Smash Wiki](https://ssbwiki.com/Hitstun)). No Veloren são quatro degraus. Aqui, soco fraco e forte balançam igual.
+- **Sempre existe uma saída.** No Overgrowth, sai em 0,1 s. No Veloren, há um tempo depois do atordoamento em que não se soma outro.
+- **[S] Para nós, sem barra nova:**
+  - O balanço ganha `solta`, como os golpes: 0,35 s no soco comum, 0,5 no gancho. Depois disso, dá para defender ou esquivar, e ainda não para bater. O movimento continua até o fim, se a pessoa não fizer nada.
+  - Levantar mais rápido na luta: 3 s ao todo. Os movimentos são longos: subir `RITMO_DE_LEVANTAR`, e deixar defender ou rolar no fim.
+  - 0,5 s sem poder ser acertada ao ficar em pé, para não cair de novo na hora.
+
+### 6. Peso do golpe
+
+Já temos parada, tremor, empurrão, lascas e punho que encosta. O que falta, na ordem do que rende mais:
+
+1. **Som.** Não há nenhum citado nas regras do combate. Um som para cada resultado (acertou, defendeu, errou) diz o que houve sem olhar números, e tem de sair no mesmo instante do contato. Camadas: estalo agudo, corpo, grave. O grave dá o peso ([eXputer](https://exputer.com/features/what-makes-combat-hits-feel-heavy-action-games/)). Precisa de arquivos: o dono decide.
+2. **Contraste.** Se todo golpe pesa, nenhum pesa. As paradas vão de 0,07 a 0,14 s: o soco curto pode cair para 0,05 **[S]**.
+3. **O impacto é desenhado depois.** No Sifu, os atores não se batem, e os animadores acrescentam o impacto na captura ([GamesRadar](https://www.gamesradar.com/sifu-developers-talk-about-its-160-moves-each-was-designed-for-a-particular-situation)). É o que o `golpe_no_alvo` da npc41 faz.
+
+### 7. Defesa, esquiva e desequilíbrio
+
+- **Defender não pode ser a resposta para tudo.** No Sifu, defender enche rápido a barra de estrutura, e quem enche fica aberto. Esquivar abre espaço, e aparar desequilibra o outro ([PlayStation Blog](https://blog.playstation.com/2021/11/18/how-sifus-kung-fu-combat-works/)). Cada ataque tem uma defesa que não serve, e assim nenhuma basta ([análise](https://steventus.substack.com/p/deep-design-dive-sifu)).
+- **Hoje a nossa defesa é de graça e segura tudo pela frente.** Contra bonecos, não importa. Contra NPC que revida, ficar defendendo ganha.
+- **[S] O mais barato, sem barra:** golpe forte e chute quebram a defesa: não ferem, mas balançam quem defendia. Pergunta 2.
+- **Barra de desequilíbrio** continua no avançado. Quando vier, copiar uma ideia do Sifu: a do jogador esvazia depressa e a do inimigo devagar, para dar para trocar de alvo sem perder o que se fez.
+- **Esquiva: a direção é a graça.** Imune por pouco tempo, quem esquiva contra o golpe passa, e quem foge na mesma direção é alcançado ([Critpoints](https://critpoints.net/2017/07/25/how-iframes-augment-dodge-rolls/)). A nossa só vai para trás e é imune os 0,8 s inteiros.
+- **[S]** Imune só nos primeiros 0,35 s, e `solta` em 0,45 s, como o `rolar` já tem. Esquivar para os lados: pergunta 3.
+
+### 8. Muitos contra um, para a 87
+
+- **Todos os quatro designers da mesma matéria usam truques escondidos,** e dois se repetem: limitar quantos atacam ao mesmo tempo, e segurar o ataque de quem está fora da tela. O de Valhalla cuida também da posição e da hora de cada um.
+- **No Sifu,** quase sempre um só ataca por vez. Dois, quando o jogador se encosta na parede. O golpe do inimigo é curto e bem marcado.
+- **O jeito de fazer,** do Kingdoms of Amalur: cada golpe tem um peso, e a soma dos que miram alguém não passa da capacidade dele. Quem espera fica em lugares em volta, em círculo ([livro Game AI Pro, capítulo 28](http://www.gameaipro.com/GameAIPro/GameAIPro_Chapter28_Beyond_the_Kung-Fu_Circle_A_Flexible_System_for_Managing_NPC_Attacks.pdf)) **[R]**.
+- **[S] Para nós é melhor ainda,** porque o jogador não é especial: a capacidade é de **cada pessoa**, e vale para o NPC cercado também. Um número em `npcs.json`: o ferreiro aguenta dois, a criança, zero.
+
+### 9. O que a câmera de cima muda
+
+- **Vista de cima, a distância é fácil de ver e a altura é difícil.** Soco alto e baixo quase não se distinguem. O que diz o golpe é o braço abrindo para o lado e o tronco girando **[S]**. Conferir as poses de preparo dos quatro socos na câmera do jogo.
+- **Para onde a pessoa está virada tem de importar.** Uma crítica ao Hades 2 diz que ele ficou pior de ler que o primeiro porque os golpes rápidos pegam em volta toda do chefe e o seguem: só a distância conta. O ritmo bom era entrar, bater e sair ([nex-3](https://nex-3.com/blog/hades-ii-has-a-legibility-problem/)). É opinião de uma pessoa.
+- **Mostrar quem é o alvo.** Um jogo com câmera como a nossa, Lunarium, pôs contorno e sinal no inimigo em foco, para dar para ler a luta ([80.lv](https://80.lv/articles/how-lunarium-blends-hand-painted-2d-art-with-3d-environments)) **[R]**. **[S]** Um anel fino no chão, só em guarda.
+- **O cenário tapa.** Lutar atrás da casa depende da 32.
+- **Aviso do golpe:** contra o jogador, o preparo do NPC tem de ser mais longo que o do jogador. **[S]** Usar os mesmos golpes com `ritmo` menor para o NPC, uns 0,5 s até acertar, e um lutador experiente mais rápido.
+
+### Ordem do que aplicar, para a 157 [S]
+
+Cada item se mede sozinho nos bonecos. Os cinco primeiros não mudam regra nenhuma.
+
+| Ordem | O quê | Onde | Como saber que deu certo |
+|---|---|---|---|
+| 1 | Soco curto acerta em 0,28 s | `golpes.json` | Tempo do botão ao acerto, antes e depois, e a tira de quadros sem salto |
+| 2 | Mira pela direção apertada, e fica no alvo | `luta.gd`, `_na_frente` | Três bonecos: apertando para o da esquerda, acerta o da esquerda, mesmo com outro mais perto |
+| 3 | Os quatro socos alcançam, com e sem parede | `golpes.json` | Quatro acertos em quatro, nos dois casos |
+| 4 | Balanço com `solta`, e reação maior no golpe maior | `golpes.json`, `tombo.gd` | Quem apanha defende o terceiro soco, se pedir a tempo |
+| 5 | Levantar em 3 s, e 0,5 s sem ser acertada | `tombo.gd` | Tempo do chão ao controle |
+| 6 | Errar custa mais que acertar | `luta.gd` | O golpe no ar solta 0,15 s depois do que acerta |
+| 7 | Esquiva imune só no começo, e com saída | `manobras.json`, `manobra.gd` | Golpe aos 0,2 s passa, e aos 0,5 s acerta |
+| 8 | Anel no alvo | Peça nova | Foto na câmera do jogo |
+| 9 | As respostas do dono: perguntas 1, 2 e 3 | `luta.gd` | |
+| 10 | Som | Espera os arquivos | |
+
+O 4 e o 5 vêm antes de qualquer NPC que revida (87): sem eles, o primeiro acerto decide a luta.
+
+### Perguntas para o dono
+
+1. **Desistir do soco no meio.** Hoje, começou, vai até acertar. Deixar a defesa e a esquiva cortarem o soco comum antes de acertar? O golpe forte continuaria sem volta. Sugiro sim.
+2. **Quebrar a defesa.** Golpe forte e chute passam a abrir a guarda de quem defende, sem ferir? Sugiro sim: sem isso, ficar defendendo sempre ganha.
+3. **Esquivar para os lados e para a frente,** e não só para trás? Sugiro sim. Precisa de movimentos novos, ou do rolamento curto.
+
+### Fontes de número
+
+Veloren, lido no código em 22/12/2026: [golpes de espada](https://gitlab.com/veloren/veloren/-/tree/master/assets/common/abilities/sword), [machado](https://gitlab.com/veloren/veloren/-/blob/master/assets/common/abilities/axe/triple_chop.ron), [reações](https://gitlab.com/veloren/veloren/-/blob/master/common/src/comp/poise.rs) e [rolamento](https://gitlab.com/veloren/veloren/-/blob/master/common/src/comp/ability.rs). É um jogo de voxel, com câmera atrás da pessoa e não de cima.
+
+**Procurado e não achado:** os tempos do Hades, e um designer explicando golpe corpo a corpo visto de cima.
+
+## Ensinar a cooperar, som e interface (tarefa 63, 22/12/2026)
+
+Marcas: sem marca, lido na fonte; **[R]**, só o resumo da busca; **[F]**, fórum; **[S]**, sugestão do Claude. Voz e princípios de cooperação já estavam em "Voz dos moradores (19)" e "Cooperar sem irritar": aqui só entra o que faltava.
+
+### 1. Ensinar o jogador a cooperar
+
+| O que fazem | Onde | Para nós **[S]** |
+|---|---|---|
+| **O número na coisa diz quantos precisam.** Uma pastilha com 1 chama o único Pikmin; a de 5 e a caixa com 10 ensinam a juntar mais, sem texto. Tudo em um lugar pequeno e sem perigo | [Pikmin, os primeiros dez minutos](https://articles.retroware.com/2022/01/10/pikmins-first-ten-minutes-are-totally-brilliant/) | Quem tenta erguer sozinho a caixa grande vê quantos faltam: "1 de 2" |
+| **O companheiro aponta, e não a luz do cenário.** Trico cutuca a porta até o jogador entender | [The Last Guardian](https://www.gamedeveloper.com/game-platforms/how-i-the-last-guardian-i-sacrifices-gameplay-to-build-companionship) | O morador olha e aponta para o que precisa. Já temos o olhar e o gesto de apontar |
+| A primeira coisa do jogo é **ajudar o companheiro**: tirar as lanças dele | The Last Guardian **[R]** | O primeiro contato é o morador pedindo ajuda, e não o jogador dando ordem |
+| **O companheiro é útil cedo.** Primeiro resolve algo que o jogador não consegue; só depois mostra a fraqueza. Se dá para fazer sem ele, vale pouco; se só atrapalha, é fardo | [A Good Companion](https://www.gamedeveloper.com/design/a-good-companion---balancing-emotions-and-practicality-when-designing-companion-characters) | A primeira tarefa junto precisa ser impossível sozinho |
+| O companheiro parece ter vontade própria, **sem ser imprevisível**. Se é só um botão a mais do jogador, não é parceiro | [Thinking About Elizabeth](https://www.gamedeveloper.com/design/thinking-about-elizabeth-part-2) | Ele propõe e diz por quê. Aceito, faz sempre o combinado |
+| Quatro tipos de cooperação: esperar o outro na porta; dar conta por ser difícil demais para um; cada um só sabe a sua parte; **qualquer um faz qualquer parte, e trocam de lugar**. O último cria mais empatia | [Four atoms of co-op](https://www.gamedeveloper.com/design/the-four-atoms-of-cooperative-video-games) | O nosso é o último, porque o jogador é igual aos moradores |
+| Pouco texto (um autor sugere no máximo oito palavras na tela), na hora em que serve, e nunca tudo no começo | [Playful Teaching](https://www.gamedeveloper.com/design/playful-teaching-how-to-create-fun-and-immersive-tutorials) | A tecla aparece na coisa, como já é. Nada de tela de instruções |
+
+**Cinco passos para a 148, em um cenário de teste [S]:**
+
+1. **Ver:** dois moradores erguem uma caixa grande perto do jogador.
+2. **Ser chamado:** um morador tenta outra sozinho, não consegue, olha para o jogador, chama e diz "Me ajuda?".
+3. **Fazer:** o jogador segura a outra ponta. A caixa sobe só com os dois.
+4. **Precisar:** o jogador tenta uma sozinho. Aparece "1 de 2", e o morador mais perto olha.
+5. **Chamar:** o jogador chama, e o morador vem. Daí em diante, sem ajuda na tela.
+
+Recusar o passo 2 não pode ter castigo: o morador chama outro. O pedido se repete pouco: uma vez, e de novo só bem depois.
+
+### 2. Som
+
+O jogo não tem nenhum som hoje.
+
+| Assunto | O que se sabe | Fonte |
+|---|---|---|
+| **Não repetir** | A Godot já tem a peça: sorteia entre várias gravações sem repetir a última, e varia tom e volume | [AudioStreamRandomizer](https://docs.godotengine.org/en/stable/classes/class_audiostreamrandomizer.html) |
+| Quantas gravações | De 3 a 6 por som, e 4 a 6 para passos. Uma só com o tom variando soa falsa | [Game Juice](https://gamejuice.pages.dev/articles/audio-variation-sound-pool) **[R]** |
+| Peso do golpe | Um baque grave por baixo do som principal | **[F]** |
+| **Muita gente** | `max_distance` cala e poupa quem está longe. Cada fonte toca 1 som por vez, e o novo corta o velho, a não ser que se aumente `max_polyphony` | [AudioStreamPlayer3D](https://docs.godotengine.org/en/stable/classes/class_audiostreamplayer3d.html) |
+| Voz por letras | Animal Crossing junta o som de cada letra; A Short Hike só apita conforme o texto aparece. Um autor tentou um som solto por fala, e pareceu aleatório | [Springbound](https://brycetown.substack.com/p/springbound-devlog-4-making-critters-talk) |
+
+**De onde baixar, quando o dono pedir:** Kenney, tudo CC0: [Impact Sounds](https://kenney.nl/assets/impact-sounds) (130), [RPG Audio](https://kenney.nl/assets/rpg-audio) (50, com passos) e [Interface Sounds](https://kenney.nl/assets/interface-sounds) (100).
+
+**Cuidado nosso [S]:** a câmera fica a 25 m do foco. O ouvido da Godot fica na câmera, a não ser que se ponha um `AudioListener3D` no jogador. Sem ele, tudo soaria longe e quase igual.
+
+**Ordem [S]:** ouvido no jogador e volume nas Opções (geral, efeitos, vozes); passos por tipo de chão, no apoio do pé que o jogo já mede; golpes e tombos; pegar e soltar; voz curta ao falar; ambiente e música por último. Uma tabela `sons` diz as gravações, o tom, o volume e o alcance de cada um.
+
+### 3. Interface
+
+| Regra | Fonte | Nós |
+|---|---|---|
+| Letra no computador: 18 pontos ou mais de altura em 1080p, e poder crescer até o dobro | [Xbox 101](https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/101) | O texto normal é 18 em uma tela de 648 de altura, ou 30 em 1080p. Passa. Com a 137, vai de 80% a 150% |
+| A letra dentro do desenho da tecla segue a mesma regra | Xbox 101 **[R]** | A dica acompanha o tamanho da interface |
+| Trocar qualquer tecla, e poder **ligar em vez de segurar** | [Xbox 107](https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/107) | A troca veio na 137. Ligar em vez de segurar, para correr e defender, ainda não |
+| O que importa não pode depender só de cor, só de som ou só de algo no mundo | guia de padrões **[R]** | Emoção forte: rosto, sinal e, depois, som |
+| Ajuda ao lado de cada escolha, em palavras simples | [Xbox 114](https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/114) | A roda já diz por que uma opção está apagada |
+
+### O que o dono respondeu (22/12/2026)
+
+- **Morador pedindo ajuda:** não é o começo do jogo. Pode virar um **cenário de teste**, mas ainda é cedo. O foco é a estrutura, e não a história.
+- **"1 de 2" na caixa grande:** pode, como algo temporário, durante o desenvolvimento.
+- **Som e voz:** cedo demais. Entre voz por letras e som curto, como em Zelda Breath of the Wild, decide-se depois, pelo que combinar com a arte dos personagens.
+
+Não achado: uma palestra dos autores de It Takes Two, Overcooked ou Portal 2 sobre como ensinam a cooperar. O que há é análise de terceiros.
+
 ## Galeria do Tripo (22/12/2026)
 
 Olhada pela busca do site (`studio.tripo3d.ai/pt?keyword=...`), só as miniaturas da primeira tela de cada busca, sem baixar nada. Buscas: hand painted anime character, anime head, hairstyle, hair, stylized hair, facial expression, low poly head, low poly stylized villager, farmer.

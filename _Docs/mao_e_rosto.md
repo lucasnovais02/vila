@@ -185,3 +185,37 @@ Conta nossa, em tela de 1080 de altura, com a cabeça em 29 cm (6 cabeças em 1,
 | [Códigos dos retratos de Stardew](https://community.playstarbound.com/threads/dialogue-and-portrait-symbols-question.138542/) | Os rostos da conversa **[R]**, de um fórum achado pela busca |
 
 **Procurado e não achado:** quanto dura cada expressão em um jogo, e uma palestra sobre rosto visto de cima.
+
+## Estilo das expressões (22/12/2026)
+
+Pedido do dono, para a 115. Mesmas marcas da seção anterior: **[S]** é sugestão do Claude, **[R]** é lido em resumo.
+
+**O dono decidiu:**
+- **Meio-termo, como Genshin Impact:** expressivo, anime, engraçado na hora engraçada e dramático na hora do drama.
+- **Sinal acima da cabeça:** gostou da ideia.
+- **Cansaço:** quer a expressão. Não conta com um sistema de vida ainda.
+
+**Combinado com a sessão principal, na linha do que o dono disse:** sinal só em emoção forte; cansaço sempre, menos lutando.
+
+**Os rascunhos:** [página de escolha](https://claude.ai/artifact/JBr9GmYfxCzotSQCX2HshZ), só o dono abre. Dez expressões em cima do rosto das folhas `material_corpos/homem_v3` e `material_corpos/mulher`, em três níveis. A escolha dele vem pela conversa. **Falta ele escolher.** São desenho por cima de foto de frente, e não o modelo do jogo.
+
+### O que se viu nos jogos
+
+Olhado em miniaturas de busca de imagem, e não jogando.
+
+- **Genshin, no dia a dia:** muda pouco. Olho aberto, meio fechado, fechado ou piscando um só, com boca pequena. No modo foto, cada pessoa tem até 3 rostos ([GameWith](https://gamewith.net/genshin-impact/article/show/28423)).
+- **Genshin, no susto:** o olho abre e **a íris encolhe, com branco em volta dela toda**. A sobrancelha sobe e a boca abre pouco. O exagero está no olho.
+- **Breath of the Wild,** com proporção mais perto da nossa: o mesmo susto, mais contido, e o corpo ajuda, com as mãos erguidas.
+- **Wuthering Waves:** o que um técnico de fora elogia é olho, sobrancelha e boca andarem juntos. Íris, branco e brilho em camadas separadas facilitam mexer cada um ([Automaton](https://automaton-media.com/en/column/wuthering-waves-is-full-of-beautiful-technical-headaches-that-would-make-the-average-ue-developer-say-please-dont-make-me-do-this/)).
+- **Astral Chain:** o diretor pediu que o **jogador** não tivesse expressão extrema, para quem joga se ver nele. Os outros podem ([entrevista](https://nintendoeverything.com/?p=621097)).
+- **Mangá:** olhos em `> <` para nervoso ou empolgação, e em arco grosso para encanto ([lista](https://en.wikipedia.org/wiki/Manga_iconography)).
+- **Galeria do Tripo:** quatro buscas, e quase tudo é estátua de rosto neutro. Não serve de fonte de expressão. Nenhum crédito gasto.
+
+### O que os rascunhos mostraram [S]
+
+- **A cara neutra já tem emoção.** O homem parece bravo (sobrancelha grossa e baixa por dentro), e a mulher, um pouco triste. A mesma expressão precisa de medida diferente em cada um: a tabela guarda **quanto mudar a partir da sobrancelha da pessoa**, e não a posição final.
+- **Na miniatura de 52 pixels** leem-se alegria, susto, dor e os olhos fechados. Luta discreta, tristeza discreta e cansaço discreto somem.
+- **O olho precisa de camadas:** branco, íris e cílio de cima separados. Só com a pálpebra de hoje não se faz a íris menor, e sem ela não há susto. É a maior mudança na proposta da folha de desenhos: além de 6 sobrancelhas e 8 bocas, a íris por pessoa.
+- **Oito bocas bastam:** reta, para baixo, sorriso fechado, sorriso aberto, dentes, redonda pequena, redonda grande e tremida. A torta da dúvida pode ser a reta inclinada.
+- **Sinais:** exclamação, interrogação, gota, nota e estrela de pancada. É peça separada do rosto, e serve também a quem ainda não tem expressão.
+- **Forte só em cena ou piada,** como no Genshin. No resto do tempo, meio-termo.

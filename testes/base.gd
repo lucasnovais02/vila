@@ -27,7 +27,7 @@ func testar() -> void:
 func _rodar() -> void:
 	root.size = Vector2i(1600, 900)
 	for arquivo in DirAccess.get_files_at("user://"):
-		if arquivo.begins_with("progresso"):
+		if arquivo.begins_with("progresso") or arquivo.begins_with("opcoes"):
 			DirAccess.remove_absolute("user://" + arquivo)
 	await abrir()
 	await testar()

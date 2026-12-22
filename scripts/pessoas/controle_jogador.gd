@@ -30,8 +30,6 @@ var _golpe_ha := -1.0
 @onready var _dica_pegar: Label3D = $DicaPegar
 @onready var _dica_usar: Label3D = $DicaUsar
 @onready var _roda: Roda = %Roda
-@onready var _tecla_pegar := Teclas.nome("pegar")
-@onready var _tecla_usar := Teclas.nome("usar")
 
 
 ## Quem troca de corpo larga a mão de quem levava.
@@ -66,8 +64,8 @@ func _physics_process(delta: float) -> void:
 	_encarar(Input.is_action_pressed("encarar"))
 	if humano.luta.em_guarda and Input.is_action_pressed("defender"):
 		humano.luta.defender(true) # apertado no meio de um golpe ou de um tombo, vale assim que der
-	_mostrar_dica(_dica_pegar, _tecla_pegar, Interagivel.Modo.PEGAR)
-	_mostrar_dica(_dica_usar, _tecla_usar, Interagivel.Modo.USAR)
+	_mostrar_dica(_dica_pegar, "pegar", Interagivel.Modo.PEGAR)
+	_mostrar_dica(_dica_usar, "usar", Interagivel.Modo.USAR)
 	if _dica_pegar.visible and _dica_usar.visible \
 			and _dica_pegar.global_position.distance_to(_dica_usar.global_position) < ESPACO_ENTRE_DICAS:
 		_dica_usar.global_position.y += ESPACO_ENTRE_DICAS
@@ -195,9 +193,9 @@ func _opcoes_de_gestos() -> Array[Opcao]:
 	return opcoes
 
 
-func _mostrar_dica(dica: Label3D, tecla: String, modo: Interagivel.Modo) -> void:
+func _mostrar_dica(dica: Label3D, comando: String, modo: Interagivel.Modo) -> void:
 	var alvo := humano.interator.alvo(modo) if humano.pode_interagir() else null
 	dica.visible = alvo != null and alvo.mostra_dica()
 	if dica.visible:
-		dica.text = "%s  %s" % [tecla, alvo.acao]
+		dica.text = "%s  %s" % [Teclas.nome(comando), alvo.acao]
 		dica.global_position = alvo.global_position + Vector3.UP * ALTURA_DA_DICA
