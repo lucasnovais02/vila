@@ -88,7 +88,7 @@ Eu disse que a mão na caixa "mudou um pouco" e que só tinha olhado a pose sem 
 
 ## O degrau no ombro da npc34: a foto melhorou, e o corpo piorou
 
-O degrau no alto do ombro, em guarda, vem da largura da troca em cima, na coluna `axila` (0,08). Provados: 0,065 e 0,073 tiram o degrau na guarda, mas o ombro afunda nos outros movimentos (0,16 → 0,10) e há mais triângulos ruins (1053 → 1137 e 1099); 0,10 a 0,16 entortam a gola. **Desfeito.** Uma pose boa não aprova uma receita: rodar o `40` antes de ficar com ela. O caminho que resta não é este número, é a malha do alto do ombro, que tem poucos pontos (dedução, não medido).
+O degrau no alto do ombro, em guarda, vem da largura da troca em cima, na coluna `axila` (0,08). Provados: 0,065 e 0,073 tiram o degrau na guarda, mas o ombro afunda nos outros movimentos (0,16 → 0,10) e há mais triângulos ruins (1053 → 1137 e 1099); 0,10 a 0,16 entortam a gola. **Desfeito.** Uma pose boa não aprova uma receita: rodar o `40` antes de ficar com ela. **Resolvido em 22/12/2026** por outro caminho: alisar o peso só no alto do ombro (`alisa_em_cima`). A dedução de que faltavam pontos na malha estava errada.
 
 ## Ainda sem prova
 

@@ -102,7 +102,8 @@ Melhoria grande não entra junto: vai para o `pendencias.md`.
 ## Quem faz o quê
 
 - **Claude Code:** mexe em código, cenas, modelos e documentos, e testa na Godot.
-- **Outros assistentes** (Codex, Copilot, Antigravity): fazem tarefas simples que o dono delegar. As instruções deles estão no `AGENTS.md`, na raiz. Só um assistente mexe no projeto por vez, e só uma sessão do Claude Code. Ao encontrar mudança que não é sua, não desfazer: pode ser deles ou do dono.
+- **Outros assistentes** (Codex, Copilot, Antigravity): fazem tarefas simples que o dono delegar. As instruções deles estão no `AGENTS.md`, na raiz. Só um assistente mexe em cada pasta por vez. Ao encontrar mudança que não é sua, não desfazer: pode ser deles ou do dono.
+- **Duas sessões do Claude Code,** autorizadas pelo dono em 22/12/2026: a principal, na pasta `vila` (branch `main`), e a auxiliar, na `vila_branch01` (branch `branch01`). Cada uma só escreve na sua pasta, e pode ler a outra. Quem faz o quê, e as regras: `pendencias.md`, "Duas sessões".
 - **Para delegar,** a tarefa precisa ter resultado fácil de conferir, e o `pendencias.md` precisa dizer quais arquivos mudar e como saber que deu certo. Sugerir ao dono quando uma tarefa servir para isso.
 - **Claude Web:** dá ideias e revisa. Lê tudo, mas só escreve em `_Docs/prompt/`. O que está lá é proposta: só executar quando o dono pedir.
 - Para avisar o Claude Web, gravar o próximo arquivo numerado em `_Docs/prompt/` e dizer ao dono só "deixei um prompt pro Claude Web".

@@ -538,6 +538,44 @@ for (const [n, [, , , ajuste]] of Object.entries(movimentos)) {
 	levam[n] = [0, 1].map(k => [...Array(AMOSTRAS + 1)].map((_, q) => +caminho[Math.round(q * u / AMOSTRAS)][k].toFixed(3)));
 }
 
+// O braço de uma pessoa cruza o peito só até certo ponto, e o ombro vai para a frente junto. Um movimento de fora pode pedir 45 graus além do meio, e a pele do ombro afunda no osso.
+// braco_cruza: de modelos.json. ate: em graus, contados de "reto para a frente", até onde o osso do braço cruza. ombro: que parte do que passa a clavícula faz.
+// O antebraço continua apontando para o mesmo lado, e a mão não vira
+function conterCruzado(a, { ate, ombro }) {
+	const cruz = (p, q) => [p[1] * q[2] - p[2] * q[1], p[2] * q[0] - p[0] * q[2], p[0] * q[1] - p[1] * q[0]];
+	const limite = ate * Math.PI / 180;
+	let pior = 0;
+	for (const [l, outro] of [['L', -1], ['R', 1]]) {
+		const [clavicula, braco, ante] = ['Clavicle.', 'UpperArm.', 'Forearm.'].map(o => o + l);
+		if (!a.giros[clavicula] || !a.giros[braco] || !a.giros[ante])
+			continue;
+		for (let i = 0; i < a.t.length; i++) {
+			const g = corpo(a, i);
+			const [qc, qb, qa] = [clavicula, braco, ante].map(o => g(o).Q);
+			const paraOOutro = rot(mul(g('Chest').Q, inv(M.no.Chest.Q)), [outro, 0, 0]);
+			const rumo = unir(sub(g(ante).P, g(braco).P));
+			const cruza = Math.asin(Math.max(-1, Math.min(1, rumo.reduce((s, v, k) => s + v * paraOOutro[k], 0))));
+			pior = Math.max(pior, cruza);
+			if (cruza <= limite)
+				continue;
+			const eixo = unir(cruz(paraOOutro, rumo));
+			const volta = r => [...esc(eixo, Math.sin(r / 2)), Math.cos(r / 2)];
+			virarPara(a, i, clavicula, mul(volta(-(cruza - limite) * ombro), qc));
+			virarPara(a, i, braco, mul(volta(cruza - limite), qb));
+			virarPara(a, i, ante, qa);
+		}
+	}
+	return pior * 180 / Math.PI;
+}
+if (MODELOS[nome].braco_cruza)
+	for (const [n, a] of Object.entries(anims)) {
+		if (!a.giros.sobe) // os nossos gestos mexem só o braço, e nenhum cruza
+			continue;
+		const pior = conterCruzado(a, MODELOS[nome].braco_cruza);
+		if (pior > MODELOS[nome].braco_cruza.ate)
+			console.log(`  ${n}: o braço cruzava ${pior.toFixed(0)} graus`);
+	}
+
 // O osso do braço de uma pessoa não gira mais que uns 90 graus em torno dele mesmo. Alguns movimentos de fora pedem 150, com o braço esticado, e a pele do ombro se torce toda.
 // torcao_do_braco: de modelos.json, em graus. O que passa disso vai para o antebraço, que continua apontando para o mesmo lugar, e a mão não muda
 function limitarTorcao(a, graus) {
