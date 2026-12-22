@@ -65,6 +65,9 @@ O código trata de **corpos** e **ações**. O visual é uma camada por cima, e 
 | Mundo | Monta e salva o mapa | O que cada objeto faz |
 | Caminhos | Calcula por onde dá para andar, sozinho ou em grupo | Quem vai andar |
 | Passagem | Liga os dois lados de um obstáculo, para o NPC saber que dá para passar | Como se passa |
+| Opcoes | Guarda a tela, o tamanho da interface e as teclas trocadas em `user://opcoes.json`, fora do progresso | Como se escolhe |
+| TelaDeOpcoes | A página Opções do menu | Onde fica guardado |
+| Teclas | O nome da tecla de cada comando, e a troca dela | Quem pediu a troca |
 | Relogio | Conta a hora e o dia | O que muda com a hora |
 | Progresso | Guarda e devolve o que mudou no jogo | O que cada peça guarda |
 
@@ -414,6 +417,7 @@ No Modo Editor, selecionar a pessoa e apertar 8. No código, é `definir_jogador
 1. Cadastrar a tecla em Projeto > Configurações do Projeto > Mapa de Entrada.
 2. Usar em `controle_jogador.gd`.
 3. Acrescentar uma linha em `CONTROLES`, no `menu_pausa.gd`. O nome da tecla aparece sozinho.
+4. Acrescentar uma linha em `TROCAVEIS`, no `tela_de_opcoes.gd`, para o jogador poder trocar a tecla. Tecla de ferramenta vai em `RESERVADAS`. Nunca guardar o nome da tecla em uma variável: ler com `Teclas.nome` na hora de mostrar, porque ela pode mudar.
 
 ## Modelos
 

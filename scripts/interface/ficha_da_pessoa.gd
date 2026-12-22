@@ -15,6 +15,8 @@ const NOME := 0
 const VALOR := 1
 const DISTANCIA_DO_MOUSE := Vector2(24.0, -40.0)
 const MARGEM := 8.0
+## Com a interface grande, a tela pode ser mais baixa que isto, e a ficha encolhe.
+const ALTURA := 500.0
 
 var _quem: Humano
 var _npc := ""
@@ -39,6 +41,7 @@ func abrir(quem: Humano, npc: String, mouse: Vector2) -> void:
 	_npc = npc
 	atualizar()
 	show()
+	custom_minimum_size.y = minf(ALTURA, get_viewport_rect().size.y - MARGEM * 2.0)
 	reset_size()
 	var livre := get_viewport_rect().size - size - Vector2.ONE * MARGEM
 	position = (mouse + DISTANCIA_DO_MOUSE).clamp(Vector2.ONE * MARGEM, livre.max(Vector2.ONE * MARGEM))

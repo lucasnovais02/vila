@@ -10,8 +10,10 @@ Ferramenta do dono para arrumar a vila com o mouse, de dentro do jogo. O dono ta
 | W A S D | Move a câmera |
 | Roda do mouse | Zoom |
 | Clicar | Seleciona, e o objeto fica amarelo |
-| Arrastar | Move o objeto pelo chão |
-| Q / R | Gira 15 graus |
+| Shift + clicar | Junta à seleção, ou tira dela |
+| Arrastar a partir do chão vazio | Um retângulo seleciona tudo o que tem o meio dentro dele. Com Shift, junta ao que já estava |
+| Arrastar | Move pelo chão. Com vários selecionados, pegar um leva todos, sem mudar a distância entre eles |
+| Q / R | Gira 15 graus. Vários giram em volta do meio do grupo |
 | Botão direito em uma pessoa, sem arrastar | Abre a ficha: movimentos, peças, cores, medidas e o resto. Claro é só dela, apagado vem do molde ou do modelo |
 | Segurar o botão direito e arrastar | Gira a câmera |
 | Clicar em uma peça da ficha | **Troca a peça,** em uma lista: cabeça, corpo, cabelo, calça e pés. Vale na hora, e fica guardado ao salvar. Cabelo só aparece para quem é careca |
@@ -21,14 +23,14 @@ Ferramenta do dono para arrumar a vila com o mouse, de dentro do jogo. O dono ta
 | Clicar em um grupo da lista | Abre ou fecha. Ele lembra como ficou |
 | Clicar em NO MAPA, no nome de alguém | Leva a câmera até a pessoa e a seleciona |
 | Clicar no resto da lista | Coloca no meio da tela um objeto, uma pessoa que está fora do mapa ou uma pessoa nova |
-| M, ou a caixinha "Anda" | A pessoa fica parada ou volta a andar por conta própria. Com M e ninguém selecionado, ou na caixinha do grupo, vale para todos. Fica guardado ao salvar |
-| Ctrl + D | Duplica. Uma pessoa duplicada é outra pessoa, com o próximo número |
-| Delete | Apaga |
+| M, ou a caixinha "Anda" | A pessoa fica parada ou volta a andar por conta própria. Com várias selecionadas, o M vale para elas. Com M e ninguém selecionado, ou na caixinha do grupo, vale para todos. Fica guardado ao salvar |
+| Ctrl + D | Duplica tudo o que está selecionado. Uma pessoa duplicada é outra pessoa, com o próximo número |
+| Delete | Apaga tudo o que está selecionado, menos o jogador |
 | Segurar a roda do mouse e arrastar | Gira a câmera em terceira pessoa. No jogo, o botão direito também serve |
 | V | Troca o visual da vila: passa para a próxima coleção |
 | T | Avança uma hora, para ver a luz |
 | 8 | Joga com a pessoa selecionada, ou, sem ninguém, com a próxima do mapa. Fica no mapa ao salvar. Fora do Modo Editor, o 8 passa para a próxima pessoa, sem mudar o mapa |
-| Ctrl + Z / Ctrl + Y | Desfaz e refaz |
+| Ctrl + Z / Ctrl + Y | Desfaz e refaz. O que foi feito com um grupo conta como uma ação só |
 | Ctrl + S | Salva o mapa |
 
 ## Teclas para achar defeitos

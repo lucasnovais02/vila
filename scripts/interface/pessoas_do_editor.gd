@@ -8,13 +8,13 @@ func _init(editor: ModoEditor) -> void:
 	_editor = editor
 
 
-## Com alguém selecionado, vale só para essa pessoa. Sem ninguém, vale para todas.
+## Vale para as pessoas selecionadas. Sem nada selecionado, vale para todas.
 func alternar_movimento() -> void:
+	var quais := _editor.mundo.itens if _editor.selecionados().is_empty() else _editor.selecionados()
 	var quem: Array[Humano] = []
-	if _editor.selecionado() is Humano:
-		quem.append(_editor.selecionado())
-	elif _editor.selecionado() == null:
-		quem.assign(_editor.mundo.itens.filter(func(item: Node3D) -> bool: return item is Humano))
+	quem.assign(quais.filter(func(item: Node3D) -> bool: return item is Humano))
+	if quem.is_empty():
+		return
 	mudar_movimento(quem, not quem.any(func(um: Humano) -> bool: return um.anda_sozinho()))
 
 
@@ -28,7 +28,7 @@ func mudar_movimento(quem: Array[Humano], anda: bool) -> void:
 	_editor._lista.montar(_editor.mundo)
 	if _editor._ficha.visible:
 		_editor._ficha.atualizar()
-	_editor.atualizar_titulo("%s: %s" % [_editor.mundo.tipo_de(quem[0]) if quem.size() == 1 else "Todos", "anda" if anda else "parado"])
+	_editor.atualizar_titulo("%s: %s" % [_editor.mundo.tipo_de(quem[0]) if quem.size() == 1 else "%d pessoas" % quem.size(), "anda" if anda else "parado"])
 
 
 func _dar_rotina(quem: Humano, npc: String, rotina: String) -> void:

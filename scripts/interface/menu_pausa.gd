@@ -33,9 +33,14 @@ const SO_NA_GODOT := [["Modo Editor", "F1"], ["Câmera lenta", "F2"], ["Congelar
 @export var mundo: Mundo
 @export var camera: CameraIsometrica
 
+## O que o painel ocupa além da lista de cada página, para a lista caber na tela e rolar no que sobrar.
+const FORA_DA_LISTA := {"Controles": 170.0, "Placas": 170.0, "Opcoes": 330.0}
+const LISTA_MINIMA := 90.0
+
 ## Botão que pediu para confirmar, e espera o segundo clique.
 var _confirmando: Button
 
+@onready var _painel: Control = $Centro/Painel
 @onready var _titulo: Label = %Titulo
 @onready var _inicio: Control = %Inicio
 @onready var _controles: Control = %Controles
@@ -49,10 +54,14 @@ var _confirmando: Button
 @onready var _placas: Control = %Placas
 @onready var _lista_de_placas: GridContainer = %ListaDePlacas
 @onready var _voltar_das_placas: Button = %VoltarDasPlacas
+@onready var _abrir_opcoes: Button = %AbrirOpcoes
+@onready var _opcoes: TelaDeOpcoes = %Opcoes
+@onready var _voltar_das_opcoes: Button = %VoltarDasOpcoes
 
 
 func _ready() -> void:
 	hide()
+	Opcoes.carregar(get_window())
 	_continuar.pressed.connect(_fechar)
 	_abrir_controles.pressed.connect(_mostrar_controles)
 	_recomecar.pressed.connect(_ao_recomecar)
@@ -60,12 +69,9 @@ func _ready() -> void:
 	_voltar.pressed.connect(_mostrar_inicio.bind(_abrir_controles))
 	_abrir_placas.pressed.connect(_mostrar_placas)
 	_voltar_das_placas.pressed.connect(_mostrar_inicio.bind(_abrir_placas))
-	for linha: Array in CONTROLES:
-		_acrescentar(linha[0], (linha[2] if linha.size() > 2 else "") + Teclas.nomes(linha[1]))
-	_acrescentar("Abrir este menu", "Esc")
-	if OS.has_feature("editor"):
-		for linha: Array in SO_NA_GODOT:
-			_acrescentar(linha[0], linha[1])
+	_abrir_opcoes.pressed.connect(_mostrar_opcoes)
+	_voltar_das_opcoes.pressed.connect(_mostrar_inicio.bind(_abrir_opcoes))
+	get_viewport().size_changed.connect(_caber)
 
 
 func _unhandled_input(evento: InputEvent) -> void:
@@ -80,6 +86,8 @@ func _unhandled_input(evento: InputEvent) -> void:
 		_mostrar_inicio(_abrir_controles)
 	elif _placas.visible:
 		_mostrar_inicio(_abrir_placas)
+	elif _opcoes.visible:
+		_mostrar_inicio(_abrir_opcoes)
 	else:
 		_fechar()
 	get_viewport().set_input_as_handled()
@@ -131,14 +139,42 @@ func _mostrar_inicio(foco: Button) -> void:
 	_esquecer_confirmacao()
 	_controles.hide()
 	_placas.hide()
+	_opcoes.hide()
 	_inicio.show()
 	foco.grab_focus()
 
 
+## Refeita a cada vez, porque as teclas podem ter sido trocadas.
 func _mostrar_controles() -> void:
+	for antigo in _lista.get_children():
+		antigo.free()
+	for linha: Array in CONTROLES:
+		_acrescentar(linha[0], (linha[2] if linha.size() > 2 else "") + Teclas.nomes(linha[1]))
+	_acrescentar("Abrir este menu", "Esc")
+	if OS.has_feature("editor"):
+		for linha: Array in SO_NA_GODOT:
+			_acrescentar(linha[0], linha[1])
 	_inicio.hide()
 	_controles.show()
+	_caber()
 	_voltar.grab_focus()
+
+
+func _mostrar_opcoes() -> void:
+	_inicio.hide()
+	_opcoes.abrir()
+	_caber()
+
+
+## Cada lista mostra o que cabe na tela, e o resto rola. Com a interface grande, cabe menos.
+func _caber() -> void:
+	_lista.columns = 4
+	if _painel.get_combined_minimum_size().x > get_viewport().get_visible_rect().size.x:
+		_lista.columns = 2
+	for pagina: String in FORA_DA_LISTA:
+		var rolagem := get_node("Centro/Painel/Margem/%s/Rolagem" % pagina) as ScrollContainer
+		var sobra: float = get_viewport().get_visible_rect().size.y - FORA_DA_LISTA[pagina]
+		rolagem.custom_minimum_size.y = clampf((rolagem.get_child(0) as Control).get_combined_minimum_size().y, LISTA_MINIMA, maxf(sobra, LISTA_MINIMA))
 
 
 ## As placas do mapa, da mais perto da praça à mais longe.
@@ -155,6 +191,7 @@ func _mostrar_placas() -> void:
 		_lista_de_placas.add_child(botao)
 	_inicio.hide()
 	_placas.show()
+	_caber()
 	(_lista_de_placas.get_child(0) as Button).grab_focus()
 
 
