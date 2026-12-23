@@ -17,7 +17,7 @@ func testar() -> void:
 	await _dar_a_volta("casinha_voxel")
 	await _dar_a_volta("arvore_carvalho")
 
-	var pavimento := cena.get_node("Cenario/Chao/raiz/praca") as MeshInstance3D
+	var pavimento := cena.get_node("Cenario/Chao/vila/raiz/praca") as MeshInstance3D
 	for rumo: Vector3 in [Medidas.NORTE, Medidas.LESTE]:
 		conferir("há estrada da praça até a beirada", range(5, 45, 5).all(func(metros: int) -> bool:
 				return not Formas.toque(pavimento, rumo * metros + Vector3.UP, Vector3.DOWN).is_empty()), rumo)
@@ -46,7 +46,7 @@ func _dar_a_volta(tipo: String) -> void:
 func _colocar(tipo: String) -> Node3D:
 	var peca := mundo.criar(tipo, Transform3D(Basis.IDENTITY, ONDE))
 	mundo.adicionar(peca)
-	await _refazer()
+	await refazer_caminhos()
 	return peca
 
 
@@ -54,14 +54,3 @@ func _tirar(peca: Node3D) -> void:
 	mundo.retirar(peca)
 	peca.queue_free()
 	await quadros()
-
-
-## O cálculo roda em segundo plano e no tempo real.
-func _refazer() -> void:
-	var caminhos := get_first_node_in_group(Caminhos.GRUPO) as Caminhos
-	var antes := caminhos.navigation_mesh
-	caminhos.refazer()
-	while caminhos.navigation_mesh == antes:
-		OS.delay_msec(5)
-		await physics_frame
-	await esperar(0.2)

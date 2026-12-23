@@ -29,6 +29,7 @@ Ler só o que a tarefa pede.
 | `_Docs/pesquisa.md` | O que achamos na internet: projetos parecidos, movimentos, roupas e desempenho | Antes de pesquisar de novo, ou de mexer em um desses assuntos |
 | `_Docs/pesquisa2.md` | Código de outros jogos lido por dentro: combate, IA, percepção | Antes de mexer em luta, IA dos NPCs ou movimentação |
 | `_Docs/ideias e sugestoes.md` | Ideias não aprovadas | Só se o dono citar |
+| `_Docs/protocolo_modo_super.md` | O Modo Super: como coordenar ajudantes, do prompt à junção. Serve para outros projetos | Antes de abrir um ajudante, e ao juntar o trabalho dele |
 | `_Docs/prompt/` | Recados entre o Claude Code e o Claude Web. É histórico: pode estar vencido | Só se o dono citar |
 
 Se dois arquivos discordarem sobre uma decisão do jogo, vale o `regras_do_jogo.md`. Se um texto discordar do código, vale o código: corrigir o texto e avisar.
@@ -72,7 +73,8 @@ O plano do dono tem limite. Economizar no que se repete, nunca no que evita erro
 - **Leitura:** procurar antes de abrir, ler só o trecho e não reler o que está na conversa. Nunca listar ou vasculhar o `_Arquivo/` inteiro.
 - **Comandos:** juntar em um só o que for possível e mostrar só a parte útil da resposta.
 - **Sem loop:** se a mesma correção falhar duas vezes, parar, achar a causa e mudar de caminho. Se a terceira falhar, contar ao dono o que se sabe e perguntar.
-- **Agentes, pesquisa na internet e downloads:** só quando o dono pedir.
+- **Ajudantes (agentes):** autorizados pelo dono em 22/12/2026: três ao mesmo tempo, ou quatro com tarefas bem separadas. Regras em "Quem faz o quê".
+- **Pesquisa na internet e downloads:** só quando o dono pedir.
 - **Pedido grande ou ambíguo:** perguntar antes de fazer, se a resposta mudar o trabalho.
 
 ## Antes de entregar
@@ -81,7 +83,7 @@ O plano do dono tem limite. Economizar no que se repete, nunca no que evita erro
 2. **Simplificar.** O que se repete vira uma peça. Valor usado em mais de um lugar ganha um nome. Coisas do mesmo tipo viram linhas de tabela.
 3. **Organizar.** Ordem numérica para o que tem número e alfabética para o resto, a não ser que a ordem tenha função, como a de um menu. Número é fixo e nunca é reaproveitado.
 4. **Pensar em escala.** Funcionaria com 100 no lugar de 3?
-5. **Conferir,** conforme a tabela acima. Se arquivo foi criado, apagado ou renomeado: `node testes/conferir_organizacao.mjs`. Um assunto: `node testes/rodar.mjs 08`. Todos: `node testes/rodar.mjs`. Fotos: `node testes/rodar.mjs fotos`, e mandar ao dono as que importam. Não entregar com teste falhando.
+5. **Conferir,** conforme a tabela acima. Se arquivo foi criado, apagado ou renomeado: `node testes/conferir_organizacao.mjs`. Um assunto: `node testes/rodar.mjs 08`. Todos: `node testes/rodar.mjs tudo`, uns dois minutos. Não lançar as partes à mão: os testes de todas as pastas dividem 8 vagas. Fotos: `node testes/rodar.mjs fotos`, e mandar ao dono as que importam. Não entregar com teste falhando.
 6. **Atualizar os documentos** que a mudança deixou vencidos, e o `pendencias.md`.
 
 Melhoria grande não entra junto: vai para o `pendencias.md`.
@@ -103,7 +105,12 @@ Melhoria grande não entra junto: vai para o `pendencias.md`.
 
 - **Claude Code:** mexe em código, cenas, modelos e documentos, e testa na Godot.
 - **Outros assistentes** (Codex, Copilot, Antigravity): fazem tarefas simples que o dono delegar. As instruções deles estão no `AGENTS.md`, na raiz. Só um assistente mexe em cada pasta por vez. Ao encontrar mudança que não é sua, não desfazer: pode ser deles ou do dono.
-- **Duas sessões do Claude Code,** autorizadas pelo dono em 22/12/2026: a principal, na pasta `vila` (branch `main`), e a auxiliar, na `vila_branch01` (branch `branch01`). Cada uma só escreve na sua pasta, e pode ler a outra. Quem faz o quê, e as regras: `pendencias.md`, "Duas sessões".
+- **Ajudantes da principal (o "Modo Super"; passo a passo em `protocolo_modo_super.md`),** autorizados pelo dono em 22/12/2026. A principal passa a tarefa, confere, junta e testa; o dono não leva recado.
+  - Cada um trabalha só na cópia dele, em `_Copias/ajudantes/`: `node testes/ajudante.mjs criar NOME`, depois `ver` e `juntar`. Sem Git.
+  - Não mudam `CLAUDE.md`, `pendencias.md`, `relatorio.md`, `regras_do_jogo.md` nem `dados/mundo.json`: contam à principal o que precisa entrar. Não abrem outros ajudantes, não usam Git e não vão à internet.
+  - Só em tarefas que não mexem nos mesmos arquivos. Trabalho de ajudante só entra depois de a principal ler a mudança, e com a suíte inteira passando depois de juntar.
+- **Rodada aprovada vai até o fim sem parar,** por decisão do dono em 22/12/2026. Dúvida vai para "Perguntas para o dono", no `relatorio.md`. Parar só se algo puder estragar o que ele aprovou. **As rodadas da lista de hoje seguem uma atrás da outra,** sem esperar por ele, também por decisão dele. **Exceção, dele, em 22/12/2026: as rodadas 3 e 4 do `pendencias.md` esperam a permissão dele.** O que ele precisa jogar se acumula em "Conferir no PC", do mais importante ao menos.
+- **Outra sessão no VS Code** (`vila_branch01`, branch `branch01`): parada desde 22/12/2026. A pasta fica; se o dono a usar de novo, cada sessão só escreve na sua.
 - **Para delegar,** a tarefa precisa ter resultado fácil de conferir, e o `pendencias.md` precisa dizer quais arquivos mudar e como saber que deu certo. Sugerir ao dono quando uma tarefa servir para isso.
 - **Claude Web:** dá ideias e revisa. Lê tudo, mas só escreve em `_Docs/prompt/`. O que está lá é proposta: só executar quando o dono pedir.
 - Para avisar o Claude Web, gravar o próximo arquivo numerado em `_Docs/prompt/` e dizer ao dono só "deixei um prompt pro Claude Web".

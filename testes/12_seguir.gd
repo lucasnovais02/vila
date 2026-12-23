@@ -65,7 +65,7 @@ func _pular_caixas(quem: Humano) -> void:
 func _dar_passagem(quem: Humano) -> void:
 	for x: float in [-1.0, 1.0]:
 		await _parede(Vector3(24 + x, 1.0, 14), Vector3(1.0, 2.0, 3.0))
-	await _refazer_caminhos()
+	await refazer_caminhos()
 	quem.cabeca.obedecer(Rotina.criar("esperar"))
 	await por(quem, Vector3(24, 0, 14))
 	await por(jogador, Vector3(24, 0, 11.5))
@@ -106,13 +106,3 @@ func _parede(onde: Vector3, tamanho: Vector3) -> void:
 	corpo.position = onde
 	cena.get_node("Cenario/Chao").add_child(corpo)
 	await physics_frame
-
-
-func _refazer_caminhos() -> void:
-	var caminhos: Caminhos = cena.get_node("Caminhos")
-	var antes := caminhos.navigation_mesh
-	caminhos.refazer()
-	var inicio := Time.get_ticks_msec()
-	while caminhos.navigation_mesh == antes and Time.get_ticks_msec() - inicio < 20000:
-		await physics_frame
-	await esperar(0.2)

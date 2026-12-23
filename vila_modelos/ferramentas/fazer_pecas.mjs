@@ -23,6 +23,7 @@ import { cortarRoupa, cortarTornozelo, fatia, ROUPAS } from './cortar_roupa.mjs'
 import { gravar } from './glb.mjs';
 import { deslocamentos } from './medidas.mjs';
 import { MEIOS, repartir } from './meia_dobra.mjs';
+import { DA_MAO, trocarMaos } from './trocar_maos.mjs';
 import { lugarDasPontas, PONTAS, repartirPontas } from './pontas_dos_dedos.mjs';
 import { esticar, preencher } from './pintar_com_desenho.mjs';
 import { fechar } from './png.mjs';
@@ -30,10 +31,19 @@ import { fechar } from './png.mjs';
 const LADO_DA_IMAGEM = tabela('encaixe').lado_da_imagem;
 const MEDIDAS = tabela('medidas');
 const NUS = tabela('preparados');
-// os ossos de meia dobra entram no fim, para os outros não mudarem de número
 // os ossos a mais entram no fim, para os outros não mudarem de número
-const TODOS = [...OSSOS, ...Object.keys(MEIOS), ...Object.keys(PONTAS)];
-const pai = o => PONTAS[o] ?? PAI[MEIOS[o] ?? o];
+const COMUNS = [...OSSOS, ...Object.keys(MEIOS), ...Object.keys(PONTAS)];
+const pai = o => DA_MAO[o] ?? PONTAS[o] ?? PAI[MEIOS[o] ?? o];
+// "meio_do_ombro", em modelos.json: [de, ate], em partes do braço contadas da junta. O osso de meia dobra do ombro segura a pele perto da junta;
+// na dobra de trás da axila, longe dela, ele a deixava no ar quando o braço ia à frente, e sobravam pontas embaixo do braço
+function pertoDoOmbro(p, G, faixa, meio) {
+	if (!faixa || !meio.startsWith('Ombro'))
+		return 1;
+	const [ombro, cotovelo] = ['UpperArm', 'Forearm'].map(o => G[o + meio.slice(-2)].P);
+	const braco = sub(cotovelo, ombro);
+	const t = sub(p, ombro).reduce((s, x, k) => s + x * braco[k], 0) / braco.reduce((s, x) => s + x * x, 0);
+	return 1 - Math.min(1, Math.max(0, (t - faixa[0]) / (faixa[1] - faixa[0])));
+}
 const abaixo = (o, junta) => o == junta || !!PAI[o] && abaixo(PAI[o], junta);
 const FAIXA_DO_PESCOCO = .03; // partes da altura, para cima e para baixo do corte
 
@@ -171,7 +181,12 @@ function fazer(nome) {
 		if (r.corte)
 			igualarBorda(M, r.corte);
 	}
-	const pontas = lugarDasPontas(A.G, pecas.corpo ?? [], OSSOS);
+	// quem tem "mao" em modelos.json recebe a de outro modelo, com os ossos dela
+	const troca = M.linha.mao && pecas.corpo ? trocarMaos(M, A.G, OSSOS, pecas.corpo) : null;
+	if (troca)
+		pecas.corpo = troca.corpo;
+	const TODOS = troca ? [...COMUNS, ...Object.keys(DA_MAO)] : COMUNS;
+	const pontas = troca ? {} : lugarDasPontas(A.G, pecas.corpo ?? [], OSSOS);
 	const G = { ...A.G, ...Object.fromEntries(Object.entries(MEIOS).map(([o, dobra]) => [o, A.G[dobra]])), ...pontas };
 	const J = { asset: { version: '2.0', generator: 'fazer_pecas.mjs' }, scene: 0, scenes: [{ nodes: [0] }], nodes: [], meshes: [], skins: [], materials: [{ name: 'pessoa', pbrMetallicRoughness: { baseColorTexture: { index: 0 }, metallicFactor: 0 } }], textures: [{ source: 0 }], images: [], accessors: [], bufferViews: [] };
 	const B = [];
@@ -209,7 +224,12 @@ function fazer(nome) {
 			const lim = [0, 1, 2].map(c => [Math.min(0, ...v.map(x => x[c])), Math.max(0, ...v.map(x => x[c]))].map(Math.fround));
 			return J.accessors.push({ componentType: 5126, count: d.length, type: 'VEC3', min: lim.map(l => l[0]), max: lim.map(l => l[1]), sparse: { count: i.length, indices: { bufferView: por(Buffer.from(Uint32Array.from(i).buffer)), componentType: 5125 }, values: { bufferView: por(Buffer.from(Float32Array.from(v.flat()).buffer)) } } }) - 1;
 		};
-		const presos = r.map(q => repartirPontas(repartir(q, TODOS, abaixo), q.p, TODOS, pontas));
+		const presos = r.map(q => {
+			if (q.mao)
+				return { j: [0, 1, 2, 3].map(k => TODOS.indexOf(q.mao[k]?.[0] ?? 'Root')), w: [0, 1, 2, 3].map(k => q.mao[k]?.[1] ?? 0) };
+			const comum = repartir(q, TODOS, abaixo, meio => pertoDoOmbro(q.p, G, M.linha.meio_do_ombro, meio));
+			return troca ? comum : repartirPontas(comum, q.p, TODOS, pontas);
+		});
 		const targets = D.map(d => ({ POSITION: alvo(d.p), NORMAL: alvo(d.n) }));
 		J.meshes.push({ ...(D.length ? { extras: { targetNames: D.map(d => d.nome) }, weights: D.map(() => 0) } : {}), name: nome + '_' + parte, primitives: [{ attributes: { POSITION: acc(r.map(q => q.p), 'VEC3', 5126, 34962, true), NORMAL: acc(r.map(q => q.n), 'VEC3'), TEXCOORD_0: acc(r.map(q => q.t), 'VEC2'), ...(r[0].olho ? { TEXCOORD_1: acc(r.map(q => q.olho), 'VEC2') } : {}), JOINTS_0: acc(presos.map(q => q.j), 'VEC4', 5121), WEIGHTS_0: acc(presos.map(q => q.w), 'VEC4'), COLOR_0: acc(r.map(q => [0, 1, 2].map(k => q.cor === k ? 255 : 0).concat(parte == 'corpo' ? fatia(q, OSSOS, G) + 1 : 0)), 'VEC4', 5121, 34962, false, true) }, indices: acc(I, 'SCALAR', 5125, 34963), material: 0, ...(D.length ? { targets } : {}) }] });
 	}
@@ -227,12 +247,21 @@ function fazer(nome) {
 		J.nodes[1].children.push(J.nodes.length - 1);
 		J.meshes.push({ name: nome + '_sem_chapeu', primitives: [{ attributes: { POSITION: acc(v.map(q => q.p), 'VEC3', 5126, 34962, true), NORMAL: acc(v.map(q => q.n), 'VEC3'), TEXCOORD_0: acc(v.map(q => q.t), 'VEC2'), JOINTS_0: acc(v.map(() => [OSSOS.indexOf('Head'), 0, 0, 0]), 'VEC4', 5121), WEIGHTS_0: acc(v.map(() => [1, 0, 0, 0]), 'VEC4'), COLOR_0: acc(v.map(() => [255, 0, 0, 255]), 'VEC4', 5121, 34962, false, true) }, material: 0 }] });
 	}
-	J.skins.push({ skeleton: id.Root, joints: TODOS.map(o => id[o]), inverseBindMatrices: acc(TODOS.map(o => {
+	const prender = ossos => J.skins.push({ skeleton: id.Root, joints: ossos.map(o => id[o]), inverseBindMatrices: acc(ossos.map(o => {
 			const q = inv(G[o].Q);
 			return matriz(q, rot(q, G[o].P).map(v => -v));
-		}), 'MAT4', 5126, 0) });
+		}), 'MAT4', 5126, 0) }) - 1;
+	prender(TODOS);
+	// a cabeça veste também corpos sem a mão nova, que não têm os ossos dela
+	if (troca) {
+		const comuns = prender(COMUNS);
+		for (const n of J.nodes)
+			if (n.mesh !== undefined && !J.meshes[n.mesh].name.endsWith('_corpo'))
+				n.skin = comuns;
+	}
 	if (!linha && !cabelo)
 		(M.linha.sombra_do_queixo ? sombrearPescoco : igualarPescoco)(M);
+	troca?.pintar();
 	J.images.push({ bufferView: por(fechar(imagemComPele(M))), mimeType: 'image/png', name: nome });
 	const saida = path.join(RAIZ, 'vila_modelos', linha ? 'roupas/' + linha.parte : cabelo ? 'cabelos' : M.linha.so_cabeca ? 'cabecas' : 'pessoas', nome + '.glb');
 	const tam = gravar(saida, J, B);

@@ -37,6 +37,11 @@ func testar() -> void:
 	await _cada_ordem("seguir", {"lider": jogador}, func() -> bool: return moca.global_position.distance_to(jogador.global_position) < 3.0)
 	await _cada_ordem("recado", {"destinatario": velho, "ordem": _ordem("esperar", {})}, func() -> bool: return velho.cabeca.esta_esperando())
 
+	await _cada_ordem("ir_para", {"onde": lugar("Z")}, func() -> bool: return moca.fala.text == "Cheguei em Z.")
+	var lista := _ordem("varios_passos", {})
+	lista.passos.assign([_ordem("ir_para", {"onde": lugar("Z")}), _ordem("esperar", {"onde": lugar("Y")})])
+	await _cada_ordem("varios_passos", {"passos": lista.passos}, func() -> bool: return lugar("Y").contem(moca.global_position))
+
 	# com uma caixa pequena nas mãos
 	moca.cabeca.definir_rotina("")
 	await por(moca, Vector3(3, 0, 8))

@@ -92,11 +92,11 @@ func _medir_toques() -> void:
 	await _toque("sair da guarda", KEY_Q, false, "parado")
 
 
-## Depois do acerto, o que a pessoa pede vale logo. Antes dele, o golpe continua.
+## Depois do acerto, o que a pessoa pede vale logo. Antes dele, só defender e esquivar cortam, e só o golpe comum. Aqui ela golpeia o ar, e errar custa um pouco mais.
 func _largar_o_golpe() -> void:
 	await teclar(KEY_Q)
 	for golpe: String in ["soco_curto", "direto", "gancho", "soco_forte", "chute"]:
-		var solta: float = Luta.golpes[golpe].get("solta", Luta.SOLTA) + 0.06
+		var solta: float = Luta.golpes[golpe].get("solta", Luta.SOLTA) + Luta.regras.erro + 0.06
 		for pedido: String in ["andar", "defender", "esquivar"]:
 			await por(_quem, LUGAR)
 			_quem.luta.golpear(golpe)
@@ -104,11 +104,19 @@ func _largar_o_golpe() -> void:
 			await esperar(falta_acertar / 2.0)
 			_pedir(pedido, true)
 			await esperar(falta_acertar / 2.0 - 0.05)
+			if pedido != "andar" and not Luta.golpes[golpe].get("forte", false):
+				conferir("%s no meio de %s: corta o golpe na hora" % [pedido, golpe], _fez(pedido) and not _quem.luta.golpeando())
+				_pedir(pedido, false)
+				await esperar(1.0)
+				continue
 			conferir("%s no meio de %s: não corta o golpe antes do acerto" % [pedido, golpe], _quem.luta.golpeando() and _quem.luta._acerta > 0.0, _quem.luta._acerta)
-			if pedido == "esquivar": # um toque só, e perto do acerto
-				_pedir(pedido, true)
 			await ate(func() -> bool: return _quem.luta._acerta <= 0.0, 1.0)
 			var inicio := Engine.get_physics_frames()
+			if pedido == "esquivar": # um toque só, na janela do fim: antes dela, não conta
+				_pedir(pedido, false)
+				await esperar(solta - 0.15)
+				conferir("esquiva pedida cedo no meio de %s não fica guardada" % golpe, _quem.luta._seguinte == "")
+				_pedir(pedido, true)
 			await ate(_fez.bind(pedido), 2.0)
 			var demora := float(Engine.get_physics_frames() - inicio) / Engine.physics_ticks_per_second
 			conferir("%s depois de %s: vale em %.2f s" % [pedido, golpe, solta], demora <= solta, demora)

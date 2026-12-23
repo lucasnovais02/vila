@@ -134,5 +134,9 @@
 	{"id":172,"tipo":"lugar","x":41.2,"y":0,"z":-11.6,"giro":0,"nome":"Estreito","cor":"#8c5fc0"},
 	{"id":173,"tipo":"placa","x":39.6,"y":0,"z":-6.4,"giro":0,"nome":"Corredor estreito"},
 	{"id":174,"tipo":"npc40","x":0.1,"y":0,"z":-10.7,"giro":0},
-	{"id":175,"tipo":"npc41","x":1.5,"y":0,"z":-10.7,"giro":0}
+	{"id":175,"tipo":"npc41","x":1.5,"y":0,"z":-10.7,"giro":0},
+	{"id":176,"tipo":"npc42","x":2.4,"y":0,"z":-10.7,"giro":0},
+	{"id":177,"tipo":"npc43","x":3.3,"y":0,"z":-10.7,"giro":0},
+	{"id":178,"tipo":"npc44","x":4.2,"y":0,"z":-10.7,"giro":0},
+	{"id":179,"tipo":"npc45","x":5.1,"y":0,"z":-10.7,"giro":0}
 ]}

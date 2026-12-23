@@ -28,6 +28,8 @@ var dono: CharacterBody3D
 var _pai_original: Node
 var _quem_soltou: CharacterBody3D
 var _movimento: Tween
+## Só enquanto voa, jogado por alguém.
+var _voo: Voo
 
 @onready var _forma: CollisionShape3D = $Forma
 ## A interação que deixa alguém pegar este objeto.
@@ -48,6 +50,7 @@ func _ready() -> void:
 func ser_pego(por_quem: CharacterBody3D, ponto: Node3D, encaixe := Transform3D.IDENTITY, espera := 0.0) -> bool:
 	if dono != null:
 		return false
+	parar_de_voar()
 	dono = por_quem
 	_esquecer_quem_soltou()
 	_pai_original = get_parent()
@@ -117,6 +120,60 @@ func ser_pousado(ponto: Vector3) -> void:
 	_movimento.chain().tween_callback(_voltar_a_fisica.bind(Vector3.ZERO))
 
 
+## Sai voando das mãos de quem o jogou. Quem faz a conta é o Arremesso, e "numeros" é a tabela dele.
+func ser_lancado(velocidade: Vector3, giro: Vector3, numeros: Dictionary) -> void:
+	_sair_das_maos()
+	_nao_nascer_na_parede()
+	_voltar_a_fisica(velocidade)
+	angular_velocity = giro
+	pode_ser_pego(false) # no ar, ninguém o pega
+	_voo = Voo.new()
+	_voo.item = self
+	_voo.quem_jogou = _quem_soltou
+	_voo.tabela = numeros
+	add_child(_voo)
+
+
+func voando() -> bool:
+	return _voo != null
+
+
+func parar_de_voar() -> void:
+	if _voo != null:
+		_voo.acabar()
+		_voo = null
+		pode_ser_pego(true)
+
+
+func pode_ser_pego(sim: bool) -> void:
+	pegar.set_deferred("monitorable", sim)
+
+
+## O meio do que colide, no mundo e visto por ele.
+func meio() -> Vector3:
+	return global_transform * meio_dele()
+
+
+func meio_dele() -> Vector3:
+	return _forma.position
+
+
+## Metade do lado mais fino do que colide.
+func meia_grossura() -> float:
+	var lados := _lados()
+	return lados[lados.min_axis_index()] / 2.0
+
+
+## Para onde aponta o lado mais comprido do que colide, no mundo, pela ponta que está mais alta.
+func comprimento() -> Vector3:
+	var ponta := _forma.global_basis[_lados().max_axis_index()].normalized()
+	return ponta if ponta.y >= 0.0 else -ponta
+
+
+func _lados() -> Vector3:
+	return _forma.shape.get_debug_mesh().get_aabb().size
+
+
 func _sair_das_maos() -> void:
 	if _movimento != null:
 		_movimento.kill()
@@ -145,6 +202,7 @@ func ao_ser_posicionado() -> void:
 	linear_velocity = Vector3.ZERO
 	angular_velocity = Vector3.ZERO
 	sleeping = false
+	parar_de_voar()
 	_esquecer_quem_soltou()
 
 
@@ -157,8 +215,9 @@ func restaurar(estado: Dictionary, mundo: Mundo) -> void:
 
 
 func _integrate_forces(estado: PhysicsDirectBodyState3D) -> void:
-	estado.linear_velocity = estado.linear_velocity.limit_length(VELOCIDADE_MAXIMA)
-	estado.angular_velocity = estado.angular_velocity.limit_length(GIRO_MAXIMO)
+	if not voando():
+		estado.linear_velocity = estado.linear_velocity.limit_length(VELOCIDADE_MAXIMA)
+	estado.angular_velocity = estado.angular_velocity.limit_length(_voo.giro_maximo() if voando() else GIRO_MAXIMO)
 
 
 ## Só ligado depois de soltar, até quem soltou se afastar.
@@ -173,6 +232,19 @@ func _esquecer_quem_soltou() -> void:
 		remove_collision_exception_with(_quem_soltou)
 		_quem_soltou = null
 		set_physics_process(false)
+
+
+## Uma espada comprida jogada colada em um muro começaria com a ponta do outro lado: em pé, ela cabe.
+func _nao_nascer_na_parede() -> void:
+	var consulta := PhysicsShapeQueryParameters3D.new()
+	consulta.shape = _forma.shape
+	consulta.transform = _forma.global_transform
+	consulta.collision_mask = collision_mask
+	consulta.exclude = [get_rid(), dono.get_rid()]
+	if not get_world_3d().direct_space_state.intersect_shape(consulta, 1).is_empty():
+		var centro := meio()
+		global_basis = Basis(Vector3.UP, dono.global_rotation.y)
+		global_position += centro - meio()
 
 
 ## Quanto o objeto pode ir à frente sem entrar em pedra ou pessoa.

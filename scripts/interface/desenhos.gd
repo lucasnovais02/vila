@@ -35,18 +35,14 @@ func _process(_delta: float) -> void:
 	_linhas.clear_surfaces()
 	var camera := get_viewport().get_camera_3d()
 	_linhas.surface_begin(Mesh.PRIMITIVE_LINES)
-	var algum := false
+	_linha(Vector3.ZERO, Vector3.ZERO, BRANCO) # uma superfície não pode ficar vazia
 	for quem: Humano in get_tree().get_nodes_in_group(Humano.GRUPO):
 		if camera == null or quem.global_position.distance_to(camera.global_position) < PERTO + camera.global_position.y:
-			algum = _desenhar(quem) or algum
-	if not algum: # uma superfície não pode ficar vazia
-		_linha(Vector3.ZERO, Vector3.ZERO, BRANCO)
+			_desenhar(quem)
 	_linhas.surface_end()
 
 
-## Devolve se desenhou algo.
-func _desenhar(quem: Humano) -> bool:
-	var antes := _linhas.get_surface_count()
+func _desenhar(quem: Humano) -> void:
 	var olhos: Vector3 = quem.global_position + Vector3.UP * Olhar.tabela.altura_dos_olhos
 	if quem.atencao.ponto != null:
 		_linha(olhos, quem.atencao.ponto, AMARELO)
@@ -65,7 +61,6 @@ func _desenhar(quem: Humano) -> bool:
 	var rota := quem.cabeca.pernas.caminho.get_current_navigation_path() if quem.cabeca.pernas.esta_andando() else PackedVector3Array()
 	for q in range(1, rota.size()):
 		_linha(rota[q - 1] + Vector3.UP * 0.05, rota[q] + Vector3.UP * 0.05, BRANCO)
-	return true
 
 
 func _linha(de: Vector3, ate: Vector3, cor: Color) -> void:

@@ -15,8 +15,8 @@ const CLIQUE_PARADO := 6.0
 @export var mundo: Mundo
 @export var camera: CameraIsometrica
 @export var relogio: Relogio
-## Malhas do chão, para os objetos acompanharem a altura da grama e da trilha.
-@export var pisos: Array[MeshInstance3D]
+## Onde estão os chãos, para os objetos acompanharem a altura da grama e da trilha.
+@export var chao: Node3D
 
 var ativo := false
 
@@ -53,7 +53,7 @@ var _mira: MiraDoEditor
 
 func _ready() -> void:
 	hide()
-	_mira = MiraDoEditor.new(mundo, camera, pisos)
+	_mira = MiraDoEditor.new(mundo, camera, chao)
 	if not OS.has_feature("editor"):
 		process_mode = Node.PROCESS_MODE_DISABLED # o menu ainda pergunta se há mudanças
 		return

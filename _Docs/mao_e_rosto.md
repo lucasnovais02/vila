@@ -7,6 +7,11 @@ Pedido do dono em 21/12/2026: vem **antes das roupas**. Como a mão segura grave
 ## O que já temos
 
 - Quatro ossos por mão: `Hand`, `Fingers` (os quatro dedos juntos), `Pontas` e `Thumb`. Dá para abrir, fechar e envolver um cabo. Não dá para mexer um dedo só.
+- **A mão nova (22/12/2026), na npc43 (corpo `homem_p10`) e na npc45 (`homem_p12`):** a do Universal Base Characters (Quaternius, biblioteca de animações `04`), soldada no pulso, com a cor da pele do corpo. Mais dois ossos por mão: `Unhas`, a terceira fileira de juntas, e `PontaThumb`. São 900 triângulos por mão, contra uns 590 da antiga.
+- **Por que a antiga não fechava:** duas juntas não enrolam um dedo, e o polegar tinha um eixo só. O punho fechado precisa de três fileiras (85, 105 e 55 graus) e de um polegar que gire em três eixos para deitar sobre os dedos.
+- **O bloqueio (23/12/2026), na npc45:** os punhos ficam na têmpora, a 16 cm do meio, e giram com a cabeça (`com_a_cabeca`). Contados do pescoço, sem a inclinação da cabeça, um deles tapava um olho. O teste `84` olha de frente e conta os pontos dos olhos com pele na frente.
+- **O pulso reto:** `Dedos`, a `Investida` e as poses endireitam a mão até o limite da tabela. O teste `81` mede em cada quadro dos socos, da defesa e da guarda com arma.
+- **Para levar a outro corpo:** pôr `"mao":"universal"` na linha dele em `modelos.json`, refazer com `fazer_pecas.mjs`, e pôr `{"como": "homem_p10"}` na linha dele no `encaixes.json` e no `poses_das_maos.json`. Se a mão tiver outro tamanho, rodar `encaixar`. O tamanho (`escala`) e o corte são da linha de `maos.json`: um corpo mais fino precisa de uma linha própria.
 - `maos.gd`: leva a palma a um ponto, com o cotovelo certo. Serve à segunda mão. As contas estão no `braco.gd`. Mão aberta em caixa (21/12/2026). `dedos.gd`: fecha cada mão em uma pegada de `dados/pegadas.json`.
 - **Objeto em uma mão (21/12/2026):** graveto, caneca, enxada e espada. As peças, as tabelas e a receita de objeto novo estão no `estrutura.md`.
 - **Movimentos, já baixados** (`_Arquivo/Biblioteca de animacoes/`), sem precisar de nada novo:

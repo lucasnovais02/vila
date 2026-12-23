@@ -6,8 +6,8 @@ extends StaticBody3D
 const ALTURA_DO_MODELO := 1.7
 ## Segundos sem apanhar até ficar inteiro de novo.
 const DESCANSO := 3.0
-## Graus que ele deita com um golpe, com um que derruba, e sem vida.
-const BALANCA := 10.0
+## Graus que ele deita: por segundo que o golpe prenderia uma pessoa, com um que derruba, e sem vida.
+const BALANCA_POR_SEGUNDO := 30.0
 const BALANCA_MUITO := 30.0
 const CAIDO := 70.0
 
@@ -52,13 +52,19 @@ func mira(parte: String) -> Vector4:
 
 func apanhar(de: Humano, golpe: Dictionary) -> void:
 	var para_longe := de.global_position.direction_to(global_position).slide(Vector3.UP).normalized()
-	Impacto.mostrar(get_parent(), global_position - para_longe * 0.2 + Vector3.UP * minf(Luta.ALTURA_DO_IMPACTO, altura * 0.8), para_longe, Impacto.FERIU)
-	vida.atual -= golpe.dano
+	ser_atingido(para_longe, golpe, global_position - para_longe * 0.2 + Vector3.UP * minf(Luta.ALTURA_DO_IMPACTO, altura * 0.8))
 	var parada: float = golpe.get("parada", Luta.PARADA)
 	de.luta.parar(parada)
 	de.animador.travar(parada)
+
+
+## O que chega voando. Ele nunca defende.
+func ser_atingido(para_longe: Vector3, golpe: Dictionary, onde: Vector3) -> bool:
+	Impacto.mostrar(get_parent(), onde, para_longe, Impacto.FERIU)
+	vida.atual -= golpe.dano
 	_descanso.start(DESCANSO)
-	_deitar(para_longe, CAIDO if vida.morta() else BALANCA_MUITO if golpe.get("derruba", false) else BALANCA)
+	_deitar(para_longe, CAIDO if vida.morta() else BALANCA_MUITO if golpe.get("derruba", false) else BALANCA_POR_SEGUNDO * golpe.get("balanco", Luta.regras.balanco).solta)
+	return false
 
 
 ## Sem vida, fica deitado até descansar.

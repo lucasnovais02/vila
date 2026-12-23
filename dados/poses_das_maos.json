@@ -7,5 +7,12 @@
 	"enxada_no_alto": {"tronco": 5, "direita": {"ponto": [-0.05, -0.31, 0.42], "palma": [0.336, 0.6, -0.8], "dedos": [1, -0.2, 0.27], "cotovelo": [-1, -0.7, 0]}},
 	"enxada_no_chao": {"tronco": 30, "direita": {"ponto": [-0.04, -0.75, 0.27], "palma": [-0.46, 0.585, 0.684], "dedos": [0.9, 0.3, 0.35], "cotovelo": [-1, -0.2, 0]}},
 	"enxada_puxando": {"tronco": 25, "direita": {"ponto": [-0.05, -0.65, 0.18], "palma": [-0.46, 0.585, 0.684], "dedos": [0.9, 0.3, 0.35], "cotovelo": [-1, -0.2, -0.3]}},
+	"homem_p10": {
+		"arma_em_guarda": {"direita": {"pulso": 20, "ponto": [-0.19, -0.33, 0.33], "palma": [1, 0.2, 0], "dedos": [0.1, -0.45, 1], "cotovelo": [-0.5, -1, -0.3]}, "esquerda": {"pulso": 6, "ponto": [0.1, -0.13, 0.32], "palma": [-0.8, 0, -0.6], "dedos": [-0.15, 0.9, 0.35], "cotovelo": [0.3, -1, 0]}},
+		"bloquear": {"segundos": 0.1, "frente": 20, "esquerda": {"pulso": 6, "ponto": [0.108, 0.13, 0.2], "palma": [-0.7, 0, -0.7], "dedos": [0.05, 1, 0], "cotovelo": [0, -1, 0.3]}}
+	},
+	"homem_p12": {"como":"homem_p10",
+		"bloquear": {"segundos": 0.1, "frente": 20, "esquerda": {"com_a_cabeca": true, "pulso": 6, "ponto": [0.16, 0.13, 0.13], "palma": [-1, 0, -0.3], "dedos": [0.05, 1, 0], "cotovelo": [0, -1, 0.3]}}
+	},
 	"no_ombro": {"direita": {"ponto": [-0.24, -0.32, 0.22], "palma": [1, 0, 0], "dedos": [0, 0.75, 0.6], "cotovelo": [-0.5, -1, -0.2]}}
 }

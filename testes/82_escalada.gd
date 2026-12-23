@@ -1,0 +1,165 @@
+extends "res://testes/base.gd"
+## Subir em muro e em escada, com o corpo que sabe a escalada: mãos e pés parados não escorregam, o corpo não flutua, e quem quer seguir sai andando.
+
+const LUGAR := Vector3(-20, 0, 20)
+const QUEM := "npc88"
+const CORPOS: Array[String] = ["homem_p11", "homem_p12"]
+## Um corpo por pedaço no "rodar.mjs tudo".
+const FATIAS := 2
+const MUROS: Array[float] = [0.6, 1.0, 1.15, 1.2, 1.4, 1.65, 1.75, 2.1, 2.3]
+const ESCADAS: Array[float] = [2.3, 2.6, 3.1, 4.0]
+const PONTAS: Array[String] = ["Fingers.L", "Fingers.R", "Toe.L", "Toe.R"]
+## Mais lenta que isto, por tantos quadros, a mão ou o pé está apoiado. Em metros por segundo.
+const PARADA := 0.6
+const QUADROS := 8
+const ESCORREGA := 0.03
+## Quantos segundos pode ficar sem nada apoiado.
+const NO_AR := 0.35
+## Um braço que balança chega a 10 m/s. A mão que pulava da vara ao degrau, em um quadro, ia a 28.
+const MAO_RAPIDA := 15.0
+
+var _quem: Humano
+var _esqueleto: Skeleton3D
+## Por quadro: onde estava cada ponta.
+var _vistas: Array[Array] = []
+
+
+func testar() -> void:
+	Pessoas.moldes.merge(Tabela.ler("res://dados_do_jogo/moldes.json"))
+	for corpo: String in da_fatia(CORPOS):
+		await _testar_corpo(corpo)
+
+
+func _testar_corpo(corpo: String) -> void:
+	Pessoas.npcs[QUEM] = {"molde": "homem", "pecas": {"corpo": corpo}, "no_embalo": true}
+	_quem = mundo.criar(QUEM, Transform3D(Basis.IDENTITY, LUGAR + Vector3(0, 0, -5))) as Humano
+	mundo.adicionar(_quem)
+	_quem.cabeca.definir_rotina("")
+	_esqueleto = _quem.aparencia.find_children("*", "Skeleton3D", true, false)[0]
+	_esqueleto.skeleton_updated.connect(_ver)
+	for altura in MUROS:
+		await _muro(altura)
+	await _parar_no_alto()
+	await _interromper()
+	for altura in ESCADAS:
+		await _escada(altura)
+	mundo.retirar(_quem)
+	_quem.free()
+
+
+func _ver() -> void:
+	if _quem.manobra.preso():
+		_vistas.append(PONTAS.map(func(osso: String) -> Vector3: return _esqueleto.global_transform * _esqueleto.get_bone_global_pose(_esqueleto.find_bone(osso)).origin))
+
+
+func _bloco(altura: float) -> StaticBody3D:
+	var bloco := StaticBody3D.new()
+	var forma := CollisionShape3D.new()
+	forma.shape = BoxShape3D.new()
+	forma.shape.size = Vector3(3.0, altura, 4.0)
+	bloco.add_child(forma)
+	mundo.add_child(bloco)
+	bloco.global_position = LUGAR + Vector3(0, altura / 2.0, 2.0)
+	return bloco
+
+
+## Faz, segue em frente e mede.
+func _fazer(qual: String, comando: Callable, rumo: Vector3) -> void:
+	_vistas.clear()
+	comando.call()
+	conferir("%s: começa" % qual, _quem.manobra.preso())
+	_quem.direcao = rumo
+	await ate(func() -> bool: return not _quem.manobra.preso(), 9.0)
+	conferir("%s: mãos e pés apoiados não escorregam" % qual, _escorregou() < ESCORREGA, _escorregou())
+	conferir("%s: sempre há algo apoiado" % qual, _no_ar() < NO_AR, _no_ar())
+
+
+func _muro(altura: float) -> void:
+	var bloco := _bloco(altura)
+	await por(_quem, LUGAR + Vector3(0, 0, -0.6), LUGAR + Vector3(0, 0, 9))
+	var qual := "muro de %.2f m" % altura
+	await _fazer(qual, _quem.pular, Vector3.BACK)
+	conferir("%s: chega ao alto" % qual, absf(_quem.global_position.y - altura) < 0.08, _quem.global_position - LUGAR)
+	await esperar(0.2)
+	conferir("%s: sai andando" % qual, animacao(_quem) == "andar" and rapidez(_quem) > _quem.velocidade_andando * 0.8, [animacao(_quem), rapidez(_quem)])
+	_quem.direcao = Vector3.ZERO
+	bloco.free()
+
+
+func _parar_no_alto() -> void:
+	var bloco := _bloco(1.4)
+	await por(_quem, LUGAR + Vector3(0, 0, -0.6), LUGAR + Vector3(0, 0, 9))
+	_quem.pular()
+	await ate(func() -> bool: return not _quem.manobra.preso(), 5.0)
+	await esperar(0.6)
+	conferir("sem a tecla, para no alto", animacao(_quem) == "parado" and rapidez(_quem) < 0.05 and absf(_quem.global_position.y - 1.4) < 0.05, [animacao(_quem), _quem.global_position - LUGAR])
+	bloco.free()
+
+
+func _interromper() -> void:
+	var bloco := _bloco(2.1)
+	await por(_quem, LUGAR + Vector3(0, 0, -0.6), LUGAR + Vector3(0, 0, 9))
+	_quem.pular()
+	await esperar(0.9)
+	_quem.luta.em_guarda = true
+	_quem.luta.defender(true)
+	_quem.luta.golpear("chute")
+	_quem.luta.esquivar()
+	conferir("no meio da escalada, não defende nem golpeia, e ninguém a acerta", _quem.manobra.preso() and _quem.manobra.imune() and not _quem.luta.defendendo and not _quem.luta.golpeando())
+	_quem.manobra.cancelar()
+	_quem.luta.sair_da_guarda()
+	conferir("interrompida no meio, larga", not _quem.manobra.preso())
+	await esperar(1.5)
+	conferir("e volta ao chão, parada", absf(_quem.global_position.y) < 0.05 and animacao(_quem) == "parado", [_quem.global_position - LUGAR, animacao(_quem)])
+	bloco.free()
+
+
+func _escada(altura: float) -> void:
+	var bloco := _bloco(altura)
+	var pe := Transform3D(Basis.IDENTITY, LUGAR + Vector3(0, 0, -0.07))
+	var qual := "escada de %.1f m" % altura
+	await por(_quem, LUGAR + Vector3(0, 0, -0.8), LUGAR)
+	await _fazer(qual, func() -> void: _quem.manobra.subir_escada(pe, altura, 0.28), Vector3.BACK)
+	conferir("%s: chega ao alto e segue andando" % qual, absf(_quem.global_position.y - altura) < 0.08 and rapidez(_quem) > 1.0, [_quem.global_position - LUGAR, rapidez(_quem)])
+	await por(_quem, LUGAR + Vector3(0, altura, 0.45), LUGAR + Vector3(0, altura, -9))
+	await _fazer(qual + ", descendo", func() -> void: _quem.manobra.descer_escada(pe, altura, 0.28), Vector3.ZERO)
+	conferir("%s: a mão não pula de um apoio ao outro" % qual, _mais_rapida() < MAO_RAPIDA, _mais_rapida())
+	await esperar(0.5)
+	conferir("%s: desce até o chão" % qual, absf(_quem.global_position.y) < 0.05, _quem.global_position - LUGAR)
+	bloco.free()
+
+
+# ---------- medir
+
+func _rapidez_da(ponta: int, quadro: int) -> float:
+	return (_vistas[quadro][ponta] as Vector3).distance_to(_vistas[quadro - 1][ponta]) * Engine.physics_ticks_per_second
+
+
+## O maior tanto que uma ponta andou, do começo ao fim de cada parada. As beiradas da parada são a chegada e a saída, e não contam.
+func _escorregou() -> float:
+	var pior := 0.0
+	for ponta in PONTAS.size():
+		var desde := 0
+		for quadro in range(1, _vistas.size()):
+			if _rapidez_da(ponta, quadro) > PARADA:
+				desde = quadro
+			elif quadro - desde >= QUADROS:
+				pior = maxf(pior, (_vistas[quadro - 3][ponta] as Vector3).distance_to(_vistas[desde + 3][ponta]))
+	return pior
+
+
+func _no_ar() -> float:
+	var agora := 0
+	var pior := 0
+	for quadro in range(1, _vistas.size()):
+		var solta := range(PONTAS.size()).all(func(ponta: int) -> bool: return _rapidez_da(ponta, quadro) > 0.8)
+		agora = agora + 1 if solta else 0
+		pior = maxi(pior, agora)
+	return float(pior) / Engine.physics_ticks_per_second
+
+
+func _mais_rapida() -> float:
+	var pior := 0.0
+	for quadro in range(1, _vistas.size()):
+		pior = maxf(pior, maxf(_rapidez_da(0, quadro), _rapidez_da(1, quadro)))
+	return pior

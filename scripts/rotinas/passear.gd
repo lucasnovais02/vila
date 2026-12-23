@@ -3,6 +3,8 @@ extends Rotina
 
 const CHANCE_DE_SENTAR := 0.4
 const ALCANCE := 10.0
+## Metros do limite do mapa.
+const LONGE_DA_BEIRA := 1.0
 
 
 func decidir(cabeca: Cabeca) -> void:
@@ -14,8 +16,16 @@ func decidir(cabeca: Cabeca) -> void:
 			return
 	var casa: Vector3 = (humano.get_meta("planta", humano.global_transform) as Transform3D).origin
 	var lugar := casa + Vector3(randf_range(-ALCANCE, ALCANCE), 0.0, randf_range(-ALCANCE, ALCANCE))
-	var limite := Vector3.ONE * (Medidas.LIMITE_DO_MAPA - 1.0)
-	cabeca.ir_ate(lugar.clamp(-limite, limite), 1.0)
+	cabeca.ir_ate(Quadrados.prender(lugar, Quadrados.MARGEM + LONGE_DA_BEIRA), 1.0)
+
+
+## Ninguém pediu nada: se um passeio não dá certo, escolhe outro, sem reclamar.
+func o_que_falta(cabeca: Cabeca) -> Array:
+	return super(cabeca) if cabeca.esta_indo() else []
+
+
+func tentar_de_outro_jeito(cabeca: Cabeca) -> void:
+	cabeca.parar()
 
 
 func pausa(humano: Humano) -> float:

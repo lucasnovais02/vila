@@ -5,7 +5,7 @@ extends SkeletonModifier3D
 
 ## O punho sai do movimento no máximo isto, em metros. Mais longe que isso, o golpe passa perto.
 const ALCANCA := 0.32
-## Do osso dos dedos até a face do punho, e do osso da ponta do pé até a face dele, em metros.
+## Do osso dos dedos até a face do punho, e do osso da ponta do pé até a face dele, em metros. Um corpo pode ter outra: "face", no "punho" de dados/encaixes.json.
 const MEIO_PUNHO := 0.05
 ## Quanto a altura do golpe muda para chegar à parte preferida, em metros.
 const PUXA := 0.15
@@ -18,10 +18,12 @@ const ANTES := 0.16
 const DEPOIS := 0.2
 ## Segundos para o quadril voltar a ser só o do movimento, no fim.
 const TEMPO_PARA_SOLTAR := 0.3
+## Quantas vezes o braço corrige o que endireitar o pulso tirou do lugar.
+const VEZES_DO_PULSO := 4
 ## Raiz, dobra e ponta do membro que golpeia, pelo osso que encosta.
 const MEMBROS := {"Fingers": ["UpperArm", "Forearm", "Hand"], "Toe": ["Thigh", "Shin", "Foot"]}
 
-var _pessoa: Node3D
+var _pessoa: Aparencia
 ## Onde o quadril fica na guarda, no chão, visto pela pessoa.
 var _parado := Vector3.ZERO
 var _golpeando := false
@@ -30,6 +32,8 @@ var deslocou := Vector3.ZERO
 var _solta_em := 0.0
 ## O osso que encosta, como "Fingers.L". Vazio, o golpe não procura o alvo.
 var _com := ""
+## Como este corpo fecha a mão. Vazio no chute.
+var _punho := {}
 ## Quem apanha: o peito e a cabeça, com a grossura de cada um, qual o golpe prefere, e de que lado ele vem. Ver Aparencia.mira.
 var _peito := Vector4.ZERO
 var _cabeca := Vector4.ZERO
@@ -41,7 +45,7 @@ var encosta := Vector3.INF
 var _falta := 0.0
 
 
-func _init(de_quem: Node3D = null) -> void:
+func _init(de_quem: Aparencia = null) -> void:
 	_pessoa = de_quem
 	name = "Investida"
 	active = false
@@ -51,6 +55,7 @@ func comecar(parado: Vector3, com: String) -> void:
 	_parado = parado
 	_com = com
 	_golpeando = true
+	_punho = Dedos.pegada("punho", _pessoa.corpo) if com.begins_with("Fingers") else {}
 	_rumo = Vector3.ZERO
 	_falta = INF
 	encosta = Vector3.INF
@@ -107,7 +112,7 @@ func _mover_o_quadril(esqueleto: Skeleton3D, quanto: Vector3) -> void:
 func _na_pele(altura: float) -> Vector3:
 	var y := clampf(move_toward(altura, _cabeca.y if _prefere == "cabeca" else _peito.y, PUXA), _peito.y - ATE_A_BARRIGA, _cabeca.y)
 	var onde := _peito.lerp(_cabeca, clampf(inverse_lerp(_peito.y, _cabeca.y, y), 0.0, 1.0))
-	return Vector3(onde.x, y, onde.z) - _rumo * (onde.w + MEIO_PUNHO)
+	return Vector3(onde.x, y, onde.z) - _rumo * (onde.w + _punho.get("face", MEIO_PUNHO))
 
 
 func _levar_ao_alvo(esqueleto: Skeleton3D, peso: float) -> void:
@@ -131,4 +136,11 @@ func _levar_ao_alvo(esqueleto: Skeleton3D, peso: float) -> void:
 	var antes := esqueleto.get_bone_global_pose(ponta)
 	Braco.alcancar(esqueleto, raiz, dobra, ponta, antes.origin + esqueleto.global_basis.inverse() * anda)
 	Braco.por_giro(esqueleto, ponta, antes.basis.get_rotation_quaternion())
+	if _punho.has("pulso"): # endireitar o pulso tira o punho do lugar, e o braço o leva de volta
+		var quer := esqueleto.get_bone_global_pose(esqueleto.find_bone(_com)).origin
+		for vez in VEZES_DO_PULSO:
+			Braco.endireitar_o_pulso(esqueleto, lado, _punho.pulso)
+			var saiu := quer - esqueleto.get_bone_global_pose(esqueleto.find_bone(_com)).origin
+			Braco.alcancar(esqueleto, raiz, dobra, ponta, esqueleto.get_bone_global_pose(ponta).origin + saiu)
+		Braco.endireitar_o_pulso(esqueleto, lado, _punho.pulso)
 	Braco.meio_dobrar(esqueleto, lado, Braco.MEIAS_DOBRAS if membro[0] == "UpperArm" else Braco.MEIAS_DA_PERNA)

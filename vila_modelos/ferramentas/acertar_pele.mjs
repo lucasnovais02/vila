@@ -7,9 +7,14 @@ import { ler } from './animacoes_prontas.mjs';
 import { corDaPele, ehPele, encherFundo } from './acabar_pintura.mjs';
 import { preencher, trocarImagem } from './pintar_com_desenho.mjs';
 import { abrir } from './png.mjs';
+import { escondidos } from './pintar_sombras.mjs';
 import { tabela } from './tabelas.mjs';
 
 const EM_VOLTA = 2.5; // o relevo é achatado até o plano da pele em volta: até quantos raios ela é olhada
+// "clareia", em acertos.json: a sombra que o gerador pinta onde um membro encosta no corpo, axila e virilha, fica marrom quando ele abre.
+// Na pele escondida, o que é mais escuro que esta parte da pele só guarda este tanto da diferença, e a cor volta a ser a da pele
+const SOBRA_DA_SOMBRA = .2;
+const SOMBRA_CHEIA = .4; // a partir de quanto a pele está escondida, vale por inteiro
 const luz = c => c[0] * .2126 + c[1] * .7152 + c[2] * .0722;
 
 // o plano z = a + b x + c y que melhor passa pelos pontos
@@ -65,7 +70,7 @@ function achatar(arq, J, dados, relevos) {
 
 // Troca a malha e a pintura do arquivo, no próprio lugar. Só usar em cópia nossa
 export function acertarPele(arq, conjunto, nome) {
-	const { relevos, sombras } = tabela('acertos')[conjunto];
+	const { relevos, sombras, clareia } = tabela('acertos')[conjunto];
 	const antes = ler(arq);
 	const mudou = achatar(arq, antes.j, antes.dados, relevos);
 	const { j: J, dados } = ler(arq);
@@ -78,14 +83,21 @@ export function acertarPele(arq, conjunto, nome) {
 	const { w, h, rgb } = imagem;
 	const pele = corDaPele(rgb, encherFundo(imagem, T, I));
 	const feito = new Uint8Array(w * h);
+	const escondido = clareia && escondidos(J, dados);
 	for (let i = 0; i < I.length; i += 3)
-		preencher([0, 1, 2].map(k => [T[I[i + k] * 2] * w, T[I[i + k] * 2 + 1] * h]), w, h, o => {
+		preencher([0, 1, 2].map(k => [T[I[i + k] * 2] * w, T[I[i + k] * 2 + 1] * h]), w, h, (o, u) => {
 			const cor = [0, 1, 2].map(c => rgb[o * 3 + c]);
 			const escuro = luz(cor) / luz(pele);
 			if (feito[o] || escuro >= 1 || !ehPele(cor[0], cor[2]))
 				return;
 			feito[o] = 1;
-			cor.forEach((c, j) => rgb[o * 3 + j] = Math.min(255, c * escuro ** (sombras - 1)));
+			const suave = cor.map(c => Math.min(255, c * escuro ** (sombras - 1)));
+			const sobra = luz(suave) / luz(pele);
+			const quanto = clareia && sobra < clareia ? Math.min(1, [0, 1, 2].reduce((r, k) => r + escondido[I[i + k]] * u[k], 0) / SOMBRA_CHEIA) : 0;
+			suave.forEach((c, j) => {
+				const clara = pele[j] * clareia + (c - pele[j] * clareia) * SOBRA_DA_SOMBRA;
+				rgb[o * 3 + j] = quanto ? c + (clara - c) * quanto : c;
+			});
 		});
 	trocarImagem(arq, J, imagem);
 	console.log('acerto da pele:', mudou, 'pontos achatados');

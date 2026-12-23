@@ -67,6 +67,8 @@ var corpo := ""
 
 ## Só nos modelos com ossos.
 var _esqueleto: Skeleton3D
+## Se as mãos fecham. Perguntado muitas vezes por passo, e procurar os ossos custa.
+var _com_dedos := false
 ## Vira a cabeça para onde a pessoa presta atenção. Só nos modelos com pescoço.
 var _olhar: Olhar
 ## Fecha as mãos na luta e em volta do que se segura.
@@ -80,6 +82,8 @@ var _maos: Maos
 var _desvio: Desvio
 ## Segura o pé apoiado nas trocas de movimento. Só existe a partir da primeira.
 var _pisada: Pisada
+## Prende o pé de quem escala. Só existe a partir da primeira escalada.
+var _apoio_dos_pes: ApoioDosPes
 ## O quadril e o punho de quem golpeia com o corpo todo. Só existe a partir do primeiro golpe.
 var _investida: Investida
 ## O cabelo que o chapéu esconde. Pode não haver.
@@ -103,6 +107,7 @@ func _ready() -> void:
 		malha.set_layer_mask_value(CAMADA_DAS_PESSOAS, true)
 	_ler_medidas()
 	_esqueleto = _achar("*", "Skeleton3D") as Skeleton3D
+	_com_dedos = _esqueleto != null and Dedos.serve(_esqueleto)
 	if _esqueleto != null and Olhar.serve(_esqueleto):
 		_olhar = Olhar.new(self)
 		_esqueleto.add_child(_olhar) # antes das mãos, porque o peito mexe nos braços
@@ -129,17 +134,35 @@ func _mudar_altura() -> void:
 		set(passo, get(passo) * altura)
 
 
+## Alguém vai olhar ou mudar onde o corpo está: se a animação estava parada, ela volta antes disso. Ver Pausa.
+func usar_a_pose() -> void:
+	var pessoa := get_parent() as Humano
+	if pessoa != null and pessoa.pausa != null:
+		pessoa.pausa.voltar()
+
+
+## Falso para a animação e os ajustes do esqueleto. Verdadeiro volta, já com os segundos que passaram.
+func animar_sozinha(sim: bool, passaram := 0.0) -> void:
+	animacoes.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_IDLE if sim else AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+	if _esqueleto != null:
+		_esqueleto.modifier_callback_mode_process = Skeleton3D.MODIFIER_CALLBACK_MODE_PROCESS_IDLE if sim else Skeleton3D.MODIFIER_CALLBACK_MODE_PROCESS_MANUAL
+	if sim:
+		animacoes.advance(passaram)
+		animacoes.advance(0.0) # na primeira vez, o movimento de antes ainda aparece misturado
+
+
 ## Onde cada mão encosta agora, no mundo. Vazio se não segura nada.
 func onde_as_maos_encostam() -> Array[Vector3]:
 	return _maos.contatos_no_mundo() if _maos != null and _maos.objeto != null else [] as Array[Vector3]
 
 
 ## null volta a olhar para a frente. "rapida" é a cabeça de quem luta.
-func olhar_para(ponto: Variant, rapida := false, falando := false) -> void:
+func olhar_para(ponto: Variant, rapida := false, falando := false, de_onde_esta := false) -> void:
 	if _olhar != null:
 		_olhar.alvo = ponto
 		_olhar.rapida = rapida
 		_olhar.falando = falando
+		_olhar.de_onde_esta = de_onde_esta
 		if falando:
 			_olhar.active = true
 
@@ -157,7 +180,7 @@ func largar() -> void:
 
 ## Se as mãos fecham, e então seguram um objeto cada uma.
 func tem_dedos() -> bool:
-	return _esqueleto != null and Dedos.serve(_esqueleto)
+	return _com_dedos
 
 
 ## Fecha uma mão, ".L" ou ".R", nestes graus: ver Dedos.fechar. Vazia, ela volta ao movimento.
@@ -190,7 +213,7 @@ func ponto_da_mao() -> Node3D:
 ## Uma pose do braço direito, de dados/poses_das_maos.json. Vazia, ele volta ao movimento.
 func por_o_braco(pose: String, segundos := Empunhadura.TEMPO_PARA_CHEGAR) -> void:
 	if pose != "" and _tem_empunhadura() or _empunhadura != null:
-		_empunhadura.por_o_braco(POSES_DAS_MAOS[pose] if pose != "" else {}, segundos)
+		_empunhadura.por_o_braco(_pose_das_maos(pose) if pose != "" else {}, segundos)
 
 
 ## A mão esquerda segura o segundo cabo deste objeto. Com null, larga.
@@ -214,10 +237,15 @@ func _por_no_esqueleto(peca: SkeletonModifier3D) -> void:
 			_esqueleto.move_child(ultima, -1)
 
 
+## Um corpo pode ter a sua, na linha com o nome dele.
+func _pose_das_maos(nome: String) -> Dictionary:
+	return POSES_DAS_MAOS.get(corpo, {}).get(nome, POSES_DAS_MAOS[nome])
+
+
 ## Uma pose das mãos de dados/poses_das_maos.json, como a defesa.
 func posar_maos(nome: String) -> void:
 	if _tem_maos():
-		var pose: Dictionary = POSES_DAS_MAOS[nome]
+		var pose := _pose_das_maos(nome)
 		_maos.posar(pose.esquerda, pose.segundos, pose.frente)
 
 
@@ -231,6 +259,7 @@ func apoiar_maos(onde: Callable, parede: Variant = null) -> void:
 
 ## Onde está a junta deste ombro agora, no mundo. No modelo sem ossos, a altura de sempre.
 func ombro(lado: String) -> Vector3:
+	usar_a_pose()
 	var osso := _esqueleto.find_bone("UpperArm" + lado) if _esqueleto != null else -1
 	if osso < 0:
 		return global_transform * OMBRO_PADRAO
@@ -252,6 +281,7 @@ func grossura_da_mao() -> float:
 
 ## Cria as Maos na primeira vez. Falso se o modelo não tem braços que elas saibam dobrar.
 func _tem_maos() -> bool:
+	usar_a_pose()
 	if _maos == null and _esqueleto != null and Maos.serve(_esqueleto):
 		_maos = Maos.new(self)
 		_por_no_esqueleto(_maos)
@@ -270,16 +300,53 @@ func desviar(perto: bool) -> void:
 	_desvio.bracos = _maos == null or not _maos.ocupadas()
 
 
-## Um movimento de pé vira outro, e a mistura dura isto. O pé apoiado não arrasta.
-func firmar_os_pes(segundos: float, anda: bool) -> void:
-	if _pisada == null:
-		if _esqueleto == null or not Pisada.serve(_esqueleto):
-			return
+## Quem freia põe o peso para trás: contra este rumo, no mundo, com a força de 0 a 1. Vale por um instante, e quem freia chama a cada passo. Ver Pisada.
+func pesar(contra: Vector3) -> void:
+	if _tem_pisada():
+		_pisada.pesar(contra)
+
+
+func _tem_pisada() -> bool:
+	if _pisada == null and _esqueleto != null and Pisada.serve(_esqueleto):
 		_pisada = Pisada.new(self)
 		_por_no_esqueleto(_pisada)
+	return _pisada != null
+
+
+## Um movimento de pé vira outro, e a mistura dura isto. O pé apoiado não arrasta.
+func firmar_os_pes(segundos: float, anda: bool) -> void:
+	if not _tem_pisada():
+		return
 	var corpo := get_parent() as CharacterBody3D
 	var andou := corpo.get_position_delta() if corpo != null else Vector3.ZERO
 	_pisada.trocar(segundos, anda, andou - (_investida.deslocou if investindo() else Vector3.ZERO))
+
+
+## Escalando, "onde" diz em que ponto cada pé se apoia. Ver ApoioDosPes.apoiar. Um Callable vazio solta os dois.
+func apoiar_pes(onde: Callable) -> void:
+	_apoio_dos_pes.apoiar(onde)
+
+
+## A pose de agora vira aos poucos a do movimento que vai começar.
+func emendar(segundos: float) -> void:
+	usar_a_pose()
+	if _apoio_dos_pes == null:
+		_apoio_dos_pes = ApoioDosPes.new()
+		_por_no_esqueleto(_apoio_dos_pes)
+	_apoio_dos_pes.emendar(segundos)
+
+
+## O movimento vai para este ponto, de 0 a 1, sem mistura.
+func por_no_ponto(acao: String, ponto: float, ao_contrario: bool) -> void:
+	animacoes.stop(true)
+	animacoes.play(animacao(acao), 0.0, -1.0 if ao_contrario else 1.0, ao_contrario)
+	animacoes.seek(fposmod(ponto, 1.0) * animacoes.current_animation_length if ponto != 1.0 else animacoes.current_animation_length, true)
+
+
+## Onde está esta junta agora, no mundo, sem contar os ajustes por cima do movimento.
+func junta(osso: String) -> Vector3:
+	usar_a_pose()
+	return _esqueleto.global_transform * _esqueleto.get_bone_global_pose(_esqueleto.find_bone(osso)).origin
 
 
 func soltar_os_pes() -> void:
@@ -289,6 +356,7 @@ func soltar_os_pes() -> void:
 
 ## Começa um golpe com o corpo todo. "com" é o osso que encosta no alvo. Devolve falso se o modelo não tem ossos para isso.
 func investir(com: String) -> bool:
+	usar_a_pose()
 	if _esqueleto == null or not Desvio.serve(_esqueleto):
 		return false
 	if _investida == null:
@@ -331,6 +399,7 @@ func _quadril_em(acao: String, segundo: float) -> Vector3:
 
 ## Onde um golpe encosta, no mundo: o meio da parte mirada, e a grossura dela.
 func mira(parte: String) -> Vector4:
+	usar_a_pose()
 	var linha: Array = MIRAS[parte]
 	var osso := _esqueleto.find_bone(linha[0]) if _esqueleto != null else -1
 	var onde := _esqueleto.global_transform * _esqueleto.get_bone_global_pose(osso).origin if osso >= 0 else global_transform * OMBRO_PADRAO

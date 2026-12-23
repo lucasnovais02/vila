@@ -1,10 +1,19 @@
 extends "res://testes/base.gd"
 ## Mede quanto o jogo pesa com muita gente passeando. Rodar: node testes/rodar.mjs medir
 ## Com "pecas" (node testes/rodar.mjs medir pecas): 100 pessoas iguais com 2 peças, com 5 e com as 5 juntadas em uma malha. Tarefa 64.
+## Com "regua": 20, 50 e 100 do corpo atual, paradas, com objeto na mão e andando, todas na tela, e andando fora dela. Tarefas 133 e 55.
 
 const PECAS_2 := {"cabeca": "careca_mulher", "corpo": "mulher_p2"}
 const PECAS_5 := {"cabeca": "careca_mulher", "corpo": "mulher_p2", "cabelo": "coque", "calca": "calca_larga", "pes": "pes_rodin"}
 const QUANTAS := 100
+## A régua: o corpo atual, meio homem e meio mulher, em uma praça que cabe inteira no zoom longe.
+const ATUAIS := [{"molde": "homem"}, {"molde": "feminino", "pecas": {"cabeca": "careca_mulher", "corpo": "mulher_p5"}}]
+const TURMAS := [20, 50, 100]
+const FERRAMENTAS := ["graveto", "caneca", "enxada", "espada"]
+const MEIO := Vector3(-20, 0, 20)
+const ENTRE := 1.4
+## Para onde a câmera vai, para ninguém aparecer.
+const FORA := Vector3(500, 0, 500)
 
 
 func testar() -> void:
@@ -12,6 +21,9 @@ func testar() -> void:
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	if "pecas" in OS.get_cmdline_user_args():
 		await _medir_pecas()
+		return
+	if "regua" in OS.get_cmdline_user_args():
+		await _medir_regua()
 		return
 	await _medir("só as pessoas do mapa")
 	for quantas: int in [50, 100]:
@@ -24,6 +36,52 @@ func testar() -> void:
 	camera._zoom_alvo = 16.0
 	await esperar(0.5)
 	await _medir("100 pessoas, zoom longe")
+
+
+## Só a turma existe: quem já estava no mapa sai antes.
+func _medir_regua() -> void:
+	esvaziar(MEIO, jogador)
+	await por(jogador, MEIO)
+	camera.size = 16.0
+	camera._zoom_alvo = 16.0
+	await esperar(1.0)
+	await _medir("ninguém")
+	var gente: Array[Humano] = []
+	for quantas: int in TURMAS:
+		while gente.size() < quantas:
+			var pessoa := mundo.criar(Pessoas.nova(ATUAIS[gente.size() % 2]), Transform3D(Basis.IDENTITY, _vaga(gente.size()))) as Humano
+			mundo.adicionar(pessoa)
+			gente.append(pessoa)
+		for pessoa in gente:
+			pessoa.cabeca.definir_rotina("")
+			await por(pessoa, _vaga(gente.find(pessoa)))
+		await esperar(2.0)
+		await _medir("%d paradas" % quantas)
+		for i in gente.size():
+			var item := mundo.criar(FERRAMENTAS[i % FERRAMENTAS.size()], gente[i].global_transform) as Carregavel
+			mundo.adicionar(item)
+			gente[i].carregador.pegar(item, true)
+		await esperar(2.0)
+		await _medir("%d paradas, objeto na mão" % quantas)
+		for pessoa in gente:
+			pessoa.cabeca.definir_rotina("passear")
+		await esperar(8.0)
+		await _medir("%d andando, objeto na mão" % quantas)
+		camera.alvo = null
+		camera._foco = FORA
+		await esperar(3.0)
+		await _medir("%d andando, fora da tela" % quantas)
+		camera.seguir(jogador)
+		for pessoa in gente:
+			var item := pessoa.carregador.entregar()
+			mundo.itens.erase(item) # estava nas mãos
+			item.queue_free()
+
+
+## Em espiral de quadrados, do meio para fora.
+func _vaga(qual: int) -> Vector3:
+	var lado := ceili(sqrt(float(TURMAS.back())))
+	return MEIO + Vector3(qual % lado - lado / 2.0, 0, qual / lado - lado / 2.0) * ENTRE
 
 
 func _medir_pecas() -> void:
@@ -91,8 +149,13 @@ func _medir(nome: String) -> void:
 	var fisica := 0.0
 	var desenhos := 0.0
 	var inicio := Time.get_ticks_usec()
+	var antes := inicio
+	var pior := 0
+	var passos := Engine.get_physics_frames()
 	for i in 300:
 		await process_frame
+		pior = maxi(pior, Time.get_ticks_usec() - antes)
+		antes = Time.get_ticks_usec()
 		fisica += Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0
 		desenhos += Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)
-	print("MEDIDA  %-26s quadro %.2f ms, física %.2f ms, %d desenhos" % [nome, (Time.get_ticks_usec() - inicio) / 300000.0, fisica / 300.0, desenhos / 300.0])
+	print("MEDIDA  %-26s quadro %.2f ms, pior %.2f ms, física %.2f ms, %.2f passos da física por quadro, %d desenhos" % [nome, (Time.get_ticks_usec() - inicio) / 300000.0, pior / 1000.0, fisica / 300.0, (Engine.get_physics_frames() - passos) / 300.0, desenhos / 300.0])

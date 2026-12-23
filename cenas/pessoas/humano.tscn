@@ -2,6 +2,8 @@
 
 [ext_resource type="Script" path="res://scripts/pessoas/humano.gd" id="humano"]
 [ext_resource type="Script" path="res://scripts/pessoas/animador_humano.gd" id="animador"]
+[ext_resource type="Script" path="res://scripts/pessoas/arremesso.gd" id="arremesso"]
+[ext_resource type="JSON" path="res://dados/arremesso.json" id="numeros"]
 [ext_resource type="Script" path="res://scripts/pessoas/atencao.gd" id="atencao"]
 [ext_resource type="Script" path="res://scripts/pessoas/cabeca.gd" id="cabeca"]
 [ext_resource type="Script" path="res://scripts/pessoas/carregador.gd" id="carregador"]
@@ -12,6 +14,7 @@
 [ext_resource type="Script" path="res://scripts/pessoas/ocupacao.gd" id="ocupacao"]
 [ext_resource type="Script" path="res://scripts/pessoas/luta.gd" id="luta"]
 [ext_resource type="Script" path="res://scripts/pessoas/manobra.gd" id="manobra"]
+[ext_resource type="Script" path="res://scripts/pessoas/pausa.gd" id="pausa"]
 [ext_resource type="Script" path="res://scripts/pessoas/pernas.gd" id="pernas"]
 [ext_resource type="Script" path="res://scripts/pessoas/tombo.gd" id="tombo"]
 [ext_resource type="Script" path="res://scripts/pessoas/uso.gd" id="uso"]
@@ -100,6 +103,10 @@ humano = NodePath("..")
 script = ExtResource("passo")
 humano = NodePath("..")
 
+[node name="Pausa" type="Node" parent="." node_paths=PackedStringArray("humano")]
+script = ExtResource("pausa")
+humano = NodePath("..")
+
 [node name="Estatura" type="Node" parent="." node_paths=PackedStringArray("humano", "_corpo")]
 script = ExtResource("estatura")
 humano = NodePath("..")
@@ -112,6 +119,11 @@ humano = NodePath("..")
 [node name="Uso" type="Node" parent="." node_paths=PackedStringArray("humano")]
 script = ExtResource("uso")
 humano = NodePath("..")
+
+[node name="Arremesso" type="Node" parent="." node_paths=PackedStringArray("humano")]
+script = ExtResource("arremesso")
+humano = NodePath("..")
+numeros = ExtResource("numeros")
 
 [node name="Vestuario" type="Node" parent="." node_paths=PackedStringArray("dono")]
 script = ExtResource("vestuario")

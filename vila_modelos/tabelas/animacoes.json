@@ -67,6 +67,9 @@
 	"homem_leve": {"com":"homem","pular":["mixamo","Pular/Jump - no lugar 2",false,{"de":0.55,"ate":1.0,"bracos":0.45,"pernas":0.6,"no_chao":true}],"pousar":["mixamo","Pular/Jump - no lugar 2",false,{"de":1.0,"ate":1.6,"bracos":0.5,"no_chao":true}]},
 	"homem_em_pe": {"com":"homem_leve","parado":["mixamo","Parado/Idle - trocando o peso",true,{"abre_bracos":7,"em_pe":{"pes":0.05,"joelhos":8,"tronco":2}}]},
 	"homem_anda": {"com":"homem_em_pe","andar":["mixamo","Homem - andar/Standard Walk",true,{"abre_bracos":9}]},
+	"homem_joga": {"com":"homem_anda","arremessar":[2,"OverhandThrow",false]},
+	"homem_escala": {"com":"homem_joga","subir_muro":[2,"ClimbUp_1m",false,{"fora_do_chao":true,"leva":true,"amostras":20,"pisa":[["L",0,0.1],["R",0.28,0.8],["L",0.93,1]]}],"subir_muro_espelhado":[2,"ClimbUp_1m",false,{"fora_do_chao":true,"leva":true,"amostras":20,"pisa":[["R",0,0.1],["L",0.28,0.8],["R",0.93,1]],"espelha":true}],"topo_da_escada":["mixamo","Parkour/Climbing To Top",false,{"fora_do_chao":true,"leva":true,"bracos":0.92,"ate":3.2,"amostras":96}],"subir_parede":["mixamo","Parkour/Braced Hang To Crouch",false,{"fora_do_chao":true,"leva":true,"amostras":34}],"subir_na_beirada":["mixamo","Parkour/Climbing - subir na beirada",false,{"fora_do_chao":true,"leva":true,"amostras":115}]},
+	"homem_assenta": {"com":"homem_escala","levantar":["mixamo","Queda e dano/Getting Up - de costas",false,{"de":2.4,"ate":6.8,"do_lugar":[-0.24,-0.82],"ao_lugar":[0,0],"assenta":{"ate":[1.6,2.3],"maos":{"L":[[0.8,2]],"R":[[0.3,2.2]]},"joelho":{"R":[1.1,2.2,15]},"pe":15}}]},
 	"mulher": {
 		"com": "acoes",
 		"parado": ["mixamo","Parado/Idle - trocando o peso",true],

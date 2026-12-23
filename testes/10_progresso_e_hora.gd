@@ -92,10 +92,16 @@ func testar() -> void:
 	await abrir()
 	progresso.guardar()
 	conferir("o que era de um objeto que saiu do mapa é guardado de volta", _itens_gravados().has(id_do_balde))
+	var copias := range(1, Progresso.COPIAS + 1).map(func(n: int) -> String: return FileAccess.get_file_as_string("%s.%d" % [Progresso.ARQUIVO, n]))
 	Tabela.gravar_texto(Progresso.ARQUIVO, JSON.stringify({"versao": 99, "relogio": {}, "itens": {}}))
 	await abrir()
-	var de_lado := Array(DirAccess.get_files_at("user://")).filter(func(a: String) -> bool: return a.begins_with("progresso_nao_lido"))
+	var de_lado := Array(DirAccess.get_files_at("user://")).filter(func(a: String) -> bool: return a.begins_with("progresso_nao_lido") and a.ends_with(".json"))
 	conferir("progresso de versão mais nova fica de lado, intacto", de_lado.size() == 1 and FileAccess.get_file_as_string("user://" + de_lado[0]).contains("99"), de_lado)
+	var copias_de_lado := range(1, Progresso.COPIAS + 1).map(func(n: int) -> String: return FileAccess.get_file_as_string("user://%s.%d" % [de_lado[0], n]))
+	conferir("as cópias dele vão junto, inteiras", not "" in copias and copias_de_lado == copias)
+	progresso.guardar()
+	progresso.guardar()
+	conferir("e o jogo que começa não encosta nelas", copias_de_lado == range(1, Progresso.COPIAS + 1).map(func(n: int) -> String: return FileAccess.get_file_as_string("user://%s.%d" % [de_lado[0], n])))
 
 	# sair: por último, porque fecha o jogo
 	await teclar(KEY_F1)

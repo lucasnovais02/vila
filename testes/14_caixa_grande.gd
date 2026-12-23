@@ -277,7 +277,7 @@ func _progresso_e_editor() -> void:
 	await teclar(KEY_DELETE)
 	await teclar(KEY_F1)
 	await esperar(0.5)
-	conferir("sem nada pesado no mapa, a opção aparece apagada", Pedidos.para_pessoa(pessoa(2), jogador, Callable())[4].impedimento == "Não há nada pesado")
+	conferir("sem nada pesado no mapa, a opção aparece apagada", Pedidos.para_pessoa(pessoa(2), jogador, Callable())[5].impedimento == "Não há nada pesado")
 
 
 func _ir_para_a_caixa() -> void:

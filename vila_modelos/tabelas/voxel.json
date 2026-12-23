@@ -7,7 +7,6 @@
 	"chao": {
 		"cores": ["#687b3a","#8e6d49","#7d7468","#a99c88","#a09380","#b1a590","#988b79","#746a5c","#978b76","#84785f","#d3c6a4"],
 		"cores_dos_enfeites": ["#74883f","#7f9346","#687c38","#e3c765","#e8dfcb","#c9705a","#a39a88","#8d8678"],
-		"lado_do_mapa": 1636,
 		"raio_da_praca": 112,
 		"meia_largura_da_estrada": 32,
 		"estradas": ["norte", "leste"],

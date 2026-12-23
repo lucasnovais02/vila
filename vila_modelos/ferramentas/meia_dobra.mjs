@@ -9,7 +9,8 @@ export const MEIOS = Object.fromEntries(Object.entries(JUNTAS).flatMap(([meio, d
 
 // Cada ponto divide o seu peso entre o osso de antes da junta, o de meia dobra e o de depois, e nunca entre os dois das pontas.
 // ossos: os nomes, na ordem dos índices, com os de meia dobra no fim. abaixo(osso, junta): se um osso vem depois daquela junta
-export function repartir({ j, w }, ossos, abaixo) {
+// quantoDoMeio(meio): de 0 a 1, quanto do osso de meia dobra vale para este ponto. O resto continua repartido entre os dois das pontas
+export function repartir({ j, w }, ossos, abaixo, quantoDoMeio = () => 1) {
 	const peso = new Map();
 	j.forEach((o, k) => w[k] && peso.set(ossos[o], (peso.get(ossos[o]) ?? 0) + w[k]));
 	let fica = peso;
@@ -18,8 +19,11 @@ export function repartir({ j, w }, ossos, abaixo) {
 		if (depois < 1e-3 || depois > 1 - 1e-3)
 			continue;
 		const novo = new Map();
-		const antesFica = Math.max(0, 1 - 2 * depois);
-		const depoisFica = Math.max(0, 2 * depois - 1);
+		const vale = 2 * quantoDoMeio(meio) * Math.min(depois, 1 - depois);
+		if (!vale)
+			continue;
+		const antesFica = 1 - depois - vale / 2;
+		const depoisFica = depois - vale / 2;
 		for (const [o, v] of fica)
 			novo.set(o, abaixo(o, dobra) ? v / depois * depoisFica : v / (1 - depois) * antesFica);
 		novo.set(meio, 1 - antesFica - depoisFica);

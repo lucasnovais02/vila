@@ -848,6 +848,15 @@ Já temos parada, tremor, empurrão, lascas e punho que encosta. O que falta, na
 - **O cenário tapa.** Lutar atrás da casa depende da 32.
 - **Aviso do golpe:** contra o jogador, o preparo do NPC tem de ser mais longo que o do jogador. **[S]** Usar os mesmos golpes com `ritmo` menor para o NPC, uns 0,5 s até acertar, e um lutador experiente mais rápido.
 
+### A fila de golpes, e a janela do botão (22/12/2026)
+
+O dono viu dois chutes saírem de dois toques rápidos. Causa: o pedido valia 0,45 s em qualquer ponto do golpe.
+
+- **O padrão:** cada golpe tem três partes (preparar, acertar, voltar). Nas duas primeiras, o botão é ignorado. Só na volta se aceita o próximo, e muitos jogos perdoam quem aperta um pouco antes.
+- **Tamanho dessa folga:** [Smash Ultimate](https://www.ssbwiki.com/Buffer), 9 quadros (0,15 s), só no fim do movimento; [Tekken 8](https://www.hotspawn.com/fgc/guides/tekken-8-taking-advantage-of-the-input-buffer), até 8 (0,13 s), e vale só o último botão; pulo de plataforma, 0,12 s ([GameDev.net](https://gamedev.net/news/4298-your-players-hate-missed-jump-inputs-heres-why/)).
+- **Folga grande irrita:** em [Lords of the Fallen](https://steamcommunity.com/app/1501750/discussions/0/591770590786909622), jogadores reclamam de golpe a mais que não pediram.
+- **Não achado:** o número oficial do Elden Ring.
+
 ### Ordem do que aplicar, para a 157 [S]
 
 Cada item se mede sozinho nos bonecos. Os cinco primeiros não mudam regra nenhuma.
@@ -975,6 +984,22 @@ Olhada pela busca do site (`studio.tripo3d.ai/pt?keyword=...`), só as miniatura
 
 ## Tamanho e desempenho
 
+### A régua: o corpo atual (tarefa 133, 22/12/2026)
+
+`node testes/rodar.mjs medir regua`: metade `homem`, metade `mulher_p5`, todas na tela, no zoom longe, em uma área vazia, sem vsync, 300 quadros. RTX 4070, com a Godot do dono aberta. Média de três rodadas, com diferença de até 1,9 ms. Em ms por quadro; para 60 quadros por segundo, o limite é 16,7.
+
+| Pessoas | Paradas | Paradas, objeto na mão | Andando, objeto na mão | Física, andando |
+|---|---|---|---|---|
+| 20 | 2,3 | 2,4 | 2,9 | 3,2 a 4,3 |
+| 50 | 3,3 | 4,5 | 7,5 | 7,4 a 8,8 |
+| 100 | 6,3 | 9,1 | **23,6** | 13,1 a 13,7 |
+
+- **50 andando cabem com folga. 100 andando, não:** uns 42 quadros por segundo. 100 paradas cabem.
+- **O peso é de quem anda,** e quase todo na física (corpo, caminho e decisões), e não no desenho: de 50 para 100 andando, o quadro triplica, e os desenhos só vão de 330 para 590. Ordem que isso sugere: 134 antes de 55 e 54.
+- **O custo por pessoa é constante:** a suspeita de multidão não se confirmou (134). Explicação provável do salto de 50 para 100, ainda sem prova com janela: acima de 16,7 ms, a Godot faz mais de um passo da física por quadro. O `medir` agora mostra esse número.
+- **Depois da 134, 55 e 62,** sem janela, 100 andando com objeto na mão, mediana: 25,3 para 19,3 ms na tela, e 23,5 para 11,2 fora dela. O que mais pesa agora: `move_and_slide` (uns 2,5 ms) e a Empunhadura (1,5 ms). **Com janela e tudo parado, uma rodada (23/12/2026):** 100 andando com objeto na mão, 17,7 ms (eram 23,6), com 1,06 passo da física por quadro; fora da tela, 4,9. 50 andando, 6,6 (eram 7,5). 100 paradas, 6,8, sem mudança.
+
+
 | Assunto | O que fazem | Nós |
 |---|---|---|
 | Movimentos | Riot: só os quadros que fazem falta, e menos números por giro. Ficou com 25% ([Riot](https://www.riotgames.com/en/news/compressing-skeletal-animation-data)). O melhor de hoje, o [ACL](https://nfrechette.github.io/2026/12/12/acl_v2.2.0/), chega a 4% | Tarefa 54. Tirar no nosso script o que não faz falta (bastam 35%) e depois `compress()`. O `optimize()` da Godot, num teste rápido, quase não tirou nada |
@@ -983,6 +1008,31 @@ Olhada pela busca do site (`studio.tripo3d.ai/pt?keyword=...`), só as miniatura
 | `AnimationTree` | Pesa mais que o `AnimationPlayer` ([fórum](https://forum.godotengine.org/t/skeletons-lagging-game-even-not-actively-simulated/103690)) **[F]** | Usamos o `AnimationPlayer` |
 | Imagens | Base mais paleta no lugar de imagens repetidas tirou 500 MB ([itch.io](https://itch.io/devlog/28336/new-map-new-monster-and-technical-blog-on-using-a-shader-to-render-paletted-images-efficiently-on-unity.amp)) **[R]** | Já fazemos com as cores |
 | Variedade | GTA 6 tem quase mil conjuntos de movimento só para gente de rua ([Creative Bloq](https://www.creativebloq.com/news/gta-6s-npcs-are-built-to-the-same-visual-standard-as-jason-and-lucia)) | Tarefa 56, com números em vez de mil arquivos |
+
+## Mão e escalada (22/12/2026)
+
+- **Mão de personagem feito por IA:** dedo colado ou torto é defeito comum quando a mão é pequena na imagem ([Meshy](https://help.meshy.ai/en/articles/16102152-fix-character-pose-face-and-hand-issues-in-meshy)); a preparação automática dá uma mão boa só de longe ([Meshy](https://www.meshy.ai/topics/ai-3d-basics/can-ai-rig-and-animate-a-3d-character)). Não achei um roteiro pronto para gerar só a mão e emendar.
+- **Quantas juntas:** três por dedo é o citado para dobrar bem, com 150 a 250 triângulos por mão em personagem bem simples ([Tripo](https://www.tripo3d.ai/blog/explore/smart-mesh-topology-for-hands-fingers-low-poly)). A nossa tinha duas, e uns 600 triângulos.
+- **Trocar o modelo da mão,** aberta por fechada, no lugar de dobrar os dedos: é usado em projetos pequenos ([exemplo](https://github.com/shuyi56/emberwood/pull/50)), e é como o Ocarina of Time faz (de memória, sem fonte lida).
+- **Mãos gratuitas:** [WRAD ARMS](https://wriks.itch.io/wrad-arms), braços em primeira pessoa, com .glb. Antes delas, o `Universal Base Characters`, que já temos. Nada baixado.
+- **Escada:** no movimento do Mixamo, o espaço das mãos é maior que o dos pés, e em degraus iguais os dois não batem ([Adobe](https://community.adobe.com/questions-696/ladder-climb-animation-has-different-spacing-for-hands-vs-feet-589760)). Quem resolve faz cada passo terminar exatamente em um degrau ([VanillaLoop](https://forums.unrealengine.com/t/vanillaloop-ladder-system/2855334.md)).
+- **Muro:** ajustar o caminho em duas partes, primeiro subir até a beirada e depois avançar por cima dela ([exemplo no estilo de Destiny 2](https://forums.unrealengine.com/t/treetys-realistic-true-first-person-movement-template-v1-ledge-traversal-questions/2836807.md)).
+
+## O bloqueio: punhos e olhos (23/12/2026)
+
+O dono pediu para ver como os jogos fazem, antes de escolher.
+
+- **No boxe,** a guarda alta põe as luvas na têmpora ou na testa, com os cotovelos junto das costelas ([Evolve MMA](https://evolve-mma.com/blog/smart-ways-to-break-down-the-high-guard-in-boxing/)), e um vão pequeno entre as mãos, para enxergar ([Gulf Times](https://www.gulf-times.com/story/624191/Boxing-for-beginners)).
+- **Em jogo,** a pose tem de ser entendida só pela silhueta, vista da câmera do jogo, mais do que parecer real de todo lado ([Dan Fornace](https://fornace.medium.com/fighting-game-design-with-dan-fornace-the-power-of-silhouettes-915fde48318f)). Armadilha comum: braços que viram um bloco confuso na frente do tronco ([Animotion X](https://www.animotionx.com/en/post/how-to-create-a-readable-silhouette-in-gameplay-animation)).
+- **Não achado:** alguém descrevendo a pose de bloqueio de um jogo certo (procurei Sifu, Yakuza, Sleeping Dogs, Tekken e Street Fighter).
+- **Usar (escolha do Claude):** punhos na têmpora, olhos livres no vão, cotovelos fechados. É a pose da npc43, com um acerto: a 180.
+
+## Parar e virar correndo, mirar andando, puxar pela mão (23/12/2026)
+
+- **Virar correndo:** quem vira 180° põe o peso na perna de apoio antes de sair para o outro lado ([Animation Mentor](https://www.animationmentor.com/?p=46272)). No exemplo da Epic, o Lyra, a virada começa a partir de uns 60° de diferença, segundo um [relato no fórum](https://forums.unrealengine.com/t/ue5-6-locomotion-state-machine-pivot-direction-change-occasionally-fails-to-trigger/2732550.md).
+- **Parar:** o movimento de parar só começa em certos pontos da passada, senão a pessoa dá um passo a mais ([fórum](https://github.com/guip97/phase-blending)).
+- **Mirar andando:** as pernas fazem o andar, e só o tronco e os braços fazem a mira ([Unity](https://docs.unity3d.com/Manual/AnimationLayers.html)). Não achei a velocidade padrão: escolher e ajustar em tabela.
+- **Puxar pela mão:** no Fable 3 dá para levar ou arrastar alguém, conforme a situação ([GamesRadar](https://www.gamesradar.com/uk/fable-iii-a-quite-literal-hands-on)). No ICO, correr de mão dada às vezes parece desajeitado, com puxões ([Destructoid](https://www.destructoid.com/yorda-vs-elika-gameplay-ai-and-human-empathy/)). Não achei a distância entre os dois.
 
 ## Procurado e não encontrado
 

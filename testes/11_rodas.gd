@@ -42,7 +42,7 @@ func testar() -> void:
 	conferir("tocar em F fala", quem.fala.visible and not roda.aberta, quem.fala.text)
 	await segurar(KEY_F)
 	await esperar(0.4)
-	conferir("segurar F mostra o que dá para fazer com a pessoa", opcoes_da_roda() == ["Falar", "Siga-me", "Espere aqui", "Espere em...", "Leve caixas...", "Caixa grande...", "Pegue...", "Dê um recado..."], opcoes_da_roda())
+	conferir("segurar F mostra o que dá para fazer com a pessoa", opcoes_da_roda() == ["Vários passos...", "Siga-me", "Espere aqui", "Espere em...", "Leve caixas...", "Caixa grande...", "Pegue...", "Dê um recado..."], opcoes_da_roda())
 	await mirar_na_roda("Siga-me")
 	await soltar(KEY_F)
 	conferir("siga-me", quem.cabeca.esta_seguindo(jogador))

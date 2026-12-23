@@ -9,6 +9,9 @@ const DEGRAU := 0.21
 ## Até onde olha para saber se em cima há chão plano, e o quanto plano: 1 é deitado.
 const ADIANTE := 0.3
 const PLANO := 0.95
+## Sem nada na frente por esta distância, em metros, só procura degrau de novo depois de andar a metade dela, ou de mudar de rumo.
+const LIVRE := 0.3
+const MESMO_RUMO := 0.99
 ## Virando parada mais rápido que isto, em radianos por segundo, a pessoa muda os pés de lugar, e por este tempo a cada vez, em segundos.
 const VIRADA := 1.0
 const TEMPO_DA_VIRADA := 0.1
@@ -16,6 +19,24 @@ const TEMPO_DA_VIRADA := 0.1
 const PRESSA_NO_DEGRAU := 14.0
 ## Até quanto o corpo que se vê vira para acompanhar a parede em que raspa, em radianos.
 const VIRA_NA_PAREDE := PI / 2.5
+## Só para quem firma_o_pe. Correndo, falta virar mais que isto, em radianos: em vez de fazer a curva, planta o pé e freia antes de sair.
+const MEIA_VOLTA := deg_to_rad(100.0)
+## Daí para baixo, é só uma curva aberta: nem perde velocidade, nem precisa segurar o pé.
+const CURVA_ABERTA := deg_to_rad(12.0)
+## Quanto da velocidade a curva mais fechada tira, de 0 a 1, e com que pressa, em m/s².
+const PERDE_NA_CURVA := 0.4
+const FREIO_DA_CURVA := 14.0
+## A freada da meia-volta, em m/s²: de 3,4 m/s a quase nada em 0,17 s.
+const FREIO_DA_VOLTA := 18.0
+## Mais devagar que isto, em m/s, a freada acabou.
+const QUASE_PARADO := 0.4
+## O peso para trás de quem freia para parar e de quem planta o pé, de 0 a 1.
+const PESO_AO_PARAR := 1.0
+const PESO_NA_VOLTA := 0.7
+## Por quanto tempo o pé fica seguro depois do último passo da curva, em segundos.
+const SEGURA_O_PE := 0.1
+## Mais reto que isto, em radianos, o corpo está reto.
+const QUASE_RETO := 0.001
 
 @export var humano: Humano
 
@@ -26,12 +47,29 @@ var _curva := 0.0
 var _topo := 0.0
 ## O que o corpo que se vê ainda não subiu do degrau, em metros.
 var _falta_subir := 0.0
+## O corpo que se vê está inclinado ou virado. Sem isto, não há conta a fazer.
+var _torto := false
+## No meio da freada de uma meia-volta.
+var _plantando := false
+## Corria e soltou a tecla: freia até parar.
+var _parando := false
+## De onde olhou para a frente e não viu nada, e para que lado.
+var _livre_de := Vector3.INF
+var _livre_para := Vector3.ZERO
 
 
 func _process(delta: float) -> void:
 	var alvo := _curva * deg_to_rad(humano.inclinacao_na_curva)
-	humano.aparencia.rotation.z = lerpf(humano.aparencia.rotation.z, alvo, 1.0 - exp(-8.0 * delta))
-	humano.aparencia.rotation.y = lerp_angle(humano.aparencia.rotation.y, _desvio_do_passo(), 1.0 - exp(-10.0 * delta))
+	var desvio := _desvio_do_passo()
+	_torto = _torto or alvo != 0.0 or desvio != 0.0
+	if _torto:
+		var giro := humano.aparencia.rotation
+		giro.z = lerpf(giro.z, alvo, 1.0 - exp(-8.0 * delta))
+		giro.y = lerp_angle(giro.y, desvio, 1.0 - exp(-10.0 * delta))
+		if alvo == 0.0 and desvio == 0.0 and absf(giro.z) + absf(giro.y) < QUASE_RETO:
+			giro = Vector3.ZERO
+			_torto = false
+		humano.aparencia.rotation = giro
 	if _falta_subir > 0.0:
 		_falta_subir = _falta_subir * exp(-PRESSA_NO_DEGRAU * delta) if _falta_subir > 0.001 else 0.0
 		humano.aparencia.position.y = -_falta_subir
@@ -39,6 +77,7 @@ func _process(delta: float) -> void:
 
 ## Na diagonal, olhando para um ponto, o passo tocado é o mais perto do rumo (frente, lado ou costas).
 ## O corpo gira o que falta, até 45°, para as pernas irem para onde a pessoa vai. A cabeça continua no Olhar.
+## Com os braços cheios, não gira: levaria junto o que ela segura.
 ## O mesmo para quem raspa em uma parede: quer ir para um lado e desliza para outro.
 func _desvio_do_passo() -> float:
 	var plana := Vector3(humano.velocity.x, 0.0, humano.velocity.z)
@@ -47,7 +86,7 @@ func _desvio_do_passo() -> float:
 	var para := humano.global_basis.inverse() * plana
 	if _raspando():
 		return clampf(atan2(para.x, para.z), -VIRA_NA_PAREDE, VIRA_NA_PAREDE)
-	if not humano.encarando() or not AnimadorHumano.RUMO_DO_PASSO.has(humano.animador.acao):
+	if humano.carregador.esta_carregando() or not humano.encarando() or not AnimadorHumano.RUMO_DO_PASSO.has(humano.animador.acao):
 		return 0.0
 	return angle_difference(AnimadorHumano.RUMO_DO_PASSO[humano.animador.acao], atan2(para.x, para.z))
 
@@ -89,7 +128,7 @@ func girar(delta: float) -> void:
 	var quem := humano.luta.encarando() if not humano.corpo_ocupado() else null
 	if quem != null:
 		virar_para(quem.global_position - humano.global_position)
-	elif humano.encarando() and not humano.corpo_ocupado():
+	elif humano.encarando() and (humano.arremesso.mira_andando() or not humano.corpo_ocupado()):
 		virar_para(humano.ponto_encarado - humano.global_position)
 	else:
 		virar_para(humano.rumo())
@@ -113,6 +152,8 @@ func endireitar() -> void:
 
 ## Mais rápido que consegue ir agora.
 func velocidade_maxima() -> float:
+	if humano.arremesso.mira_andando():
+		return _no_ritmo_do_passo(humano.arremesso.tabela().andando.velocidade)
 	if humano.carregador.esta_carregando():
 		return humano.velocidade_carregando # carregando não dá para correr
 	if humano.agachado:
@@ -135,11 +176,45 @@ func _no_ritmo_do_passo(velocidade: float) -> float:
 
 func acelerar(delta: float) -> void:
 	var plana := Vector3(humano.velocity.x, 0.0, humano.velocity.z)
-	plana = plana.move_toward(humano.rumo() * velocidade_maxima(), (humano.aceleracao if humano.is_on_floor() else humano.aceleracao_no_ar) * delta)
+	if _firma_o_pe(plana.length()):
+		plana = _com_o_pe_firme(plana, delta)
+	else:
+		_plantando = false
+		_parando = false
+		plana = plana.move_toward(humano.rumo() * velocidade_maxima(), (humano.aceleracao if humano.is_on_floor() else humano.aceleracao_no_ar) * delta)
 	humano.velocity.x = plana.x
 	humano.velocity.z = plana.z
 	if not humano.is_on_floor():
 		humano.velocity += humano.get_gravity() * delta
+
+
+## Se vale agora o jeito de correr de quem firma_o_pe: no chão, com o corpo livre, e no embalo de uma corrida. De mão dada, não: são duas pessoas na mesma curva.
+func _firma_o_pe(rapidez: float) -> bool:
+	return humano.firma_o_pe and humano.is_on_floor() and not humano.corpo_ocupado() and not humano.encarando() and not humano.luta.em_guarda \
+			and not humano.agachado and not humano.carregador.esta_carregando() and humano.carregador.de_mao_dada() == null \
+			and (rapidez > humano.velocidade_andando * 1.1 or (_plantando or _parando) and rapidez > QUASE_PARADO)
+
+
+## Quem corre vai para onde o corpo olha: a velocidade vira junto com ele, e o pé não anda de lado. Na meia-volta, freia de frente enquanto vira.
+## Tecla nova muda isto no mesmo passo: nada aqui espera acabar.
+func _com_o_pe_firme(plana: Vector3, delta: float) -> Vector3:
+	var quer := humano.rumo()
+	_parando = quer == Vector3.ZERO
+	if _parando:
+		_plantando = false
+		humano.aparencia.pesar(plana.normalized() * PESO_AO_PARAR)
+		humano.aparencia.firmar_os_pes(SEGURA_O_PE, true)
+		return plana.move_toward(Vector3.ZERO, humano.aceleracao * delta)
+	var falta := plana.signed_angle_to(quer, Vector3.UP)
+	_plantando = absf(falta) > MEIA_VOLTA
+	if absf(falta) > CURVA_ABERTA:
+		humano.aparencia.firmar_os_pes(SEGURA_O_PE, true)
+	if _plantando:
+		humano.aparencia.pesar(plana.normalized() * PESO_NA_VOLTA)
+		return plana.move_toward(Vector3.ZERO, FREIO_DA_VOLTA * delta)
+	var ate := velocidade_maxima() * quer.length() * (1.0 - PERDE_NA_CURVA * absf(falta) / MEIA_VOLTA)
+	var rapidez := move_toward(plana.length(), ate, (humano.aceleracao if ate > plana.length() else FREIO_DA_CURVA) * delta)
+	return plana.normalized().rotated(Vector3.UP, falta * (1.0 - exp(-humano.rapidez_do_giro * delta))) * rapidez
 
 
 ## Um degrau baixo na frente: o corpo passa por cima da beirada neste passo. Devolve se passou, e então já andou.
@@ -150,6 +225,8 @@ func subir_degrau(delta: float) -> bool:
 		return false
 	var bate := KinematicCollision3D.new()
 	var aqui := humano.global_transform
+	if _nada_na_frente(aqui, anda.normalized()):
+		return false
 	if not humano.test_move(aqui, anda, bate) or not bate.get_collider() is StaticBody3D or bate.get_normal().y > cos(humano.floor_max_angle):
 		return false
 	var em_cima := aqui.translated(Vector3.UP * DEGRAU)
@@ -162,6 +239,17 @@ func subir_degrau(delta: float) -> bool:
 	var lugar := em_cima.origin + desce.get_travel()
 	_falta_subir += maxf(0.0, lugar.y - aqui.origin.y)
 	humano.global_position = lugar
+	return true
+
+
+## Olha longe de uma vez, para não perguntar à física a cada passo.
+func _nada_na_frente(aqui: Transform3D, rumo: Vector3) -> bool:
+	if not humano.is_on_wall() and _livre_para.dot(rumo) > MESMO_RUMO and _livre_de.distance_squared_to(aqui.origin) < LIVRE * LIVRE / 4.0:
+		return true
+	if humano.test_move(aqui, rumo * LIVRE):
+		return false
+	_livre_de = aqui.origin
+	_livre_para = rumo
 	return true
 
 

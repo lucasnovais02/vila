@@ -1,0 +1,7 @@
+{
+	"como_funciona": "O mapa: quadrados iguais, lado a lado. lado: em cubos de 0,055 m, sempre par. Cada linha é um quadrado. nome: não se repete. x e z: a posição na grade. x 1 é o vizinho do leste, z -1 é o do norte. chao: a cena do chão dele, do tamanho do lado e com o meio no zero. Vários podem usar a mesma.",
+	"lado": 1636,
+	"quadrados": [
+		{"nome": "comeco", "x": 0, "z": 0, "chao": "res://cenas/chao.tscn"}
+	]
+}

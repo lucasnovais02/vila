@@ -618,11 +618,12 @@ glb('objetos/caixa.glb', caixa, CUBO);
 const CUBO_CENARIO = CUBO * 2;
 
 // O final do nome do nó diz à Godot para criar colisão: -col segue a malha, -convcol é um volume simples.
-// ---------- terreno: 90 x 90 m. Topo da grama em y=0, trilhas um cubo abaixo, praça no centro
+// ---------- terreno: um arquivo por quadrado de dados/quadrados.json. Topo da grama em y=0, trilhas um cubo abaixo, praça no centro do primeiro
+// O desenho é um só, contado do centro do mapa, e cada quadrado é um pedaço dele: a emenda não aparece. As medidas de cada arquivo são contadas do centro do quadrado.
 // O arquivo guarda só a forma, com cubos iguais unidos em retângulos. As manchas de cor são feitas em chao_voxel.gdshader
-// e o capim, as flores e as pedrinhas vão para enfeites.json, que enfeites.gd monta quando o jogo abre.
-const MAPA = CHAO.lado_do_mapa;
-const META = MAPA / 2;
+// e o capim, as flores e as pedrinhas vão para o .json ao lado, que enfeites.gd monta quando o jogo abre.
+const { lado: LADO, quadrados: QUADRADOS } = JSON.parse(fs.readFileSync(path.join(RAIZ, '../dados/quadrados.json'), 'utf8'));
+const META = LADO / 2;
 const FUNDO = -18;
 const PRACA = CHAO.raio_da_praca;
 const ESTRADA = CHAO.meia_largura_da_estrada; // em cubos. PRACA é o raio, e ESTRADA é a meia largura da estrada pavimentada
@@ -639,7 +640,7 @@ const ateTrilha = (a, b) => {
 
 const atePraca = (x, z) => Math.hypot(x + .5, z + .5) - PRACA;
 
-// cada estrada de voxel.json vai reta da praça até a beirada do mapa. Passa por cima das trilhas.
+// cada estrada de voxel.json vai reta da praça até a beirada do mapa, seja qual for o tamanho dele. Passa por cima das trilhas.
 // Norte é para cima na tela, -Z, e leste é para a direita, +X. Em cada rumo, o primeiro número é quanto se está ao lado do meio da estrada, e o segundo, quanto se avançou nela
 const aoLeste = x => x + .5;
 const aoNorte = z => -z - .5;
@@ -690,15 +691,18 @@ function tipo(x, z) {
 	return ateTrilha(x, z) < 0 ? 1 : 0;
 }
 
-function terreno() {
-	const T = MAPA;
+const temVizinho = (q, dx, dz) => QUADRADOS.some(o => o.x == q.x + dx && o.z == q.z + dz);
+
+function terreno(q) {
+	const T = LADO;
 	const H = META;
 	const tons = TONS.map(c => rgb(c).map(lin));
 	const terra = rgb('#6b4d35').map(lin);
+	const tipoEm = (x, z) => tipo(x - H + q.x * T, z - H + q.z * T);
 	const mapa = new Int8Array(T * T);
 	for (let z = 0; z < T; z++)
 		for (let x = 0; x < T; x++)
-			mapa[z * T + x] = tipo(x - H, z - H);
+			mapa[z * T + x] = tipoEm(x, z);
 	const novo = () => ({ P: [], N: [], C: [], I: [] });
 	const chao = novo();
 	const praca = novo();
@@ -740,8 +744,12 @@ function terreno() {
 				feito.fill(1, i + a * T, i + a * T + w);
 			quad(peca(c), [x - H, alt(c), z - H], [0, 0, d], [w, 0, 0], tons[c]);
 		}
-	// degraus até a trilha e beirada do mapa, também unidos quando seguidos
-	const em = (x, z) => x < 0 || z < 0 || x >= T || z >= T ? 1 : mapa[z * T + x];
+	// degraus até a trilha e beirada do mapa, também unidos quando seguidos. Onde há vizinho, vale o cubo dele
+	const passou = c => c < 0 ? -1 : c >= T ? 1 : 0;
+	const em = (x, z) => {
+		const [dx, dz] = [passou(x), passou(z)];
+		return !dx && !dz ? mapa[z * T + x] : temVizinho(q, dx, dz) ? tipoEm(x, z) : 1;
+	};
 	for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]])
 		for (let l = 0; l < T; l++) {
 			let ini = -1;
@@ -769,23 +777,32 @@ function terreno() {
 			}
 		}
 	const h = -1 - FUNDO;
-	quad(chao, [H, FUNDO, H], [0, 0, -T], [0, h, 0], terra);
-	quad(chao, [-H, FUNDO, -H], [0, 0, T], [0, h, 0], terra);
-	quad(chao, [-H, FUNDO, H], [T, 0, 0], [0, h, 0], terra);
-	quad(chao, [H, FUNDO, -H], [-T, 0, 0], [0, h, 0], terra);
+	for (const [dx, dz, o, u] of [[1, 0, [H, FUNDO, H], [0, 0, -T]], [-1, 0, [-H, FUNDO, -H], [0, 0, T]], [0, 1, [-H, FUNDO, H], [T, 0, 0]], [0, -1, [H, FUNDO, -H], [-T, 0, 0]]])
+		if (!temVizinho(q, dx, dz))
+			quad(chao, o, u, [0, h, 0], terra);
 	const no = (nome, mesh) => ({ pos: [0, 0, 0], nome, filhos: [], mesh });
-	return { pos: [0, 0, 0], nome: 'raiz', filhos: [no('chao-col', chao), no('praca-col', praca)] };
+	return { pos: [0, 0, 0], nome: 'raiz', filhos: [no('chao-col', chao), no('praca-col', praca)].filter(n => n.mesh.I.length) }; // longe das estradas não há pavimento
+}
+
+const arquivoDo = q => 'cenario/quadrados/' + q.nome;
+
+// A Godot simplificaria e comprimiria o chão, e os cubos sairiam do lugar. Ela completa este arquivo ao importar
+function importarSemMudar(q) {
+	const p = path.join(RAIZ, arquivoDo(q) + '.glb.import');
+	if (!fs.existsSync(p))
+		fs.writeFileSync(p, '[remap]\n\nimporter="scene"\ntype="PackedScene"\n\n[params]\n\nmeshes/generate_lods=false\nmeshes/force_disable_compression=true\n');
 }
 
 // enfeites sem colisão, 5 bytes cada: x, y, z dentro do bloco, altura e cor
-function enfeites() {
+function enfeites(q) {
 	const BLOCO = 164;
 	const cores = CHAO.cores_dos_enfeites;
 	const blocos = new Map();
 	let total = 0;
+	const [ox, oz] = [q.x * LADO, q.z * LADO];
 	const por = (x, y, z, a, c) => {
-		const X = x + META;
-		const Z = z + META;
+		const X = x - ox + META;
+		const Z = z - oz + META;
 		const bx = X / BLOCO | 0;
 		const bz = Z / BLOCO | 0;
 		const k = bx + ',' + bz;
@@ -794,8 +811,9 @@ function enfeites() {
 		blocos.get(k).d.push(X % BLOCO, y + 1, Z % BLOCO, a, c);
 		total++;
 	};
-	for (let z = -META + 2; z < META - 2; z++)
-		for (let x = -META + 2; x < META - 2; x++) {
+	const beira = (dx, dz) => temVizinho(q, dx, dz) ? 0 : 2;
+	for (let z = oz - META + beira(0, -1); z < oz + META - beira(0, 1); z++)
+		for (let x = ox - META + beira(-1, 0); x < ox + META - beira(1, 0); x++) {
 			const r = rnd(x, 11, z);
 			if (r >= .1 || Math.min(atePraca(x, z), naEstrada(x, z).d) < 1 || naArea(x, z))
 				continue;
@@ -818,8 +836,8 @@ function enfeites() {
 			}
 		}
 	const j = JSON.stringify({ cubo: CUBO_CENARIO, cores, blocos: [...blocos.values()].map(b => ({ x: b.x, z: b.z, dados: Buffer.from(b.d).toString('base64') })) });
-	fs.writeFileSync(path.join(RAIZ, 'cenario/enfeites.json'), j);
-	console.log('cenario/enfeites.json', total, 'enfeites');
+	fs.writeFileSync(path.join(RAIZ, arquivoDo(q) + '.json'), j);
+	console.log(arquivoDo(q) + '.json', total, 'enfeites');
 }
 
 // ---------- objetos da praça
@@ -1037,8 +1055,12 @@ function mesa() {
 	return { pos: [0, 0, 0], nome: 'raiz', filhos: [{ pos: [0, 0, 0], nome: 'mesa', filhos: [], mesh: mesh(v) }] };
 }
 
-glb('cenario/chao.glb', terreno(), CUBO_CENARIO);
-enfeites();
+// o que tem "chao" foi feito à mão
+for (const q of QUADRADOS.filter(q => !q.chao)) {
+	glb(arquivoDo(q) + '.glb', terreno(q), CUBO_CENARIO);
+	importarSemMudar(q);
+	enfeites(q);
+}
 glb('cenario/casinha_voxel.glb', casinha(), CUBO_CENARIO);
 glb('cenario/mesa_voxel.glb', mesa(), CUBO_CENARIO);
 glb('cenario/poco.glb', poco(), CUBO_CENARIO);

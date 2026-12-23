@@ -1,6 +1,8 @@
 extends "res://testes/base.gd"
 ## Ao trocar de um movimento de pé para outro, e ao virar parada, o pé apoiado não arrasta. Achado pelo vigia. Compara com e sem a Pisada.
 
+## Pedaços que rodam ao mesmo tempo no "rodar.mjs tudo".
+const FATIAS := 2
 const LUGAR := Vector3(-20, 0, 20)
 const CORPOS := {"npc88": ["homem", {}], "npc89": ["feminino", {"cabeca": "careca_mulher", "corpo": "mulher_p5"}]}
 ## Nome, e como estava e como fica: [rumo, correndo, encarando, em guarda, virando].
@@ -52,7 +54,7 @@ func testar() -> void:
 	var rival := mundo.criar("npc90", Transform3D(Basis.IDENTITY, LUGAR + RIVAL)) as Humano
 	mundo.adicionar(rival)
 	rival.cabeca.definir_rotina("")
-	for nome: String in CORPOS:
+	for nome: String in da_fatia(CORPOS.keys()):
 		Pessoas.npcs[nome] = {"molde": CORPOS[nome][0], "pecas": CORPOS[nome][1], "anda_de_lado": true, "ritmo_maximo": 1.3}
 		_quem = mundo.criar(nome, Transform3D(Basis.IDENTITY, LUGAR)) as Humano
 		mundo.adicionar(_quem)

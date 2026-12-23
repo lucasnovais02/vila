@@ -4,7 +4,7 @@ extends "res://testes/base.gd"
 
 const CORPO := "mulher_p2"
 ## Outros corpos em que o braço também não vai para trás demais. O homem tem a postura "firme", que inclina o peito e abre os braços.
-const TAMBEM: Array[String] = ["homem_p2", "homem_p5", "homem_p6", "homem_p7", "homem_p8"]
+const TAMBEM: Array[String] = ["homem_p2", "homem_p5", "homem_p6", "homem_p7", "homem_p8", "homem_p12"]
 ## Graus. Para trás, um braço não passa muito disso.
 const BRACO_PARA_TRAS := 60.0
 ## Quanto o cotovelo já precisa estar dobrado para o lado importar.

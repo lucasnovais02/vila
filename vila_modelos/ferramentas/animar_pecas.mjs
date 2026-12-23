@@ -7,8 +7,10 @@ import path from 'node:path';
 import { RAIZ, tabela } from './tabelas.mjs';
 import { PACOTES, conjuntoDeMovimentos, arco, unir, mul, inv, rot, som, sub, esc, ler, passo } from './animacoes_prontas.mjs';
 import { gravar } from './glb.mjs';
+import { assentar } from './assentar.mjs';
 import { MEIOS, QUANTO } from './meia_dobra.mjs';
 import { PONTAS } from './pontas_dos_dedos.mjs';
+import { dobrarMao } from './dobrar_maos.mjs';
 import { mixamo } from './mixamo.mjs';
 import { MODELOS } from './abrir_pessoa.mjs';
 const QUADROS = 30; // poses gravadas por segundo
@@ -93,7 +95,7 @@ const MEIA_VOLTA = [0, 1, 0, 0];
 const BRACO = /^(Clavicle|UpperArm|Forearm|Hand|Fingers|Thumb)\./;
 const BRACO_ATRAS = .5; // quanto para trás o braço precisa ir, no rumo do peito, para perder toda a abertura
 const BRACO_LEVANTADO = .5; // cosseno: a partir de 60° do "para baixo" do peito, o braço não leva mais a abertura da postura
-function traduzir(pac, nome, M, repete, { de = 0, ate, virar, vira_cotovelo } = {}) {
+function traduzir(pac, nome, M, repete, { de = 0, ate, virar, vira_cotovelo, espelha } = {}) {
 	const reto = alinhar(M, pac);
 	const k = proporcao(M, pac);
 	const an = canais(pac, nome);
@@ -144,10 +146,13 @@ function traduzir(pac, nome, M, repete, { de = 0, ate, virar, vira_cotovelo } = 
 				virarCotovelo(T, M, l);
 		if (M.ombro)
 			acompanharOmbro(T, M);
+		if (espelha)
+			espelhar(T, M);
 		for (const [osso] of M.lista)
 			(r[osso] ??= []).push(...mul(inv(T[M.pai[osso]] ?? M.no[M.pai[osso]].Q), T[osso]));
 		const q0 = M.e.quadril;
-		(r.sobe ??= []).push(...som(M.no[q0].local, esc(sub(onde('pelvis').P, pac.no.pelvis.P), k)));
+		const andou = esc(sub(onde('pelvis').P, pac.no.pelvis.P), k);
+		(r.sobe ??= []).push(...som(M.no[q0].local, espelha ? [-andou[0], andou[1], andou[2]] : andou));
 		for (const p in pes)
 			pes[p].push(onde(p).P);
 	}
@@ -174,6 +179,16 @@ function traduzir(pac, nome, M, repete, { de = 0, ate, virar, vira_cotovelo } = 
 	const chao = Math.min(...Object.values(pes).flat().map(p => p[1]));
 	const anda = Object.values(pes).flatMap(v => v.slice(1).map((p, i) => [p, v[i]]).filter(([a, b]) => a[1] < chao + .03 && b[1] < chao + .03).map(([a, b]) => (PASSOS_POR_RUMO.test(M.acao) ? Math.hypot(b[0] - a[0], b[2] - a[2]) : b[2] - a[2]) / (dura / (n - 1)))).sort((a, b) => a - b);
 	return { t, giros: r, rapidez: (anda[anda.length >> 1] ?? 0) * k + avanco };
+}
+
+// O que a esquerda faz, a direita passa a fazer
+const noEspelho = q => [q[0], -q[1], -q[2], q[3]];
+function espelhar(T, M) {
+	const antes = { ...T };
+	for (const osso in antes) {
+		const outro = osso.replace(/\.[LR]$/, l => l == '.L' ? '.R' : '.L');
+		T[osso] = mul(noEspelho(mul(antes[outro], inv(M.no[outro].Q))), M.no[osso].Q);
+	}
 }
 
 // Nos movimentos de fora e nos gestos, para o corpo com "ombro_acompanha" em modelos.json: quando o braço passa de "desde" radianos do peito para baixo,
@@ -503,6 +518,10 @@ const media = (a, f) => {
 	}
 }
 
+for (const [n, [, , , ajuste]] of Object.entries(movimentos))
+	if (ajuste?.assenta)
+		assentar(anims[n], ajuste.assenta, { M, corpo, virarPara, alcancar, pele: peleDosOssos(), chao: pe });
+
 // a carga fica parada em relação ao corpo, então as mãos também ficam, e as duas à mesma altura
 const pegada = media(anims.carregar_parado, i => {
 	const [l, d] = maos(anims.carregar_parado, i);
@@ -523,6 +542,24 @@ for (const n of ['carregar_parado', 'carregar_andar']) {
 // O jogo move o corpo por esse caminho, esticado ou encolhido para o obstáculo de verdade. São amostras, em metros: para a frente e para cima
 const AMOSTRAS = 20;
 const levam = {};
+// "pisa", para o movimento gravado no lugar, em que a altura sai do pé apoiado: [[pé, de, até], ...], de 0 a 1. O primeiro trecho é no chão, e os outros, no alto.
+// Devolve, quadro a quadro, quanto o pé está acima de onde fica em pé, em metros, e que parte da subida já foi
+function peloPe(a, trechos) {
+	const u = a.t.length - 1;
+	const alto = (l, i) => doModelo(corpo(a, i)('Foot.' + l).P)[1] - doModelo(M.no['Foot.L'].P)[1];
+	const doTrecho = trechos.map(([l]) => i => alto(l, i));
+	return a.t.map((_, i) => {
+		const onde = i / u;
+		const n = trechos.findLastIndex(([, de]) => onde >= de);
+		const seguinte = trechos[n + 1];
+		if (onde <= trechos[n][2] || !seguinte)
+			return [doTrecho[n](i), Math.min(n, 1)];
+		const q = (onde - trechos[n][2]) / (seguinte[1] - trechos[n][2]);
+		const s = q * q * (3 - 2 * q);
+		const [x, y] = [doTrecho[n](Math.round(trechos[n][2] * u)), doTrecho[n + 1](Math.round(seguinte[1] * u))];
+		return [x + (y - x) * s, n ? 1 : s];
+	});
+}
 for (const [n, [, , , ajuste]] of Object.entries(movimentos)) {
 	if (!ajuste?.leva)
 		continue;
@@ -535,13 +572,15 @@ for (const [n, [, , , ajuste]] of Object.entries(movimentos)) {
 	const [x0, y0, z0] = s;
 	const [xp, , zp] = anims.parado.giros.sobe;
 	const [x1, y1, z1] = s.slice(u * 3);
-	const caminho = a.t.map((_, i) => [(s[i * 3 + 2] - z0) * escala, sobe && sobe * Math.min(1, Math.max(0, (s[i * 3 + 1] - y0) / (y1 - y0)))]);
+	const pisa = ajuste.pisa && peloPe(a, ajuste.pisa);
+	const caminho = a.t.map((_, i) => [(s[i * 3 + 2] - z0) * escala, pisa ? pisa[i][1] : sobe && sobe * Math.min(1, Math.max(0, (s[i * 3 + 1] - y0) / (y1 - y0)))]);
 	caminho.forEach(([frente, alto], i) => {
 		s[i * 3] -= (x1 - x0) * i / u + x0 - xp;
-		s[i * 3 + 1] -= alto / escala;
+		s[i * 3 + 1] -= (pisa ? pisa[i][0] : alto) / escala;
 		s[i * 3 + 2] -= frente / escala + z0 - zp;
 	});
-	levam[n] = [0, 1].map(k => [...Array(AMOSTRAS + 1)].map((_, q) => +caminho[Math.round(q * u / AMOSTRAS)][k].toFixed(3)));
+	const amostras = ajuste.amostras ?? AMOSTRAS;
+	levam[n] = [0, 1].map(k => [...Array(amostras + 1)].map((_, q) => +caminho[Math.round(q * u / amostras)][k].toFixed(3)));
 }
 
 // O braço de uma pessoa cruza o peito só até certo ponto, e o ombro vai para a frente junto. Um movimento de fora pode pedir 45 graus além do meio, e a pele do ombro afunda no osso.
@@ -661,11 +700,19 @@ const ate = (q, graus) => {
 
 // A ponta dos dedos dobra junto com o dedo, um pouco mais, e o punho fecha
 const PONTA_ACOMPANHA = tabela('dedos').ponta_acompanha;
+const MAO = MODELOS[nome].mao && tabela('maos')[MODELOS[nome].mao];
 for (const a of Object.values(anims))
 	for (const [ponta, dedo] of Object.entries(PONTAS))
 		if (a.giros[dedo] && M.no[ponta]) {
 			const solta = M.no[dedo].n.rotation ?? PARADO;
 			const dobras = a.t.map((_, i) => mul(inv(solta), a.giros[dedo].slice(i * 4, i * 4 + 4)));
+			if (MAO) {
+				const [de, ate] = MAO.fecha_entre;
+				const quadros = dobras.map(q => dobrarMao(M.no, dedo.slice(-2), MAO, Math.min(1, Math.max(0, (2 * Math.acos(Math.min(1, Math.abs(q[3]))) * 180 / Math.PI - de) / (ate - de)))));
+				for (const o of Object.keys(quadros[0]))
+					a.giros[o] = quadros.flatMap(q => q[o]);
+				continue;
+			}
 			if (MAX_DO_PUNHO) {
 				a.giros[ponta] = dobras.flatMap(q => ate(meio(PARADO, ate(q, MAX_DO_PUNHO.ponta / PONTA_ACOMPANHA), PONTA_ACOMPANHA), MAX_DO_PUNHO.ponta));
 				a.giros[dedo] = dobras.flatMap(q => mul(solta, ate(q, MAX_DO_PUNHO.dedo)));

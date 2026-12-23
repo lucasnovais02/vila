@@ -2,9 +2,111 @@
 
 Um trecho por bloco pronto, do mais novo ao mais antigo. A cópia de antes de cada bloco fica em `_Copias/bloco_X/`.
 
-## As duas branches juntas, em teste (22/12/2026)
+## 178, 181 e 182: a npc45, um homem com tudo (23/12/2026)
 
-- Uma cópia com a `main` e a `branch01` misturadas, sem usar o Git: nenhum conflito, 55 testes e o `novo_jogo` passam. **Falta o dono juntar de verdade.**
+- **Corpo `homem_p12`,** id 179 no mapa (x 5,1). Junta 173, 174, 184 e 185. Fonte: `Tripo 12 - homem P12`, na biblioteca 03. Nenhum crédito gasto.
+- **Bloqueio:** punhos na têmpora, girando com a cabeça. Pontos dos olhos tapados: 90 a 95 de 155 → 0.
+- **Pele:** dente do pescoço 18 → 1 mm; pontas embaixo do braço 3,6 → até 2,3 cm; as manchas marrons eram sombra pintada pelo gerador, e foram clareadas.
+- **Levantar:** o movimento do Mixamo já vinha com o joelho caído, e no nosso corpo o quadril e as mãos ficavam no ar. O `assentar.mjs` põe os dois no chão. Pé fora da linha do joelho: 33° → 14°.
+- **Vigia:** 2 achados curtos, só de objeto (176). Nenhum pé escorregando, salto ou joelho para trás. Percurso inteiro feito.
+- **Ainda não está bom:** a borda da axila ao mirar (189). O ombro em `subir_na_beirada` piorou de 0,39 para 0,36.
+- **Tabelas:** uma linha pode herdar de outra com `"como"`.
+- **Teste `16`, bagunça:** falhou uma vez em 12, com alguém a 1 m do chão. É a 171, sem causa provada. A tolerância de 3 s posta no teste foi engano, e será desfeita.
+- **Suíte:** 70 testes, 6099 conferências. Aprovadas: 0 mudaram. Teste `84`. Fotos: `84_*`.
+
+## 183 e 186: os dois se olham, e correr de mão dada (23/12/2026)
+
+- **Olhar no tombo:** quem derruba e quem cai se olham, até 2,5 s depois de ele ficar em pé. Eram quatro causas; uma, antiga, valia para todos: a cabeça virava para cima quando devia ir para baixo. Erro do rosto de quem levanta: 49° → 13°; de quem derrubou: 30° → 4°.
+- **Mão dada correndo:** quem vai fica 0,9 a 1 m atrás (era 0,69), com o cotovelo a 150° (era uns 105°), e as mãos não se separam nas curvas (o vão chegava a 23 cm). Andando, igual a antes. Números em `dados/mao_dada.json`.
+- **Ainda não está bom:** a meia-volta de mão dada (187). Derrubado pelas costas, não olha enquanto levanta: o pescoço não alcança. Em pé, vira o corpo.
+- **Escolhas minhas:** em guarda, quem derruba continua virado para o caído; quem levanta de costas e está parado se vira sozinho, inclusive o jogador; quem mata olha o morto por até 2,5 s.
+- **Suíte:** 69 testes, 5727 conferências. Aprovadas: 0 mudaram. Teste `86`. Fotos: `relato_tombo_npc44`, `relato_mao_npc44`.
+
+## 184 e 185: virar, parar, e mirar andando (23/12/2026)
+
+- **Colunas `firma_o_pe` e `mira_andando`,** só para a npc45. Os outros continuam iguais.
+- **Pé apoiado, em m/s:** virando 90°, 1,16 → 0,14; 180°, 1,23 → 0,04; parando, 0,32 → 0,07. A curva fechada perde velocidade, a meia-volta freia antes de sair, e na parada o tronco vai 14° para trás.
+- **Mirar andando:** T, e as teclas andam a 0,7 m/s para todo lado. **A mira é só do mouse** para quem anda mirando.
+- **Limite:** a parada é por conta, sem movimento gravado. Se não bastar, procurar no Mixamo "Run To Stop" e "Running Turn 180" (nomes de memória). Baixar é com o dono.
+- Teste `85`. Fotos: `corrida_parar`, `mira_andando`.
+
+## 173: a mão nova, na npc43 (23/12/2026)
+
+- **Corpo `homem_p10`:** a mão do `Universal Base Characters`, da biblioteca, soldada no pulso, com a cor da nossa pele. Nenhum crédito gasto. 900 triângulos e 2 ossos a mais por mão.
+- **Punho:** dedos a 2 ou 3 mm da palma, polegar por cima. **Pulso** a no máximo 8° da linha do braço no soco e na defesa, e 20 a 23° com arma.
+- **Bloqueio e guarda com arma** próprios deste corpo. A arma aponta para a frente, e a outra mão fica em punho.
+- **Ainda não está bom:** de frente, no bloqueio, um punho cobre parte de um olho; a pegada no cabo parece frouxa de perto; o polegar fica longe da caixa.
+- **Cotovelo na parede:** o teste `50` falhava às vezes. O cotovelo ficava uns 9 cm dentro da parede por 0,12 s, no limite. O `Desvio` agora o empurra até sair: zero quadros.
+- **Suíte:** 67 testes, 5501 conferências. Aprovadas: 0 mudaram. Fotos: `173_*`, em `_Docs/fotos`.
+
+## 172: o recado na hora certa (23/12/2026)
+
+- "Largue", "Pode ir" e "Pare de me seguir" valem quando a pessoa ouve. Se no caminho a situação mudou, ela diz, e continua no que fazia. Pedidas direto pelo jogador, valem na hora, e agora ela responde "Está bem.".
+- **Vaga do tapete ocupada:** quem já está em cima do tapete e não avança por 10 s fica onde está, em vez de dizer que não consegue chegar.
+- **Suíte:** 66 testes. A 171 não apareceu em 61 repetições: em observação.
+
+## 134, 55 e 62: muita gente mais leve (22/12/2026)
+
+- **100 andando com objeto na mão, sem janela:** 24% mais leve na tela, e 52% fora dela.
+- **Quem está fora da tela** para de se animar e volta na pose certa. Continua andando e trabalhando igual. Quem luta, leva caixa ou está de mão dada nunca para.
+- **Maior culpado escondido:** cada pessoa procurava no mapa de caminhos inteiro, a cada passo. Agora, só até ele ficar pronto.
+- **Suíte:** 65 testes, 5315 conferências. Aprovadas: 0 mudaram. **Com janela** (23/12/2026, uma rodada): 100 andando foi de 23,6 para 17,7 ms, uns 56 quadros por segundo; fora da tela, 4,9 ms. O código de antes está em `_Copias/bloco_134`.
+
+## 174: escalada e escada, na npc44 (22/12/2026)
+
+- **Corpo `homem_p11`.** Chega andando, põe a mão, empurra com a perna e sai andando. Os outros corpos continuam como eram.
+- **Mãos e pés parados** escorregam menos de 3 cm (eram 3 a 7). Sem nada apoiado: até 0,25 s (era até 0,52). No muro alto, o corpo sobe a no máximo 3,4 m/s (eram 5,1).
+- **Tempo:** quase igual, menos o muro de 1,4 a 1,65 m, 0,4 s mais lento.
+- **Achado ao juntar com a 157:** defender, golpear ou apanhar no meio da escalada daria erro. Consertado, e o teste `82` confere.
+- **Ainda não está bom:** correndo, perde o embalo (175); no muro alto, um instante de cócoras; ao descer, vira de uma vez para a escada; na escada, o corpo ainda parece meio sentado, e a mão não fecha no degrau (espera a 173).
+- **Suíte:** 64 testes, 5283 conferências. Aprovadas: 0 mudaram. Fotos: `escada_*` e `muro_*`, em `_Docs/fotos`.
+
+## 157: combate no ritmo certo (22/12/2026)
+
+- **Sem fila:** o pedido vale só nos últimos 0,15 s do golpe (eram 0,45 s em qualquer ponto). Chute e soco forte não emendam. Oito cliques seguidos deixam no máximo um soco depois do último.
+- **Primeiro soco** acerta em 0,28 s (era 0,43). Errar custa 0,15 s a mais.
+- **Quem apanha** fica preso 0,37 a 0,52 s (era cerca de 1 s) e consegue se defender. Do chão a andar: 3 s (eram 6), mais 0,5 s sem apanhar.
+- **Mira:** o golpe vai em quem está para onde o jogador anda; sem apontar, em quem ele já encarava. O anel no chão mostra.
+- **As três perguntas da 156** entraram como sim, no padrão de mercado, e cada uma se desliga em `dados/combate.json`: `defesa_corta_o_soco`, `forte_abre_a_guarda`, `esquiva_para_os_lados`.
+- **Câmera:** de perto, o mouse gira com o bloqueio erguido.
+- **Suíte depois de juntar:** 63 testes, 5057 conferências. Aprovadas: 0 mudaram.
+
+## 170 e 136: o morador arremessa, e ordens com vários passos (22/12/2026)
+
+- **170:** o morador vai até onde a força dele alcança, mira e joga. Se há alguém no meio, tenta de outro lado ou diz por quê. O objeto para a menos de 1 m do pedido.
+- **136:** o jogador monta a lista com as mesmas rodas. Se um passo não dá, o morador para e diz qual e por quê. Reabrindo o jogo, continua do mesmo passo.
+- Por dentro, `concluir()` é para o que deu certo e `desistir()` para o que falhou. Rotina nova que acaba bem precisa chamar `concluir`.
+- Testes 78 e 79. Cópia de antes: `_Copias/bloco_rodada3/`. Defeitos antigos achados: a 172.
+
+## 121, 131, 143, 168 e 169 (22/12/2026)
+
+- **121 e 131, mapa em quadrados:** o tamanho do mapa saiu de três lugares e foi para `dados/quadrados.json`. Um quadrado novo é uma linha e rodar o script. O chão de hoje é idêntico, byte a byte. Mudar um objeto só refaz os caminhos do quadrado dele: com um mapa quatro vezes maior, de 3,4 s para uns 0,8 s. Teste 75.
+- **143, ninguém fica preso:** uma peça só, a `Paciencia`, percebe quem não avança, tenta de outro jeito e desiste dizendo o motivo. Tempos em `dados/paciencia.json`. Sete situações que não acabavam nunca agora acabam. Teste 76.
+- **169:** jogo ilegível vai para o lado com as 3 cópias dele.
+- **168, suíte mais rápida:** `rodar.mjs tudo` roda tudo em uns 2 minutos; antes eram 4. No computador inteiro rodam no máximo 8 Godot de teste, com prioridade baixa. Em aberto: a 171.
+- **Ao juntar:** o teste 50 contava o tempo em dobro quando o esqueleto se atualizava duas vezes no mesmo quadro, e falhava às vezes. Duas situações do 76 dependiam de onde a anterior tinha parado. Consertados os testes; o jogo estava certo.
+- Cópia de antes: `_Copias/bloco_rodada2/`.
+
+## 158 e 167: arremesso, e "1 de 2" na caixa grande (22/12/2026)
+
+- **Segurar T mira, soltar joga.** Alcance: graveto 8,4 m, caneca 8,3, espada 6,0 e caixa pequena 2,6. A curva mostrada erra até 5 cm; o combinado era 30.
+- **Na npc42,** movimento próprio, no corpo `homem_p9`. Mapa: ela entrou no fim do `mundo.json`. Cópia de antes: `_Copias/mundo_antes_npc42.json`.
+- **"1 de 2":** temporário. Para tirar, apagar `contagem.gd` e o nó `Contagem` da `caixa_grande.tscn`.
+- **Não entrou:** o morador jogar a pedido (170), som, e movimento do corpo para jogar a caixa, que hoje usa só os braços.
+- Testes novos: 73 e 74.
+
+## 147: tela inicial com três jogos (22/12/2026)
+
+- Primeira tarefa feita por um ajudante. O progresso antigo é a vaga 1, no mesmo arquivo. As Opções viraram uma cena só, usada na tela inicial e no menu de pausa. Teste `72`, com 44 conferências.
+- **Escolha do Claude Code:** o visual é um fundo liso, provisório. Cópia de antes da rodada: `_Copias/bloco_rodada1/`.
+
+## 133: a régua de desempenho (22/12/2026)
+
+- 50 pessoas andando cabem com folga (7,5 ms por quadro). 100 andando, não: 23,6 ms, uns 42 quadros por segundo. O peso é de quem anda, e não do desenho. Tabela no `pesquisa.md`, "A régua".
+
+## As duas branches juntas (22/12/2026)
+
+- Uma cópia com a `main` e a `branch01` misturadas, sem usar o Git: nenhum conflito, 55 testes e o `novo_jogo` passam. O dono juntou em 22/12/2026, e a suíte passou de novo no projeto de verdade.
 - **Defeito antigo achado e consertado na `main`:** quem olhava para alguém apagado no Modo Editor continuava olhando para quem já não estava no mapa. Em `atencao.gd`, `_no_mapa`; teste `38`. Aparecia só às vezes, na parte 0 da suíte.
 
 ## 166: o pé que escorrega (22/12/2026)
@@ -89,7 +191,6 @@ Eram duas causas, e nenhuma era o pulo.
 
 - **Causa principal do soco:** ele só saía ao soltar o botão, porque o jogo esperava para saber se era toque ou soco forte. Agora começa ao apertar, e continuar segurando o troca pelo forte. De 0,12 para 0,02 s.
 - **Depois do acerto,** andar, defender e esquivar interrompem a volta do braço, em 0,08 a 0,25 s, conforme o peso do golpe (`solta`, em `golpes.json`). Antes do acerto, o golpe continua.
-- **Pedido guardado** vale 0,45 s, e o mais novo apaga o anterior. O combinado era 0,25 s: ver as perguntas.
 - **Defendendo, o soco sai,** e a defesa volta se o botão continuar apertado.
 - **Agachado, entrar em movimento de pousar** não atrasa mais a postura: de 0,18 para 0,02 s.
 - **Fora da luta,** até andar depois de: gesto 0,10 s, largar caixa 0,10, pular 0,25, pegar caixa 0,58, rolar 1,30. Rolar foi para a 159.
@@ -127,5 +228,8 @@ Eram duas causas, e nenhuma era o pulo.
 
 ## Perguntas para o dono
 
-- **157, combate:** o dono não quis decidir as três perguntas da 156 (22/12/2026) e pediu o padrão de mercado. A própria 156 responde a 1 e a 2 com fontes; a 3 tem fonte só para a direção importar. Proposta do Claude Code, ainda sem o ok dele: sim para as três, no fim da 157, cada uma ligada por um valor em tabela, para ele comparar jogando.
-- **155:** o clique dado no meio de um golpe vale por 0,45 s, e não pelos 0,25 combinados, porque o soco curto leva 0,43 s para acertar: com 0,25, clicar duas vezes bem rápido daria um soco só, e a regra é emendar. Fica assim, ou prefere 0,25? É um número só, `VALIDADE_DO_PEDIDO`, em `luta.gd`. Não segura o trabalho.
+- **170:** "Arremesse... Em mim" machuca quem pediu. Deve continuar assim, cair aos pés ou ser apanhado no ar?
+- **143:** quem desiste de uma ordem diz o motivo onde está. Deve sempre voltar para contar a quem pediu? Hoje só volta quem precisa de ajuda com a caixa grande.
+- **158:** a ajuda da mira está boa? O corpo da npc42 desce bastante depois de jogar: agrada, ou prefere mais contido?
+- **147:** quem se joga deve ser guardado em cada jogo salvo? Hoje vem do mapa, e é a mesma pessoa nos três.
+- **157, combate:** as três regras novas (defesa corta o soco comum; golpe forte abre a guarda; esquiva para os lados) ficam?

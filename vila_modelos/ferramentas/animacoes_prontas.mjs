@@ -43,8 +43,16 @@ export const matriz = (q, p) => {
 export function ler(arq) {
 	const b = fs.readFileSync(arq);
 	const n = b.readUInt32LE(12);
-	const j = JSON.parse(b.subarray(20, 20 + n));
-	const d = b.subarray(28 + n);
+	return daDescricao(JSON.parse(b.subarray(20, 20 + n)), b.subarray(28 + n));
+}
+
+// o mesmo, para um .gltf com os dados em um .bin ao lado
+export function lerGltf(arq) {
+	const j = JSON.parse(fs.readFileSync(arq, 'utf8'));
+	return daDescricao(j, fs.readFileSync(path.join(path.dirname(arq), j.buffers[0].uri)));
+}
+
+function daDescricao(j, d) {
 	const dados = i => {
 		const a = j.accessors[i];
 		const v = j.bufferViews[a.bufferView];

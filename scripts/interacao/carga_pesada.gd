@@ -3,6 +3,9 @@ extends CharacterBody3D
 ## Objeto que uma pessoa sozinha não levanta. Cada uma segura uma Alca, e quando há gente bastante
 ## ele sobe e o grupo anda junto, virando aos poucos para passar um atrás do outro. Quem manda na direção é o jogador, se estiver entre eles.
 
+## Alguém passou a segurar ou soltou.
+signal gente_mudou
+
 const GRUPO := "cargas_pesadas"
 const TEMPO_PARA_ERGUER := 0.5
 ## Radianos por segundo. Mais que isto, quem segura teria de correr de lado.
@@ -133,11 +136,13 @@ func conferir_forca() -> void:
 	if falta_gente() > 0:
 		for alca: Alca in _ocupadas():
 			alca.ocupante.fala.dizer("Pesada demais! Falta gente.")
+	gente_mudou.emit()
 
 
 ## Chamada pela alça quando alguém solta.
 func perder(quem: Humano) -> void:
 	_erguer(falta_gente() == 0 and not _ocupadas().is_empty())
+	gente_mudou.emit()
 	_voltar_a_bater.call_deferred(quem.get_instance_id()) # depois de sumir o volume que guardava o lugar dela, senão a carga dá um salto
 
 

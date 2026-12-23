@@ -10,7 +10,7 @@ func o_que_dizer() -> String:
 
 func depois_de_falar(cabeca: Cabeca) -> void:
 	destinatario.cabeca.obedecer(ordem)
-	cabeca.liberar()
+	cabeca.concluir()
 
 
 func pedido() -> String:

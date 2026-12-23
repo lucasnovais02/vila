@@ -7,7 +7,7 @@ var quem_pediu: Humano
 
 ## Sem ajuda combinada, percebe logo que não dá.
 func _init() -> void:
-	paciencia = 4.0
+	paciencia = Paciencia.segundos_de("segurando_sozinha")
 
 
 func cansar(cabeca: Cabeca) -> void:
@@ -16,7 +16,7 @@ func cansar(cabeca: Cabeca) -> void:
 		return
 	var aviso := Rotina.criar("avisar")
 	aviso.destinatario = quem_pediu
-	aviso.aviso = "Não consigo mover aquela caixa sem ajuda."
+	aviso.aviso = cabeca.explicar("Não consigo mover aquela caixa sem ajuda.")
 	cabeca.passar_para(aviso)
 
 

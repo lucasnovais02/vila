@@ -38,6 +38,9 @@ var terceira_pessoa := false
 
 var alvo: Node3D
 
+## Metros à frente de quem ela segue, para caber na tela o lugar em que se mira. Zero é o normal.
+var adiante := Vector3.ZERO
+
 var _foco: Vector3
 var _zoom_alvo: float
 ## O ângulo da cena e o último zoom, para voltar ao modo normal.
@@ -151,7 +154,7 @@ func _altura_do_foco() -> float:
 
 
 func _ponto_do_alvo() -> Vector3:
-	return alvo.get_global_transform_interpolated().origin + Vector3.UP * _altura_do_foco()
+	return alvo.get_global_transform_interpolated().origin + adiante + Vector3.UP * _altura_do_foco()
 
 
 func _mover_livre(delta: float) -> void:
@@ -160,8 +163,7 @@ func _mover_livre(delta: float) -> void:
 		return
 	# Com o zoom longe anda mais rápido, para a sensação ser a mesma.
 	_foco += direcao_das_teclas() * size * 1.2 * delta
-	_foco.x = clampf(_foco.x, -Medidas.LIMITE_DO_MAPA, Medidas.LIMITE_DO_MAPA)
-	_foco.z = clampf(_foco.z, -Medidas.LIMITE_DO_MAPA, Medidas.LIMITE_DO_MAPA)
+	_foco = Quadrados.prender(_foco)
 
 
 func _posicionar() -> void:

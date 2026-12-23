@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/interface/menu_pausa.gd" id="1"]
-[ext_resource type="Script" path="res://scripts/interface/tela_de_opcoes.gd" id="opcoes"]
+[ext_resource type="PackedScene" path="res://cenas/interface/tela_de_opcoes.tscn" id="opcoes"]
 [ext_resource type="Theme" path="res://cenas/interface/tema.tres" id="tema"]
 
 [node name="MenuPausa" type="CanvasLayer"]
@@ -70,9 +70,19 @@ unique_name_in_owner = true
 layout_mode = 2
 text = "Recomeçar"
 
-[node name="Sair" type="Button" parent="Centro/Painel/Margem/Inicio"]
+[node name="Fim" type="HBoxContainer" parent="Centro/Painel/Margem/Inicio"]
+layout_mode = 2
+
+[node name="SairParaATela" type="Button" parent="Centro/Painel/Margem/Inicio/Fim"]
 unique_name_in_owner = true
 layout_mode = 2
+size_flags_horizontal = 3
+text = "Sair para a tela inicial"
+
+[node name="Sair" type="Button" parent="Centro/Painel/Margem/Inicio/Fim"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
 text = "Sair"
 
 [node name="Controles" type="VBoxContainer" parent="Centro/Painel/Margem"]
@@ -135,72 +145,7 @@ unique_name_in_owner = true
 layout_mode = 2
 text = "Voltar"
 
-[node name="Opcoes" type="VBoxContainer" parent="Centro/Painel/Margem"]
+[node name="Opcoes" parent="Centro/Painel/Margem" instance=ExtResource("opcoes")]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
-theme_override_constants/separation = 10
-script = ExtResource("opcoes")
-
-[node name="Titulo" type="Label" parent="Centro/Painel/Margem/Opcoes"]
-layout_mode = 2
-theme_type_variation = &"Titulo"
-text = "Opções"
-horizontal_alignment = 1
-
-[node name="Janela" type="GridContainer" parent="Centro/Painel/Margem/Opcoes"]
-layout_mode = 2
-theme_override_constants/h_separation = 32
-theme_override_constants/v_separation = 8
-columns = 2
-
-[node name="NomeDaTela" type="Label" parent="Centro/Painel/Margem/Opcoes/Janela"]
-layout_mode = 2
-size_flags_horizontal = 3
-text = "Tela"
-
-[node name="TelaCheia" type="Button" parent="Centro/Painel/Margem/Opcoes/Janela"]
-unique_name_in_owner = true
-layout_mode = 2
-
-[node name="NomeDoTamanho" type="Label" parent="Centro/Painel/Margem/Opcoes/Janela"]
-layout_mode = 2
-text = "Tamanho da interface"
-
-[node name="Tamanhos" type="HBoxContainer" parent="Centro/Painel/Margem/Opcoes/Janela"]
-unique_name_in_owner = true
-layout_mode = 2
-
-[node name="Rolagem" type="ScrollContainer" parent="Centro/Painel/Margem/Opcoes"]
-layout_mode = 2
-follow_focus = true
-horizontal_scroll_mode = 0
-
-[node name="ListaDeTeclas" type="GridContainer" parent="Centro/Painel/Margem/Opcoes/Rolagem"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_constants/h_separation = 32
-theme_override_constants/v_separation = 8
-columns = 2
-
-[node name="AvisoDasTeclas" type="Label" parent="Centro/Painel/Margem/Opcoes"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_type_variation = &"Tecla"
-horizontal_alignment = 1
-
-[node name="Fim" type="HBoxContainer" parent="Centro/Painel/Margem/Opcoes"]
-layout_mode = 2
-
-[node name="TeclasDeFabrica" type="Button" parent="Centro/Painel/Margem/Opcoes/Fim"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 3
-text = "Teclas de fábrica"
-
-[node name="VoltarDasOpcoes" type="Button" parent="Centro/Painel/Margem/Opcoes/Fim"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 3
-text = "Voltar"

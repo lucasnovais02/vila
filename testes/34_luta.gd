@@ -59,7 +59,7 @@ func _golpes() -> void:
 	conferir("que derruba", _b.tombo.no_chao() and animacao(_b) == "morrer", animacao(_b))
 	var lugar := _b.global_position
 	_b.direcao = Vector3.RIGHT
-	await esperar(3.4)
+	await esperar(1.2)
 	conferir("no chão não anda", _b.global_position.distance_to(lugar) < 0.1, _b.global_position.distance_to(lugar))
 	conferir("depois levanta", animacao(_b) == "levantar", animacao(_b))
 	_b.direcao = Vector3.ZERO
@@ -78,7 +78,7 @@ func _defesa() -> void:
 	await por(_b, Vector3(14, 0, 14.8), Vector3(14, 0, 14))
 	_b.luta.alternar_guarda()
 	_b.luta.defender(true)
-	_a.luta.golpear("soco_forte")
+	_a.luta.golpear("gancho_de_baixo") # os fortes abrem a guarda: ver o teste 77
 	await esperar(2.0)
 	conferir("quem se defende de frente não cai", not _b.tombo.preso() and _b.luta.defendendo and _b.aparencia._maos.posando, _b.animador.acao)
 	_b.olhar_para(Vector3(14, 0, 20))
@@ -115,7 +115,7 @@ func _guarda() -> void:
 	for golpe: String in ["soco_curto", "direto", "gancho", "gancho_de_baixo"]:
 		_a.luta.golpear_em_sequencia()
 		conferir("a sequência tem %s" % golpe, _a.luta._ultimo == golpe or _a.luta._seguinte == golpe, [_a.luta._ultimo, _a.luta._seguinte])
-		await ate(func() -> bool: return _a.animador.acao == golpe, 2.0)
+		await ate(func() -> bool: return _a.luta._ultimo == golpe and _a.luta._acertou, 2.0) # o clique seguinte só vale depois do acerto, ou pouco antes
 	await esperar(0.5)
 	conferir("os quatro acertam, e o último derruba", _b.tombo.no_chao() and _b.vida.atual == Vida.TOTAL - 4, _b.vida.atual)
 	await esperar(6.0)

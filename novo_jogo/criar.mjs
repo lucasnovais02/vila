@@ -23,17 +23,9 @@ for(const pasta of base.pastas)for(const a of fs.readdirSync(path.join(RAIZ,past
  if(a.isFile()&&!/\.(import|uid)$/.test(arquivo))levar(arquivo)}
 base.arquivos.forEach(levar);
 
-// a cena principal é a mesma, sem o que só o Vila tem
-let cena=fs.readFileSync(path.join(RAIZ,'cenas/principal.tscn'),'utf8').replaceAll('\r','');
-for(const[de,para]of Object.entries(base.troca_na_cena_principal)){if(!cena.includes(de))parar('A cena principal não usa mais '+de);cena=cena.replaceAll(de,para)}
-for(const no of base.tira_da_cena_principal){
- const antes=cena;cena=cena.replace(new RegExp(`\\[node name="${no}"[\\s\\S]*?(?=\\n\\[)\\n`),'').replace(new RegExp(`\\[connection [^\\]]*/${no}"[^\\]]*\\]\\n`,'g'),'').replace(new RegExp(`, NodePath\\("[^"]*/${no}"\\)`,'g'),'');
- if(cena==antes)parar('A cena principal não tem mais '+no)}
-for(const[linha,,id]of cena.matchAll(/\[ext_resource ([^\]]*)id="([^"]+)"\]\n/g))if(!cena.includes(`ExtResource("${id}")`))cena=cena.replace(linha,'');
-fs.mkdirSync(path.join(destino,'cenas'),{recursive:true});fs.writeFileSync(path.join(destino,'cenas/principal.tscn'),cena);
-for(const[,citado]of cena.matchAll(/path="res:\/\/([^"]+)"/g))levar(citado);
-
 fs.cpSync(path.join(AQUI,'comeco'),destino,{recursive:true});
 const projeto=path.join(destino,'project.godot');
 fs.writeFileSync(projeto,fs.readFileSync(projeto,'utf8').replace(/config\/name="[^"]*"/,`config/name="${nome.replaceAll('"','')}"`));
+// o nome que a tela inicial mostra
+fs.writeFileSync(path.join(destino,'dados/jogo.json'),JSON.stringify({nome},null,'\t')+'\n');
 console.log(`${nome}: ${levados.size} arquivos da base em ${destino}. Abrir a pasta na Godot.`);

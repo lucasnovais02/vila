@@ -3,12 +3,11 @@
 	"pastas": ["scripts", "shaders", "cenas/interface", "cenas/pessoas"],
 	"arquivos": [
 		"project.godot", "icon.svg", ".gitignore",
-		"dados/encaixes.json", "dados/golpes.json", "dados/manobras.json", "dados/movimentos.json", "dados/olhar.json", "dados/partes.json", "dados/pegadas.json", "dados/poses_das_maos.json",
+		"cenas/principal.tscn",
+		"dados/combate.json", "dados/encaixes.json", "dados/escalada.json", "dados/golpes.json", "dados/manobras.json", "dados/mao_dada.json", "dados/movimentos.json", "dados/olhar.json", "dados/paciencia.json", "dados/partes.json", "dados/pegadas.json", "dados/poses_das_maos.json",
 		"cenas/objetos/caixa.tscn", "cenas/objetos/lugar.tscn", "cenas/objetos/placa.tscn",
 		"vila_modelos/cabecas/careca_homem_2.glb", "vila_modelos/cabecas/careca_mulher.glb",
 		"vila_modelos/cabelos/coque.glb", "vila_modelos/cabelos/curto_franja.glb",
 		"vila_modelos/pessoas/homem_p8.glb", "vila_modelos/pessoas/mulher_p5.glb"
-	],
-	"tira_da_cena_principal": ["Enfeites", "praca"],
-	"troca_na_cena_principal": {"res://vila_modelos/cenario/chao.glb": "res://cenas/chao.tscn"}
+	]
 }

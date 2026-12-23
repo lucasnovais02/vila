@@ -39,5 +39,9 @@
 	"npc38": {"molde":"masculino","nome":"O homem de pé firme","pecas":{"cabeca":"careca_homem","corpo":"homem_p7","cabelo":"curto_franja"},"anda_de_lado":true,"ritmo_maximo":1.3},
 	"npc39": {"molde":"masculino","nome":"O homem que anda leve","pecas":{"cabeca":"careca_homem_2","corpo":"homem_p8","cabelo":"curto_franja"},"anda_de_lado":true,"ritmo_maximo":1.3},
 	"npc40": {"molde":"masculino","nome":"O homem que salta no embalo","pecas":{"cabeca":"careca_homem_2","corpo":"homem_p8","cabelo":"curto_franja"},"cores":{"cabelo":"#8a4a2a"},"anda_de_lado":true,"ritmo_maximo":1.3,"no_embalo":true},
-	"npc41": {"molde":"masculino","nome":"O homem que acerta o alvo","pecas":{"cabeca":"careca_homem_2","corpo":"homem_p8","cabelo":"curto_franja"},"cores":{"cabelo":"#d9b36a"},"anda_de_lado":true,"ritmo_maximo":1.3,"no_embalo":true,"golpe_no_alvo":true}
+	"npc41": {"molde":"masculino","nome":"O homem que acerta o alvo","pecas":{"cabeca":"careca_homem_2","corpo":"homem_p8","cabelo":"curto_franja"},"cores":{"cabelo":"#d9b36a"},"anda_de_lado":true,"ritmo_maximo":1.3,"no_embalo":true,"golpe_no_alvo":true},
+	"npc42": {"molde":"masculino","nome":"O homem que arremessa","pecas":{"cabeca":"careca_homem_2","corpo":"homem_p9","cabelo":"curto_franja"},"cores":{"cabelo":"#8f2f1e"},"anda_de_lado":true,"ritmo_maximo":1.3,"no_embalo":true,"golpe_no_alvo":true},
+	"npc43": {"molde":"masculino","nome":"O homem da mão nova","pecas":{"cabeca":"careca_homem_2","corpo":"homem_p10","cabelo":"curto_franja"},"cores":{"cabelo":"#3f6b3a"},"anda_de_lado":true,"ritmo_maximo":1.3,"no_embalo":true,"golpe_no_alvo":true},
+	"npc44": {"molde":"masculino","nome":"O homem que escala","pecas":{"cabeca":"careca_homem_2","corpo":"homem_p11","cabelo":"curto_franja"},"cores":{"cabelo":"#3a5a8c"},"anda_de_lado":true,"ritmo_maximo":1.3,"no_embalo":true,"golpe_no_alvo":true},
+	"npc45": {"molde":"masculino","nome":"O homem com tudo","pecas":{"cabeca":"careca_homem_2","corpo":"homem_p12","cabelo":"curto_franja"},"cores":{"cabelo":"#6d3b8f"},"anda_de_lado":true,"ritmo_maximo":1.3,"no_embalo":true,"golpe_no_alvo":true,"firma_o_pe":true,"mira_andando":true}
 }

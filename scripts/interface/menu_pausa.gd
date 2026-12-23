@@ -11,6 +11,7 @@ const CONTROLES := [
 	["Pegar e soltar", ["pegar"]],
 	["Usar, sentar, falar", ["usar"]],
 	["Mais opções", ["usar"], "segurar "],
+	["Mirar para jogar o que segura. Soltar joga, pegar desiste", ["arremessar"], "segurar "],
 	["Pôr e tirar o chapéu", ["chapeu"]],
 	["Acenar", ["gestos"]],
 	["Mais gestos", ["gestos"], "segurar "],
@@ -33,12 +34,10 @@ const SO_NA_GODOT := [["Modo Editor", "F1"], ["Câmera lenta", "F2"], ["Congelar
 @export var mundo: Mundo
 @export var camera: CameraIsometrica
 
-## O que o painel ocupa além da lista de cada página, para a lista caber na tela e rolar no que sobrar.
-const FORA_DA_LISTA := {"Controles": 170.0, "Placas": 170.0, "Opcoes": 330.0}
-const LISTA_MINIMA := 90.0
+## O que o painel ocupa na altura, além da lista de Controles ou de placas.
+const FORA_DA_LISTA := 170.0
 
-## Botão que pediu para confirmar, e espera o segundo clique.
-var _confirmando: Button
+var _confirmacao := Confirmacao.new()
 
 @onready var _painel: Control = $Centro/Painel
 @onready var _titulo: Label = %Titulo
@@ -47,6 +46,7 @@ var _confirmando: Button
 @onready var _continuar: Button = %Continuar
 @onready var _abrir_controles: Button = %AbrirControles
 @onready var _recomecar: Button = %Recomecar
+@onready var _sair_para_a_tela: Button = %SairParaATela
 @onready var _sair: Button = %Sair
 @onready var _voltar: Button = %Voltar
 @onready var _lista: GridContainer = %Lista
@@ -56,21 +56,21 @@ var _confirmando: Button
 @onready var _voltar_das_placas: Button = %VoltarDasPlacas
 @onready var _abrir_opcoes: Button = %AbrirOpcoes
 @onready var _opcoes: TelaDeOpcoes = %Opcoes
-@onready var _voltar_das_opcoes: Button = %VoltarDasOpcoes
 
 
 func _ready() -> void:
 	hide()
-	Opcoes.carregar(get_window())
+	Opcoes.carregar(get_window()) # a tela inicial já carregou, mas esta cena também abre sem ela
 	_continuar.pressed.connect(_fechar)
 	_abrir_controles.pressed.connect(_mostrar_controles)
 	_recomecar.pressed.connect(_ao_recomecar)
+	_sair_para_a_tela.pressed.connect(_ao_sair_para_a_tela)
 	_sair.pressed.connect(_ao_sair)
 	_voltar.pressed.connect(_mostrar_inicio.bind(_abrir_controles))
 	_abrir_placas.pressed.connect(_mostrar_placas)
 	_voltar_das_placas.pressed.connect(_mostrar_inicio.bind(_abrir_placas))
 	_abrir_opcoes.pressed.connect(_mostrar_opcoes)
-	_voltar_das_opcoes.pressed.connect(_mostrar_inicio.bind(_abrir_opcoes))
+	_opcoes.voltou.connect(_mostrar_inicio.bind(_abrir_opcoes))
 	get_viewport().size_changed.connect(_caber)
 
 
@@ -108,35 +108,31 @@ func _fechar() -> void:
 
 
 func _ao_recomecar() -> void:
-	if _confirmou(_recomecar, "Clique de novo: apaga o progresso"):
+	if _confirmacao.confirmou(_recomecar, "Clique de novo: apaga este progresso"):
 		progresso.recomecar()
 
 
-## O progresso é salvo ao sair, então só pergunta se há mudanças do mapa por salvar.
 func _ao_sair() -> void:
-	if modo_editor.tem_mudancas() and not _confirmou(_sair, "Mapa não salvo. Sair assim mesmo?"):
-		return
+	if _guardou_para_sair(_sair):
+		get_tree().quit()
+
+
+func _ao_sair_para_a_tela() -> void:
+	if _guardou_para_sair(_sair_para_a_tela):
+		get_tree().paused = false
+		get_tree().change_scene_to_file(TelaInicial.CENA)
+
+
+## O progresso é salvo ao sair, então só pergunta se há mudanças do mapa por salvar.
+func _guardou_para_sair(botao: Button) -> bool:
+	if modo_editor.tem_mudancas() and not _confirmacao.confirmou(botao, "Mapa não salvo. Sair assim mesmo?"):
+		return false
 	progresso.guardar()
-	get_tree().quit()
-
-
-func _confirmou(botao: Button, pergunta: String) -> bool:
-	if _confirmando == botao:
-		return true
-	_esquecer_confirmacao()
-	_confirmando = botao
-	botao.text = pergunta
-	return false
-
-
-func _esquecer_confirmacao() -> void:
-	_confirmando = null
-	_recomecar.text = "Recomeçar"
-	_sair.text = "Sair"
+	return true
 
 
 func _mostrar_inicio(foco: Button) -> void:
-	_esquecer_confirmacao()
+	_confirmacao.esquecer()
 	_controles.hide()
 	_placas.hide()
 	_opcoes.hide()
@@ -163,7 +159,6 @@ func _mostrar_controles() -> void:
 func _mostrar_opcoes() -> void:
 	_inicio.hide()
 	_opcoes.abrir()
-	_caber()
 
 
 ## Cada lista mostra o que cabe na tela, e o resto rola. Com a interface grande, cabe menos.
@@ -171,10 +166,8 @@ func _caber() -> void:
 	_lista.columns = 4
 	if _painel.get_combined_minimum_size().x > get_viewport().get_visible_rect().size.x:
 		_lista.columns = 2
-	for pagina: String in FORA_DA_LISTA:
-		var rolagem := get_node("Centro/Painel/Margem/%s/Rolagem" % pagina) as ScrollContainer
-		var sobra: float = get_viewport().get_visible_rect().size.y - FORA_DA_LISTA[pagina]
-		rolagem.custom_minimum_size.y = clampf((rolagem.get_child(0) as Control).get_combined_minimum_size().y, LISTA_MINIMA, maxf(sobra, LISTA_MINIMA))
+	for lista: Control in [_lista, _lista_de_placas]:
+		TelaDeOpcoes.caber_na_tela(lista.get_parent(), FORA_DA_LISTA)
 
 
 ## As placas do mapa, da mais perto da praça à mais longe.

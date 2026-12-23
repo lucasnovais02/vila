@@ -3,7 +3,7 @@ extends "res://testes/base.gd"
 
 const CABECAS: Array[String] = ["careca_homem", "careca_homem_2", "careca_mulher", "cargo_pants_girl", "mulher_facetada", "mulher_p2", "rosto_mulher", "sunny_tail_girl"]
 const CORPO := "mulher_sombra"
-const SEM_ROUPA: Array[String] = ["homem_base", "homem_p3", "homem_p4", "homem_p5", "homem_p6", "homem_p7", "homem_p8", "mulher_base", "mulher_detalhada", "mulher_facetada", "mulher_meshy", "mulher_meshy_2", "mulher_p2", "mulher_rodin", "mulher_sombra"]
+const SEM_ROUPA: Array[String] = ["homem_base", "homem_p3", "homem_p4", "homem_p5", "homem_p6", "homem_p7", "homem_p8", "homem_p12", "mulher_base", "mulher_detalhada", "mulher_facetada", "mulher_meshy", "mulher_meshy_2", "mulher_p2", "mulher_rodin", "mulher_sombra"]
 ## O cabelo dela passa pelo corte, e aqui não dá para separar do pescoço.
 const DE_CABELO_NA_NUCA := "sunny_tail_girl"
 const DE_REGATA := "cargo_pants_girl"

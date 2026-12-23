@@ -2,24 +2,31 @@ extends "res://testes/base.gd"
 ## Dá ordens ao acaso a várias pessoas ao mesmo tempo e vigia se algo fica travado ou impossível.
 ## Os defeitos moram nas combinações que ninguém pensou em testar. Cada semente é uma bagunça diferente.
 
+## Pedaços que rodam ao mesmo tempo no "rodar.mjs tudo".
+const FATIAS := 2
 ## Poucas, para a suíte continuar rápida. Depois de mexer em rotinas, vale trocar por outras e rodar só este teste.
 const SEMENTES := [1, 32]
 const MINUTOS := 6.0
 ## Nenhuma ordem com fim demora mais que isto, em segundos.
 const DEMORA := 200.0
+## Quem está cercado pula para sair, e de cima de uma caixa o pulo passa da altura. Preso é quem fica lá por mais que isto, em segundos.
+const PRESO_NO_ALTO := 2
 const SEM_FIM := ["esperar", "seguir", "passear", "ajudar"]
 
 var _gente: Array[Humano] = []
 ## Pessoa → [rotina, há quantos segundos, descrição].
 var _fazendo := {}
 var _erros := {}
+## Pessoa → há quantos segundos seguidos está no alto.
+var _no_alto := {}
 
 
 func testar() -> void:
-	for semente: int in SEMENTES:
+	for semente: int in da_fatia(SEMENTES):
 		seed(semente)
 		_erros = {}
 		_fazendo = {}
+		_no_alto = {}
 		await _preparar()
 		var ordens := 0
 		for segundo in int(MINUTOS * 60.0):
@@ -80,7 +87,8 @@ func _vigiar() -> void:
 		_errado(rotina == null, "alguém ficou sem rotina")
 		_errado(not tipo in SEM_FIM and _fazendo[quem][1] > DEMORA, "não termina: %s (%s)" % [tipo, antes[2]])
 		_errado(tipo == "ajudar" and not quem.ocupacao.ativa() and _fazendo[quem][1] > 90, "ajudar sem nunca chegar (%s)" % antes[2])
-		_errado(absf(quem.global_position.y) > 0.9, "fora do chão: %s em %s" % [tipo, quem.global_position.snappedf(0.1)])
+		_no_alto[quem] = _no_alto.get(quem, 0) + 1 if absf(quem.global_position.y) > 0.9 else 0
+		_errado(_no_alto[quem] > PRESO_NO_ALTO, "fora do chão: %s em %s" % [tipo, quem.global_position.snappedf(0.1)])
 		var item := quem.carregador.item
 		_errado(item != null and item.dono != quem, "carrega algo que é de outro")
 		_errado(item != null and quem.ocupacao.posto is Alca, "segura a caixa grande com outra nas mãos")

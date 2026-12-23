@@ -15,6 +15,8 @@ const FOLGA := 0.035
 const RAPIDEZ := 6.0
 ## Quanto o joelho que desvia ainda aponta para a frente, em metros de dobra.
 const JOELHO_NA_FRENTE := 0.1
+## Quantas vezes o cotovelo que ainda está na parede é empurrado de novo. Cada uma o tira mais.
+const VEZES_DO_COTOVELO := 3
 ## Mais deitado que isto é chão, e não parede.
 const CHAO := 0.6
 ## A altura do meio do corpo de onde os raios saem não passa disto, em metros a partir dos pés.
@@ -104,6 +106,13 @@ func _recuar(esqueleto: Skeleton3D, lado: String, membro: Array, meias: Dictiona
 			var frente := do_joelho.normalized()
 			para_a_dobra = para_a_dobra.slide(frente) + frente * maxf(para_a_dobra.dot(frente), JOELHO_NA_FRENTE)
 	Braco.alcancar(esqueleto, raiz, dobra, ponta, antes.origin + do_mundo * sai, para_a_dobra)
+	if membro == BRACO:
+		for vez in VEZES_DO_COTOVELO:
+			var ainda := _quanto_entra(esqueleto.global_transform * esqueleto.get_bone_global_pose(dobra).origin)
+			if ainda == Vector3.ZERO:
+				break
+			var do_ombro := esqueleto.get_bone_global_pose(dobra).origin - esqueleto.get_bone_global_pose(raiz).origin
+			Braco.alcancar(esqueleto, raiz, dobra, ponta, antes.origin + do_mundo * sai, do_ombro + do_mundo * ainda * 3.0)
 	Braco.por_giro(esqueleto, ponta, antes.basis.get_rotation_quaternion())
 	Braco.meio_dobrar(esqueleto, lado, meias)
 

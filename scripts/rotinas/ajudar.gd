@@ -2,19 +2,15 @@ extends Rotina
 ## Vai segurar uma carga pesada e fica nela. Depois que a carga sobe e volta ao chão, o serviço acabou.
 
 const TEMPO_ENTRE_DECISOES := 1.0
-## Sorteada para cada pessoa. Se fosse igual, duas que esperam uma pela outra desistiriam juntas,
-## trocariam de caixa e continuariam esperando para sempre.
-const PACIENCIA_MINIMA := 20.0
-const PACIENCIA_MAXIMA := 40.0
 
 var carga: CargaPesada
-## Segundos que segura sozinha antes de cansar.
-var paciencia := randf_range(PACIENCIA_MINIMA, PACIENCIA_MAXIMA)
+## Segundos que segura sozinha antes de cansar. Sorteada para cada pessoa: se fosse igual, duas que esperam
+## uma pela outra desistiriam juntas, trocariam de caixa e continuariam esperando para sempre.
+var paciencia := Paciencia.segundos_de("segurando")
 
 var _ja_subiu := false
 ## Só acaba se continuar no chão por duas decisões seguidas: alguém pode estar só trocando de lado.
 var _no_chao := false
-var _segurando_ha := 0.0
 var _alca: Alca
 ## Lados onde não deu para chegar, por ter algo encostado.
 var _sem_acesso: Array[Alca] = []
@@ -25,13 +21,10 @@ func decidir(cabeca: Cabeca) -> void:
 		cabeca.desistir("A caixa sumiu.")
 	elif _segurando(cabeca):
 		if _ja_subiu and _no_chao and not carga.erguida():
-			cabeca.desistir("Pronto!")
+			cabeca.concluir("Pronto!")
 			return
 		_ja_subiu = _ja_subiu or carga.erguida()
 		_no_chao = not carga.erguida()
-		_segurando_ha = _segurando_ha + TEMPO_ENTRE_DECISOES if _no_chao and not _ja_subiu else 0.0
-		if _segurando_ha > paciencia:
-			cansar(cabeca)
 	elif cabeca.humano.carregador.item != null:
 		cabeca.humano.carregador.soltar() # são precisas as duas mãos
 	else:
@@ -42,10 +35,38 @@ func decidir(cabeca: Cabeca) -> void:
 			cabeca.desistir("Não tem onde segurar." if _sem_acesso.is_empty() else "Não consigo chegar.")
 
 
-## Larga esta. Se outra pessoa está presa do mesmo jeito em outra caixa, vai ajudá-la.
+## Com o jogador ou um guia segurando, a direção é assunto deles, e ela aguenta o quanto for.
+func o_que_falta(cabeca: Cabeca) -> Array:
+	if not is_instance_valid(carga) or not carga.is_inside_tree():
+		return []
+	if not _segurando(cabeca):
+		return super(cabeca)
+	if carga.erguida():
+		var manda := carga.quem_manda()
+		return ["sem_rumo", carga, 0.0] if manda.cabeca.ligada and manda != carga.guia else []
+	return [] if _ja_subiu else ["segurando", carga, 0.0, paciencia]
+
+
+## Tenta por outro lado da caixa.
+func tentar_de_outro_jeito(cabeca: Cabeca) -> void:
+	_sem_acesso.append(_alca)
+	cabeca.parar()
+
+
+func sem_saida(cabeca: Cabeca, etapa: String) -> void:
+	match etapa:
+		"segurando":
+			cansar(cabeca)
+		"sem_rumo":
+			cabeca.desistir("Ninguém disse para onde levar.")
+		_:
+			super(cabeca, etapa)
+
+
+## Larga esta. Se outra pessoa está presa do mesmo jeito em outra caixa, vai ajudá-la, a não ser que tenha outros passos a cumprir.
 func cansar(cabeca: Cabeca) -> void:
 	for outra: CargaPesada in cabeca.get_tree().get_nodes_in_group(CargaPesada.GRUPO):
-		if outra != carga and outra.espera_ajuda():
+		if outra != carga and outra.espera_ajuda() and not cabeca.tem_lista():
 			var ajuda := Rotina.criar("ajudar")
 			ajuda.carga = outra
 			cabeca.humano.fala.dizer("Vou ajudar ali.")

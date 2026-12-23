@@ -91,6 +91,7 @@
 	"FERRAMENTAS": {
 		"no_jogo": true,
 		"movimentos": {
+			"arremessar": "arremessar por cima do ombro",
 			"balancar": "balançar o que está na mão",
 			"espada_direita": "golpe de espada da direita",
 			"espada_esquerda": "golpe de espada da esquerda",
@@ -103,6 +104,8 @@
 			"pular_cerca": "pular cerca",
 			"subir_parede": "subir em muro baixo",
 			"subir_na_beirada": "subir na beirada",
+			"subir_muro": "subir em muro de um impulso",
+			"subir_muro_espelhado": "subir em muro, com a outra perna",
 			"subir_escada": "subir escada",
 			"topo_da_escada": "chegar ao alto da escada",
 			"rolar": "rolar"

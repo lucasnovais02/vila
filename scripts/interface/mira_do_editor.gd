@@ -3,14 +3,14 @@ class_name MiraDoEditor
 
 var _mundo: Mundo
 var _camera: CameraIsometrica
-## Malhas do chão, para os objetos acompanharem a altura da grama e da trilha.
-var _pisos: Array[MeshInstance3D]
+## Onde estão os chãos, para os objetos acompanharem a altura da grama e da trilha.
+var _chao: Node3D
 
 
-func _init(mundo: Mundo, camera: CameraIsometrica, pisos: Array[MeshInstance3D]) -> void:
+func _init(mundo: Mundo, camera: CameraIsometrica, chao: Node3D) -> void:
 	_mundo = mundo
 	_camera = camera
-	_pisos = pisos
+	_chao = chao
 
 
 ## Objeto exatamente sob o mouse, testando os triângulos que aparecem na tela.
@@ -38,17 +38,16 @@ func ponto_no_plano(mouse: Vector2) -> Vector3:
 
 ## Alinha aos cubos do cenário, mantém dentro do mapa e apoia no chão.
 func encaixar(lugar: Vector3) -> Vector3:
-	var x := snappedf(clampf(lugar.x, -Medidas.LIMITE_DO_MAPA, Medidas.LIMITE_DO_MAPA), Medidas.CUBO_DO_CENARIO)
-	var z := snappedf(clampf(lugar.z, -Medidas.LIMITE_DO_MAPA, Medidas.LIMITE_DO_MAPA), Medidas.CUBO_DO_CENARIO)
-	return Vector3(x, _altura_do_chao(x, z), z)
+	return no_chao(Quadrados.prender(lugar).snappedf(Medidas.CUBO_DO_CENARIO))
 
 
 ## Leva todos pela mesma distância, sem mudar a arrumação entre eles. Na beira do mapa, o grupo inteiro para.
 func levar_juntos(lugares: Array[Vector3], distancia: Vector3) -> Array[Vector3]:
-	var menor: Vector3 = lugares.reduce(func(a: Vector3, b: Vector3) -> Vector3: return a.min(b))
-	var maior: Vector3 = lugares.reduce(func(a: Vector3, b: Vector3) -> Vector3: return a.max(b))
-	var limite := Vector3.ONE * Medidas.LIMITE_DO_MAPA
-	distancia = distancia.clamp(-limite - menor, limite - maior)
+	for lugar in lugares:
+		distancia = Quadrados.prender(lugar + distancia) - lugar
+	# em mapa que faz curva, o que serve para um pode tirar outro do mapa: aí ninguém sai do lugar
+	if not lugares.all(func(lugar: Vector3) -> bool: return cabe_no_mapa(lugar + distancia)):
+		distancia = Vector3.ZERO
 	var levados: Array[Vector3] = []
 	levados.assign(lugares.map(func(lugar: Vector3) -> Vector3: return no_chao(lugar + distancia)))
 	return levados
@@ -59,13 +58,13 @@ func no_chao(lugar: Vector3) -> Vector3:
 
 
 func cabe_no_mapa(lugar: Vector3) -> bool:
-	return maxf(absf(lugar.x), absf(lugar.z)) <= Medidas.LIMITE_DO_MAPA
+	return Quadrados.dentro(lugar)
 
 
 func _altura_do_chao(x: float, z: float) -> float:
 	# Um pouco para dentro do cubo, para não cair bem na linha entre dois.
 	var alto := Vector3(x + 0.01, 5.0, z + 0.01)
-	for piso in _pisos:
+	for piso in Formas.malhas(_chao):
 		var toque := Formas.toque(piso, alto, Vector3.DOWN)
 		if not toque.is_empty():
 			return toque.position.y

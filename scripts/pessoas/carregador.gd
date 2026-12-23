@@ -63,16 +63,16 @@ func receber(novo: Carregavel) -> void:
 func acertar() -> void:
 	var objeto := na_mao()
 	var dados := objeto.dados() if objeto != null else {}
-	var punho: Dictionary = Dedos.pegadas.punho if dono.luta.em_guarda else {}
+	var punho: Dictionary = Dedos.pegada("punho", dono.aparencia.corpo) if dono.luta.em_guarda else {}
 	var pegada := objeto.pegada(dono.aparencia) if objeto != null else punho
 	var com_as_duas := objeto != null and objeto.segundo_cabo != null and dono.uso.preso()
 	var da_mao: Dictionary = {Empunhadura.DIREITA: pegada, Empunhadura.ESQUERDA: pegada if com_as_duas else punho}
 	if _de_mao:
-		da_mao[_aperto.lado_de(dono)] = Dedos.pegadas.outra_mao
+		da_mao[_aperto.lado_de(dono)] = Dedos.pegada("outra_mao", dono.aparencia.corpo)
 	for lado: String in da_mao:
 		dono.aparencia.fechar_a_mao(lado, da_mao[lado])
 	dono.aparencia.usar_a_esquerda(objeto if com_as_duas else null)
-	if dono.uso.do_corpo_todo() or dono.luta.golpeando():
+	if dono.uso.do_corpo_todo() or dono.luta.golpeando() or dono.arremesso.do_corpo_todo():
 		dono.aparencia.por_o_braco("") # o movimento leva o braço
 	elif not dono.uso.ativo():
 		var quando := "em_guarda" if dono.luta.em_guarda else "correndo" if dono.animador.acao == "correr" else ""

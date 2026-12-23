@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/interacao/carga_pesada.gd" id="carga"]
 [ext_resource type="Script" path="res://scripts/interacao/alca.gd" id="alca"]
+[ext_resource type="Script" path="res://scripts/interacao/contagem.gd" id="contagem"]
 [ext_resource type="PackedScene" path="res://vila_modelos/objetos/caixa_grande.glb" id="modelo"]
 
 [sub_resource type="BoxShape3D" id="forma"]
@@ -25,6 +26,18 @@ shape = SubResource("forma")
 
 [node name="Desviar" type="NavigationObstacle3D" parent="."]
 radius = 0.75
+
+[node name="Contagem" type="Label3D" parent="." node_paths=PackedStringArray("carga")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, 0)
+visible = false
+billboard = 1
+no_depth_test = true
+render_priority = 10
+outline_render_priority = 9
+font_size = 44
+outline_size = 14
+script = ExtResource("contagem")
+carga = NodePath("..")
 
 [node name="Norte" type="Area3D" parent="." node_paths=PackedStringArray("carga")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.83)

@@ -22,6 +22,9 @@ const EM_PE := ["parado", "guarda", "agachado", "carregar_parado"]
 const ATE_A_FRENTE := 45.0
 const ATE_O_LADO := 135.0
 const FOLGA := 10.0
+## Os ossos que andam. Quem mira andando usa o resto no movimento da mira.
+const QUADRIL := "Hips"
+const PERNAS := ["Root", "Hips", "Thigh", "Shin", "Foot", "Toe", "Virilha", "Joelho"]
 ## O rumo de cada passo, em radianos a partir da frente. A esquerda da pessoa é +X.
 const RUMO_DO_PASSO := {"andar": 0.0, "andar_esquerda": PI / 2.0, "andar_direita": -PI / 2.0, "andar_tras": PI}
 
@@ -43,6 +46,15 @@ var _tempo_do_gesto := 0.0
 var _partes: Dictionary[int, ParteDoCorpo] = {}
 ## Pose que fica até ser solta, como o braço de quem está de mão dada. Vazio se não há.
 var _pose := ""
+## O tronco e os braços de quem mira andando, por cima das pernas que andam. Vazio se não há.
+var _mira := ""
+var _da_mira: Dictionary[int, ParteDoCorpo] = {}
+## Em que segundo do movimento da mira o tronco está, até onde vai, em que ritmo, e quanto ele manda, de 0 a 1.
+var _mira_em := 0.0
+var _mira_ate := 0.0
+var _mira_ritmo := 1.0
+var _mira_peso := 0.0
+var _mira_sai := false
 ## Movimento que o Modo Editor está mostrando. Vazio se não há.
 var _mostrando := ""
 
@@ -53,6 +65,16 @@ class ParteDoCorpo:
 	var osso := -1
 	## O que faltava girar no quadro anterior.
 	var _faltava := Quaternion.IDENTITY
+
+	## O giro deste osso para o tronco ficar virado como no movimento de onde "giro" vem, mesmo com o quadril em outra pose e o corpo virado para o rumo do passo.
+	func sobre_o_quadril(giro: Quaternion, quadril: Quaternion, corpo: Node3D) -> Quaternion:
+		var esqueleto := no as Skeleton3D
+		var no_corpo := (corpo.global_basis.orthonormalized().inverse() * esqueleto.global_basis.orthonormalized()).get_rotation_quaternion()
+		var desvira := no_corpo.inverse() * corpo.quaternion.inverse() * no_corpo
+		var pai := esqueleto.get_bone_parent(osso)
+		var agora := esqueleto.get_bone_global_pose(pai).basis.get_rotation_quaternion()
+		var acima := agora * esqueleto.get_bone_pose_rotation(pai).inverse()
+		return agora.inverse() * desvira * acima * quadril * giro
 
 	## Vai sempre pelo mesmo lado. O "slerp" escolhe o caminho mais curto a cada quadro, e com o braço perto de meia-volta ele trocava de lado num salto.
 	func misturar(giro: Quaternion, peso: float) -> void:
@@ -82,6 +104,8 @@ func preparar(nova: Aparencia) -> void:
 	_animacoes = nova.animacoes
 	_mostrando = ""
 	set_process(false) # um gesto no meio era do modelo antigo
+	_gesto = null
+	_mira = ""
 	var pose := _pose
 	_pose = ""
 	var atual := acao
@@ -95,12 +119,21 @@ func preparar(nova: Aparencia) -> void:
 
 
 func _process(delta: float) -> void:
+	if _mira != "":
+		_por_a_mira(delta)
+	if _gesto != null:
+		_por_o_gesto(delta)
+	if _mira == "" and _gesto == null:
+		set_process(false)
+
+
+func _por_o_gesto(delta: float) -> void:
 	_tempo_do_gesto += delta
 	if _pose != "": # a pose para no meio e fica
 		_tempo_do_gesto = minf(_tempo_do_gesto, _gesto.length * 0.5)
 	var falta := _gesto.length - _tempo_do_gesto
 	if falta <= 0.0:
-		set_process(false)
+		_gesto = null
 		return
 	var peso := smoothstep(0.0, 1.0, minf(_tempo_do_gesto, falta) / MISTURA_DO_GESTO)
 	for trilha in _partes:
@@ -109,7 +142,7 @@ func _process(delta: float) -> void:
 
 ## Chamada a cada passo da física, com a velocidade em m/s. "para" é o rumo visto pela pessoa, e só importa em guarda.
 func mover(rapidez: float, carregando: bool, para := Vector3.BACK) -> void:
-	if carregando and _partes.size() > 1:
+	if carregando and _gesto != null and _partes.size() > 1:
 		_interromper_gesto() # as mãos estão ocupadas
 	if _no_ar or _corpo_todo:
 		return
@@ -153,6 +186,44 @@ func fazer(nome: String, ritmo := 1.0, ao_contrario := false, desde := 0.0) -> f
 	else:
 		_animacoes.seek(desde * _animacoes.current_animation_length)
 	return _animacoes.current_animation_length / ritmo
+
+
+## O tronco e os braços fazem este movimento até "ate", de 0 a 1, e ficam. As pernas continuam livres para andar.
+func mirar(nome: String, ritmo: float, ate: float) -> void:
+	aparencia.usar_a_pose()
+	if _pose == "":
+		_interromper_gesto()
+	_mira = nome
+	var movimento := _animacoes.get_animation(aparencia.animacao(nome))
+	_da_mira = _partes_do_movimento(movimento, func(parte: String) -> bool: return not parte.get_slice(".", 0) in PERNAS)
+	_mira_em = 0.0
+	_mira_ate = ate * movimento.length
+	_mira_ritmo = ritmo
+	_mira_peso = 0.0
+	_mira_sai = false
+	set_process(true)
+
+
+## Da pose da mira, o corpo todo segue o movimento até o fim.
+func jogar_da_mira() -> void:
+	var nome := _mira
+	fazer(nome, _mira_ritmo, false, _mira_em / _animacoes.get_animation(aparencia.animacao(nome)).length)
+	_mira_sai = true
+
+
+## O tronco volta aos poucos ao que as pernas fazem.
+func soltar_mira() -> void:
+	_mira_sai = true
+
+
+## O movimento do corpo todo fica parado neste ponto, como o de quem mira, até soltar.
+func segurar(sim: bool) -> void:
+	if not _corpo_todo or sim != _animacoes.is_playing(): # tocar de novo o que já toca acaba com a mistura, e o pé saltava
+		return
+	if sim:
+		_animacoes.pause()
+	else:
+		_animacoes.play()
 
 
 ## O corpo inteiro para por um instante, para o golpe ter peso. Quem apanhou também treme, de lado a lado.
@@ -215,7 +286,7 @@ func ficar(nova: String, rapidez := 0.0) -> void:
 
 
 func gesticular(nome: String) -> void:
-	if not is_processing():
+	if _gesto == null:
 		_comecar_gesto(nome)
 
 
@@ -234,7 +305,7 @@ func soltar_pose() -> void:
 
 ## Sai pelo mesmo tanto que já tinha entrado, sem salto.
 func _interromper_gesto() -> void:
-	if is_processing():
+	if _gesto != null:
 		_tempo_do_gesto = maxf(_tempo_do_gesto, _gesto.length - minf(_tempo_do_gesto, MISTURA_DO_GESTO))
 
 
@@ -243,6 +314,7 @@ func mostrar(nome: String) -> void:
 	_mostrando = aparencia.animacao(nome)
 	if _mostrando == "":
 		return
+	aparencia.usar_a_pose()
 	_animacoes.process_mode = Node.PROCESS_MODE_ALWAYS
 	_animacoes.speed_scale = 1.0
 	_animacoes.play(aparencia.animacao("parado"), 0.0) # um gesto só mexe uma parte: o resto do corpo fica em pé
@@ -274,13 +346,43 @@ func _mostrar_de_novo(nome: StringName) -> void:
 		_animacoes.play(nome)
 
 
+## Jogando, o tronco segue o movimento do corpo todo, que entra por baixo. Assim o braço não se atrasa.
+func _por_a_mira(delta: float) -> void:
+	var nome := aparencia.animacao(_mira)
+	var movimento := _animacoes.get_animation(nome)
+	var jogando := _corpo_todo and _animacoes.assigned_animation == nome
+	_mira_em = instante() if jogando else minf(_mira_em + delta * _mira_ritmo, _mira_ate)
+	_mira_peso = move_toward(_mira_peso, 0.0 if _mira_sai else 1.0, delta / MISTURA_DO_GESTO)
+	if _mira_sai and _mira_peso == 0.0:
+		_mira = ""
+		return
+	var peso := smoothstep(0.0, 1.0, _mira_peso)
+	for trilha in _da_mira:
+		var parte := _da_mira[trilha]
+		var giro := movimento.rotation_track_interpolate(trilha, _mira_em)
+		var quadril := _trilha_do_quadril(movimento, parte)
+		if quadril >= 0:
+			giro = parte.sobre_o_quadril(giro, movimento.rotation_track_interpolate(quadril, _mira_em), aparencia)
+		parte.misturar(giro, peso)
+
+
+## A trilha do osso de onde o tronco sai, se esta parte é o começo dele. Senão, -1.
+func _trilha_do_quadril(movimento: Animation, parte: ParteDoCorpo) -> int:
+	var esqueleto := parte.no as Skeleton3D
+	if esqueleto == null or parte.osso < 0 or esqueleto.get_bone_name(esqueleto.get_bone_parent(parte.osso)) != QUADRIL:
+		return -1
+	return movimento.find_track(NodePath("%s:%s" % [_animacoes.get_node(_animacoes.root_node).get_path_to(esqueleto), QUADRIL]), Animation.TYPE_ROTATION_3D)
+
+
 func _comecar_gesto(nome: String) -> bool:
 	var animacao := aparencia.animacao(nome)
 	if animacao == "":
 		return false
+	aparencia.usar_a_pose()
 	_pose = ""
 	_gesto = _animacoes.get_animation(animacao)
-	_partes = _partes_do_gesto(aparencia.gestos.get(nome, []))
+	var nomes: Array = aparencia.gestos.get(nome, [])
+	_partes = _partes_do_movimento(_gesto, func(parte: String) -> bool: return parte in nomes)
 	_tempo_do_gesto = 0.0
 	set_process(true)
 	return true
@@ -310,10 +412,17 @@ func _dar_passos(nova: String, ritmo: float) -> void:
 	_tocar(nova, minf(ritmo, RITMO_DOS_PASSOS))
 
 
+## Dá passos, espera ou está sentada: o movimento se repete, e nada espera por ele.
+func em_ciclo() -> bool:
+	return (_de_pe(acao) or acao == "sentado") and not _no_ar and not _corpo_todo and not is_processing() and _mostrando == ""
+
+
 func _tocar(nova: String, ritmo := 1.0, mistura := MISTURA) -> void:
 	_animacoes.speed_scale = maxf(ritmo, 0.4)
 	if acao == nova:
 		return
+	if not _de_pe(nova):
+		aparencia.usar_a_pose()
 	var mesmo_pe := acao in PASSOS and nova in PASSOS and _animacoes.is_playing()
 	var fase := _animacoes.current_animation_position / _animacoes.current_animation_length if mesmo_pe else 0.0
 	var de_pe := (_de_pe(acao) or aparencia.investindo()) and _de_pe(nova) and mistura > 0.0
@@ -340,13 +449,14 @@ func _limite_para_correr() -> float:
 	return meio - 0.3 if acao == "correr" else meio
 
 
-func _partes_do_gesto(nomes: Array) -> Dictionary[int, ParteDoCorpo]:
+## "serve" recebe o nome de cada osso ou nó e diz se ele entra.
+func _partes_do_movimento(movimento: Animation, serve: Callable) -> Dictionary[int, ParteDoCorpo]:
 	var partes: Dictionary[int, ParteDoCorpo] = {}
 	var raiz := _animacoes.get_node(_animacoes.root_node)
-	for trilha in _gesto.get_track_count():
-		if _gesto.track_get_type(trilha) != Animation.TYPE_ROTATION_3D:
+	for trilha in movimento.get_track_count():
+		if movimento.track_get_type(trilha) != Animation.TYPE_ROTATION_3D:
 			continue
-		var caminho := _gesto.track_get_path(trilha)
+		var caminho := movimento.track_get_path(trilha)
 		var parte := ParteDoCorpo.new()
 		parte.no = raiz.get_node_or_null(NodePath(caminho.get_concatenated_names())) as Node3D
 		if parte.no == null:
@@ -355,6 +465,6 @@ func _partes_do_gesto(nomes: Array) -> Dictionary[int, ParteDoCorpo]:
 		if caminho.get_subname_count() > 0 and parte.no is Skeleton3D:
 			nome = caminho.get_subname(0)
 			parte.osso = (parte.no as Skeleton3D).find_bone(nome)
-		if nome in nomes:
+		if serve.call(nome):
 			partes[trilha] = parte
 	return partes

@@ -15,6 +15,9 @@ const PROCURAS_POR_SEGUNDO := 2.0
 ## Para onde olha agora, ou null para a frente. É o que os desenhos de conferência mostram.
 var ponto: Variant = null
 
+## Quem a derrubou, ou quem ela derrubou, e quanto falta para os dois deixarem de se olhar. Conta depois de quem caiu ficar em pé.
+var _rival: Humano
+var _rival_falta := 0.0
 var _em_quem: Node3D
 var _ate := 0.0
 var _relogio := 0.0
@@ -44,27 +47,42 @@ func prestar(em: Node3D, segundos: float) -> void:
 	_ate = segundos
 
 
+## Um derrubou o outro: até quem caiu ficar em pé, e um pouco depois, os dois se olham.
+func lembrar(rival: Humano) -> void:
+	_rival = rival
+	_rival_falta = Olhar.tabela.depois_do_tombo_segundos
+
+
 func _physics_process(delta: float) -> void:
-	_ate -= delta
-	_olhadela_falta -= delta
-	_proxima_olhadela -= delta
-	_fixando -= delta
-	_descansando -= delta
-	_procura -= delta
 	_relogio += delta
 	# a curva não espera a próxima decisão: a cabeça precisa sair na frente do corpo
 	var curva_comecou := not _com_pressa and absf(humano.passo.curva_que_falta()) > deg_to_rad(Olhar.tabela.graus_de_curva)
 	if _relogio < 1.0 / DECISOES_POR_SEGUNDO and not curva_comecou:
 		return
+	_ate -= _relogio
+	_rival_falta -= _relogio
+	_olhadela_falta -= _relogio
+	_proxima_olhadela -= _relogio
+	_fixando -= _relogio
+	_descansando -= _relogio
+	_procura -= _relogio
 	_relogio = 0.0
-	_com_pressa = humano.luta.em_guarda
+	_com_pressa = humano.luta.em_guarda or humano.manobra.preso() # escalando, a cabeça larga logo o que olhava, senão leva o peito junto
 	ponto = _decidir()
-	humano.aparencia.olhar_para(ponto, _com_pressa, humano.fala.ativa())
+	humano.aparencia.olhar_para(ponto, _com_pressa, humano.fala.ativa(), ponto != null and _olha_o_rival())
+	if ponto != null and _olha_o_rival():
+		_virar_para_o_rival()
 
 
 func _decidir() -> Variant:
 	var t: Dictionary = Olhar.tabela
-	if humano.vida.morta() or humano.tombo.preso() or humano.manobra.preso():
+	if humano.vida.morta() or humano.manobra.preso():
+		return null
+	if _olha_o_rival():
+		_com_pressa = true
+		var cabeca := _rival.aparencia.mira("cabeca") # caído, ela não está na altura de sempre
+		return Vector3(cabeca.x, cabeca.y, cabeca.z)
+	if humano.tombo.preso():
 		return null
 	var oponente := humano.luta.encarando()
 	if oponente != null:
@@ -82,6 +100,24 @@ func _decidir() -> Variant:
 	if perto != null:
 		return _olhos(perto)
 	return _olhar_em_volta(t)
+
+
+## Quem já luta com outro não olha mais para quem derrubou. Quem morre não segura o olhar de ninguém.
+func _olha_o_rival() -> bool:
+	if not _no_mapa(_rival) or humano.vida.morta():
+		return false
+	if not _rival.vida.morta() and (humano.tombo.no_chao() or _rival.tombo.no_chao()):
+		_rival_falta = Olhar.tabela.depois_do_tombo_segundos
+	var encarado := humano.luta.encarando()
+	return _rival_falta > 0.0 and (encarado == null or encarado == _rival) \
+			and _rival.global_position.distance_to(humano.global_position) < Olhar.tabela.perto_para_reparar
+
+
+## Derrubada pelas costas, levanta de costas para quem a derrubou: parada, vira o corpo para ele.
+func _virar_para_o_rival() -> void:
+	var rumo := (_rival.global_position - humano.global_position).slide(Vector3.UP)
+	if not humano.tombo.preso() and humano.direcao == Vector3.ZERO and humano.global_basis.z.angle_to(rumo) > deg_to_rad(Olhar.tabela.graus_para_o_lado):
+		humano.olhar_para(_rival.global_position)
 
 
 ## A pessoa mais perto que o pescoço alcança. Fixa um tempo e descansa um pouco, para não parecer que encara.

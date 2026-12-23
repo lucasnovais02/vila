@@ -58,7 +58,7 @@ O chão, as trilhas e a praça são um modelo só e não entram aqui. Quem muda 
 - O jogo monta a vila a partir desse arquivo ao abrir. Ctrl + S grava por cima dele.
 - **Jogar não muda o mapa.** Se a caixa for levada para longe, isso fica no progresso, em outro arquivo. Só o que for mexido aqui é gravado no mapa.
 - **O mapa vale mais.** Se você mudar um item de lugar aqui, na próxima vez ele aparece onde você pôs, mesmo que o progresso dissesse outra coisa.
-- **Recomeçar**, no menu do Esc, apaga o progresso e volta tudo ao que está no mapa.
+- **Recomeçar**, no menu do Esc, apaga o progresso do jogo aberto e volta tudo ao que está no mapa.
 - Para voltar a um mapa antigo, basta recuperar esse arquivo de um commit anterior.
 
 ## Regras

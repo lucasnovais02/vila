@@ -187,9 +187,7 @@ func _npc() -> void:
 		lados.append(parede)
 	for tipo: String in ["pista_cerca", "pista_plataforma"]:
 		await _por_peca(tipo)
-		var caminhos := get_first_node_in_group(Caminhos.GRUPO) as Caminhos
-		caminhos.refazer()
-		await _esperar_mapa(caminhos)
+		await refazer_caminhos()
 		await por(_quem, LUGAR + Vector3(0, 0, -4))
 		var destino := LUGAR + (Vector3(0, 0, 4) if tipo == "pista_cerca" else Vector3(0, 2.6, 0.3))
 		_quem.cabeca.ir_ate(destino, 0.4)
@@ -199,12 +197,3 @@ func _npc() -> void:
 		_tirar_peca()
 	for parede in lados:
 		parede.free()
-
-
-## O mapa de caminhos é calculado em tempo real, e o teste roda acelerado.
-func _esperar_mapa(caminhos: Caminhos) -> void:
-	var antes := caminhos.navigation_mesh
-	var inicio := Time.get_ticks_msec()
-	while caminhos.navigation_mesh == antes and Time.get_ticks_msec() - inicio < 20000:
-		await physics_frame
-	await esperar(0.5)

@@ -1,6 +1,8 @@
 class_name TelaDeOpcoes
 extends VBoxContainer
-## A página Opções do menu: janela ou tela cheia, tamanho da interface e troca de teclas. Cada escolha vale na hora e já fica guardada.
+## A página Opções, do menu de pausa e da tela inicial: janela ou tela cheia, tamanho da interface e troca de teclas. Cada escolha vale na hora e já fica guardada.
+
+signal voltou
 
 ## Os comandos que podem trocar de tecla, na ordem em que aparecem. O zoom é da roda do mouse, e o Esc é do menu.
 const TROCAVEIS := {
@@ -14,6 +16,7 @@ const TROCAVEIS := {
 	"agachar": "Agachar, rolar",
 	"pegar": "Pegar e soltar",
 	"usar": "Usar, falar",
+	"arremessar": "Arremessar",
 	"gestos": "Gestos",
 	"chapeu": "Chapéu",
 	"guarda": "Guarda",
@@ -25,6 +28,9 @@ const RESERVADAS: Array[Key] = [KEY_F1, KEY_F2, KEY_F3, KEY_F4, KEY_5, KEY_6, KE
 ## A roda é do zoom, e o botão do meio gira a câmera.
 const BOTOES_ACEITOS: Array[MouseButton] = [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT, MOUSE_BUTTON_XBUTTON1, MOUSE_BUTTON_XBUTTON2]
 const AJUDA := "Clique em um comando e aperte a tecla nova"
+## O que o painel ocupa na altura, além da lista de teclas.
+const FORA_DA_LISTA := 330.0
+const LISTA_MINIMA := 90.0
 
 ## O comando que espera a tecla nova, ou vazio.
 var _esperando := ""
@@ -39,7 +45,9 @@ var _botoes: Dictionary[String, Button] = {}
 func _ready() -> void:
 	_tela.pressed.connect(_trocar_tela)
 	%TeclasDeFabrica.pressed.connect(_voltar_ao_de_fabrica)
+	%Voltar.pressed.connect(voltou.emit)
 	visibility_changed.connect(_parar_de_esperar)
+	get_viewport().size_changed.connect(_caber)
 	var grupo := ButtonGroup.new()
 	for tamanho in Opcoes.TAMANHOS:
 		var botao := Button.new()
@@ -65,11 +73,23 @@ func _ready() -> void:
 func abrir() -> void:
 	show()
 	_escrever()
+	_caber()
 	_tela.grab_focus()
 
 
 func esta_esperando() -> bool:
 	return _esperando != ""
+
+
+## Deixa a lista do tamanho que cabe na tela, e o resto rola. "fora" é o que o painel ocupa além dela.
+static func caber_na_tela(rolagem: ScrollContainer, fora: float) -> void:
+	var sobra := rolagem.get_viewport().get_visible_rect().size.y - fora
+	var lista := rolagem.get_child(0) as Control
+	rolagem.custom_minimum_size.y = clampf(lista.get_combined_minimum_size().y, LISTA_MINIMA, maxf(sobra, LISTA_MINIMA))
+
+
+func _caber() -> void:
+	caber_na_tela($Rolagem, FORA_DA_LISTA)
 
 
 # Antes de todos, porque a tecla apertada aqui não pode fazer mais nada: nem fechar o menu, nem apertar outro botão.

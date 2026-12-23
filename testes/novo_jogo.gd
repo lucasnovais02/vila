@@ -42,6 +42,11 @@ func testar() -> void:
 	progresso.guardar()
 	await abrir()
 	conferir("fechar e abrir volta de onde parou", pessoa(2).global_position.distance_to(onde) < 0.3, pessoa(2).global_position)
+	change_scene_to_file(TelaInicial.CENA)
+	await quadros(3)
+	var tela := current_scene as TelaInicial
+	conferir("a tela inicial é a primeira, com o nome deste jogo", ProjectSettings.get_setting("application/run/main_scene") == TelaInicial.CENA and tela.get_node("%Nome").text == "Vila testes")
+	conferir("e mostra o jogo guardado", tela._botao_de_entrar(1).text.contains("Dia 1"), tela._botao_de_entrar(1).text)
 
 
 ## A caixa vai de um lugar criado em volta dela até o X.

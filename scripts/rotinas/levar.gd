@@ -10,6 +10,7 @@ const TENTATIVAS := 4
 var de: Lugar
 var para: Lugar
 
+var _indo_pegar: Carregavel
 var _vaga: Variant
 var _falhas := 0
 var _entregues := 0
@@ -27,16 +28,21 @@ func decidir(cabeca: Cabeca) -> void:
 
 func _buscar(cabeca: Cabeca) -> void:
 	_largar_vaga(cabeca)
-	var livres := de.soltos(TIPO).filter(func(caixa: Carregavel) -> bool: return caixa.pegar.esta_livre(cabeca.humano))
+	var livres := de.soltos(TIPO).filter(func(caixa: Carregavel) -> bool: return caixa.pegar.esta_livre(cabeca.humano) and not para.contem(caixa.global_position))
 	if livres.is_empty():
-		cabeca.desistir("Pronto!" if _entregues > 0 else "Não há caixas em %s." % de.nome)
+		if _entregues > 0:
+			cabeca.concluir("Pronto!")
+		else:
+			cabeca.desistir("Não há caixas em %s." % de.nome)
 		return
 	livres.sort_custom(func(a: Carregavel, b: Carregavel) -> bool:
 		return cabeca.pernas.distancia_ate(a.global_position) < cabeca.pernas.distancia_ate(b.global_position))
-	cabeca.usar(livres[0].pegar)
+	_indo_pegar = livres[0]
+	cabeca.usar(_indo_pegar.pegar)
 
 
 func _entregar(cabeca: Cabeca) -> void:
+	_indo_pegar = null
 	if _vaga == null:
 		_vaga = para.reservar_vaga(cabeca.humano)
 	if _vaga == null:
@@ -51,6 +57,12 @@ func _entregar(cabeca: Cabeca) -> void:
 		cabeca.humano.olhar_para(_vaga)
 
 
+## Outra pessoa pegou a caixa antes: não vai atrás dela.
+func durante(cabeca: Cabeca, _delta: float) -> void:
+	if _indo_pegar != null and (not is_instance_valid(_indo_pegar) or _indo_pegar.dono != null):
+		cabeca.parar()
+
+
 func ao_terminar(cabeca: Cabeca, resultado: Cabeca.Resultado) -> void:
 	if resultado == Cabeca.Resultado.FEZ:
 		_falhas = 0
@@ -58,8 +70,7 @@ func ao_terminar(cabeca: Cabeca, resultado: Cabeca.Resultado) -> void:
 		_falhas += 1
 		_largar_vaga(cabeca) # tenta outra
 	if _falhas >= TENTATIVAS:
-		cabeca.humano.carregador.soltar()
-		cabeca.desistir("Não consigo chegar.")
+		sem_saida(cabeca, "indo")
 
 
 func ao_sair(cabeca: Cabeca) -> void:

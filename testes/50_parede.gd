@@ -16,6 +16,7 @@ const CORPOS := {"npc88": ["homem", {}], "npc89": ["feminino", {"cabeca": "carec
 var _quem: Humano
 var _esqueleto: Skeleton3D
 var _dentro := {}
+var _quadro := -1
 var _pior := 0.0
 var _onde := ""
 var _ao_contrario := 0.0
@@ -81,13 +82,19 @@ func _raspar(nome: String, como: String, correndo: bool) -> void:
 	await esperar(0.4)
 
 
+## O esqueleto às vezes se atualiza duas vezes no mesmo quadro, e o tempo contaria em dobro.
 func _olhar() -> void:
+	var novo_quadro := Engine.get_process_frames() != _quadro
+	_quadro = Engine.get_process_frames()
 	for lado: String in Braco.LADOS:
 		_ao_contrario = maxf(_ao_contrario, joelho_ao_contrario(_osso("Thigh" + lado), _osso("Shin" + lado), _osso("Foot" + lado), frente_do_quadril(_esqueleto)))
 	for osso: String in OSSOS:
 		var z := _osso(osso).z
-		_dentro[osso] = _dentro.get(osso, 0.0) + 1.0 / 60.0 if z > LUGAR.z + ENTRA else 0.0
-		if _dentro[osso] > _pior:
+		if z <= LUGAR.z + ENTRA:
+			_dentro[osso] = 0.0
+		elif novo_quadro:
+			_dentro[osso] = _dentro.get(osso, 0.0) + 1.0 / 60.0
+		if _dentro.get(osso, 0.0) > _pior:
 			_pior = _dentro[osso]
 			_onde = osso
 

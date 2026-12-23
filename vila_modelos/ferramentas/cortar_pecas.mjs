@@ -46,6 +46,9 @@ function contorno({ corte: c, tri, P }) {
 // o corpo entra por dentro da cabeça, quase encostado. Mais folga que isto aparece como uma linha
 const FOLGA = { cabeca: 1.008, corpo: .992 };
 const SOBRA = ENCAIXE.corpo_entra_na_cabeca / ALTURA;
+// A cabeça passa do pescoço ao osso dela em tantos metros acima do corte. Com "gola" em modelos.json, a ponta do corpo que entra nela acompanha essa conta,
+// e aperta até essa parte para dentro. Sem isto, ela só segue o pescoço: com a cabeça virada, saía pelo lado como um dente
+const VIRA_CABECA = .05;
 
 const meio = (a, b, s) => ({ cor: a.cor, p: a.p.map((v, k) => v + (b.p[k] - v) * s), n: a.n.map((v, k) => v + (b.n[k] - v) * s), t: a.t.map((v, k) => v + (b.t[k] - v) * s), i: s < .5 ? a.i : b.i });
 
@@ -95,7 +98,12 @@ function parte(M, queroCabeca) {
 		// o que o corpo leva acima do corte é só o tubo do pescoço. Sem isto, a ponta do queixo dele aparecia debaixo do queixo de outra cabeça
 		const foraDoTubo = !queroCabeca && v.some(q => q.p[1] > c.y && Math.hypot(q.p[0] - c.x, q.p[2] - c.z) > Math.max(c.l, c.f) * .65);
 		const d = v.map(q => (q.p[1] - (foraDoTubo ? c.y : y)) * lado);
-		fora.push(...aparar(v, d));
+		const fica = aparar(v, d);
+		// com "gola", o corpo também tem pontos bem no corte: sem eles, a pele ia em linha reta por dentro da borda da cabeça, e sobrava um degrau
+		if (!queroCabeca && M.linha.gola)
+			fora.push(...fica.flatMap(f => [1, -1].flatMap(s => aparar(f, f.map(q => (q.p[1] - c.y) * s)))));
+		else
+			fora.push(...fica);
 	}
 	return fora;
 }
@@ -252,7 +260,7 @@ export function peca(M, A, cabeca) {
 		const a = dentro ? 1 - Math.min(1, Math.max(0, dy / VOLTA)) : 0;
 		const [dx, dz] = [p[0] - A.meio[0], p[2] - A.meio[2]];
 		if (a && Math.hypot(dx, dz) > 1e-5) {
-			const fator = raioDoEncaixe(anel(M), dx, dz) / (raio(dx, dz) * s) * (cabeca ? FOLGA.cabeca : FOLGA.corpo);
+			const fator = raioDoEncaixe(anel(M), dx, dz) / (raio(dx, dz) * s) * (cabeca || M.linha.gola ? FOLGA.cabeca : FOLGA.corpo);
 			const longe = Math.hypot(dx, dz) / (raio(dx, dz) * s);
 			const doTubo = M.linha.pescoco ? Math.min(1, Math.max(0, (SO_O_TUBO[1] - longe) / (SO_O_TUBO[1] - SO_O_TUBO[0]))) : 1;
 			p[0] += dx * (fator - 1) * a * doTubo;
@@ -265,7 +273,7 @@ export function peca(M, A, cabeca) {
 			const solto = Math.min(1, Math.max(0, (A.meio[1] - .04 - p[1]) / .14));
 			// o pescoço só manda no tubo do pescoço. O queixo e a nuca ficam mais para fora e seguem a cabeça inteiros, senão atrasam quando ela vira
 			const doTubo = Math.hypot((p[0] - A.meio[0]) / anel(M)[0], (p[2] - A.meio[2]) / anel(M)[1]);
-			const t = Math.min(1, Math.max(0, dy / .05, (doTubo - 1.1) / .4));
+			const t = Math.min(1, Math.max(0, dy / VIRA_CABECA, (doTubo - 1.1) / .4));
 			return { p, n, t: q.t, cor: q.cor, olho: noOlho(M, q), j: [id('Head'), id('Neck'), id('Chest'), 0], w: solto ? [1 - solto * .7, 0, solto * .7, 0] : [t, 1 - t, 0, 0] };
 		}
 		const cava = cavaEm(q.i);
@@ -277,8 +285,16 @@ export function peca(M, A, cabeca) {
 		for (const [o, v] of w)
 			if (v)
 				j.set(o, (j.get(o) ?? 0) + v * (1 - a));
+		const dentroDela = M.linha.gola ? Math.max(0, -dy) : 0;
+		const daCabeca = Math.min(1, dentroDela / VIRA_CABECA);
 		if (a)
-			j.set('Neck', (j.get('Neck') ?? 0) + a);
+			j.set('Neck', (j.get('Neck') ?? 0) + a * (1 - daCabeca));
+		if (daCabeca)
+			j.set('Head', (j.get('Head') ?? 0) + daCabeca);
+		const aperta = dentroDela / ENCAIXE.corpo_entra_na_cabeca * M.linha.gola;
+		if (dentroDela)
+			for (const k of [0, 2])
+				p[k] -= (p[k] - A.meio[k]) * aperta;
 		const l = [...j].sort((x, y) => y[1] - x[1]).slice(0, 4);
 		const soma4 = l.reduce((r, x) => r + x[1], 0);
 		while (l.length < 4)

@@ -19,8 +19,6 @@ const QUASE_ESTICADO := 0.98
 ## Subindo em algo, da junta dos dedos do pé até a sola, e até a ponta deles.
 const ATE_A_SOLA := 0.03
 const ATE_A_PONTA := 0.07
-## Com a palma em um objeto, estes ossos voltam ao repouso, de mão aberta: os movimentos os trazem fechados.
-const DEDOS := ["Fingers", "Pontas", "Thumb"]
 
 var objeto: Node3D
 ## Fazendo uma pose sem objeto, como a defesa.
@@ -38,6 +36,8 @@ var _aberta := {}
 var _juntas: Dictionary[String, Array] = {}
 var _movimento: Tween
 var _frente := 0.0
+## Os pontos da pose viram e tombam junto com a cabeça: "com_a_cabeca", em dados/poses_das_maos.json. Sem isto, no bloqueio, a cabeça inclinada punha um olho atrás do punho.
+var _com_a_cabeca := false
 ## Na pista, quem diz onde cada mão se apoia é a Manobra. Ver "apoiar".
 var _apoio := Callable()
 ## A beirada do que ela sobe, com +Z para dentro, no mundo. Nulo se não sobe em nada.
@@ -94,6 +94,9 @@ func posar(esquerda: Dictionary, segundos: float, frente: float) -> void:
 		_contatos[lado] = {"ponto": _vetor(esquerda.ponto) * lado_x, "palma": _vetor(esquerda.palma).normalized() * lado_x, "dedos": _vetor(esquerda.dedos).normalized() * lado_x}
 		if esquerda.has("cotovelo"):
 			_contatos[lado].cotovelo = _vetor(esquerda.cotovelo).normalized() * lado_x
+		if esquerda.has("pulso"):
+			_contatos[lado].pulso = esquerda.pulso
+	_com_a_cabeca = esquerda.get("com_a_cabeca", false)
 	active = true
 	_mudar_peso(1.0, segundos)
 
@@ -174,11 +177,13 @@ func _encostar(esqueleto: Skeleton3D) -> void:
 			var esta := _quanto_falta(esqueleto, lado, da_pessoa.affine_inverse() * Braco.pulso_de(_contatos[lado]))
 			falta = esta if esta.length() > falta.length() else falta
 		_aproximar(esqueleto, falta)
-	var cabeca := da_pessoa * esqueleto.get_bone_global_pose(esqueleto.find_bone("Head")).origin
+	var osso := esqueleto.find_bone("Head")
+	var cabeca := da_pessoa * esqueleto.get_bone_global_pose(osso)
+	var girou := (cabeca.basis * esqueleto.get_bone_global_rest(osso).basis.inverse() * da_pessoa.basis.inverse()).orthonormalized() if _com_a_cabeca else Basis.IDENTITY
 	for lado: String in _contatos:
 		var contato := _contatos[lado]
 		if _em_pose:
-			contato = contato.merged({"ponto": cabeca + contato.ponto}, true)
+			contato = contato.merged({"ponto": cabeca.origin + girou * (contato.ponto as Vector3)}, true)
 		Braco.por_a_mao(esqueleto, da_pessoa.affine_inverse(), lado, contato)
 		if not _em_pose:
 			_abrir_a_mao(esqueleto, lado)
@@ -317,9 +322,9 @@ func _quanto_falta(esqueleto: Skeleton3D, lado: String, pulso: Vector3) -> Vecto
 
 func _abrir_a_mao(esqueleto: Skeleton3D, lado: String) -> void:
 	if not _aberta.is_empty():
-		Dedos.dobrar(esqueleto, _juntas[lado], Vector3(_aberta.dedos, _aberta.pontas, _aberta.polegar))
+		Dedos.dobrar(esqueleto, _juntas[lado], Dedos.dobras(_juntas[lado], _aberta))
 		return
-	for dedo: String in DEDOS:
+	for dedo: String in Dedos.JUNTAS: # os movimentos trazem a mão fechada
 		var osso := esqueleto.find_bone(dedo + lado)
 		if osso >= 0:
 			esqueleto.set_bone_pose_rotation(osso, esqueleto.get_bone_rest(osso).basis.get_rotation_quaternion())

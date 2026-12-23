@@ -20,6 +20,14 @@ var rapida := false
 ## Falando, a cabeça balança de leve.
 var falando := false
 
+## O corpo está caído, levantando ou torto: conta a partir do peito e de para onde o rosto já aponta, e não da pessoa em pé.
+var de_onde_esta := false
+## De 0, a pessoa em pé, a 1, o peito: a troca é aos poucos.
+var _do_peito := 0.0
+
+## Para onde o movimento já vira o rosto, visto do peito.
+var _ja := Vector2.ZERO
+
 var _velocidade := Vector2.ZERO
 var _relogio := 0.0
 
@@ -27,6 +35,7 @@ var _relogio := 0.0
 var _pessoa: Node3D
 var _ossos: Dictionary[int, float] = {}
 var _cabeca := -1
+var _peito := -1
 
 
 static func serve(esqueleto: Skeleton3D) -> bool:
@@ -44,12 +53,16 @@ func _ready() -> void:
 	for osso: String in tabela.ossos:
 		_ossos[esqueleto.find_bone(osso)] = tabela.ossos[osso]
 	_cabeca = esqueleto.find_bone("Head")
+	_peito = esqueleto.find_bone("Chest")
 
 
 func _process_modification_with_delta(delta: float) -> void:
 	var esqueleto := get_skeleton()
 	_relogio += delta
-	var desejado := _desejado(esqueleto)
+	_do_peito = move_toward(_do_peito, 1.0 if de_onde_esta else 0.0, delta / tabela.do_peito.segundos)
+	var em_pe := esqueleto.global_basis.orthonormalized().inverse() * _pessoa.global_basis.orthonormalized()
+	var da_pessoa := em_pe if _do_peito == 0.0 else em_pe.slerp(_virou(esqueleto, _peito) * em_pe, _do_peito)
+	var desejado := _desejado(esqueleto, em_pe, da_pessoa)
 	if falando: # quatro ondas somadas, como no Overgrowth
 		desejado += Vector2(sin(_relogio * 4.0) + sin(_relogio * 10.0), sin(_relogio * 5.0) + sin(_relogio * 12.0)) * tabela.balanco_falando
 	var mola: Array = tabela.mola_rapida if rapida else tabela.mola_calma
@@ -58,26 +71,38 @@ func _process_modification_with_delta(delta: float) -> void:
 	if giro.length() < 0.002 and _velocidade.length() < 0.01:
 		active = alvo != null or falando
 		return
-	var da_pessoa := esqueleto.global_basis.orthonormalized().inverse() * _pessoa.global_basis.orthonormalized()
 	var cima := da_pessoa * Vector3.UP
-	var lado := Quaternion(cima, giro.x) * (da_pessoa * Vector3.LEFT) # girando nele, +y olha para cima: a esquerda é +X
+	var lado := Quaternion(cima, giro.x + _ja.x) * (da_pessoa * Vector3.LEFT) # girando nele, +y olha para cima: a esquerda é +X
 	for osso in _ossos:
 		var peso := _ossos[osso]
-		var giro_do_osso := Quaternion(cima, giro.x * peso) * Quaternion(-lado, giro.y * peso)
+		var giro_do_osso := Quaternion(lado, giro.y * peso) * Quaternion(cima, giro.x * peso)
 		var agora := esqueleto.get_bone_global_pose(osso).basis.get_rotation_quaternion()
 		var do_pai := esqueleto.get_bone_global_pose(esqueleto.get_bone_parent(osso)).basis.get_rotation_quaternion()
 		esqueleto.set_bone_pose_rotation(osso, do_pai.inverse() * giro_do_osso * agora)
 
 
 ## Quanto virar para ver o alvo. De costas, não vira: ninguém torce o pescoço para trás.
-func _desejado(esqueleto: Skeleton3D) -> Vector2:
+func _desejado(esqueleto: Skeleton3D, em_pe: Basis, da_pessoa: Basis) -> Vector2:
+	_ja = Vector2.ZERO
+	if _do_peito > 0.0:
+		var rosto := da_pessoa.inverse() * (_virou(esqueleto, _cabeca) * em_pe * Vector3.BACK)
+		_ja = Vector2(atan2(rosto.x, rosto.z), atan2(rosto.y, Vector2(rosto.x, rosto.z).length())) * _do_peito
 	if alvo == null:
 		return Vector2.ZERO
 	var olhos := esqueleto.global_transform * esqueleto.get_bone_global_pose(_cabeca).origin
-	var rumo: Vector3 = _pessoa.global_basis.orthonormalized().inverse() * (alvo - olhos)
+	var rumo: Vector3 = da_pessoa.inverse() * (esqueleto.global_basis.orthonormalized().inverse() * (alvo - olhos))
 	var lado := atan2(rumo.x, rumo.z)
 	if absf(lado) > deg_to_rad(tabela.graus_de_costas):
 		return Vector2.ZERO
 	var alto := atan2(rumo.y, Vector2(rumo.x, rumo.z).length())
-	var limite := deg_to_rad(tabela.graus_para_o_lado)
-	return Vector2(clampf(lado, -limite, limite), clampf(alto, -deg_to_rad(tabela.graus_para_baixo), deg_to_rad(tabela.graus_para_cima)))
+	return _limitar(lado, alto, tabela).lerp(_limitar(lado, alto, tabela.do_peito), _do_peito) - _ja
+
+
+static func _limitar(lado: float, alto: float, graus: Dictionary) -> Vector2:
+	var limite := deg_to_rad(graus.graus_para_o_lado)
+	return Vector2(clampf(lado, -limite, limite), clampf(alto, -deg_to_rad(graus.graus_para_baixo), deg_to_rad(graus.graus_para_cima)))
+
+
+## Quanto o movimento girou este osso desde o repouso, no espaço do esqueleto.
+static func _virou(esqueleto: Skeleton3D, osso: int) -> Basis:
+	return (esqueleto.get_bone_global_pose(osso).basis * esqueleto.get_bone_global_rest(osso).basis.inverse()).orthonormalized()

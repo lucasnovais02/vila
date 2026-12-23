@@ -2,7 +2,7 @@ extends RefCounted
 ## Mede a mão contra o objeto que ela segura, triângulo por triângulo: para a palma, os dedos, as pontas e o polegar, quanto falta para encostar e quanto entra. O estúdio usa nas cenas com "foco" em uma mão.
 ## A pele é calculada dentro de "skeleton_updated", o único momento em que a pose já tem as mãos por cima do movimento.
 
-const PARTES := {"Hand": "palma", "Fingers": "dedos", "Pontas": "pontas", "Thumb": "polegar"}
+const PARTES := {"Hand": "palma", "Fingers": "dedos", "Pontas": "pontas", "Unhas": "pontas", "Thumb": "polegar", "PontaThumb": "polegar"}
 ## Um vértice é da parte cujo osso manda nele mais que isto.
 const MANDA := 0.5
 ## Rumos tortos, para o raio não passar por cima de uma aresta. Está dentro se a maioria disser que sim.

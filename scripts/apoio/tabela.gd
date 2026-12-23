@@ -9,7 +9,19 @@ static func ler(caminho: String) -> Dictionary:
 	if arquivo == null or not arquivo.data is Dictionary:
 		push_error("Não consegui ler a tabela %s" % caminho)
 		return {}
-	return arquivo.data
+	var linhas: Dictionary = arquivo.data
+	for nome: String in linhas:
+		linhas[nome] = _herdar(linhas, linhas[nome])
+	return linhas
+
+
+## Uma linha com "como" é igual à do nome que está ali, e só diz o que muda: um corpo novo não copia a tabela do anterior. É a mesma regra do tabelas.mjs.
+static func _herdar(linhas: Dictionary, linha: Variant) -> Variant:
+	if not linha is Dictionary or not linha.has("como"):
+		return linha
+	var dele: Dictionary = (_herdar(linhas, linhas[linha.como]) as Dictionary).merged(linha, true)
+	dele.erase("como")
+	return dele
 
 
 ## Uma linha por item, para o Git mostrar só o que mudou.

@@ -26,7 +26,7 @@ Diga o que encontrou. Ele passa para o Claude Code.
 
 ## Ao terminar
 
-1. Se mudou algo além de texto, rode `node testes/rodar.mjs`. Todos precisam passar.
+1. Se mudou algo além de texto, rode `node testes/rodar.mjs tudo`. Todos precisam passar.
 2. Em `_Docs/pendencias.md`, passe a tarefa para "Conferir no PC", com o que testar.
 3. Diga ao dono, em poucas linhas, quais arquivos mudaram e o resultado dos testes.
 

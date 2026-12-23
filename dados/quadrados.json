@@ -1,0 +1,7 @@
+{
+	"como_funciona": "O mapa: quadrados iguais, lado a lado. lado: em cubos de 0,055 m, sempre par. Cada linha é um quadrado. nome: é o dos arquivos dele em vila_modelos/cenario/quadrados. x e z: a posição na grade. x 1 é o vizinho do leste, z -1 é o do norte. chao: só para um chão feito à mão, é a cena dele. Mudou aqui, rodar node vila_modelos/ferramentas/gerar_modelos.mjs.",
+	"lado": 1636,
+	"quadrados": [
+		{"nome": "vila", "x": 0, "z": 0}
+	]
+}

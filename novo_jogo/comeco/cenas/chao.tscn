@@ -1,10 +1,10 @@
 [gd_scene format=3]
 
 [sub_resource type="PlaneMesh" id="malha"]
-size = Vector2(90, 90)
+size = Vector2(89.98, 89.98)
 
 [sub_resource type="BoxShape3D" id="forma"]
-size = Vector3(90, 1, 90)
+size = Vector3(89.98, 1, 89.98)
 
 [node name="Chao" type="Node3D"]
 

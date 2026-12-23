@@ -4,4 +4,14 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 export const RAIZ = path.join(path.dirname(fileURLToPath(import.meta.url)), '../..');
 export const BIBLIOTECA = path.join(RAIZ, '_Arquivo/Biblioteca de modelos personagens');
-export const tabela = nome => JSON.parse(fs.readFileSync(path.join(RAIZ, 'vila_modelos/tabelas', nome + '.json'), 'utf8'));
+// Uma linha com "como" é igual à do nome que está ali, e só diz o que muda. É a mesma regra do tabela.gd
+const herdar = (linhas, linha) => {
+	if (!linha?.como)
+		return linha;
+	const { como, ...muda } = linha;
+	return { ...herdar(linhas, linhas[como]), ...muda };
+};
+export const tabela = nome => {
+	const linhas = JSON.parse(fs.readFileSync(path.join(RAIZ, 'vila_modelos/tabelas', nome + '.json'), 'utf8'));
+	return Object.fromEntries(Object.entries(linhas).map(([n, linha]) => [n, herdar(linhas, linha)]));
+};

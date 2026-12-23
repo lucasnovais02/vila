@@ -33,7 +33,8 @@ Cada tipo já tem quem cuide dele. Achar a linha antes de escrever código: quas
 | **Postura parada:** guarda, agachado, outro parado | Nome em `EM_PE` | `Pisada` | Teste `51` |
 | **Golpe com a mão ou o pé** | Linha em `golpes.json`: `acerta_em`, `com` e `distancia` saem do raio-x; `mira` e `solta` | `Investida`, em quem tem `golpe_no_alvo` | Teste `53`, com o golpe na lista; cena `..._no_rival`; `percurso npc41` |
 | **Golpe com arma** | Linha em `golpes.json` e `golpes` do objeto. Sem `com`: a arma **ainda não mira** | `Empunhadura` segura | `34` e `45` |
-| **Atravessar algo:** cerca, muro, escada | Linha em `manobras.json` e `"leva": true` no `animacoes.json` | `Manobra` e `Maos` | Testes `36`, `37`, `49`; `percurso` |
+| **Arremesso** | Linha em `movimentos`, no `arremesso.json`: `mira_em` e `solta_em` saem do raio-x, que diz quando a mão está mais atrás e quando vai mais rápida. `sai_de` sai do teste `74`, "saiu a ... do previsto" | `Arremesso` para o corpo na mira e solta. A rapidez se corrige sozinha para cair onde a curva mostrava | Teste `74` |
+| **Atravessar algo:** cerca, muro, escada | Muro e escada: `escalada.json`. O resto: linha em `manobras.json`, e `"leva": true` no `animacoes.json` | `Manobra` e `Maos` | Testes `36`, `37`, `49`, `82`; `percurso` |
 | **Rolar, esquivar** | O mesmo, com `solta` e `sai` | `Manobra` | Testes `48` e `49` |
 | **Gesto só do braço** | Os ossos que mexem, em `gestos` do modelo | `AnimadorHumano.gesticular` | `filmar` |
 | **Usar ferramenta, segurar objeto** | `poses_das_maos.json`, e `encaixar npcNN` em corpo novo | `Empunhadura`, `Dedos`, `Maos` | Teste `45`; cena `mao_...` |
@@ -52,6 +53,8 @@ Cada tipo já tem quem cuide dele. Achar a linha antes de escrever código: quas
 | Tranco ao começar | `frear()` zera a velocidade ao começar a manobra | Velocidade a cada 0,07 s: 3,4 → 1,7 | Entrar no ritmo de quem vinha: `embalo` |
 | Tranco ao acabar | `terminar()` volta para o parado, e ela arranca de novo do zero | 4,5 → 0,5 → 3,4 | `terminar_andando`, com a velocidade e a fase do passo |
 | Corpo que anda aos soquinhos | O caminho gravado tem quadros repetidos | Oito partes do raio-x muito desiguais | Velocidade única, e a mão presa no lugar |
+| Escalada que parece um boneco puxado para cima | O corpo flutua: começa pendurado, sem o pé ter empurrado; acaba de cócoras e levanta de um salto; e o tempo é o mesmo em qualquer altura | Tempo sem mão nem pé parado (0,5 s); velocidade do quadril para cima (5 m/s) | `Escalada`: anda até lá, apoia, empurra; emenda com `ClimbUp_1m` para levantar; teste `82` |
+| Mão ou corpo que dá um pulo na escada | O apoio seguinte começava antes de o anterior acabar; ou a mão ficava presa mais longe do que o braço alcança, e o corpo ia junto | Altura da mão e do quadril, quadro a quadro | Meio vão para cada apoio, em `_janela`; encurtar a janela no `escalada.json` |
 | Mão que escorrega no apoio | O gravado também escorrega (16 cm na cerca) | Raio-x: "escorrega" | Prender no ponto em que pousou: `maos` |
 | Comando que demora | O jogo espera soltar o botão, ou o movimento acabar | Teste `48`: do toque à reação | Agir ao apertar; `solta`; pedido guardado com prazo |
 | Golpe que atravessa parede ou pessoa | O quadril vai à frente, e o corpo que colide fica | Raio-x: "o quadril sai"; teste `53` | `investida.gd`, com `golpe_no_alvo`: não precisa converter o movimento de novo. Nos outros, `desvio.gd` recua na parede |
@@ -69,6 +72,20 @@ Cada tipo já tem quem cuide dele. Achar a linha antes de escrever código: quas
 | Pé que escorrega de raspão em parede ou pedra | O corpo olha para onde quer ir, e desliza para outro lado | Teste `50`, "de raspão"; `vigiar` | `Passo._desvio_do_passo`: o corpo que se vê vira para onde vai de verdade, até `VIRA_NA_PAREDE` |
 | Mão ou braço que salta | Um ajuste liga ou desliga de uma vez | `vigiar`: "pula de um lugar a outro" | Todo ajuste entra e sai aos poucos |
 | Conserto que não faz efeito em quem está parado | Parado, golpeando, conta como descanso, e o passo da física é pulado | Imprimir o estado durante o defeito | Não pôr verificação depois do descanso, em `humano.gd` |
+| Objeto comprido que cai antes ou depois da curva | A ponta bate no chão antes do meio, porque ele chega em pé ou de lado. O lado comprido **não** é sempre o +Y da cena: no graveto é outro | Teste `74`, "erro da curva" (era 24 a 51 cm; ficou em até 5) | `Arremesso._giro`: gira no plano da ponta, e chega deitado. O lado comprido vem da forma que colide |
+
+## Parar, virar e mudar de movimento com peso
+
+Descoberto na 184, e aprovado pelo dono em 23/12/2026 ("bem melhor que antes", não perfeito). O corpo deslizava porque o jogo mudava a velocidade na hora, e o movimento gravado não sabia disso. **Não foi preciso movimento novo.** São quatro ajustes por cima do que já existe, e servem a outros movimentos:
+
+1. **A velocidade segue o corpo.** Ela vira junto com ele, em vez de ir direto para a tecla: o pé não anda de lado (`Passo._com_o_pe_firme`).
+2. **O freio vem antes da saída.** Curva fechada perde até 40% da velocidade. Acima de 100°, freia quase tudo e só então sai.
+3. **O pé apoiado fica preso no chão** até o próximo passo, e a perna se dobra para isso (`Pisada`).
+4. **O peso vai contra o movimento.** O quadril desce e recua, o tronco deita para trás, e volta aos poucos (`Pisada.pesar`). É o que faz a parada ser vista.
+
+Tecla nova interrompe tudo no mesmo instante: o peso não pode atrasar o controle.
+
+**Onde tentar a seguir** (ideia, não aprovada): pouso de pulo, saída da cambalhota, começo da corrida, fim do golpe forte e parada com objeto nas mãos. Para chegar ao perfeito, provavelmente só um movimento gravado de parada e de meia-volta.
 
 ## Por que eu não tinha visto antes
 

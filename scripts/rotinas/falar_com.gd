@@ -5,22 +5,19 @@ const PERTO := 1.1
 const TEMPO_DE_OUVIR := 1.8
 ## Se a pessoa não para de se virar, depois destas tentativas fala de onde estiver.
 const TENTATIVAS_DE_FRENTE := 3
-## Segundos ao lado dela, tentando dar a volta. Depois disso, também fala de onde estiver.
-const PACIENCIA_AO_LADO := 3.0
 
 var destinatario: Humano
 
 var _falou := false
 var _tentativas := 0
-var _ao_lado_ha := 0.0
+## Cansou de procurar a frente dela: ao lado já serve.
+var _serve_de_lado := false
 
 
 func decidir(cabeca: Cabeca) -> void:
-	if not is_instance_valid(destinatario) or not destinatario.is_inside_tree():
-		cabeca.desistir("Não achei a pessoa.")
-	elif destinatario.vida.morta():
-		cabeca.desistir("%s não responde." % destinatario.nome)
-	elif _falou:
+	if _desiste_da_pessoa(cabeca, destinatario):
+		return
+	if _falou:
 		cabeca.humano.fala.calar() # para as duas falas não se embolarem
 		depois_de_falar(cabeca)
 	elif _esta_na_frente(cabeca):
@@ -33,22 +30,35 @@ func decidir(cabeca: Cabeca) -> void:
 		cabeca.ir_ate(_frente_dela(cabeca), 0.3)
 
 
-func durante(cabeca: Cabeca, delta: float) -> void:
-	if not is_instance_valid(destinatario):
+func durante(cabeca: Cabeca, _delta: float) -> void:
+	if _desiste_da_pessoa(cabeca, destinatario):
 		return
-	_ao_lado_ha = _ao_lado_ha + delta if _ao_lado(cabeca) else 0.0
-	if _ao_lado_ha < PACIENCIA_AO_LADO:
-		cabeca.pernas.mudar_destino(_frente_dela(cabeca)) # ela pode estar andando
+	if _serve_de_lado and _ao_lado(cabeca):
+		cabeca.parar() # "decidir" fala
 	else:
-		_tentativas = TENTATIVAS_DE_FRENTE
-		cabeca.pernas.mudar_destino(cabeca.humano.global_position)
+		cabeca.pernas.mudar_destino(_frente_dela(cabeca)) # ela pode estar andando
 
 
 func ao_terminar(cabeca: Cabeca, resultado: Cabeca.Resultado) -> void:
 	if resultado != Cabeca.Resultado.SEM_CAMINHO:
 		return
-	if is_instance_valid(destinatario) and _ao_lado(cabeca):
-		_tentativas = TENTATIVAS_DE_FRENTE # não conseguiu dar a volta nela: fala dali mesmo
+	if _ao_lado(cabeca):
+		_serve_de_lado = true # não conseguiu dar a volta nela: fala dali mesmo
+	else:
+		sem_saida(cabeca, "indo")
+
+
+func o_que_falta(cabeca: Cabeca) -> Array:
+	if _falou or not is_instance_valid(destinatario) or not destinatario.is_inside_tree():
+		return []
+	if _ao_lado(cabeca):
+		return ["ao_lado", destinatario, 0.0]
+	return ["indo", destinatario, cabeca.falta_ate(destinatario.global_position)]
+
+
+func sem_saida(cabeca: Cabeca, etapa: String) -> void:
+	if etapa == "ao_lado":
+		_serve_de_lado = true
 	else:
 		cabeca.desistir("Não consigo chegar em %s." % destinatario.nome)
 
@@ -82,7 +92,7 @@ func _esta_na_frente(cabeca: Cabeca) -> bool:
 	if not _ao_lado(cabeca):
 		return false
 	var rumo := destinatario.global_position.direction_to(cabeca.humano.global_position).slide(Vector3.UP).normalized()
-	return rumo.dot(destinatario.global_basis.z) > 0.5 or _tentativas >= TENTATIVAS_DE_FRENTE
+	return rumo.dot(destinatario.global_basis.z) > 0.5 or _serve_de_lado or _tentativas >= TENTATIVAS_DE_FRENTE
 
 
 func _ao_lado(cabeca: Cabeca) -> bool:

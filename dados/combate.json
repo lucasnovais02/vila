@@ -1,0 +1,17 @@
+{
+	"defesa_corta_o_soco": true,
+	"forte_abre_a_guarda": true,
+	"esquiva_para_os_lados": true,
+	"anel": {"raio": 0.42, "cubos": 24, "lado": 0.06, "alto": 0.015, "cor": "#f2e0a6"},
+	"balanco": {"solta": 0.35, "ritmo": 1.5},
+	"erro": 0.15,
+	"guarda_aberta": {"solta": 0.7, "ritmo": 1.0},
+	"janela": 0.15,
+	"mira": {"cone": 60, "folga": 15},
+	"segurar_para_o_forte": 0.2,
+	"tombo": {
+		"de_costas": {"cair": "morrer", "ritmo": 1.4, "ate": 0.6, "levantar": "levantar", "ritmo_de_levantar": 1.9, "solta": 1.8},
+		"de_brucos": {"cair": "cair_de_frente", "ritmo": 1.4, "ate": 0.6, "levantar": "levantar_de_brucos", "ritmo_de_levantar": 2.1, "solta": 1.85},
+		"folga": 0.5
+	}
+}

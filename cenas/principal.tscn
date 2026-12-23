@@ -1,9 +1,8 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://vila_modelos/cenario/chao.glb" id="chao"]
 [ext_resource type="PackedScene" path="res://cenas/interface/controle_jogador.tscn" id="controle"]
 [ext_resource type="Script" path="res://scripts/mundo/enfeites.gd" id="enfeites"]
-[ext_resource type="JSON" path="res://vila_modelos/cenario/enfeites.json" id="dados_enfeites"]
+[ext_resource type="Script" path="res://scripts/mundo/cenario.gd" id="cenario"]
 [ext_resource type="Script" path="res://scripts/interface/camera_isometrica.gd" id="camera"]
 [ext_resource type="Script" path="res://scripts/mundo/mundo.gd" id="mundo"]
 [ext_resource type="PackedScene" path="res://cenas/interface/modo_editor.tscn" id="modo_editor"]
@@ -35,21 +34,6 @@ shader = ExtResource("shader_chao")
 shader = ExtResource("shader_chao")
 shader_parameter/variacao = 0.07
 shader_parameter/manchas = 0.0
-
-[sub_resource type="WorldBoundaryShape3D" id="Oeste"]
-plane = Plane(1, 0, 0, -44.8)
-
-[sub_resource type="WorldBoundaryShape3D" id="Leste"]
-plane = Plane(-1, 0, 0, -44.8)
-
-[sub_resource type="WorldBoundaryShape3D" id="Norte"]
-plane = Plane(0, 0, 1, -44.8)
-
-[sub_resource type="WorldBoundaryShape3D" id="Sul"]
-plane = Plane(0, 0, -1, -44.8)
-
-[sub_resource type="BoxShape3D" id="piso"]
-size = Vector3(92, 2, 92)
 
 [node name="Principal" type="Node3D"]
 
@@ -99,50 +83,34 @@ near = 0.1
 far = 70.0
 script = ExtResource("camera")
 
-[node name="Cenario" type="Node3D" parent="."]
+[node name="Cenario" type="Node3D" parent="." node_paths=PackedStringArray("chao", "limites")]
+script = ExtResource("cenario")
+chao = NodePath("Chao")
+limites = NodePath("Limites")
+materiais = Dictionary[String, Material]({
+"chao": SubResource("material_chao"),
+"praca": SubResource("material_praca")
+})
 
-[node name="Chao" parent="Cenario" instance=ExtResource("chao")]
-
-[node name="chao" parent="Cenario/Chao/raiz" index="0"]
-surface_material_override/0 = SubResource("material_chao")
-
-[node name="praca" parent="Cenario/Chao/raiz" index="1"]
-surface_material_override/0 = SubResource("material_praca")
+[node name="Chao" type="Node3D" parent="Cenario"]
 
 [node name="Enfeites" type="Node3D" parent="Cenario"]
 script = ExtResource("enfeites")
-dados = ExtResource("dados_enfeites")
 
-[node name="Caminhos" type="NavigationRegion3D" parent="." node_paths=PackedStringArray("origens")]
+[node name="Caminhos" type="Node3D" parent="." node_paths=PackedStringArray("origens")]
 script = ExtResource("caminhos")
 origens = [NodePath("../Cenario/Chao"), NodePath("../Mundo")]
 
 [node name="Limites" type="StaticBody3D" parent="Cenario"]
 
-[node name="PisoSeguranca" type="CollisionShape3D" parent="Cenario/Limites"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.06, 0)
-shape = SubResource("piso")
-
-[node name="Oeste" type="CollisionShape3D" parent="Cenario/Limites"]
-shape = SubResource("Oeste")
-
-[node name="Leste" type="CollisionShape3D" parent="Cenario/Limites"]
-shape = SubResource("Leste")
-
-[node name="Norte" type="CollisionShape3D" parent="Cenario/Limites"]
-shape = SubResource("Norte")
-
-[node name="Sul" type="CollisionShape3D" parent="Cenario/Limites"]
-shape = SubResource("Sul")
-
 [node name="ControleJogador" parent="." node_paths=PackedStringArray("camera") instance=ExtResource("controle")]
 camera = NodePath("../Camera")
 
-[node name="ModoEditor" parent="." node_paths=PackedStringArray("mundo", "camera", "relogio", "pisos") instance=ExtResource("modo_editor")]
+[node name="ModoEditor" parent="." node_paths=PackedStringArray("mundo", "camera", "relogio", "chao") instance=ExtResource("modo_editor")]
 mundo = NodePath("../Mundo")
 relogio = NodePath("../Relogio")
 camera = NodePath("../Camera")
-pisos = [NodePath("../Cenario/Chao/raiz/chao"), NodePath("../Cenario/Chao/raiz/praca")]
+chao = NodePath("../Cenario/Chao")
 
 [node name="Observador" type="Node" parent="." node_paths=PackedStringArray("camera", "editor")]
 process_mode = 3
@@ -182,4 +150,3 @@ relogio = NodePath("../Relogio")
 [connection signal="mapa_mudou" from="ModoEditor" to="Caminhos" method="refazer"]
 [connection signal="mapa_mudou" from="ModoEditor" to="Cenario/Enfeites" method="montar"]
 
-[editable path="Cenario/Chao"]

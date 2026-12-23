@@ -6,20 +6,21 @@ extends Node
 ## Metros de queda. Menos que o primeiro, nem se nota.
 const QUEDA_QUE_AMORTECE := 1.0
 const QUEDA_QUE_DERRUBA := 3.0
-const TEMPO_NO_CHAO := 1.0
-const RITMO_DE_LEVANTAR := 1.5
-## De costas ou de bruços: o movimento de cair e o de levantar dali.
-const QUEDAS := {false: ["morrer", "levantar"], true: ["cair_de_frente", "levantar_de_brucos"]}
 ## Para o modelo que não sabe o movimento: fica parado este tempo, em segundos.
 const TEMPO_SEM_MOVIMENTO := 0.6
 
 @export var humano: Humano
 
-## O que ainda falta fazer, na ordem: [movimento, ritmo, segundos parado no fim].
-var _passos: Array[Array] = []
+## O que ainda falta fazer, na ordem: "movimento" e "ritmo". "ate" é a parte dele que se usa, e INF fica no fim para sempre. "solta" é em quantos segundos dá para sair dele.
+var _passos: Array[Dictionary] = []
 var _falta := 0.0
+## Segundos até dar para sair do movimento de agora.
+var _solta := INF
 var _no_chao := false
-var _de_brucos := false
+## De costas ou de bruços: a linha de "tombo", em dados/combate.json.
+var _queda := {}
+## Até que passo da física ninguém acerta quem acabou de ficar em pé.
+var _folga_ate := 0
 
 
 func _ready() -> void:
@@ -35,29 +36,44 @@ func no_chao() -> bool:
 	return _no_chao
 
 
+## Já dá para se defender ou esquivar, e quem está acabando de levantar também pode andar.
+func pode_sair() -> bool:
+	return preso() and _passos.is_empty() and _solta <= 0.0
+
+
+func falta_para_sair() -> float:
+	return _solta if _passos.is_empty() else INF
+
+
+## Acabou de ficar em pé.
+func com_folga() -> bool:
+	return Engine.get_physics_frames() < _folga_ate
+
+
 func cair_de(altura: float) -> void:
 	if altura >= QUEDA_QUE_DERRUBA:
 		derrubar()
 	elif altura >= QUEDA_QUE_AMORTECE:
-		_comecar([["aterrissar", 1.0, 0.0]])
+		_comecar([{"movimento": "aterrissar", "ritmo": 1.0}])
 
 
-func balancar(reacao := "levar_golpe") -> void:
-	_comecar([[reacao, 1.3, 0.0]])
+## "balanco" diz o "ritmo" e quando "solta". Sem ele, vale o de dados/combate.json.
+func balancar(reacao := "levar_golpe", balanco: Dictionary = Luta.regras.balanco) -> void:
+	_comecar([balanco.merged({"movimento": reacao})])
 
 
 ## Larga tudo, cai e depois levanta sozinha. Empurrada pelas costas, cai de bruços.
 func derrubar(de_brucos := false) -> void:
 	humano.parar_tudo()
-	_de_brucos = de_brucos
-	_comecar([[QUEDAS[de_brucos][0], 1.2, TEMPO_NO_CHAO], [QUEDAS[de_brucos][1], RITMO_DE_LEVANTAR, 0.0]])
+	_queda = Luta.regras.tombo.de_brucos if de_brucos else Luta.regras.tombo.de_costas
+	_comecar([{"movimento": _queda.cair, "ritmo": _queda.ritmo, "ate": _queda.ate}, _ao_levantar()])
 	_no_chao = true
 
 
 func morrer(de_brucos := false) -> void:
 	humano.parar_tudo()
-	_de_brucos = de_brucos
-	_comecar([[QUEDAS[de_brucos][0], 1.2, INF]])
+	_queda = Luta.regras.tombo.de_brucos if de_brucos else Luta.regras.tombo.de_costas
+	_comecar([{"movimento": _queda.cair, "ritmo": _queda.ritmo, "ate": INF}])
 	_no_chao = true
 
 
@@ -67,8 +83,12 @@ func levantar() -> void:
 		cancelar()
 		humano.animador.ficar_ja("parado")
 	else:
-		_comecar([[QUEDAS[_de_brucos][1], RITMO_DE_LEVANTAR, 0.0]])
+		_comecar([_ao_levantar()])
 		_no_chao = true
+
+
+func _ao_levantar() -> Dictionary:
+	return {"movimento": _queda.levantar, "ritmo": _queda.ritmo_de_levantar, "solta": _queda.solta}
 
 
 ## O hitstop: o movimento de cair ou balançar espera, e o relógio também.
@@ -83,11 +103,12 @@ func cancelar() -> void:
 		_acabar()
 
 
-func _comecar(passos: Array[Array]) -> void:
+func _comecar(passos: Array[Dictionary]) -> void:
 	_no_chao = false
 	humano.manobra.cancelar()
 	humano.luta.interromper()
 	humano.uso.interromper()
+	humano.arremesso.interromper()
 	humano.em_pe()
 	_passos = passos
 	set_physics_process(true)
@@ -95,14 +116,21 @@ func _comecar(passos: Array[Array]) -> void:
 
 
 func _proximo() -> void:
-	var passo: Array = _passos.pop_front()
-	var dura := humano.animador.fazer(passo[0], passo[1])
-	_falta = (dura if dura > 0.0 else TEMPO_SEM_MOVIMENTO) + passo[2]
+	var passo: Dictionary = _passos.pop_front()
+	var dura := humano.animador.fazer(passo.movimento, passo.ritmo)
+	_falta = (dura if dura > 0.0 else TEMPO_SEM_MOVIMENTO) * passo.get("ate", 1.0)
+	_solta = passo.get("solta", INF)
 	humano.cabeca.esperar_um_pouco(_falta)
 
 
 func _physics_process(delta: float) -> void:
 	_falta -= delta
+	_solta -= delta
+	if pode_sair():
+		if _no_chao and humano.direcao != Vector3.ZERO:
+			_acabar()
+			return
+		humano.luta.atender()
 	if _falta > 0.0:
 		return
 	if _passos.is_empty():
@@ -112,6 +140,9 @@ func _physics_process(delta: float) -> void:
 
 
 func _acabar() -> void:
+	if _no_chao:
+		_folga_ate = Engine.get_physics_frames() + roundi(Luta.regras.tombo.folga * Engine.physics_ticks_per_second)
 	_no_chao = false
+
 	set_physics_process(false)
 	humano.animador.terminar()

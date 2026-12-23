@@ -1,6 +1,10 @@
 extends Rotina
 ## Fica parada, aqui mesmo ou em um lugar com nome. Se precisar sair da frente de alguém, volta.
 
+const PERTO := 0.2
+## Até onde vale como estar na vaga: o mais longe que as Pernas dizem que chegaram, e um pouco.
+const NA_VAGA := PERTO + Pernas.FOLGA_NO_FIM + 0.05
+
 var onde: Lugar
 
 var _vaga: Variant
@@ -16,16 +20,52 @@ func decidir(cabeca: Cabeca) -> void:
 		_vaga = onde.reservar_vaga(cabeca.humano)
 		if _vaga == null:
 			cabeca.desistir("Não cabe mais ninguém em %s." % onde.nome)
-	elif cabeca.pernas.distancia_ate(_vaga) > 0.5:
-		cabeca.ir_ate(_vaga, 0.2)
+	elif cabeca.pernas.distancia_ate(_vaga) > NA_VAGA:
+		cabeca.ir_ate(_vaga, PERTO)
 	elif not _avisou:
 		_avisou = true
-		cabeca.humano.fala.dizer("Cheguei em %s." % onde.nome)
+		ao_chegar(cabeca)
+
+
+## Avisa, e continua ali.
+func ao_chegar(cabeca: Cabeca) -> void:
+	cabeca.humano.fala.dizer("Cheguei em %s." % onde.nome)
+
+
+func durante(cabeca: Cabeca, _delta: float) -> void:
+	if _vaga != null and not (is_instance_valid(onde) and onde.is_inside_tree()):
+		cabeca.parar() # o lugar foi apagado: "decidir" conta
 
 
 func ao_terminar(cabeca: Cabeca, resultado: Cabeca.Resultado) -> void:
 	if resultado == Cabeca.Resultado.SEM_CAMINHO and onde != null:
+		sem_saida(cabeca, "indo")
+
+
+## Na vaga, ou aqui mesmo, espera o quanto for preciso.
+func o_que_falta(cabeca: Cabeca) -> Array:
+	if _vaga == null or cabeca.pernas.distancia_ate(_vaga) <= NA_VAGA:
+		return []
+	return ["indo", onde, cabeca.falta_ate(_vaga)]
+
+
+func tentar_de_outro_jeito(cabeca: Cabeca) -> void:
+	if not _serve_aqui(cabeca):
+		super(cabeca)
+
+
+func sem_saida(cabeca: Cabeca, _etapa: String) -> void:
+	if not _serve_aqui(cabeca):
 		cabeca.desistir("Não consigo chegar em %s." % onde.nome)
+
+
+## Alguém parou na vaga dela, mas ela já está em cima do tapete: a vaga passa a ser onde está.
+func _serve_aqui(cabeca: Cabeca) -> bool:
+	if _vaga == null or not (is_instance_valid(onde) and onde.contem(cabeca.humano.global_position)):
+		return false
+	_vaga = cabeca.humano.global_position
+	cabeca.parar()
+	return true
 
 
 func ao_sair(cabeca: Cabeca) -> void:

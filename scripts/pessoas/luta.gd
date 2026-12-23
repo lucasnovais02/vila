@@ -4,6 +4,8 @@ extends Node
 ## Serve ao jogador e aos NPCs. Por enquanto, nenhum NPC ataca por conta própria.
 
 const GOLPES := "res://dados/golpes.json"
+## As regras e os tempos que não são de um golpe só.
+const REGRAS := "res://dados/combate.json"
 ## Tudo o que pode apanhar: as pessoas e os bonecos de treino. Cada um responde "aceita_golpe" e "apanhar".
 const ALVOS := "alvos"
 ## O que começa a sequência.
@@ -13,8 +15,6 @@ const FORTE := "soco_forte"
 const MIRA := 1.6
 ## Em guarda, não tira os olhos de quem está até esta distância.
 const ENCARA := 4.0
-## Pedido no meio de um golpe, espera por ele no máximo este tempo, em segundos. O pedido mais novo apaga o anterior.
-const VALIDADE_DO_PEDIDO := 0.45
 ## Segundos depois do acerto até a pessoa poder largar o golpe para andar, defender ou esquivar. Golpe pesado tem o seu, em "solta" na tabela.
 const SOLTA := 0.08
 const ESQUIVA := "esquivar"
@@ -31,22 +31,26 @@ const NA_FRENTE := 0.4
 const DIFERENCA_DE_ALTURA := 1.0
 
 static var golpes: Dictionary = Tabela.ler(GOLPES)
+static var regras: Dictionary = Tabela.ler(REGRAS)
 
 @export var humano: Humano
 
 var em_guarda := false
 var defendendo := false
 
+## Quem a pessoa encara. Pode já ter saído do mapa: usar "encarando".
+var _encarado: Node3D
 var _golpe: Dictionary = {}
-## Golpe, ou esquiva, pedido no meio de um golpe, e há quanto tempo. Sai assim que o primeiro tiver chance de acertar, sem esperar o braço voltar.
+## Golpe comum, ou esquiva, pedido quando já ia dar para sair do movimento de agora. Pedido cedo demais não conta: não há fila.
 var _seguinte := ""
-var _pedido_ha := 0.0
 ## Segundos desde o começo do golpe, e desde que ele teve chance de acertar.
 var _ha := 0.0
 var _voltando_ha := 0.0
 ## Segundos até acertar e até o golpe acabar.
 var _acerta := 0.0
 var _acertou := false
+## Chegou a pegar em alguém, mesmo que a defesa tenha segurado.
+var _pegou := false
 ## Só em quem tem "golpe_no_alvo": em quem mira, e quanto do caminho do golpe já andou.
 var _alvo: Node3D
 var _investindo := false
@@ -98,28 +102,46 @@ func sair_da_guarda() -> void:
 	if em_guarda:
 		interromper()
 		em_guarda = false
+		_encarado = null
 		humano.animador.mudar_postura("")
 		humano.carregador.acertar()
 
 
-## Quem a pessoa encara: o alvo mais perto que esteja de pé, ou null.
+## Quem a pessoa encara: continua no mesmo enquanto ele estiver por perto, mesmo caído, se vai levantar. Sem ele, o mais perto, ou null.
 func encarando() -> Node3D:
-	return _na_frente(ENCARA, -1.0) if em_guarda else null
+	if em_guarda and not _ao_alcance(_encarado, ENCARA) and not _caiu_por_perto(_encarado):
+		_encarado = _na_frente(ENCARA, -1.0)
+	return _encarado
+
+
+## Em quem vai um golpe dado agora: em quem está para onde a pessoa quer ir, em quem ela já encara, ou em quem dá para alcançar.
+func alvo() -> Node3D:
+	if not em_guarda:
+		return null
+	var apontado := _para_onde_aponta()
+	if apontado != null:
+		return apontado
+	var encarado := encarando()
+	var perto: Node3D = null if _ao_alcance(encarado, MIRA) else _na_frente(MIRA, -1.0)
+	if perto == null and _caiu_por_perto(encarado): # não se bate em quem está no chão
+		return _na_frente(ENCARA, -1.0)
+	return perto if perto != null else encarado
 
 
 ## Toques seguidos viram uma sequência: cada golpe diz, na tabela, qual vem depois.
 func golpear_em_sequencia() -> void:
 	var primeiro := _da_mao("primeiro") if humano.carregador.na_mao() != null else PRIMEIRO
-	var seguindo := ocupada() or _continua > 0.0
+	var seguindo := golpeando() or _continua > 0.0
 	golpear(golpes[_ultimo].get("depois", primeiro) if seguindo else primeiro)
 
 
 ## Quem segura o botão já começou o soco comum ao apertar. "segurado_ha" diz há quanto tempo: se foi este toque que o começou, o forte toma o lugar dele.
 func golpear_forte(segurado_ha := 0.0) -> void:
-	if golpeando() and _acerta > 0.0 and _ha <= segurado_ha:
+	var forte := _da_mao("forte") if humano.carregador.na_mao() != null else FORTE
+	if golpeando() and _acerta > 0.0 and _ha <= segurado_ha and _ultimo != forte:
 		_acabar()
 		humano.frear()
-	golpear(_da_mao("forte") if humano.carregador.na_mao() != null else FORTE)
+	golpear(forte)
 
 
 ## O golpe do que está na mão, ou vazio se ela não serve para lutar.
@@ -127,60 +149,107 @@ func _da_mao(qual: String) -> String:
 	return humano.carregador.na_mao().dados().get("golpes", {}).get(qual, "")
 
 
+## Um golpe por clique. No meio de outro, só o comum emenda no comum, e só se pedido na hora certa. O forte espera o corpo ficar livre, com um clique novo.
 func golpear(nome: String) -> void:
-	if not em_guarda or humano.tombo.preso() or humano.manobra.preso() or not humano.is_on_floor():
+	if not em_guarda or humano.tombo.preso() or not humano.is_on_floor():
 		return
-	if golpeando():
-		_pedir(nome)
+	if golpeando() or humano.manobra.preso() and not humano.manobra.pode_sair():
+		if not golpes[nome].get("forte", false) and not (golpeando() and _forte()):
+			_pedir(nome, _falta_para_emendar() if golpeando() else humano.manobra.falta_para_sair())
 		return
+	humano.manobra.cancelar()
 	defender(false)
-	var alvo := _na_frente(MIRA, -1.0)
-	if alvo != null:
-		humano.olhar_para(alvo.global_position)
-		_acertar_a_distancia(alvo, golpes[nome].distancia - (golpes[nome].get("mais_perto", 0.0) if humano.golpe_no_alvo else 0.0))
+	_alvo = alvo()
 	_golpe = golpes[nome]
+	if _alvo != null:
+		_encarado = _alvo
+		humano.olhar_para(_alvo.global_position)
+		if _ao_alcance(_alvo, MIRA):
+			_acertar_a_distancia(_alvo, _golpe.distancia - (_golpe.get("mais_perto", 0.0) if humano.golpe_no_alvo else 0.0))
 	_ultimo = nome
 	_falta = humano.animador.fazer(_golpe.get("movimento", nome), _golpe.ritmo)
 	_acerta = _falta * _golpe.acerta_em
 	_ha = 0.0
 	_voltando_ha = 0.0
-	_alvo = alvo
 	_acertou = false
+	_pegou = false
 	_andou = Vector3.ZERO
 	_investindo = humano.golpe_no_alvo and humano.aparencia.investir(_golpe.get("com", ""))
 	set_physics_process(true)
 	humano.carregador.acertar()
 
 
-## Uma esquiva curta. No meio de um golpe, sai logo depois do acerto.
+## Uma esquiva curta, para onde a pessoa quer ir. No meio de um golpe ou de um tombo, sai assim que der.
 func esquivar() -> void:
-	if golpeando() and not _pode_largar():
-		_pedir(ESQUIVA)
+	if not _pode_se_defender():
+		_pedir(ESQUIVA, humano.tombo.falta_para_sair() if humano.tombo.preso() else _falta_para_emendar() + _golpe.get("solta", SOLTA))
 		return
+	humano.tombo.cancelar()
 	interromper()
 	if humano.pode_interagir():
-		humano.manobra.esquivar()
+		humano.manobra.esquivar(humano.direcao if regras.esquiva_para_os_lados else Vector3.ZERO)
 
 
-func _pedir(nome: String) -> void:
-	_seguinte = nome
-	_pedido_ha = 0.0
+## O Tombo e a Manobra chamam enquanto a pessoa já pode sair deles.
+func atender() -> void:
+	var pedido := _seguinte
+	_seguinte = ""
+	if pedido == ESQUIVA:
+		esquivar()
+	elif pedido != "":
+		golpear(pedido)
+
+
+## "falta" é em quantos segundos dá para atender. Só guarda o que foi pedido na janela do fim.
+func _pedir(nome: String, falta: float) -> void:
+	if falta <= (_golpe.get("janela", regras.janela) if golpeando() else regras.janela):
+		_seguinte = nome
+
+
+## Segundos até o próximo golpe da sequência poder sair. Antes do acerto, conta com o hitstop.
+func _falta_para_emendar() -> float:
+	return _acerta + _golpe.get("parada", PARADA) if _acerta > 0.0 else _custo_do_erro() - _voltando_ha
+
+
+func _forte() -> bool:
+	return _golpe.get("forte", false)
 
 
 ## Já teve chance de acertar, e o braço só está voltando.
 func _pode_largar() -> bool:
-	return _acerta <= 0.0 and _voltando_ha >= _golpe.get("solta", SOLTA)
+	return _acerta <= 0.0 and _voltando_ha >= _golpe.get("solta", SOLTA) + _custo_do_erro()
 
 
-## Quem quer se defender no meio de um golpe chama de novo a cada instante: ergue os braços assim que der.
-func defender(sim: bool) -> void:
-	if sim == defendendo or sim and (not em_guarda or humano.tombo.preso() or humano.manobra.preso()):
+## Antes do acerto, dá para desistir do golpe comum. O forte não tem volta.
+func _pode_cortar() -> bool:
+	return regras.defesa_corta_o_soco and _acerta > 0.0 and not _forte()
+
+
+## Quem não acerta ninguém demora mais a se livrar do golpe, e a emendar o próximo.
+func _custo_do_erro() -> float:
+	return 0.0 if _pegou else regras.erro
+
+
+## No meio de um golpe ou de um tombo, nem sempre dá.
+func _pode_se_defender() -> bool:
+	if humano.tombo.preso():
+		return humano.tombo.pode_sair()
+	return not golpeando() or _pode_largar() or _pode_cortar()
+
+
+## Quem quer se defender no meio de um golpe chama de novo a cada instante, com "insistindo": ergue os braços assim que der, sem cortar o golpe.
+func defender(sim: bool, insistindo := false) -> void:
+	if sim == defendendo or sim and (not em_guarda or humano.manobra.preso() and not humano.manobra.pode_sair()):
 		return
-	if sim and golpeando():
-		_seguinte = "" # defender é o pedido mais novo
-		if not _pode_largar():
+	if sim:
+		if not insistindo:
+			_seguinte = "" # defender é o pedido mais novo
+		if not _pode_se_defender() or insistindo and golpeando() and not _pode_largar():
 			return
-		_acabar()
+		humano.tombo.cancelar()
+		humano.manobra.cancelar()
+		if golpeando():
+			_acabar()
 	defendendo = sim
 	# os antebraços na frente do rosto. O corpo continua na guarda
 	if sim:
@@ -191,20 +260,49 @@ func defender(sim: bool) -> void:
 
 ## Chamada por quem acertou. A defesa só serve contra quem está na frente.
 func apanhar(de: Humano, golpe: Dictionary) -> void:
-	if humano.tombo.no_chao() or humano.manobra.preso(): # quem esquiva, rola ou escala não é acertado
+	if humano.tombo.no_chao() or _intocavel():
 		return
 	var para_longe := -_ate(de).normalized()
-	var segurou := defendendo and _de_frente(de, NA_FRENTE)
-	Impacto.mostrar(humano.get_parent(), humano.global_position - para_longe * 0.2 + Vector3.UP * ALTURA_DO_IMPACTO, para_longe,
-			Impacto.DEFENDEU if segurou else Impacto.FERIU)
-	if not segurou:
-		_ferir(golpe, para_longe, not _de_frente(de, 0.0))
-	var parada: float = PARADA_NA_DEFESA if segurou else golpe.get("parada", PARADA)
+	var parada := _receber(golpe, para_longe, humano.global_position - para_longe * 0.2 + Vector3.UP * ALTURA_DO_IMPACTO)
+	if humano.tombo.no_chao():
+		humano.atencao.lembrar(de)
+		de.atencao.lembrar(humano)
 	de.luta.parar(parada)
-	humano.tombo.parar(parada)
 	de.animador.travar(parada)
+
+
+## O mesmo, para o que chega voando: a direção é a do objeto, e quem jogou, longe dali, não para. Devolve se a defesa segurou.
+func ser_atingido(para_longe: Vector3, golpe: Dictionary, onde: Vector3) -> bool:
+	if _intocavel():
+		return false
+	var segurou := _segura(para_longe)
+	_receber(golpe, para_longe, onde)
+	return segurou
+
+
+## Quem começa a esquivar, rola ou escala, e quem acabou de levantar.
+func _intocavel() -> bool:
+	return humano.manobra.imune() or humano.tombo.com_folga()
+
+
+func _segura(para_longe: Vector3) -> bool:
+	return defendendo and -para_longe.dot(humano.global_basis.z) >= NA_FRENTE
+
+
+## Devolve quantos segundos os dois param. O golpe forte não fere quem se defende, mas abre a guarda.
+func _receber(golpe: Dictionary, para_longe: Vector3, onde: Vector3) -> float:
+	var segurou := _segura(para_longe)
+	var abriu: bool = segurou and golpe.get("forte", false) and regras.forte_abre_a_guarda
+	Impacto.mostrar(humano.get_parent(), onde, para_longe, Impacto.DEFENDEU if segurou else Impacto.FERIU)
+	if abriu:
+		humano.tombo.balancar("levar_golpe", regras.guarda_aberta)
+	elif not segurou:
+		_ferir(golpe, para_longe, para_longe.dot(humano.global_basis.z) > 0.0)
+	var parada: float = PARADA_NA_DEFESA if segurou and not abriu else golpe.get("parada", PARADA)
+	humano.tombo.parar(parada)
 	humano.animador.travar(parada, true)
 	humano.velocity += para_longe * golpe.empurra
+	return parada
 
 
 ## Quem cai, cai para longe de quem bateu: de costas, ou de bruços se foi pelas costas.
@@ -218,17 +316,19 @@ func _ferir(golpe: Dictionary, para_longe: Vector3, pelas_costas: bool) -> void:
 	elif cai:
 		humano.tombo.derrubar(pelas_costas)
 	else:
-		humano.tombo.balancar(golpe.reacao)
+		humano.tombo.balancar(golpe.reacao, golpe.get("balanco", regras.balanco))
 
 
-## Os relógios esperam o hitstop, para o golpe não acabar antes do movimento.
+## O golpe pegou em alguém. Os relógios esperam o hitstop, para o golpe não acabar antes do movimento, nem o próximo sair no meio dele.
 func parar(segundos: float) -> void:
+	_pegou = true
 	_falta += segundos
 	_voltando_ha -= segundos
 
 
 ## O golpe para no meio e a defesa cai. A guarda continua.
 func interromper() -> void:
+	_seguinte = ""
 	defender(false)
 	if ocupada():
 		_acabar()
@@ -237,9 +337,6 @@ func interromper() -> void:
 func _physics_process(delta: float) -> void:
 	_falta -= delta
 	_ha += delta
-	_pedido_ha += delta
-	if _pedido_ha > VALIDADE_DO_PEDIDO:
-		_seguinte = ""
 	if _acerta <= 0.0:
 		_voltando_ha += delta
 	else:
@@ -248,13 +345,13 @@ func _physics_process(delta: float) -> void:
 		_investir()
 	if _acerta <= 0.0 and not _acertou:
 		_acertou = true
-		var alvo := _na_frente(_golpe.alcance, NA_FRENTE)
-		if alvo != null:
-			alvo.call("apanhar", humano, _golpe)
+		var quem := _alvo if _ao_alcance(_alvo, _golpe.alcance) and _de_frente(_alvo, NA_FRENTE) else _na_frente(_golpe.alcance, NA_FRENTE)
+		if quem != null:
+			quem.call("apanhar", humano, _golpe)
 	if _seguinte == ESQUIVA:
 		if _pode_largar():
 			esquivar()
-	elif _falta <= 0.0 or _seguinte != "" and _acerta <= 0.0 or humano.direcao != Vector3.ZERO and _pode_largar():
+	elif _falta <= 0.0 or _seguinte != "" and _acerta <= 0.0 and _voltando_ha >= _custo_do_erro() or humano.direcao != Vector3.ZERO and _pode_largar():
 		var seguinte := _seguinte
 		_acabar()
 		if seguinte != "":
@@ -266,7 +363,7 @@ func _acabar() -> void:
 	_investindo = false
 	_acerta = 0.0
 	_seguinte = ""
-	_continua = TEMPO_DA_SEQUENCIA
+	_continua = TEMPO_DA_SEQUENCIA if _acertou else 0.0
 	set_process(true)
 	set_physics_process(false)
 	humano.animador.terminar()
@@ -287,9 +384,24 @@ func _investir() -> void:
 
 
 ## Um passo para a frente ou para trás: cada golpe tem a sua distância. É só o impulso, e a freada de sempre para no lugar certo.
-func _acertar_a_distancia(alvo: Node3D, distancia: float) -> void:
-	var falta := _ate(alvo).length() - distancia
-	humano.velocity += _ate(alvo).normalized() * signf(falta) * sqrt(2.0 * humano.aceleracao * absf(falta))
+func _acertar_a_distancia(quem: Node3D, distancia: float) -> void:
+	var falta := _ate(quem).length() - distancia
+	humano.velocity += _ate(quem).normalized() * signf(falta) * sqrt(2.0 * humano.aceleracao * absf(falta))
+
+
+## De quem está no rumo pedido, o melhor: o ângulo pesa mais que a distância. Sem rumo, ou sem ninguém ali, null.
+func _para_onde_aponta() -> Node3D:
+	var escolhido: Node3D = null
+	var menor := INF
+	for outro: Node3D in get_tree().get_nodes_in_group(ALVOS) if humano.direcao != Vector3.ZERO else []:
+		if not _ao_alcance(outro, MIRA):
+			continue
+		var angulo := rad_to_deg(humano.direcao.angle_to(_ate(outro)))
+		var nota: float = (angulo + regras.mira.folga) * _ate(outro).length()
+		if angulo < regras.mira.cone and nota < menor:
+			menor = nota
+			escolhido = outro
+	return escolhido
 
 
 ## O alvo mais perto, entre os que estão de pé.
@@ -297,13 +409,22 @@ func _na_frente(alcance: float, quanto: float) -> Node3D:
 	var escolhido: Node3D = null
 	var menor := alcance
 	for outro: Node3D in get_tree().get_nodes_in_group(ALVOS):
-		if outro == humano or not outro.call("aceita_golpe") or absf(outro.global_position.y - humano.global_position.y) > DIFERENCA_DE_ALTURA:
-			continue
-		var longe := _ate(outro).length()
-		if longe < menor and _de_frente(outro, quanto):
-			menor = longe
+		if _ao_alcance(outro, menor) and _de_frente(outro, quanto):
+			menor = _ate(outro).length()
 			escolhido = outro
 	return escolhido
+
+
+## Está de pé, no mesmo andar e a menos que isto. Aceita quem já saiu do mapa.
+func _ao_alcance(quem: Variant, metros: float) -> bool:
+	return is_instance_valid(quem) and quem != humano and quem.is_inside_tree() and quem.call("aceita_golpe") \
+			and absf(quem.global_position.y - humano.global_position.y) <= DIFERENCA_DE_ALTURA and _ate(quem).length() < metros
+
+
+
+## Está no chão, mas vivo, e daqui a pouco levanta.
+func _caiu_por_perto(quem: Variant) -> bool:
+	return is_instance_valid(quem) and quem is Humano and quem.is_inside_tree() and quem.tombo.no_chao() and not quem.vida.morta() and _ate(quem).length() < ENCARA
 
 
 func _de_frente(outro: Node3D, quanto: float) -> bool:

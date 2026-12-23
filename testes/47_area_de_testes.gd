@@ -38,7 +38,7 @@ func testar() -> void:
 
 func _piso() -> void:
 	var area: Dictionary = Tabela.ler("res://vila_modelos/tabelas/voxel.json").chao.areas_de_teste[0]
-	var enfeites: Dictionary = (load("res://vila_modelos/cenario/enfeites.json") as JSON).data
+	var enfeites: Dictionary = (load("res://vila_modelos/cenario/quadrados/vila.json") as JSON).data
 	var dentro := 0
 	for bloco: Dictionary in enfeites.blocos:
 		var bytes := Marshalls.base64_to_raw(bloco.dados)
@@ -47,7 +47,7 @@ func _piso() -> void:
 			var z: float = (bloco.z + bytes[b + 2] + 0.5) * enfeites.cubo
 			dentro += int(x > area.x[0] and x < area.x[1] and z > area.z[0] and z < area.z[1])
 	conferir("nada de capim no piso de teste", dentro == 0, dentro)
-	var piso := (cena.get_node("Cenario/Chao/raiz/praca") as MeshInstance3D).mesh
+	var piso := (cena.get_node("Cenario/Chao/vila/raiz/praca") as MeshInstance3D).mesh
 	var riscos := range(11, 40).map(func(metro: int) -> bool: return _cor(piso, metro, 3.4) != _cor(piso, metro + 0.5, 3.4))
 	conferir("há um risco a cada metro", riscos.all(func(tem: bool) -> bool: return tem), riscos)
 	conferir("e um mais forte a cada cinco", _cor(piso, 15, 3.4) == _cor(piso, 20, 3.4) and _cor(piso, 15, 3.4) != _cor(piso, 16, 3.4))
@@ -225,17 +225,6 @@ func _bater(boneco: Boneco, nome: String, golpe: Callable) -> void:
 
 # ---------- barreiras e corredores
 
-func _refazer() -> Caminhos:
-	var caminhos := get_first_node_in_group(Caminhos.GRUPO) as Caminhos
-	var antes := caminhos.navigation_mesh
-	caminhos.refazer()
-	var inicio := Time.get_ticks_msec()
-	while caminhos.navigation_mesh == antes and Time.get_ticks_msec() - inicio < 20000:
-		await physics_frame
-	await esperar(0.5)
-	return caminhos
-
-
 func _atravessar() -> Dictionary:
 	var pulou := false
 	var longe := 0.0
@@ -255,7 +244,7 @@ func _atravessar() -> Dictionary:
 func _barreiras() -> void:
 	for caso: Array in [["teste_barreira_baixa", true], ["teste_barreira_alta", false]]:
 		var peca := await _com(caso[0])
-		await _refazer()
+		await refazer_caminhos()
 		var fez := await _atravessar()
 		conferir("%s: chega ao outro lado" % caso[0], fez.chegou, fez)
 		conferir("%s: %s" % [caso[0], "pula" if caso[1] else "dá a volta"], fez.pulou == caso[1] and (fez.longe > 3.0) != caso[1], fez)
@@ -271,7 +260,7 @@ func _corredores() -> void:
 	for caso: Array in [["teste_corredor_estreito", false], ["teste_corredor_largo", true]]:
 		var peca := await _com(caso[0])
 		var dentro := await _com("lugar") as Lugar
-		var caminhos := await _refazer()
+		var caminhos := await refazer_caminhos()
 		await por_objeto(grande, LUGAR + Vector3(0, 0, 8))
 		var inicio := Time.get_ticks_msec()
 		while caminhos.rota_larga(grande.global_position, dentro.global_position).is_empty() == caso[1] and Time.get_ticks_msec() - inicio < 20000:

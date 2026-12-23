@@ -27,6 +27,8 @@ var _desvio := 0.0
 var _relogio := 0.0
 var _ultimo_lugar := Vector3.ZERO
 var _tentativas := 0
+## O mapa de caminhos já ficou pronto. Dali em diante ele só é trocado por outro, então basta perguntar até a primeira vez.
+var _achou_mapa := false
 
 
 func _ready() -> void:
@@ -114,11 +116,6 @@ func esta_andando() -> bool:
 	return _andando
 
 
-## Verdadeiro se tentou sair do lugar e ainda não conseguiu.
-func esta_presa() -> bool:
-	return _tentativas > 0
-
-
 func esta_na_tela(lugar: Vector3) -> bool:
 	var camera := humano.get_viewport().get_camera_3d()
 	# Dos pés à cabeça, com uma folga em volta.
@@ -199,6 +196,8 @@ func _marcar_lugar() -> void:
 
 
 func _tem_mapa() -> bool:
-	var mapa := caminho.get_navigation_map()
-	return NavigationServer3D.map_get_iteration_id(mapa) > 0 \
-			and NavigationServer3D.map_get_closest_point_owner(mapa, humano.global_position).is_valid()
+	if not _achou_mapa:
+		var mapa := caminho.get_navigation_map()
+		_achou_mapa = NavigationServer3D.map_get_iteration_id(mapa) > 0 \
+				and NavigationServer3D.map_get_closest_point_owner(mapa, humano.global_position).is_valid()
+	return _achou_mapa

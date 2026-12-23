@@ -1,0 +1,28 @@
+{
+	"universal": {
+		"arquivo": "_Arquivo/Biblioteca de animacoes/04 - Universal Base Characters[Standard]/Universal Base Characters[Standard]/Base Characters/Godot - UE/Superhero_Male_FullBody.gltf",
+		"material": "MI_Superhero_Male",
+		"pintura": "T_Superhero_Male_Dark.png",
+		"escala": 0.94,
+		"fileiras_inclinam": 1,
+		"fileiras_vao": [0,-0.002,-0.005],
+		"ponta_do_dedo": [0.021,0.025],
+		"palma_acompanha": 0.04,
+		"corte": -0.012,
+		"tira": 0.004,
+		"emenda_acaba": 0.06,
+		"cor_acaba": 0.06,
+		"contraste": 0.6,
+		"pintura_encolhe": 0.8,
+		"cor_passa": 6,
+		"dedos_engrossam": 1.25,
+		"polegar_engrossa": 1.12,
+		"nos_atras": 0.011,
+		"nos_macios": 0.009,
+		"triangulos": 900,
+		"dobra_ao_diminuir": [85,105,55],
+		"fecha_entre": [90,160],
+		"solta": {"dedos":20,"pontas":28,"unhas":15,"polegar":[20,0,-28],"ponta_do_polegar":[20,0,0]},
+		"fechada": {"dedos":85,"pontas":105,"unhas":55,"polegar":[28,28,-4],"ponta_do_polegar":[75,12,-40]}
+	}
+}

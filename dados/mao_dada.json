@@ -1,0 +1,6 @@
+{
+	"puxar": {"ao_lado": 0.3, "atras": 0.62, "quem_leva": "puxar", "quem_vai": "ser_puxado"},
+	"mao_dada": {"ao_lado": 0.6, "atras": 0.1, "quem_leva": "mao", "quem_vai": "mao"},
+	"correndo": {"graus": 155, "graus_do_outro_lado": 110, "esticado": 0.92, "perto": 0.9, "folga": 0.1, "firmeza": 10.0, "gira_ate": 1.8, "segundos": 0.6},
+	"bracos": {"comeca": 0.35, "acaba": 0.6, "segundos": 0.4, "dobra": 0.97, "palma_ate": [110, 75]}
+}

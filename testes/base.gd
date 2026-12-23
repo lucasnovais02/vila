@@ -38,6 +38,11 @@ func _rodar() -> void:
 ## Abre o jogo do zero, como um F5.
 func abrir() -> void:
 	change_scene_to_file(CENA)
+	await _pegar_a_cena()
+
+
+## Espera o jogo, aberto aqui ou pela tela inicial, e guarda as peças dele.
+func _pegar_a_cena() -> void:
 	await process_frame
 	await process_frame
 	cena = current_scene
@@ -76,6 +81,40 @@ func esperar_caminhos() -> bool:
 			return false
 		await physics_frame
 	return true
+
+
+## Refaz o que mudou nos caminhos e espera os dois mapas, o normal e o largo.
+func refazer_caminhos() -> Caminhos:
+	var caminhos := get_first_node_in_group(Caminhos.GRUPO) as Caminhos
+	caminhos.refazer()
+	var inicio := Time.get_ticks_msec()
+	while caminhos.calculando() and Time.get_ticks_msec() - inicio < 20000:
+		OS.delay_msec(5)
+		await physics_frame
+	await esperar(0.2)
+	return caminhos
+
+
+# ---------- fatias
+
+## Os itens da lista que cabem a esta Godot. Um teste demorado com "const FATIAS := 3" roda em três ao mesmo tempo, no "rodar.mjs tudo". Rodado sozinho, faz todos.
+func da_fatia(lista: Array) -> Array:
+	var fatia := _fatia()
+	return range(fatia.x, lista.size(), fatia.y).map(func(i: int) -> Variant: return lista[i])
+
+
+## O que não se divide é conferido só por uma das fatias.
+func primeira_fatia() -> bool:
+	return _fatia().x == 0
+
+
+## Qual é esta, a partir de zero, e quantas são. Vem do rodar.mjs como "fatia=1/3".
+func _fatia() -> Vector2i:
+	for pedido in OS.get_cmdline_user_args():
+		if pedido.begins_with("fatia="):
+			var partes := pedido.trim_prefix("fatia=").split("/")
+			return Vector2i(int(partes[0]) - 1, int(partes[1]))
+	return Vector2i(0, 1)
 
 
 # ---------- teclado e mouse

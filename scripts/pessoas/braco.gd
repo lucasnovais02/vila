@@ -1,6 +1,6 @@
 class_name Braco
 ## As contas de dobrar um braço, para a mão chegar aonde se quer. Não guarda nada. Quem usa: Maos e Empunhadura.
-## Um "contato" diz como a mão fica: "ponto", onde o meio dela encosta, "palma" e "dedos", para onde os dois apontam, e, se importar, "cotovelo" e "longe", do pulso até a face da palma.
+## Um "contato" diz como a mão fica: "ponto", onde o meio dela encosta, "palma" e "dedos", para onde os dois apontam, e, se importar, "cotovelo", "longe", do pulso até a face da palma, e "pulso", até quantos graus ele dobra.
 
 ## A esquerda da pessoa é +X.
 const LADOS := {".L": 1.0, ".R": -1.0}
@@ -18,7 +18,11 @@ const MEIAS_DA_PERNA := {"Virilha": "Thigh", "Joelho": "Shin"}
 static func direcoes_soltas(esqueleto: Skeleton3D, lado: String) -> Dictionary:
 	var pulso := esqueleto.get_bone_global_rest(esqueleto.find_bone("Hand" + lado)).origin
 	var dedos := (esqueleto.get_bone_global_rest(esqueleto.find_bone("Fingers" + lado)).origin - pulso).normalized()
-	var polegar := (esqueleto.get_bone_global_rest(esqueleto.find_bone("Thumb" + lado)).origin - pulso).slide(dedos).normalized()
+	var polegar := esqueleto.get_bone_global_rest(esqueleto.find_bone("Thumb" + lado)).origin - pulso
+	var unhas := esqueleto.find_bone("Unhas" + lado)
+	if unhas >= 0: # na mão nova o polegar sai para o lado da palma, e quem sabe para onde ela olha é este osso
+		polegar = esqueleto.get_bone_global_rest(unhas).basis.z
+	polegar = polegar.slide(dedos).normalized()
 	return {"dedos": dedos, "polegar": polegar, "palma": dedos.cross(polegar) * LADOS[lado]}
 
 
@@ -46,6 +50,8 @@ static func por_a_mao(esqueleto: Skeleton3D, do_corpo: Transform3D, lado: String
 	var cotovelo: Variant = do_corpo.basis * (contato.cotovelo as Vector3) if contato.has("cotovelo") else null
 	alcancar(esqueleto, braco, ante, mao, pulso, cotovelo)
 	_virar_a_mao(esqueleto, lado, (do_corpo.basis * contato.dedos).normalized(), (do_corpo.basis * contato.palma).normalized())
+	if contato.has("pulso"):
+		endireitar_o_pulso(esqueleto, lado, contato.pulso)
 	_dividir_torcao(esqueleto, ante, mao)
 	meio_dobrar(esqueleto, lado, MEIAS_DOBRAS)
 
@@ -95,6 +101,17 @@ static func _girar(esqueleto: Skeleton3D, osso: int, de: Vector3, para: Vector3)
 static func por_giro(esqueleto: Skeleton3D, osso: int, giro: Quaternion) -> void:
 	var do_pai := esqueleto.get_bone_global_pose(esqueleto.get_bone_parent(osso)).basis.get_rotation_quaternion()
 	esqueleto.set_bone_pose_rotation(osso, do_pai.inverse() * giro)
+
+
+## O pulso sai da linha do antebraço no máximo estes graus. Quem dá soco ou bate com um cabo não o deixa quebrar.
+static func endireitar_o_pulso(esqueleto: Skeleton3D, lado: String, graus: float, peso := 1.0) -> void:
+	var mao := esqueleto.find_bone("Hand" + lado)
+	var agora := esqueleto.get_bone_global_pose(mao)
+	var reto := agora.origin - esqueleto.get_bone_global_pose(esqueleto.find_bone("Forearm" + lado)).origin
+	var dedos := esqueleto.get_bone_global_pose(esqueleto.find_bone("Fingers" + lado)).origin - agora.origin
+	var passa := dedos.angle_to(reto) - deg_to_rad(graus)
+	if passa > 0.0:
+		por_giro(esqueleto, mao, Quaternion(dedos.cross(reto).normalized(), passa * peso) * agora.basis.get_rotation_quaternion())
 
 
 static func _virar_a_mao(esqueleto: Skeleton3D, lado: String, dedos: Vector3, palma: Vector3) -> void:

@@ -31,8 +31,7 @@ func dados() -> Dictionary:
 
 ## Como este corpo o segura: os graus de cada junta, e "palma" e "meio", a distância da junta do pulso até a beirada do cabo, para fora da palma e na direção dos dedos.
 func pegada(de_quem: Aparencia) -> Dictionary:
-	var dele: Dictionary = encaixes.get(de_quem.corpo, {}).get(tipo, {})
-	return dele.merged(Dedos.pegadas[dados().pegada]).merged({"palma": Braco.ATE_A_PALMA, "meio": Braco.ATE_O_MEIO})
+	return Dedos.do_corpo(tipo, de_quem.corpo).merged(Dedos.pegadas[dados().pegada]).merged({"palma": Braco.ATE_A_PALMA, "meio": Braco.ATE_O_MEIO})
 
 
 ## Do ponto da mão até o meio do cabo, em metros: x para fora da palma, z na direção dos dedos.

@@ -1,15 +1,24 @@
 extends "res://testes/base.gd"
 ## Pessoas montadas com a cabeça de um modelo e o corpo de outro. Cada peça existe uma vez só, e serve em todos.
 
+## Pedaços que rodam ao mesmo tempo no "rodar.mjs tudo".
+const FATIAS := 3
+
 
 func testar() -> void:
 	teclado(false)
 	var modelos: Array = Array(ResourceLoader.list_directory("res://vila_modelos/pessoas/")) \
 			.filter(func(a: String) -> bool: return a.ends_with(".glb")).map(func(a: String) -> String: return a.get_basename())
-	conferir("há modelos para misturar", modelos.size() >= 3, modelos)
-	for corpo: String in modelos:
+	if primeira_fatia():
+		conferir("há modelos para misturar", modelos.size() >= 3, modelos)
+	# abertos durante as misturas: senão a Godot lê os dois arquivos do disco de novo em cada uma, metade do tempo do teste
+	var abertos := modelos.map(func(modelo: String) -> Resource: return load("res://vila_modelos/pessoas/%s.glb" % modelo))
+	for corpo: String in da_fatia(modelos):
 		for cabeca: String in modelos:
 			await _conferir_mistura(cabeca, corpo)
+	abertos.clear() # daqui em diante, peça e movimento só são os mesmos se a Montagem os repartir
+	if not primeira_fatia():
+		return
 
 	var a := _criar(modelos[0], modelos[1])
 	var b := _criar(modelos[0], modelos[2])

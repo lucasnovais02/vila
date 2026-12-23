@@ -1,7 +1,7 @@
 class_name Humano
 extends CharacterBody3D
 ## Corpo padrão de toda pessoa da vila: anda, corre, pula, faz gestos e interage.
-## O resto é de peças filhas: Carregador são as mãos, Ocupacao senta e segura, Fala fala, Luta golpeia, Uso usa o que está na mão, Manobra passa por obstáculos, Tombo cai e levanta, Passo anda e vira, Estatura agacha, Vida conta o que falta para morrer, Pernas vão longe.
+## O resto é de peças filhas: Carregador são as mãos, Ocupacao senta e segura, Fala fala, Luta golpeia, Uso usa o que está na mão, Arremesso o joga longe, Manobra passa por obstáculos, Tombo cai e levanta, Passo anda e vira, Pausa para a animação de quem ninguém vê, Estatura agacha, Vida conta o que falta para morrer, Pernas vão longe.
 ## O tamanho do corpo é igual para todos, seja qual for a aparência, para portas e móveis servirem a qualquer um.
 ## Não decide nada. Quem decide é outro nó, que muda "direcao" e "correndo" e chama as ações.
 ## Pode ser o teclado, pelo ControleJogador, ou a Cabeca, que é a dos NPCs. Nunca os dois.
@@ -47,6 +47,12 @@ const PASSOS_DE_DESCANSO := 15
 ## O corpo que colide vai junto no golpe, e o punho encosta em quem apanha. Da npc41 em diante.
 @export var golpe_no_alvo := false
 
+## Correndo, vira e para com o pé firme no chão: a curva fechada perde velocidade, a meia-volta freia antes de sair, e a parada se vê. Ver Passo.
+@export var firma_o_pe := false
+
+## Mirando um arremesso, o jogador anda devagar para todo lado. Só para quem anda_de_lado.
+@export var mira_andando := false
+
 ## Para onde quer ir, no plano do chão. Zero para ficar parado.
 var direcao := Vector3.ZERO
 var correndo := false
@@ -55,9 +61,15 @@ var agachado: bool:
 ## Para onde olha enquanto anda de lado ou de costas. INF quando não olha para nada.
 var ponto_encarado := Vector3.INF
 
+## O número de ordem desta pessoa. O que se faz de vez em quando, cada uma faz em um passo diferente. O número que a Godot dá a cada coisa não serve: em pessoas criadas em fila, ele cai sempre no mesmo passo.
+var vez := 0
+
+static var _criadas := 0
+
 var _descansando := 0
 
 @onready var animador: AnimadorHumano = $Animador
+@onready var arremesso: Arremesso = $Arremesso
 @onready var atencao: Atencao = $Atencao
 @onready var aparencia: Aparencia = $Aparencia
 @onready var cabeca: Cabeca = $Cabeca
@@ -69,12 +81,18 @@ var _descansando := 0
 @onready var manobra: Manobra = $Manobra
 @onready var ocupacao: Ocupacao = $Ocupacao
 @onready var passo: Passo = $Passo
+@onready var pausa: Pausa = $Pausa
 @onready var tombo: Tombo = $Tombo
 @onready var uso: Uso = $Uso
 @onready var vestuario: Vestuario = $Vestuario
 @onready var vida: Vida = $Vida
 ## A de sempre. Quem morre sai dela, e ninguém esbarra onde ele estava.
 @onready var _camada := collision_layer
+
+
+func _init() -> void:
+	vez = _criadas
+	_criadas += 1
 
 
 func _enter_tree() -> void:
@@ -89,8 +107,9 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if Engine.get_physics_frames() % PASSOS_DE_DESCANSO == get_instance_id() % PASSOS_DE_DESCANSO:
+	if minha_vez(PASSOS_DE_DESCANSO):
 		aparencia.desviar(not manobra.preso() and not ocupacao.ativa() and not ocupacao.em_transicao() and estatura.perto_de_parede())
+		pausa.conferir()
 	if ocupacao.em_transicao() or manobra.preso():
 		return
 	if ocupacao.ativa():
@@ -112,7 +131,9 @@ func _physics_process(delta: float) -> void:
 	var real := get_real_velocity()
 	animador.encarando = encarando()
 	var corria := animador.acao == "correr"
-	animador.mover(Vector2(real.x, real.z).length(), carregador.esta_carregando(), global_basis.inverse() * real)
+	var rapidez := Vector2(real.x, real.z).length()
+	# mirando, as pernas andam para todo lado mesmo com os braços cheios
+	animador.mover(rapidez, carregador.esta_carregando() and not (arremesso.mira_andando() and rapidez > 0.15), global_basis.inverse() * real)
 	if carregador.item != null and corria != (animador.acao == "correr"):
 		carregador.acertar()
 
@@ -237,6 +258,11 @@ func apanhar(de: Humano, golpe: Dictionary) -> void:
 	luta.apanhar(de, golpe)
 
 
+## Chamada pelo Voo de um objeto que bateu nela. Devolve se a defesa segurou.
+func ser_atingido(para_longe: Vector3, golpe: Dictionary, onde: Vector3) -> bool:
+	return luta.ser_atingido(para_longe, golpe, onde)
+
+
 ## Cai, larga tudo e não obedece mais, até "reviver".
 func morrer(de_brucos := false) -> void:
 	vida.atual = 0
@@ -265,6 +291,8 @@ func anda_sozinho() -> bool:
 
 ## Troca o visual sem mexer em mais nada: lugar, ordens e o que carrega continuam.
 func vestir(nova: Aparencia) -> void:
+	arremesso.desistir()
+	pausa.voltar()
 	var antiga := aparencia
 	antiga.name = "AparenciaAntiga"
 	add_child(nova)
@@ -279,6 +307,7 @@ func vestir(nova: Aparencia) -> void:
 ## Solta o que carrega, solta a mão e sai do posto na hora, sem animação.
 func parar_tudo() -> void:
 	cabeca.parar()
+	arremesso.interromper()
 	carregador.soltar()
 	carregador.soltar_mao()
 	ocupacao.soltar_e_afastar()
@@ -296,6 +325,7 @@ func ao_ser_posicionado() -> void:
 	velocity = Vector3.ZERO
 	passo.esquecer_queda()
 	manobra.cancelar()
+	arremesso.desistir()
 	if not vida.morta():
 		tombo.cancelar()
 	ocupacao.soltar()
@@ -328,10 +358,21 @@ func pode_interagir() -> bool:
 	return not ocupacao.ativa() and not ocupacao.em_transicao() and not corpo_ocupado() and is_on_floor()
 
 
+## Uma vez a cada tantos passos da física.
+func minha_vez(passos: int) -> bool:
+	return (Engine.get_physics_frames() + vez) % passos == 0
+
+
+## O que ela faz agora depende de onde estão as mãos ou o corpo. Então a animação não pode parar, mesmo fora da tela.
+func pose_importa() -> bool:
+	return corpo_ocupado() or luta.em_guarda or ocupacao.em_transicao() or carregador.esta_carregando() \
+			or carregador.de_mao_dada() != null or not animador.em_ciclo()
+
+
 func corpo_ocupado() -> bool:
-	return tombo.preso() or luta.ocupada() or manobra.preso() or uso.preso()
+	return tombo.preso() or luta.ocupada() or manobra.preso() or uso.preso() or arremesso.preso()
 
 
-## Para onde dá para ir agora: no meio de um golpe ou de um tombo, a lugar nenhum.
+## Para onde dá para ir agora: no meio de um golpe ou de um tombo, a lugar nenhum. Mirando, depende de quem mira.
 func rumo() -> Vector3:
-	return Vector3.ZERO if corpo_ocupado() else direcao
+	return direcao if arremesso.mira_andando() or not corpo_ocupado() else Vector3.ZERO

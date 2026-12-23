@@ -1,0 +1,15 @@
+{
+	"indo": {"segundos": 10, "vezes": 3, "avanco": 0.5},
+	"ao_lado": {"segundos": 3},
+	"seguindo": {"segundos": 4, "vezes": 15, "avanco": 0.5},
+	"sem_resposta": {"segundos": 20},
+	"segurando": {"segundos": [20, 40]},
+	"segurando_sozinha": {"segundos": 4},
+	"segurando_por_quem_chamou": {"segundos": 25},
+	"sem_rumo": {"segundos": 60},
+	"guiando": {"segundos": 6, "vezes": 3, "avanco": 0.3},
+	"no_lugar": {"segundos": 0.8, "avanco": 0.05},
+	"usando": {"segundos": 3},
+	"mirando": {"segundos": 4, "vezes": 3},
+	"dando_a_volta": {"segundos": 2, "metros": 2}
+}

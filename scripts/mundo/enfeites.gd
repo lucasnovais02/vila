@@ -1,47 +1,53 @@
 @tool
 extends Node3D
-## Monta capim, flores e pedrinhas a partir de enfeites.json, feito por gerar_modelos.mjs.
+## Monta capim, flores e pedrinhas a partir do arquivo de enfeites de cada quadrado, feito por gerar_modelos.mjs.
 ## Cada bloco do mapa vira um grupo só, e a Godot desenha apenas os que aparecem na tela.
 
 const BYTES_POR_ENFEITE := 5
 ## Metros. Nada que cobre o chão é mais largo que isto.
 const MAIOR_TAPETE := 8.0
 
-@export var dados: JSON
+var _malha := BoxMesh.new()
+## Onde o bloco começa → o que foi montado, e com que tapetes em cima.
+var _montados: Dictionary[Vector3, MultiMeshInstance3D] = {}
+var _tapetes: Dictionary[Vector3, Array] = {}
 
 
 func _ready() -> void:
-	montar()
-
-
-## Monta tudo de novo. Os lugares marcados no mapa ficam sem capim, então vale chamar quando o mapa muda.
-func montar() -> void:
-	if dados == null:
-		return
-	for antigo in get_children():
-		antigo.free()
-	var mapa: Dictionary = dados.data
-	var cubo: float = mapa.cubo
-	var cores: Array[Color] = []
-	for cor: String in mapa.cores:
-		cores.append(Color(cor))
-
-	var malha := BoxMesh.new()
-	malha.size = Vector3.ONE * cubo
 	var material := StandardMaterial3D.new()
 	material.vertex_color_use_as_albedo = true
 	material.vertex_color_is_srgb = true
 	material.roughness = 1.0
-	malha.material = material
+	_malha.material = material
+	_malha.size = Vector3.ONE * Medidas.CUBO_DO_CENARIO
+	montar()
 
+
+## Os lugares marcados no mapa ficam sem capim, então vale chamar quando o mapa muda: só o bloco em que mudou um tapete é refeito.
+func montar() -> void:
+	for casa in Quadrados.casas():
+		if ResourceLoader.exists(Quadrados.enfeites(casa)):
+			_montar_quadrado((load(Quadrados.enfeites(casa)) as JSON).data, Quadrados.centro(casa))
+
+
+func _montar_quadrado(mapa: Dictionary, centro: Vector3) -> void:
+	var cubo: float = mapa.cubo
+	var cores: Array[Color] = []
+	for cor: String in mapa.cores:
+		cores.append(Color(cor))
 	for bloco: Dictionary in mapa.blocos:
-		_criar_bloco(bloco, cubo, cores, malha)
+		var origem := centro + Vector3(bloco.x, 0.0, bloco.z) * cubo
+		var perto := _tapetes_perto(origem, cubo)
+		var onde_estao := perto.map(func(lugar: Node3D) -> Transform3D: return lugar.global_transform)
+		if _tapetes.get(origem) == onde_estao:
+			continue
+		if _montados.has(origem):
+			_montados[origem].free()
+		_montados[origem] = _criar_bloco(_tirar_dos_lugares(Marshalls.base64_to_raw(bloco.dados), perto, origem, cubo), origem, cubo, cores)
+		_tapetes[origem] = onde_estao
 
 
-func _criar_bloco(bloco: Dictionary, cubo: float, cores: Array[Color], malha: Mesh) -> void:
-	var bytes := Marshalls.base64_to_raw(bloco.dados)
-	var origem := Vector3(bloco.x, 0.0, bloco.z) * cubo
-	bytes = _tirar_dos_lugares(bytes, origem, cubo)
+func _criar_bloco(bytes: PackedByteArray, origem: Vector3, cubo: float, cores: Array[Color]) -> MultiMeshInstance3D:
 	var total := bytes.size() / BYTES_POR_ENFEITE
 	# Formato da Godot: 12 números de posição e tamanho, depois 4 de cor.
 	var valores := PackedFloat32Array()
@@ -65,7 +71,7 @@ func _criar_bloco(bloco: Dictionary, cubo: float, cores: Array[Color], malha: Me
 	var grupo := MultiMesh.new()
 	grupo.transform_format = MultiMesh.TRANSFORM_3D
 	grupo.use_colors = true
-	grupo.mesh = malha
+	grupo.mesh = _malha
 	grupo.instance_count = total
 	grupo.buffer = valores
 
@@ -73,11 +79,15 @@ func _criar_bloco(bloco: Dictionary, cubo: float, cores: Array[Color], malha: Me
 	no.multimesh = grupo
 	no.position = origem
 	add_child(no)
+	return no
 
 
-func _tirar_dos_lugares(bytes: PackedByteArray, origem: Vector3, cubo: float) -> PackedByteArray:
-	var perto := get_tree().get_nodes_in_group(Lugar.SEM_CAPIM).filter(func(lugar: Node3D) -> bool:
+func _tapetes_perto(origem: Vector3, cubo: float) -> Array[Node]:
+	return get_tree().get_nodes_in_group(Lugar.SEM_CAPIM).filter(func(lugar: Node3D) -> bool:
 		return AABB(origem, Vector3(256, 0, 256) * cubo).grow(MAIOR_TAPETE).has_point(lugar.global_position))
+
+
+func _tirar_dos_lugares(bytes: PackedByteArray, perto: Array[Node], origem: Vector3, cubo: float) -> PackedByteArray:
 	if perto.is_empty():
 		return bytes
 	var ficam := PackedByteArray()

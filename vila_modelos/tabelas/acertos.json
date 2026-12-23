@@ -1,3 +1,4 @@
 {
-	"homem": {"relevos":[{"lugar":[0.0672,0.7215],"raio":0.0075}], "sombras":0.6}
+	"homem": {"relevos":[{"lugar":[0.0672,0.7215],"raio":0.0075}], "sombras":0.6},
+	"homem_claro": {"relevos":[{"lugar":[0.0672,0.7215],"raio":0.0075}], "sombras":0.6, "clareia":0.9}
 }

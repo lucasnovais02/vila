@@ -50,7 +50,7 @@ func testar() -> void:
 	await _sequencia()
 
 
-## Clicar de novo no meio de um soco emenda o próximo.
+## Clicar pouco antes de o soco acabar emenda o próximo, que espera o primeiro.
 func _sequencia() -> void:
 	await por(_a, Vector3(14, 0, 14), Vector3(14, 0, 15))
 	await por(_b, Vector3(14, 0, 14.7), Vector3(14, 0, 14))
@@ -59,11 +59,11 @@ func _sequencia() -> void:
 	await por(_b, Vector3(14, 0, 15.3), Vector3(14, 0, 14))
 	_a.luta.golpear("soco_curto")
 	await esperar(0.2)
-	_a.luta.golpear("chute")
+	_a.luta.golpear("direto")
 	conferir("o segundo golpe espera o primeiro", _a.animador.acao == "soco_curto", _a.animador.acao)
 	await esperar(0.35)
 	conferir("quem golpeia dá um passo até o alvo", _b.vida.atual < Vida.TOTAL, _b.global_position.distance_to(_a.global_position))
-	conferir("e sai logo depois dele", _a.animador.acao == "chute", _a.animador.acao)
+	conferir("e sai logo depois dele", _a.animador.acao == "direto", _a.animador.acao)
 
 
 func _criar(onde: Vector3) -> Humano:

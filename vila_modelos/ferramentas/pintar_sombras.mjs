@@ -25,14 +25,12 @@ const direcoes = [...Array(LADOS)].map((_, i) => {
 	return [r * Math.cos(a), y, r * Math.sin(a)];
 });
 
-// Troca a pintura do arquivo, no próprio lugar. Só usar em cópia nossa. forca: de 0 a 1
-export function pintarSombras(arq, forca, nome) {
-	const { j: J, dados } = ler(arq);
+// Quanto cada ponto da malha fica escondido pelo resto do corpo, de 0 a 1
+export function escondidos(J, dados) {
 	const { attributes: A, indices } = J.meshes[0].primitives[0];
 	const tres = v => [...Array(v.length / 3)].map((_, i) => v.slice(i * 3, i * 3 + 3));
 	const P = tres(dados(A.POSITION));
 	const N = tres(dados(A.NORMAL));
-	const T = dados(A.TEXCOORD_0);
 	const I = dados(indices);
 	const visto = new Float64Array(P.length);
 	const total = new Float64Array(P.length);
@@ -87,7 +85,15 @@ export function pintarSombras(arq, forca, nome) {
 		}
 	for (let r = 0; r < 3; r++)
 		macia = macia.map((v, k) => viz[k].size ? v * .5 + [...viz[k]].reduce((s, q) => s + macia[q], 0) / viz[k].size * .5 : v);
+	return P.map((_, i) => macia[dono[i]]);
+}
 
+// Troca a pintura do arquivo, no próprio lugar. Só usar em cópia nossa. forca: de 0 a 1
+export function pintarSombras(arq, forca, nome) {
+	const { j: J, dados } = ler(arq);
+	const { attributes: A, indices } = J.meshes[0].primitives[0];
+	const [T, I] = [A.TEXCOORD_0, indices].map(dados);
+	const sombra = escondidos(J, dados);
 	const bruto = fs.readFileSync(arq);
 	const v = J.bufferViews[J.images[0].bufferView];
 	const ini = 28 + bruto.readUInt32LE(12) + (v.byteOffset ?? 0);
@@ -99,7 +105,7 @@ export function pintarSombras(arq, forca, nome) {
 			if (feito[o])
 				return;
 			feito[o] = 1;
-			const s = k.reduce((r, a, j) => r + macia[dono[a]] * u[j], 0) * forca;
+			const s = k.reduce((r, a, j) => r + sombra[a] * u[j], 0) * forca;
 			for (let c = 0; c < 3; c++)
 				imagem.rgb[o * 3 + c] *= 1 - s * TOM[c];
 		});

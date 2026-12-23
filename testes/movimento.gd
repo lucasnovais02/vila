@@ -81,6 +81,8 @@ func _ver(nome: String) -> void:
 		if dela.get("movimento", linha) == nome and dela.has("encosta") and not maos.is_empty() and absf(dela.encosta - maos[0]) > ENCOSTA:
 			print("MEDIDA    AVISO: em manobras.json, %s tem encosta %.2f, e a mão apoia em %.2f" % [linha, dela.encosta, maos[0]])
 	_ver_alcance(nome)
+	if _quem.arremesso.tabela().movimentos.has(nome):
+		_ver_soltura(nome)
 	for ponta: float in [0.0, 1.0]:
 		_ver_emendas(nome, ponta)
 
@@ -114,6 +116,25 @@ func _ver_alcance(nome: String) -> void:
 		print("MEDIDA    golpe %s: %s chega a %.2f m, em %.2f; no acerto, em %.2f, está a %.2f m, e a %.2f de altura. Distância certa: %.2f; na tabela, %.2f" % [linha, longe.osso, longe.z, longe.em, golpe.acerta_em, no_acerto.z, no_acerto.y, no_acerto.z + PELE_E_PUNHO, golpe.distancia - golpe.get("mais_perto", 0.0)])
 		if golpe.has("com") and longe.em < golpe.acerta_em and longe.z - no_acerto.z > JA_VOLTOU:
 			print("MEDIDA    AVISO: no acerto, o golpe já voltou %.2f m" % (longe.z - no_acerto.z))
+
+
+## De um arremesso: quando a mão está mais atrás, quando vai mais rápido para a frente, e onde ela está ali. É daqui que saem "mira_em", "solta_em" e "sai_de".
+func _ver_soltura(nome: String) -> void:
+	var atras := {"z": INF, "em": 0.0}
+	var rapida := {"rapidez": 0.0, "em": 0.0}
+	var antes := Vector3.INF
+	for i in AMOSTRAS + 1:
+		_por(nome, float(i) / AMOSTRAS)
+		var mao := _ponto("Hand.R")
+		var rapidez := (mao.z - antes.z) * AMOSTRAS / _quem.aparencia.duracao(nome) if antes != Vector3.INF else 0.0
+		if mao.z < atras.z:
+			atras = {"z": mao.z, "em": float(i) / AMOSTRAS}
+		if rapidez > rapida.rapidez:
+			rapida = {"rapidez": rapidez, "em": float(i) / AMOSTRAS}
+		antes = mao
+	var dele: Dictionary = _quem.arremesso.tabela().movimentos[nome]
+	_por(nome, dele.solta_em)
+	print("MEDIDA    arremesso: a mão está mais atrás em %.2f, e mais rápida, a %.1f m/s, em %.2f. Na tabela, mira em %.2f e solta em %.2f, com a mão em %.2v" % [atras.em, rapida.rapidez, rapida.em, dele.mira_em, dele.solta_em, _ponto("Hand.R")])
 
 
 func _rapidez_media(nome: String, dura: float) -> float:

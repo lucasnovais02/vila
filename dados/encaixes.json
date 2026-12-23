@@ -1,4 +1,14 @@
 {
+	"homem_p10": {
+		"aberta": {"dedos":10,"palma":0.043,"polegar":-40,"pontas":10},
+		"caneca": {"dedos":72,"meio":0.078,"palma":0.016,"polegar":[-15,0,-10],"ponta_do_polegar":0,"pontas":90,"unhas":20},
+		"enxada": {"dedos":56,"meio":0.084,"palma":0.024,"polegar":[0,25,-40],"ponta_do_polegar":75,"pontas":50,"unhas":35},
+		"espada": {"dedos":56,"meio":0.072,"palma":0.024,"polegar":[0,25,-10],"ponta_do_polegar":50,"pontas":50,"unhas":35},
+		"graveto": {"dedos":56,"meio":0.066,"palma":0.028,"polegar":[-30,25,-10],"ponta_do_polegar":0,"pontas":50,"unhas":20},
+		"outra_mao": {"dedos":35,"polegar":[15,0,0],"ponta_do_polegar":[15,0,0],"pontas":35,"unhas":20},
+		"pulso": {"espada":30,"graveto":30,"punho":8},
+		"punho": {"dedos":85,"face":0.021,"polegar":[28,28,-4],"ponta_do_polegar":[75,12,-40],"pontas":105,"unhas":55}
+	},
 	"homem_p5": {
 		"aberta": {"dedos":0,"palma":0.027,"polegar":-10,"pontas":-10},
 		"caneca": {"dedos":112,"meio":0.066,"palma":0.012,"polegar":40,"pontas":100},
@@ -13,6 +23,21 @@
 		"espada": {"dedos":104,"meio":0.078,"palma":0.004,"polegar":70,"pontas":50},
 		"graveto": {"dedos":64,"meio":0.084,"palma":0.008,"polegar":70,"pontas":90}
 	},
+	"homem_p9": {
+		"aberta": {"dedos":0,"palma":0.027,"polegar":-10,"pontas":-10},
+		"caneca": {"dedos":112,"meio":0.066,"palma":0.012,"polegar":40,"pontas":100},
+		"enxada": {"dedos":88,"meio":0.078,"palma":0.008,"polegar":70,"pontas":60},
+		"espada": {"dedos":104,"meio":0.078,"palma":0.004,"polegar":70,"pontas":50},
+		"graveto": {"dedos":64,"meio":0.084,"palma":0.008,"polegar":70,"pontas":90}
+	},
+	"homem_p11": {
+		"aberta": {"dedos":0,"palma":0.027,"polegar":-10,"pontas":-10},
+		"caneca": {"dedos":112,"meio":0.066,"palma":0.012,"polegar":40,"pontas":100},
+		"enxada": {"dedos":88,"meio":0.078,"palma":0.008,"polegar":70,"pontas":60},
+		"espada": {"dedos":104,"meio":0.078,"palma":0.004,"polegar":70,"pontas":50},
+		"graveto": {"dedos":64,"meio":0.084,"palma":0.008,"polegar":70,"pontas":90}
+	},
+	"homem_p12": {"como":"homem_p10"},
 	"mulher_p4": {
 		"aberta": {"dedos":-10,"palma":0.028,"polegar":0,"pontas":0},
 		"caneca": {"dedos":56,"meio":0.078,"palma":0.008,"polegar":70,"pontas":90},

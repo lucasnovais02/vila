@@ -16,10 +16,9 @@ func interagir(quem: Humano) -> bool:
 	return true
 
 
+## Só os pedidos, que já enchem a roda. Para falar, basta tocar no botão.
 func opcoes(quem: Humano) -> Array[Opcao]:
-	var todas := super(quem)
-	todas.append_array(Pedidos.para_pessoa(dono, quem, dono.cabeca.obedecer))
-	return todas
+	return Pedidos.para_pessoa(dono, quem, dono.cabeca.obedecer)
 
 
 ## A fala aparece no mesmo lugar do texto.

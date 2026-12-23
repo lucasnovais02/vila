@@ -10,6 +10,8 @@ O que o dono já decidiu sobre como o jogo funciona e aparece. O que é escolha 
 |---|---|
 | Chamar uma pessoa para seguir o jogador | Feito |
 | Pedir: esperar em um lugar, levar caixas, dar recado | Feito |
+| Pedir que jogue o que tem na mão em um lugar, no boneco ou em quem pede | Feito |
+| Dar uma ordem com vários passos | Feito |
 | Puxar uma pessoa pela mão | Feito |
 | Levar em grupo o que uma pessoa sozinha não consegue | Feito, com a caixa grande |
 | Abrir caminho em grupo | Falta, tarefa 12 |
@@ -19,7 +21,7 @@ O que o dono já decidiu sobre como o jogo funciona e aparece. O que é escolha 
 - Por enquanto os NPCs são obedientes e sempre aceitam, para facilitar os testes.
 - O foco é a estrutura, e não a história. Morador pedindo ajuda não é o começo do jogo, por decisão do dono em 22/12/2026: tarefa 148.
 - Um NPC pode dar a outro a mesma ordem que o jogador daria.
-- Ninguém espera para sempre: quem cansa desiste e avisa quem pediu.
+- Ninguém espera para sempre: quem não consegue avançar tenta de outro jeito, desiste e diz o motivo. Esperar em um lugar, seguir quem está perto e segurar a caixa com o jogador duram o quanto ele quiser.
 
 ## Olhar
 
@@ -35,14 +37,15 @@ O que o dono já decidiu sobre como o jogo funciona e aparece. O que é escolha 
 O que já funciona, com regras provisórias, escolhidas pelo Claude Code:
 
 - A sequência tem quatro socos, e o último derruba. Soco forte e chute também derrubam. Quem cai larga o que tinha nas mãos e levanta sozinho. Pelas costas, cai de bruços.
-- Em guarda, a pessoa anda para todo lado sem tirar os olhos do outro. Quem esquiva ou rola não é acertado.
+- Em guarda, a pessoa anda para todo lado sem tirar os olhos do outro. Quem rola não é acertado. A esquiva vai para onde a pessoa anda, ou para trás, e só livra no começo. Quem levanta tem 0,5 s sem apanhar.
 - **Hitstop, pedido do dono, no lugar do tremor de câmera:** no acerto, os dois param um instante, e quem apanha treme. Golpe forte para mais. Voam lascas vermelhas quando o golpe fere, e claras quando a defesa segura.
 - **Em guarda, as mãos fecham em punho.**
-- **A defesa** põe os antebraços na frente do rosto, com os cotovelos fechados, como um boxeador. Segura qualquer golpe que venha da frente. Pelas costas, não.
+- **A defesa** põe os antebraços na frente do rosto, com os cotovelos fechados, como um boxeador. Segura qualquer golpe que venha da frente. Pelas costas, não. Golpe forte não fere quem defende, mas abre a guarda por um instante.
 - **Vida de teste, pedida pelo dono:** dez golpes, de qualquer tipo, matam. O número aparece em cima de quem se feriu. O morto fica no chão, larga tudo e não responde.
 - **F5 a F8 não servem para o jogo,** por decisão do dono: com o jogo aberto dentro da Godot, elas são da Godot. As ferramentas de teste usam os números: 5 revive, 6 desenhos, 8 troca de pessoa, 9 guarda o que está estranho. O 7 e o 0 estão livres.
 - **O 5 cura e revive todo mundo,** jogando ou no Modo Editor. É ferramenta de teste.
-- Quem golpeia dá um passo até o alvo, e quem apanha é empurrado. Clicar de novo no meio de um golpe emenda o próximo. Depois do acerto, andar, defender ou esquivar interrompe a volta do golpe; antes, não.
+- Quem golpeia dá um passo até o alvo, e quem apanha é empurrado. **Nada de fila de movimentos, por decisão do dono em 22/12/2026:** cada golpe no seu tempo e no seu clique. Clique dado cedo demais não conta; só vale o do fim do golpe. Chute e soco forte não se repetem sozinhos. A sequência de socos continua, para quem clica no ritmo. O mesmo vale para os outros movimentos. Depois do acerto, andar, defender ou esquivar interrompe a volta do golpe. Antes, defender ou esquivar corta só o golpe comum: o forte não tem volta.
+- **O golpe vai para onde o jogador aponta;** sem apontar, em quem ele já encara. Um anel no chão mostra quem é.
 - Os NPCs apanham e não revidam. **Inimigos, aliados e neutros ficam para depois, por decisão do dono:** primeiro o combate básico tem de estar bom.
 - **Combate avançado, para depois do básico, por decisão do dono:** barra de desequilíbrio e tontura, aparar no tempo certo e golpe pelas costas que mata de uma vez. Como funcionam em outro jogo: `pesquisa2.md`, achados A6 a A10.
 - Cair de mais de 1 m amortece, e de mais de 3 m derruba.
@@ -62,6 +65,10 @@ O que já funciona, com regras provisórias, escolhidas pelo Claude Code:
 - **A npc39 é o homem que anda leve:** a npc38 com andar de homem do Mixamo, pele no tom da mulher, sombra embaixo do queixo, sombras dos músculos mais suaves e mamilos só pintados, sem relevo (decisão do dono). Corpo `homem_p8`, cabeça `careca_homem_2`. É o homem padrão, e o molde `homem` cria outros iguais.
 - **A npc40 é o homem que salta no embalo:** a npc39 com cabelo ruivo, que pula a cerca sem perder a velocidade e sai da cambalhota andando (`no_embalo`). Falta o dono comparar.
 - **A npc41 é o homem que acerta o alvo:** a npc40 com cabelo loiro. Nos golpes, o corpo vai junto e o punho encosta no rosto ou no peito de quem apanha, alto ou baixo (`golpe_no_alvo`). Falta o dono comparar.
+- **A npc42 é o homem que arremessa:** a npc41 com cabelo ruivo e o corpo `homem_p9`, que joga por cima do ombro. Os outros também jogam, com o movimento de balançar. Falta o dono comparar.
+- **A npc43 é o homem da mão nova:** a npc42 com cabelo verde e o corpo `homem_p10`: mão refeita, pulso reto nos golpes, bloqueio de boxeador e guarda própria com arma. Falta o dono comparar.
+- **A npc44 é o homem que escala:** a npc42 com cabelo azul e o corpo `homem_p11`, com a escalada e a escada novas. Falta o dono comparar.
+- **A npc45 é o homem com tudo:** a npc42 com cabelo roxo e o corpo `homem_p12`. Junta a mão da npc43 e a escalada da npc44, e traz o bloqueio com os dois olhos livres, a pele corrigida, o levantar com as mãos no chão, a corrida que freia ao virar e parar (`firma_o_pe`) e a mira andando (`mira_andando`). O dono vai testar com ela.
 - Quem a pessoa é fica separado de como ela é. Trocar a aparência não pode quebrar nada.
 - Cada pessoa tem um número fixo (npc01, npc02...) e usa um molde, como `feminino` ou `masculino`.
 - O npc06 é o fazendeiro, adaptado por nós a partir da fazendeira, que é o npc07.
@@ -75,6 +82,11 @@ O que já funciona, com regras provisórias, escolhidas pelo Claude Code:
 - No futuro, os NPCs serão gerados por código, e alguns terão nome e missões importantes.
 - Personalidade e características físicas ficam bem mais para a frente.
 
+## Jogos salvos
+
+- O jogo abre em uma tela inicial com três jogos separados. O último usado já vem escolhido, e um Enter entra. O mapa e as pessoas são os mesmos nos três; só o progresso é separado.
+- Apagar pede confirmação e põe o arquivo de lado. "Recomeçar" vale só para o jogo aberto. O nome "Vila" na tela é provisório, em `dados/jogo.json`.
+
 ## Botões
 
 | Botão | Tocar | Segurar |
@@ -86,12 +98,14 @@ O que já funciona, com regras provisórias, escolhidas pelo Claude Code:
 | R, chapéu | Põe o que está na mão. Se já usa um, tira para a mão | |
 | C, agachar | Agacha e levanta. Correndo, rola | |
 | Q, guarda | Entra e sai da guarda | |
+| T, arremessar | | Mira o que está nas mãos. Soltar joga, E ou o botão direito desiste |
 | Em guarda, botão esquerdo | Sai ao apertar. Cada toque é o próximo da sequência: curto, direto, gancho e gancho de baixo | Soco forte |
 | Em guarda, botão direito | | Defende |
 | Em guarda, Espaço | Chute | |
 | Em guarda, Shift | Esquiva para trás | |
 
-- **C, Q e os botões do mouse são escolha do Claude Code,** para testar. O dono ainda vai pensar nos botões.
+- **C, Q, T e os botões do mouse são escolha do Claude Code,** para testar. O dono ainda vai pensar nos botões.
+- **Na roda da pessoa, "Vários passos..." ficou no lugar de "Falar",** que continua no toque do F. A roda só tem 8 lugares. Escolha do Claude Code.
 - E e F são separados para ninguém pegar um balde quando queria sentar.
 - Ação nova entra em uma roda, e não em uma tecla nova. O chapéu, no R, é exceção pedida pelo dono, que ainda vai pensar melhor nos botões.
 - W A S D anda, Shift corre e Espaço pula. **Com um obstáculo na frente, Espaço passa por ele:** salta cerca e sobe em muro de até 2,3 m. O pulo comum alcança o assento de um banco. Escada é com F. **Da npc31 em diante, segurando Alt,** a pessoa fica virada para onde estava e anda de lado e de costas, sem correr. Na diagonal, usa o passo mais perto (frente, lado ou costas) e gira o corpo até 45° para as pernas irem para onde ela vai; a cabeça continua no olhar.
@@ -103,7 +117,9 @@ O que já funciona, com regras provisórias, escolhidas pelo Claude Code:
 - **Graveto, caneca, enxada e espada** vão na mão direita, e a pessoa anda, corre, pula, conversa e senta com eles. Subir muro e escada, não: precisa das duas mãos. Dá para pular a cerca. Escolhas do Claude Code, para testar.
   - Usar: balança o graveto e a espada, bebe da caneca (pode andar) e capina com a enxada, com as duas mãos.
   - **Na guarda,** a espada e o graveto golpeiam no lugar dos socos. A espada fere o dobro ou mais. Com a caneca ou a enxada não se luta.
-  - **Morador:** segurando F nele, "Pegue...", e depois "Na mão..." para usar ou largar. Ele fica com o objeto enquanto faz outras coisas, e larga se precisar das duas mãos.
+  - **Morador:** segurando F nele, "Pegue...", e depois "Na mão..." para usar, arremessar ou largar. Ele não joga se há alguém no caminho: tenta de outro lado ou diz por quê. Escolha do Claude Code: "Em mim" acerta e machuca quem pediu. Ele fica com o objeto enquanto faz outras coisas, e larga se precisar das duas mãos.
+- **Arremessar,** pedido do dono em 22/12/2026: a força é igual para todos, e por isso o pesado vai perto e o leve vai longe. O dano vem do peso e da velocidade na hora da batida. Quem está na frente reage, e quem defende de frente para o objeto. Parede, chão e caixa rebatem. Parado ou rolando devagar, não machuca.
+  - Escolhas do Claude Code, para testar: quem mira fica parado, menos a npc45, que anda devagar e mira só com o mouse; a curva fica vermelha quando vai acertar alguém, com uma ajuda de 12 graus; o dano vai de 1 a 4. Os números estão em `dados/arremesso.json`.
 - **Banco:** cabem duas pessoas. Cada móvel terá o seu número de lugares.
 - **Caixa:** uma pessoa leva uma por vez.
 - **Poço:** exige um balde nas mãos.
@@ -136,5 +152,7 @@ O que já funciona, com regras provisórias, escolhidas pelo Claude Code:
 **O mundo é um quadrado reto, e o norte é um dos lados,** nunca uma ponta: o mesmo norte da Godot. Decisão do dono em 22/12/2026, para ser fácil de entender e de expandir: o mapa cresce encostando outro quadrado em um dos lados. Casas e muros ficam retos com o mapa e aparecem de frente.
 
 ## Mapa
+
+O mapa é feito de quadrados iguais, de 90 m, um por linha de `dados/quadrados.json`. Hoje é um só. Trilhas e estradas continuam no quadrado vizinho.
 
 Uma pequena praça no centro, e duas estradas pavimentadas retas, dela até o meio do lado norte e até o meio do lado leste do mapa. **O leste é a área de testes de movimento e combate,** por decisão do dono em 22/12/2026: um piso claro, sem grama nem coisas da natureza, com um risco a cada metro e um mais forte a cada cinco. Na estrada fica a pista de obstáculos: cerca, barra para rolar, muro baixo, muro alto e plataforma com escada. Em volta: corrida, ziguezague, degraus, vãos, teto baixo, quedas, o **tatame branco,** bonecos que apanham, canto com parede, duas barreiras (uma se pula, a outra só se passa dando a volta) e dois corredores para o grupo da caixa grande. Cada estação tem uma placa, e Esc, "Ir para...", leva até ela. As trilhas de terra continuam. Para testes, há os tapetes **X**, **Y** e **Z**, com caixas em X, e **Largo** e **Estreito**, no fundo dos corredores. **O norte é a área de testes** de construções e objetos novos, por decisão do dono. O que se compara fica lado a lado, do mesmo lado da estrada e a uma distância pequena da praça. Hoje as duas casinhas estão a oeste da estrada. A vila definitiva vem depois.

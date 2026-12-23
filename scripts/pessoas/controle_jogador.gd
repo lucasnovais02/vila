@@ -26,10 +26,19 @@ var _ha_quanto := 0.0
 var _opcoes: Array[Opcao] = []
 ## Há quanto tempo o botão do golpe está apertado. Negativo se não está, ou se o golpe já saiu.
 var _golpe_ha := -1.0
+## Quem manda na mira do arremesso: o último que se mexeu, entre o mouse e as teclas de andar. Quem mira andando só usa o mouse, e até ele se mexer a mira fica para a frente.
+var _mira_com_o_mouse := false
+var _curva := Curva.new()
+var _anel := Anel.new()
 
 @onready var _dica_pegar: Label3D = $DicaPegar
 @onready var _dica_usar: Label3D = $DicaUsar
 @onready var _roda: Roda = %Roda
+
+
+func _ready() -> void:
+	add_child(_curva)
+	add_child(_anel)
 
 
 ## Quem troca de corpo larga a mão de quem levava.
@@ -40,6 +49,7 @@ func assumir(novo: Humano) -> void:
 		humano.direcao = Vector3.ZERO
 		humano.correndo = false
 		humano.luta.sair_da_guarda()
+		humano.arremesso.desistir()
 		humano.parar_de_encarar()
 		humano.cabeca.ligada = true
 	_encarando = false
@@ -52,6 +62,8 @@ func _notification(aviso: int) -> void:
 	if aviso == NOTIFICATION_PAUSED and is_node_ready():
 		_dica_pegar.hide()
 		_dica_usar.hide()
+		_curva.hide()
+		_anel.hide()
 
 
 func _physics_process(delta: float) -> void:
@@ -61,9 +73,14 @@ func _physics_process(delta: float) -> void:
 	_contar_golpe(delta)
 	humano.direcao = camera.direcao_das_teclas()
 	humano.correndo = Input.is_action_pressed("correr")
-	_encarar(Input.is_action_pressed("encarar"))
+	if humano.arremesso.mira_andando():
+		_encarando = false # quem diz para onde olha é a mira. Se a tecla continua apertada, volta a valer depois
+	else:
+		_encarar(Input.is_action_pressed("encarar"))
+	_mirar()
 	if humano.luta.em_guarda and Input.is_action_pressed("defender"):
-		humano.luta.defender(true) # apertado no meio de um golpe ou de um tombo, vale assim que der
+		humano.luta.defender(true, true) # apertado no meio de um golpe ou de um tombo, vale assim que der
+	_anel.marcar(humano.luta.alvo())
 	_mostrar_dica(_dica_pegar, "pegar", Interagivel.Modo.PEGAR)
 	_mostrar_dica(_dica_usar, "usar", Interagivel.Modo.USAR)
 	if _dica_pegar.visible and _dica_usar.visible \
@@ -84,8 +101,13 @@ func _encarar(segurando: bool) -> void:
 func _unhandled_input(evento: InputEvent) -> void:
 	if humano == null or evento.is_echo():
 		return
+	if humano.arremesso.mirando():
+		_na_mira(evento)
+		return
 	if humano.luta.em_guarda and _lutar(evento):
-		get_viewport().set_input_as_handled() # em terceira pessoa, o botão direito giraria a câmera
+		# de cima, o botão que defende não gira a câmera. De perto, faz os dois, e soltar sempre chega a ela, para o giro não ficar preso
+		if not evento.is_action("defender") or evento.is_pressed() and not camera.terceira_pessoa:
+			get_viewport().set_input_as_handled()
 		return
 	if evento.is_action_pressed("pegar"):
 		humano.pegar_ou_soltar()
@@ -93,6 +115,9 @@ func _unhandled_input(evento: InputEvent) -> void:
 		_apertar("usar", _opcoes_do_alvo())
 	elif evento.is_action_pressed("golpe"):
 		humano.uso.usar() # fora da guarda, o mesmo botão usa o que está na mão
+	elif evento.is_action_pressed("arremessar"):
+		_mira_com_o_mouse = false
+		humano.arremesso.mirar(true)
 	elif evento.is_action_pressed("gestos"):
 		_apertar("gestos", _opcoes_de_gestos())
 	elif _segurando != "" and evento.is_action_released(_segurando):
@@ -105,6 +130,50 @@ func _unhandled_input(evento: InputEvent) -> void:
 		humano.agachar_ou_rolar()
 	elif evento.is_action_pressed("pular"):
 		humano.pular()
+
+
+# ---------- arremesso
+
+## Mirando, soltar joga. O botão de pegar, ou o de defender, desiste. O resto espera.
+func _na_mira(evento: InputEvent) -> void:
+	if evento is InputEventMouseMotion:
+		_mira_com_o_mouse = _mira_com_o_mouse or evento.button_mask == 0 or camera.terceira_pessoa # de perto, girar a câmera também mira
+	elif evento.is_action_released("arremessar"):
+		humano.arremesso.jogar()
+	elif evento.is_action_pressed("pegar") or evento.is_action_pressed("defender"):
+		humano.arremesso.desistir()
+		get_viewport().set_input_as_handled() # o botão direito giraria a câmera
+
+
+## Com as teclas, para aquele lado e com toda a força. Com o mouse, até onde ele aponta. Quem mira andando usa as teclas para andar.
+func _mirar() -> void:
+	var arremesso := humano.arremesso
+	if arremesso.mirando() and not Input.is_action_pressed("arremessar"):
+		arremesso.desistir() # soltou com o jogo pausado
+	_curva.visible = arremesso.mirando()
+	camera.adiante = Vector3.ZERO
+	if not arremesso.mirando():
+		return
+	if humano.direcao != Vector3.ZERO and not arremesso.mira_andando():
+		_mira_com_o_mouse = false
+		arremesso.apontar(humano.direcao)
+	elif _mira_com_o_mouse:
+		var ate := _ponto_do_mouse() - humano.global_position
+		arremesso.apontar(ate, ate.length())
+	var conta := arremesso.trajetoria()
+	_curva.mostrar(conta)
+	if not _mira_com_o_mouse and not camera.terceira_pessoa: # com o mouse, o lugar já está na tela, e a câmera andando mudaria para onde ele aponta
+		camera.adiante = (conta.fim - humano.global_position).slide(Vector3.UP) / 2.0
+
+
+## No plano do chão em que a pessoa pisa.
+func _ponto_do_mouse() -> Vector3:
+	var mouse := get_viewport().get_mouse_position()
+	var raio := camera.project_ray_normal(mouse)
+	var ponto: Variant = Plane(Vector3.UP, humano.global_position.y).intersects_ray(camera.project_ray_origin(mouse), raio)
+	if ponto == null and humano.arremesso.mira_andando(): # acima do horizonte, na câmera de perto: para aquele lado, longe
+		return humano.global_position + raio.slide(Vector3.UP).normalized() * LONGE
+	return ponto if ponto != null else humano.global_position + humano.global_basis.z * LONGE
 
 
 # ---------- luta
@@ -132,9 +201,9 @@ func _contar_golpe(delta: float) -> void:
 	if _golpe_ha < 0.0:
 		return
 	_golpe_ha += delta
-	if _golpe_ha >= TEMPO_DE_SEGURAR:
+	if _golpe_ha >= Luta.regras.segurar_para_o_forte:
 		_golpe_ha = -1.0
-		humano.luta.golpear_forte(TEMPO_DE_SEGURAR + delta)
+		humano.luta.golpear_forte(Luta.regras.segurar_para_o_forte + delta)
 
 
 # ---------- toque e segurar

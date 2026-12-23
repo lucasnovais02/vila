@@ -2,6 +2,9 @@ extends "res://testes/base.gd"
 ## Mede a pele dos corpos padrão, e não só os ossos, em todos os movimentos: onde ela dobra, esmaga, estica ou entra no chão.
 ## Lista os movimentos do pior para o melhor, e as juntas que mais erram. Tarefa 105, passo 1.
 
+## Pedaços que rodam ao mesmo tempo no "rodar.mjs tudo".
+const FATIAS := 3
+
 ## Os corpos medidos, com a cabeça que usam. mulher_p2 é a npc26; mulher_p3, a npc30, com o ombro firme do dar_esqueleto.mjs;
 ## mulher_p4, a npc31, com ombro_acompanha e pele_no_chao do animar_pecas.mjs. "chao": quantos movimentos põem a pele abaixo do chão;
 ## os de subir (fora_do_chao, com o pé no degrau abaixo do corpo) e os com no_chao (pular, pousar), em que o jogo levanta a pessoa, podem.
@@ -23,6 +26,7 @@ const CORPOS := {
 	"homem_p6": {"cabeca": "careca_homem", "ruins": 2589, "volume": 0.03, "ombro": 0.38, "chao": 6},
 	"homem_p7": {"cabeca": "careca_homem", "ruins": 2612, "volume": 0.03, "ombro": 0.38, "chao": 6},
 	"homem_p8": {"cabeca": "careca_homem_2", "ruins": 2612, "volume": 0.03, "ombro": 0.38, "chao": 6, "cruza": true},
+	"homem_p12": {"cabeca": "careca_homem_2", "ruins": 2624, "volume": 0.03, "ombro": 0.35, "chao": 8, "cruza": true},
 }
 ## Ossos do ombro: a pele deles, no primeiro trecho do braço, é medida contra o osso do braço.
 const OMBRO: Array[String] = ["Clavicle", "Ombro", "UpperArm"]
@@ -55,8 +59,42 @@ const MOSTRAR := 20
 var _esqueleto: Skeleton3D
 
 
+## Uma superfície da malha, com o que se mede dela em listas simples: em cada quadro são milhares de pontos, e procurar em dicionário custava a maior parte do tempo.
+class Superficie:
+	var pontos: PackedVector3Array
+	## Os pontos calculados. As influências do ponto usar[n] vão de comeca[n] até comeca[n + 1], em ossos e pesos, sem as de peso zero.
+	var usar: PackedInt32Array
+	var donos: PackedInt32Array
+	var comeca: PackedInt32Array = [0]
+	var ossos: PackedInt32Array
+	var pesos: PackedFloat32Array
+	var volume := Medidos.new()
+	var ombro := Medidos.new()
+	## Os triângulos de junta: três pontos cada, a área e a direção em repouso, e o osso que mais manda nele.
+	var cantos: PackedInt32Array
+	var areas: PackedFloat64Array
+	var normais: PackedVector3Array
+	var mandam: PackedInt32Array
+
+
+## Pontos medidos contra o osso que vai de "de" até "ate", e a distância em repouso.
+class Medidos:
+	var pontos: PackedInt32Array
+	var de: PackedInt32Array
+	var ate: PackedInt32Array
+	var raios: PackedFloat64Array
+	var donos: PackedInt32Array
+
+	func juntar(ponto: int, osso: int, seguinte: int, raio: float, dono: int) -> void:
+		pontos.append(ponto)
+		de.append(osso)
+		ate.append(seguinte)
+		raios.append(raio)
+		donos.append(dono)
+
+
 func testar() -> void:
-	for corpo: String in CORPOS:
+	for corpo: String in da_fatia(CORPOS.keys()):
 		await _medir_corpo(corpo, CORPOS[corpo])
 
 
@@ -157,8 +195,7 @@ func _medir_tudo(pessoa: Node3D, malhas: Array[Dictionary]) -> Dictionary:
 ## Guarda, de cada triângulo de junta, a área e a direção em repouso e o osso que mais manda nele,
 ## e os pontos que precisam ser calculados: os das juntas e um a cada AMOSTRA, para o chão.
 func _preparar(malha: MeshInstance3D) -> Dictionary:
-	var triangulos: Array[Dictionary] = []
-	var superficies: Array[Dictionary] = []
+	var superficies: Array[Superficie] = []
 	for s in malha.mesh.get_surface_count():
 		var dados := malha.mesh.surface_get_arrays(s)
 		var pontos: PackedVector3Array = dados[Mesh.ARRAY_VERTEX]
@@ -166,7 +203,10 @@ func _preparar(malha: MeshInstance3D) -> Dictionary:
 		var pesos: PackedFloat32Array = dados[Mesh.ARRAY_WEIGHTS]
 		var indices: PackedInt32Array = dados[Mesh.ARRAY_INDEX]
 		var por_ponto := ossos.size() / pontos.size()
+		var sup := Superficie.new()
+		sup.pontos = pontos
 		var usar := {}
+		var medir_volume := {}
 		for p in range(0, pontos.size(), AMOSTRA):
 			usar[p] = true
 		for t in range(0, indices.size(), 3):
@@ -189,13 +229,19 @@ func _preparar(malha: MeshInstance3D) -> Dictionary:
 				continue
 			for k in 3:
 				usar[indices[t + k]] = true
-			triangulos.append({"s": s, "a": indices[t], "b": indices[t + 1], "c": indices[t + 2], "area": normal.length(), "normal": normal.normalized(), "dono": dono})
-		var medir_volume := {}
-		for t: Dictionary in triangulos:
-			if t.s == s:
-				for k: String in ["a", "b", "c"]:
-					medir_volume[t[k]] = true
-		var volume: Array[Dictionary] = []
+				medir_volume[indices[t + k]] = true
+				sup.cantos.append(indices[t + k])
+			sup.areas.append(normal.length())
+			sup.normais.append(normal.normalized())
+			sup.mandam.append(dono)
+		sup.usar = PackedInt32Array(usar.keys())
+		for p in sup.usar:
+			sup.donos.append(_dono(ossos, pesos, por_ponto, p))
+			for i in range(p * por_ponto, (p + 1) * por_ponto):
+				if pesos[i] > 0.0:
+					sup.ossos.append(ossos[i])
+					sup.pesos.append(pesos[i])
+			sup.comeca.append(sup.ossos.size())
 		for p: int in medir_volume:
 			var dono := _dono(ossos, pesos, por_ponto, p)
 			var osso := _osso_da_malha(malha, dono)
@@ -205,8 +251,7 @@ func _preparar(malha: MeshInstance3D) -> Dictionary:
 			var em_repouso := _esqueleto.get_bone_global_rest(osso) * malha.skin.get_bind_pose(dono) * pontos[p]
 			var raio := _ate_o_osso(em_repouso, _esqueleto.get_bone_global_rest(osso).origin, _esqueleto.get_bone_global_rest(filho).origin)
 			if raio > MIOLO:
-				volume.append({"p": p, "osso": osso, "filho": filho, "raio": raio, "dono": dono})
-		var ombro: Array[Dictionary] = []
+				sup.volume.juntar(p, osso, filho, raio, dono)
 		for p: int in medir_volume:
 			var dono := _dono(ossos, pesos, por_ponto, p)
 			var osso := _osso_da_malha(malha, dono)
@@ -220,8 +265,8 @@ func _preparar(malha: MeshInstance3D) -> Dictionary:
 			var em_repouso := _esqueleto.get_bone_global_rest(osso) * malha.skin.get_bind_pose(dono) * pontos[p]
 			var raio := _ate_o_osso(em_repouso, a, b)
 			if (em_repouso - a).dot(b - a) / (b - a).length_squared() < TRECHO_DO_OMBRO and raio > MIOLO:
-				ombro.append({"p": p, "braco": braco, "cotovelo": cotovelo, "raio": raio})
-		superficies.append({"pontos": pontos, "ossos": ossos, "pesos": pesos, "por_ponto": por_ponto, "usar": PackedInt32Array(usar.keys()), "volume": volume, "ombro": ombro})
+				sup.ombro.juntar(p, braco, cotovelo, raio, dono)
+		superficies.append(sup)
 	var nomes: Array[String] = []
 	var ossos_do_esqueleto: Array[int] = []
 	for i in malha.skin.get_bind_count():
@@ -229,71 +274,95 @@ func _preparar(malha: MeshInstance3D) -> Dictionary:
 		var osso := _esqueleto.find_bone(nome) if nome != "" else malha.skin.get_bind_bone(i)
 		nomes.append(_esqueleto.get_bone_name(osso))
 		ossos_do_esqueleto.append(osso)
-	return {"malha": malha, "triangulos": triangulos, "superficies": superficies, "nomes": nomes, "ossos": ossos_do_esqueleto}
+	return {"malha": malha, "superficies": superficies, "nomes": nomes, "ossos": ossos_do_esqueleto}
 
 
 ## Soma no "agora" os triângulos ruins desta malha, no quadro atual, e o ponto mais baixo da pele.
 ## A pele é calculada aqui como a placa de vídeo faz: cada ponto segue os seus ossos, na proporção do peso.
 func _medir(pessoa: Node3D, m: Dictionary, agora: Dictionary) -> void:
 	var malha: MeshInstance3D = m.malha
+	var nomes: Array[String] = m.nomes
 	var giros: Array[Transform3D] = []
 	for i in m.ossos.size():
 		giros.append(_esqueleto.get_bone_global_pose(m.ossos[i]) * malha.skin.get_bind_pose(i))
+	var juntas := PackedVector3Array()
+	for osso in _esqueleto.get_bone_count():
+		juntas.append(_esqueleto.get_bone_global_pose(osso).origin)
 	var para_pessoa := pessoa.global_transform.affine_inverse() * _esqueleto.global_transform
-	var feitas: Array[PackedVector3Array] = []
-	for sup: Dictionary in m.superficies:
-		var pontos: PackedVector3Array = sup.pontos
-		var ossos: PackedInt32Array = sup.ossos
-		var pesos: PackedFloat32Array = sup.pesos
-		var por_ponto: int = sup.por_ponto
+	for sup: Superficie in m.superficies:
+		var pontos := sup.pontos
+		var ossos := sup.ossos
+		var pesos := sup.pesos
+		var comeca := sup.comeca
 		var feita := PackedVector3Array()
 		feita.resize(pontos.size())
-		for p: int in sup.usar:
+		var chao: float = agora.chao
+		var mais_baixo := -1
+		var n := 0
+		for p in sup.usar:
+			var ponto := pontos[p]
 			var soma := Vector3.ZERO
-			for i in por_ponto:
-				var peso := pesos[p * por_ponto + i]
-				if peso > 0.0:
-					soma += giros[ossos[p * por_ponto + i]] * pontos[p] * peso
+			for i in range(comeca[n], comeca[n + 1]):
+				soma += giros[ossos[i]] * ponto * pesos[i]
 			feita[p] = soma
 			var altura := (para_pessoa * soma).y
-			if altura < agora.chao:
-				agora.chao = altura
-				agora.no_chao = m.nomes[_dono(ossos, pesos, por_ponto, p)]
-		feitas.append(feita)
-	for s in m.superficies.size():
-		for v: Dictionary in m.superficies[s].volume:
-			var raio := _ate_o_osso(feitas[s][v.p], _esqueleto.get_bone_global_pose(v.osso).origin, _esqueleto.get_bone_global_pose(v.filho).origin)
-			if raio / v.raio < agora.volume:
-				agora.volume = raio / v.raio
-				agora.onde = m.nomes[v.dono]
-			if raio < v.raio * MURCHO:
-				agora.murcha += 1
-				var nome: String = m.nomes[v.dono]
-				agora.ossos[nome] = agora.ossos.get(nome, 0) + 1
-	for s in m.superficies.size():
-		for v: Dictionary in m.superficies[s].ombro:
-			var raio := _ate_o_osso(feitas[s][v.p], _esqueleto.get_bone_global_pose(v.braco).origin, _esqueleto.get_bone_global_pose(v.cotovelo).origin)
-			agora.ombro = minf(agora.ombro, raio / v.raio)
-	for tri: Dictionary in m.triangulos:
-		var feita := feitas[tri.s]
-		var a := feita[tri.a]
-		var normal := (feita[tri.b] - a).cross(feita[tri.c] - a)
-		var parte: float = normal.length() / tri.area
-		var esperada: Vector3 = (giros[tri.dono].basis * tri.normal).normalized()
+			if altura < chao:
+				chao = altura
+				mais_baixo = n
+			n += 1
+		if mais_baixo >= 0:
+			agora.chao = chao
+			agora.no_chao = nomes[sup.donos[mais_baixo]]
+		_medir_volume(sup.volume, feita, juntas, nomes, agora)
+		_medir_ombro(sup.ombro, feita, juntas, agora)
+		_medir_triangulos(sup, feita, giros, nomes, agora)
+
+
+func _medir_volume(medidos: Medidos, feita: PackedVector3Array, juntas: PackedVector3Array, nomes: Array[String], agora: Dictionary) -> void:
+	for i in medidos.pontos.size():
+		var repouso := medidos.raios[i]
+		var raio := _ate_o_osso(feita[medidos.pontos[i]], juntas[medidos.de[i]], juntas[medidos.ate[i]])
+		if raio / repouso < agora.volume:
+			agora.volume = raio / repouso
+			agora.onde = nomes[medidos.donos[i]]
+		if raio < repouso * MURCHO:
+			agora.murcha += 1
+			_contar(nomes[medidos.donos[i]], agora)
+
+
+func _medir_ombro(medidos: Medidos, feita: PackedVector3Array, juntas: PackedVector3Array, agora: Dictionary) -> void:
+	for i in medidos.pontos.size():
+		agora.ombro = minf(agora.ombro, _ate_o_osso(feita[medidos.pontos[i]], juntas[medidos.de[i]], juntas[medidos.ate[i]]) / medidos.raios[i])
+
+
+func _medir_triangulos(sup: Superficie, feita: PackedVector3Array, giros: Array[Transform3D], nomes: Array[String], agora: Dictionary) -> void:
+	var cantos := sup.cantos
+	var areas := sup.areas
+	var normais := sup.normais
+	var mandam := sup.mandam
+	for i in areas.size():
+		var a := feita[cantos[i * 3]]
+		var normal := (feita[cantos[i * 3 + 1]] - a).cross(feita[cantos[i * 3 + 2]] - a)
+		var parte := normal.length() / areas[i]
 		var ruim := ""
 		if parte < ESMAGADO:
 			ruim = "esmaga"
 		elif parte > ESTICADO:
 			ruim = "estica"
-		elif normal.normalized().dot(esperada) < 0.0:
+		elif normal.dot(giros[mandam[i]].basis * normais[i]) < 0.0:
 			ruim = "dobra"
-		if ruim != "":
-			var nome: String = m.nomes[tri.dono]
-			if nome.get_basename() in MAOS:
-				agora.maos += 1
-			else:
-				agora[ruim] += 1
-				agora.ossos[nome] = agora.ossos.get(nome, 0) + 1
+		else:
+			continue
+		var nome := nomes[mandam[i]]
+		if nome.get_basename() in MAOS:
+			agora.maos += 1
+		else:
+			agora[ruim] += 1
+			_contar(nome, agora)
+
+
+func _contar(osso: String, agora: Dictionary) -> void:
+	agora.ossos[osso] = agora.ossos.get(osso, 0) + 1
 
 
 func _dono(ossos: PackedInt32Array, pesos: PackedFloat32Array, por_ponto: int, p: int) -> int:
