@@ -54,30 +54,37 @@ O que já funciona, com regras provisórias, escolhidas pelo Claude Code:
 ## Pessoas
 
 - O jogador é um NPC como os outros. Ser o jogador é só quem o teclado controla. **Quem começa jogando é a npc31,** por decisão do dono em 21/12/2026 (antes era a npc26). No mapa, é a linha com "jogador": true; troca-se no Modo Editor, com 8.
-- **A npc31 é a do ombro que sobe:** a npc26 com o cabelo preto e o corpo `mulher_p4`. Anda de lado e de costas (Alt) e, nesses passos e em guarda, as pernas aceleram no máximo 1,3 vez sobre o movimento gravado, por decisão do dono. A pele logo abaixo do ombro é do braço (coluna `ombro`), a clavícula sobe quando o braço passa da altura do peito (`ombro_acompanha`), e deitada ou ajoelhada a pele não entra no chão (`pele_no_chao`). As pessoas seguintes herdam tudo isso.
-- **A npc32 é o homem novo:** o primeiro homem do zero, no estilo da mulher padrão, ao lado da npc31. Corpo e cabeça `homem_p2`, gerado no Tripo da pasta `material_corpos/homem/`, com as mesmas regras da npc31 (`ombro`, `ombro_acompanha`, `pele_no_chao`). O rosto saiu realista demais: foi substituído pela npc33. Tarefa 65.
-- **A npc33 é o homem do desenho certo:** ao lado da npc32. Corpo `homem_p3` e cabeça `careca_homem` (gerada sozinha), do desenho `_Arquivo/Referencias/chatGPT 3 - Turnaround de Personagem em Boxer Cinza.png` (o dono escolheu: olhos e nariz no semi anime da mulher), recortado em `material_corpos/homem_v3/`. Mesmas regras da npc31. Usa o cabelo `curto_franja`, no corte da npc32, que o dono aceitou como o padrão do homem.
-- **A npc34 é a das costas livres:** a npc31 de cabelo azul, ao lado da npc33, com o corpo `mulher_p5`: com o braço para cima, o peito e as costas ficam no lugar (`axila`), e o punho fecha (`punho`).
-- **A npc35 é o homem das costas livres:** a npc33 com o corpo `homem_p4`, com as mesmas duas mudanças.
-- **A npc36 é o homem à vontade:** a npc35 com os braços soltos ao lado do corpo, corpo `homem_p5` (`postura` `solta` e o conjunto de movimentos `homem`, com o parado que troca o peso de perna, o mesmo da mulher).
-- **A npc37 é o homem que pousa leve:** a npc36 com o corpo `homem_p6`: ombro liso ao empurrar e puxar (`torcao_do_braco`), e pulo e pouso discretos, os da mulher (conjunto `homem_leve`).
-- **A npc38 é o homem de pé firme:** a npc37 com um parado só dele, no corpo `homem_p7`: pés na largura dos ombros, joelhos quase retos, tronco reto e braços soltos, um pouco afastados. O tamanho do corpo é o mesmo: o dono aprovou não mexer nele antes de ver a pose.
-- **A npc39 é o homem que anda leve:** a npc38 com andar de homem do Mixamo, pele no tom da mulher, sombra embaixo do queixo, sombras dos músculos mais suaves e mamilos só pintados, sem relevo (decisão do dono). Corpo `homem_p8`, cabeça `careca_homem_2`. É o homem padrão, e o molde `homem` cria outros iguais.
-- **A npc40 é o homem que salta no embalo:** a npc39 com cabelo ruivo, que pula a cerca sem perder a velocidade e sai da cambalhota andando (`no_embalo`). Falta o dono comparar.
-- **A npc41 é o homem que acerta o alvo:** a npc40 com cabelo loiro. Nos golpes, o corpo vai junto e o punho encosta no rosto ou no peito de quem apanha, alto ou baixo (`golpe_no_alvo`). Falta o dono comparar.
-- **A npc42 é o homem que arremessa:** a npc41 com cabelo ruivo e o corpo `homem_p9`, que joga por cima do ombro. Os outros também jogam, com o movimento de balançar. Falta o dono comparar.
-- **A npc43 é o homem da mão nova:** a npc42 com cabelo verde e o corpo `homem_p10`: mão refeita, pulso reto nos golpes, bloqueio de boxeador e guarda própria com arma. Falta o dono comparar.
-- **A npc44 é o homem que escala:** a npc42 com cabelo azul e o corpo `homem_p11`, com a escalada e a escada novas. Falta o dono comparar.
-- **A npc45 é o homem com tudo:** a npc42 com cabelo roxo e o corpo `homem_p12`. Junta a mão da npc43 e a escalada da npc44, e traz o bloqueio com os dois olhos livres, a pele corrigida, o levantar com as mãos no chão, a corrida que freia ao virar e parar (`firma_o_pe`) e a mira andando (`mira_andando`). O dono vai testar com ela.
-- **A npc46 é o homem que trabalha:** a npc45 com cabelo dourado e o corpo `homem_p13`, com movimentos de trabalho gravados com pessoas (pacote da Kalungis) e a mão com os dedos soltos: cada um dobra por conta própria. Em teste, no mapa ao lado da npc45. Ainda não capina no jogo.
-- **A npc47 é o homem que anda:** a npc46 com cabelo verde-azulado e o corpo `homem_p14`. Começa a andar, anda e para com movimentos gravados com a mesma pessoa (ACCAD), e vira andando com o pé firme. É a camada 1 em teste, no mapa ao lado da npc46.
-- **A npc48 é o homem que corre:** a npc47 com cabelo ruivo e o corpo `homem_p15`. Larga, corre e para de correr com movimentos da mesma gravação. Em teste, no mapa ao lado da npc47.
-- **A npc49 é o homem que sente:** a npc48 com cabelo castanho-claro e expressões no rosto (`expressoes`): luta, esforço, dor, susto, conversa, sorriso, alegria, cansaço e desmaio. Em teste, no mapa ao lado da npc48.
-- **A npc50 é o homem que se vira:** a npc49 com cabelo azul-escuro e o corpo `homem_p16`. Parada, vira dando passos; senta, levanta e agacha por movimento gravado; agachada, anda de lado e de costas; e, parada, de vez em quando olha em volta ou solta os braços. Em teste, no mapa ao lado da npc49.
-- **A npc51 é o homem da enxada:** a npc50 com cabelo laranja e `pega_firme`. Segura a enxada com as duas mãos em qualquer movimento, leva o balde e o lampião pela alça e a flor nas pontas dos dedos. Em teste, no mapa ao lado da npc50.
-- **A npc52 é o homem que pula:** a npc51 com cabelo verde e o corpo `homem_p17`. Pula andando e correndo por movimento gravado e continua no mesmo passo. Em teste, no mapa ao lado da npc51.
-- **A npc53 é o homem que pega:** a npc52 com cabelo roxo e o corpo `homem_p18`. Abaixa-se ou estica o braço até o objeto, conforme a altura, e põe do mesmo jeito no chão ou na mesa. Com a caixa, vira dando passos. Em teste, no mapa ao lado da npc52.
-- **A npc54 é o homem de ombros largos:** a npc53 com cabelo loiro-escuro e o corpo `homem_p19`. Refaz o que o dono não aprovou na npc53: ombros, braços e mãos ao andar e correr, punho, coxa, chute, pulo e agachar. Em teste, no mapa ao lado da npc53.
+- **O homem veio do desenho que o dono escolheu,** `_Arquivo/Referencias/chatGPT 3 - Turnaround de Personagem em Boxer Cinza.png`: olhos e nariz no semi anime da mulher. O corte `curto_franja` é o padrão do homem. Mamilos só pintados, sem relevo, e o corpo não muda de tamanho sem ele pedir.
+- **As pernas aceleram no máximo 1,3 vez** sobre o movimento gravado, por decisão do dono. Vale da npc29 em diante (`ritmo_maximo`).
+- **Quem tem o quê.** Cada pessoa tem tudo o que as de cima têm, menos onde está dito. "Fora" é fora do mapa.
+
+| Pessoa | Corpo, cabelo | O que ela trouxe |
+|---|---|---|
+| npc31, mulher | `mulher_p4`, preto | Anda de lado e de costas (Alt); o ombro sobe com o braço; a pele não entra no chão |
+| npc32, fora | `homem_p2` | O primeiro homem do zero. Rosto realista demais: substituído |
+| npc33, fora | `homem_p3` | O homem do desenho certo |
+| npc34, mulher | `mulher_p5`, azul | **A mulher padrão.** Peito e costas ficam no lugar com o braço para cima; punho fechado |
+| npc35, fora | `homem_p4` | O mesmo da npc34, no homem |
+| npc36, fora | `homem_p5` | Braços soltos ao lado do corpo, e o parado que troca o peso de perna |
+| npc37, fora | `homem_p6` | Ombro liso ao empurrar; pulo e pouso discretos |
+| npc38, fora | `homem_p7` | Parado próprio: pés na largura dos ombros, tronco reto |
+| npc39, fora | `homem_p8` | **O homem padrão** (molde `homem`). Andar de homem, pele no tom da mulher, sombra do queixo |
+| npc40, fora | `homem_p8`, ruivo | Pula a cerca sem perder a velocidade e sai da cambalhota andando |
+| npc41, fora | `homem_p8`, loiro | O golpe encosta em quem apanha |
+| npc42, fora | `homem_p9`, ruivo | Arremessa por cima do ombro. Os outros também jogam, com o movimento de balançar |
+| npc43, fora | `homem_p10`, verde | Mão nova, bloqueio de boxeador, guarda própria com arma |
+| npc44, fora | `homem_p11`, azul | Escalada e escada. Não tem a mão da npc43 |
+| npc45 | `homem_p12`, roxo | Junta a 43 e a 44; bloqueio com os dois olhos livres; corrida que freia ao virar e parar; mira andando |
+| npc46, fora | `homem_p13`, dourado | Dedos soltos, cada um dobra por conta própria. Só ela tem a capina gravada, que ainda não está no jogo |
+| npc47, fora | `homem_p14`, verde-azulado | Começa, anda e para com movimentos da mesma gravação |
+| npc48, fora | `homem_p15`, ruivo | O mesmo, correndo |
+| npc49, fora | `homem_p15`, castanho-claro | Expressões no rosto |
+| npc50, fora | `homem_p16`, azul-escuro | Vira dando passos; senta, levanta e agacha por movimento; mexe-se parada |
+| npc51 | `homem_p16`, laranja | Duas mãos na enxada; balde e lampião pela alça; flor nas pontas dos dedos |
+| npc52 | `homem_p17`, verde | Pula andando e correndo por movimento gravado |
+| npc53 | `homem_p18`, roxo | Pega e põe conforme a altura. **O dono não aprovou** ombros, braços, mãos e rosto (23/12/2026) |
+| npc54 | `homem_p19`, loiro-escuro | **A mais nova.** Refaz o que ele não aprovou. **Falta o dono jogar** |
+
 - **A npc31 e a npc34 sobem em mesa, muro e escada como o homem,** a pedido do dono em 23/12/2026.
 - **Os movimentos crescem em camadas,** ideia do dono, aprovada em 23/12/2026: uma "tabela pai" com os básicos (parado, começar, andar, correr, parar, virar), e os mais avançados em outras, por cima. Uma camada só avança quando a de baixo está aprovada por ele. As camadas estão no `movimento_novo.md`.
 - **A base vem primeiro,** decisão do dono em 23/12/2026: movimento e pegada antes de salvar em qualquer momento, de ferramentas que mudam o mundo e de cooperação.
@@ -86,12 +93,12 @@ O que já funciona, com regras provisórias, escolhidas pelo Claude Code:
 - Cada pessoa tem um número fixo (npc01, npc02...) e usa um molde, como `feminino` ou `masculino`.
 - O npc06 é o fazendeiro, adaptado por nós a partir da fazendeira, que é o npc07.
 - **Por enquanto, todos ficam parados, lado a lado, em frente às casinhas,** para escolher o corpo e os movimentos padrão. Ficar parado é o padrão de quem for criado. As características vêm depois do padrão escolhido.
-- **O fazendeiro (npc06) não serve de padrão masculino.** O dono não aprovou. Fica só até existir um homem feito do zero.
+- **O fazendeiro (npc06) não serve de padrão masculino.** O dono não aprovou. O homem feito do zero já existe (npc39), mas o molde `masculino` ainda é o fazendeiro.
 - **Os corpos padrão são a npc34 (mulher) e a npc39 (homem),** por decisão do dono. As fotos estão em `_Docs/aprovadas/`.
 - **O corpo padrão** é o corpo inteiro, só com roupa de baixo lisa, sem detalhe anatômico. Precisa estar certo também de perto e por trás: um evento pode usar outra câmera.
-- O npc10, do 12 ao 25, do 27 ao 30, o 32, o 33 e do 35 ao 37 saíram do mapa a pedido do dono (os 15 últimos em 22/12/2026). As pessoas seguintes herdaram o que eles tinham de bom, por isso as descrições acima continuam. Continuam na lista "FORA DO MAPA" do Modo Editor.
+- O npc10, do 12 ao 25, do 27 ao 30, o 32, o 33, do 35 ao 44 e do 46 ao 50 saíram do mapa a pedido do dono (do 38 em diante, em 23/12/2026). Ele manteve a npc45 e da npc51 à npc54, as de grande mudança. As tabelas e os modelos ficam: os corpos novos são feitos a partir dos antigos, e a npc39 é o homem padrão. Continuam na lista "FORA DO MAPA" do Modo Editor.
 - O npc04 e o npc05 são testes de visual com modelos de fora.
-- Por enquanto todas têm o mesmo corpo e as mesmas velocidades.
+- Todas têm o mesmo tamanho de corpo que colide e as mesmas velocidades.
 - No futuro, os NPCs serão gerados por código, e alguns terão nome e missões importantes.
 - Personalidade e características físicas ficam bem mais para a frente.
 
@@ -132,7 +139,7 @@ O que já funciona, com regras provisórias, escolhidas pelo Claude Code:
   - **Na guarda,** a espada e o graveto golpeiam no lugar dos socos. A espada fere o dobro ou mais. Com a caneca ou a enxada não se luta.
   - **Morador:** segurando F nele, "Pegue...", e depois "Na mão..." para usar, arremessar ou largar. Ele não joga se há alguém no caminho: tenta de outro lado ou diz por quê. Escolha do Claude Code: "Em mim" acerta e machuca quem pediu. Ele fica com o objeto enquanto faz outras coisas, e larga se precisar das duas mãos.
 - **Arremessar,** pedido do dono em 22/12/2026: a força é igual para todos, e por isso o pesado vai perto e o leve vai longe. O dano vem do peso e da velocidade na hora da batida. Quem está na frente reage, e quem defende de frente para o objeto. Parede, chão e caixa rebatem. Parado ou rolando devagar, não machuca.
-  - Escolhas do Claude Code, para testar: quem mira fica parado, menos a npc45, que anda devagar e mira só com o mouse; a curva fica vermelha quando vai acertar alguém, com uma ajuda de 12 graus; o dano vai de 1 a 4. Os números estão em `dados/arremesso.json`.
+  - Escolhas do Claude Code, para testar: quem mira fica parado; da npc45 em diante, anda devagar e mira só com o mouse; a curva fica vermelha quando vai acertar alguém, com uma ajuda de 12 graus; o dano vai de 1 a 4. Os números estão em `dados/arremesso.json`.
 - **Banco:** cabem duas pessoas. Cada móvel terá o seu número de lugares.
 - **Caixa:** uma pessoa leva uma por vez.
 - **Poço:** exige um balde nas mãos.

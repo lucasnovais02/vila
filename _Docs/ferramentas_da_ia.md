@@ -31,7 +31,6 @@ O que a IA usa para ver, medir e achar defeito sem depender do olho do dono, e o
 - **Vigia (21/12/2026), no primeiro uso:** mãos saltando 38 cm em um quadro ao soltar a defesa; gesto cortado de repente; pernas em disparada ao entrar em guarda correndo (40 m/s, hoje 15); mão e canela dentro de casa e pedra (tarefa 112).
 - **Comparar aprovadas:** sem mudar nada, acusou diferença. Era o estúdio: a câmera ainda estava chegando na hora da foto, e os olhos piscavam. Fotos de lado do estúdio, antes desta data, saíram deslocadas até 3 cm.
 - **Cena da caixa no estúdio:** a mão segurava a caixa de punho fechado. A foto da pose, sem a caixa, não mostrava.
-
 - **Vigia com a medida do joelho, e a `cena` (22/12/2026):** joelho dobrado ao contrário, até 17 cm, em golpe perto de parede. O vigia achou, a `cena` com e sem o muro provou a causa em segundos, e o teste `50` ficou com a medida.
 
 **Lição:** ferramenta que nunca acusa nada precisa de prova. Estragar algo de propósito e ver se ela aponta.

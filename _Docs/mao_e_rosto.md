@@ -1,17 +1,18 @@
 # Mão com ferramentas, e rosto
 
-Pedido do dono em 21/12/2026: vem **antes das roupas**. Como a mão segura graveto, espada, enxada e caneca; e como fica o rosto lutando, apanhando e conversando. **A mão está feita (21/12/2026),** com os quatro objetos. O rosto está na npc49 (23/12/2026). A tabela pai da pegada, as duas mãos, a alça e a pinça estão prontas na npc51 (23/12/2026). Pegar e pôr conforme a altura está pronto na npc53 (213). **O próximo passo da mão** é trabalhar com a ferramenta (193), no `pendencias.md`.
+Pedido do dono em 21/12/2026: vem **antes das roupas**. Como a mão segura graveto, espada, enxada e caneca; e como fica o rosto lutando, apanhando e conversando. **Os dois estão feitos;** a versão mais nova é a da npc54. **O próximo passo da mão** é trabalhar com a ferramenta (193), no `pendencias.md`.
 
 # Parte 1: a mão
 
 ## O que já temos
 
-- Quatro ossos por mão: `Hand`, `Fingers` (os quatro dedos juntos), `Pontas` e `Thumb`. Dá para abrir, fechar e envolver um cabo. Não dá para mexer um dedo só.
-- **A mão nova (22/12/2026), na npc43 (corpo `homem_p10`) e na npc45 (`homem_p12`):** a do Universal Base Characters (Quaternius, biblioteca de animações `04`), soldada no pulso, com a cor da pele do corpo. Mais dois ossos por mão: `Unhas`, a terceira fileira de juntas, e `PontaThumb`. São 900 triângulos por mão, contra uns 590 da antiga.
+- **Do `homem_p13` em diante, cada dedo tem três ossos** e dobra por conta própria. As linhas estão em `maos.json`: `universal_solta` (dedos soltos) e `universal_firme` (o mesmo, com o punho bem fechado; a mais nova).
+- As mulheres e os corpos antigos têm quatro ossos por mão: `Hand`, `Fingers` (os quatro dedos juntos), `Pontas` e `Thumb`.
+- **A mão nova (22/12/2026), no `homem_p10` e do `homem_p12` em diante:** a do Universal Base Characters (Quaternius, biblioteca de animações `04`), soldada no pulso, com a cor da pele do corpo. São 900 triângulos por mão, contra uns 590 da antiga.
 - **Por que a antiga não fechava:** duas juntas não enrolam um dedo, e o polegar tinha um eixo só. O punho fechado precisa de três fileiras (85, 105 e 55 graus) e de um polegar que gire em três eixos para deitar sobre os dedos.
-- **O bloqueio (23/12/2026), na npc45:** os punhos ficam na têmpora, a 16 cm do meio, e giram com a cabeça (`com_a_cabeca`). Contados do pescoço, sem a inclinação da cabeça, um deles tapava um olho. O teste `84` olha de frente e conta os pontos dos olhos com pele na frente.
+- **O bloqueio (23/12/2026), da npc45 em diante:** os punhos ficam na têmpora, a 16 cm do meio, e giram com a cabeça (`com_a_cabeca`). Contados do pescoço, sem a inclinação da cabeça, um deles tapava um olho. O teste `84` olha de frente e conta os pontos dos olhos com pele na frente.
 - **O pulso reto:** `Dedos`, a `Investida` e as poses endireitam a mão até o limite da tabela. O teste `81` mede em cada quadro dos socos, da defesa e da guarda com arma.
-- **Para levar a outro corpo:** pôr `"mao":"universal"` na linha dele em `modelos.json`, refazer com `fazer_pecas.mjs`, e pôr `{"como": "homem_p10"}` na linha dele no `encaixes.json` e no `poses_das_maos.json`. Se a mão tiver outro tamanho, rodar `encaixar`. O tamanho (`escala`) e o corte são da linha de `maos.json`: um corpo mais fino precisa de uma linha própria.
+- **Para levar a outro corpo:** pôr `"mao":"universal_firme"` na linha dele em `modelos.json`, refazer com `fazer_pecas.mjs`, e pôr `{"como": "homem_p19"}` na linha dele no `encaixes.json` e no `poses_das_maos.json`. Se a mão tiver outro tamanho, rodar `encaixar`. O tamanho (`escala`) e o corte são da linha de `maos.json`: um corpo mais fino precisa de uma linha própria.
 - `maos.gd`: leva a palma a um ponto, com o cotovelo certo. Serve à segunda mão. As contas estão no `braco.gd`. Mão aberta em caixa (21/12/2026). `dedos.gd`: fecha cada mão em uma pegada de `dados/pegadas.json`.
 - **Objeto em uma mão (21/12/2026):** graveto, caneca, enxada e espada. As peças, as tabelas e a receita de objeto novo estão no `estrutura.md`.
 - **Movimentos, já baixados** (`_Arquivo/Biblioteca de animacoes/`), sem precisar de nada novo:
@@ -26,7 +27,7 @@ Pedido do dono em 21/12/2026: vem **antes das roupas**. Como a mão segura grave
 | Beber e comer | | `Consume` | |
 | Consertar, arremessar | `Fixing_Kneeling` | `OverhandThrow` | |
 
-Não há movimento de enxada. A nossa capina é feita por poses do braço e do tronco. Os pacotes que podem ter um: Farming Pack do Mixamo (login do dono) e [KayKit](https://kaylousberg.itch.io/kaykit-character-animations), CC0, não conferido.
+**Enxada, foice, serrote, martelo e outros:** no pacote da Kalungis (`06`), gravados com pessoas. No jogo, a capina ainda é feita por poses do braço e do tronco (193).
 
 ## O que os outros fazem
 
@@ -45,18 +46,17 @@ Não há movimento de enxada. A nossa capina é feita por poses do braço e do t
 - **Correndo, o balanço do homem levava o graveto para dentro da cabeça.** Por isso a pose `arma_correndo`.
 - **O fim do cabo entra na barriga** se as mãos seguram longe dele. As da enxada ficam a 13 e 42 cm da ponta de trás.
 - **Duas mãos no cabo (23/12/2026):** a pose tem de girar com o peito, senão a esquerda fica a até 20 cm do cabo quando ele vira; e, se ainda faltar braço, a direita traz a ferramenta. Agachada ou sentada precisa de pose própria: a ponta entrava na coxa.
-- **Não há gravação** de andar com ferramenta de duas mãos na nossa biblioteca: é pose por cima do andar.
-- **Falta,** depois da base (135): encher a caneca no poço; a enxada mudar o chão.
-
+- **Não há gravação** boa de andar com ferramenta de duas mãos na nossa biblioteca: é pose por cima do andar.
 - **`por_dedo`,** em `maos.json` e no punho do `encaixes.json`: o que um dedo dobra a mais que os outros, e `abre`, quanto ele vai para o lado do polegar. O punho da `universal_firme` (npc54) usa. **A mão esquerda é o espelho da direita:** ao mudar o polegar, olhar as duas (`rodar.mjs mao npcNN punho`).
+- **Falta,** depois da base (135): encher a caneca no poço; a enxada mudar o chão.
 
 # Parte 2: o rosto
 
-**Feito em 23/12/2026, na npc49, pelo plano B:** desenho por cima, da cor da pele, pelo sombreador, sem folha de desenhos nem cabeça nova. O que vale hoje está no `estrutura.md` (`dados/expressoes.json`). A proposta e a pesquisa abaixo ficam para o que falta: olho arregalado, dúvida, tristeza e medo, e sinal acima da cabeça.
+**Feito em 23/12/2026, na npc49, pelo plano B:** desenho por cima, da cor da pele, pelo sombreador, sem folha de desenhos nem cabeça nova. O que vale hoje está no `estrutura.md` (`dados/expressoes.json`). A pesquisa abaixo fica para o que falta.
 
 ## O que já temos
 
-- O rosto é uma pintura só, na textura da cabeça. A sobrancelha e a boca são pintadas junto da pele. O `pessoa.gdshader` fecha a pálpebra por cima, e a tabela diz onde está o olho.
+- O rosto é uma pintura só, na textura da cabeça. A sobrancelha e a boca são pintadas junto da pele. O `pessoa.gdshader` apaga e redesenha as duas quando a expressão pede. A pálpebra é uma folha própria na frente do olho (`palpebra.mjs`).
 - A cabeça vira (Olhar), escolhe para onde (Atencao) e balança ao falar.
 
 ## O que os outros fazem
@@ -69,33 +69,10 @@ Não há movimento de enxada. A nossa capina é feita por poses do braço e do t
 | [Uma cabeça para cada expressão](https://gamedeveloper.com/design/how-facial-expressions-were-made-in-y2k) (jogo Y2K) | Muda até o contorno | Muito trabalho por pessoa | Não |
 
 - **Na Godot,** o número da expressão pode ser de cada pessoa sem criar um material para cada uma (`instance uniform`, como o `pisca` de hoje), mas a imagem não pode: todas usam a mesma folha de desenhos ([fórum](https://forum.godotengine.org/t/cannot-use-per-instance-for-uniform-sampler2d/86647)).
-- **De longe o rosto não se lê.** Na nossa câmera, quem fala é o corpo. O rosto aparece no F4, em conversa e em evento. Não achei estudo sobre isso; vem de comentários de jogadores de luta e do nosso próprio tamanho na tela.
 
-## Proposta
+## O que falta (115)
 
-1. **Apagar da pintura** a sobrancelha e a boca, uma vez por cabeça, no preparo do modelo, e guardar a cor delas.
-2. **Uma folha de desenhos** para todos: 6 sobrancelhas e 8 bocas em cinza, pintadas com a cor de cada pessoa. O olho usa a pálpebra que já existe, parando no meio do caminho.
-3. **Tabela `dados/expressoes.json`:** cada expressão é uma combinação, com o quanto a pálpebra fecha.
-
-| Expressão | Quando | Sobrancelha | Olho | Boca |
-|---|---|---|---|---|
-| `neutra` | Sempre | A dela | Aberto | A dela |
-| `atenta` | Em guarda | Baixa no meio | Um pouco fechado | Reta |
-| `esforco` | Golpe, erguer caixa | Baixa | Apertado | Dentes |
-| `dor` | Apanhou, durante o hitstop | Torta, alta no meio | Fechado | Aberta torta |
-| `medo` | Susto, queda | Alta | Bem aberto | Aberta pequena |
-| `alegre` | Comemorar, ser ajudada | Alta em arco | Um pouco fechado | Sorriso |
-| `triste` | Recado ruim, desistir | Alta no meio | Um pouco fechado | Para baixo |
-| `falando` | Enquanto a Fala mostra texto | A da emoção | A da emoção | Alterna 3 bocas |
-
-4. **Peça nova, Rosto:** recebe acontecimentos (luta, vida, fala, gesto) e escolhe. Uma expressão forte interrompe a fraca, e a fraca volta depois. A Aparencia mostra.
-5. **Prova na próxima pessoa numerada,** com a mulher e depois com o homem: `neutra` tem de ficar igual ao rosto aprovado. Se não ficar, parar.
-
-**O risco está no item 1.** Se apagar a sobrancelha estragar a pele, o plano B é um desenho por cima, da cor da pele, como a pálpebra já faz.
-
-## O que o dono decide
-
-- Os desenhos da folha: feitos pelo ChatGPT, no estilo das cabeças, ou pintados por código.
+Do desenho pensado em 21/12/2026, faltam `medo`, `triste` e `duvida`, o olho arregalado e o sinal acima da cabeça. Expressão nova é uma forma em `dados/expressoes.json`; o olho arregalado precisa da íris separada.
 
 ## Expressões do rosto (tarefa 162, 22/12/2026)
 
@@ -103,7 +80,7 @@ Para a 115. Completa o que está acima. **[S]** é sugestão do Claude: não vei
 
 ### O que mais importa
 
-1. **O rosto se lê de mais longe do que o "De longe o rosto não se lê", lá em cima, diz.** Em um estudo com fotos, a leitura só cai abaixo de 20 × 30 pixels, e em 10 × 15 quase acaba. O nosso rosto tem uns 45 pixels de altura no zoom em que o jogo abre (conta abaixo).
+1. **De que tamanho o rosto se lê.** Em um estudo com fotos, a leitura só cai abaixo de 20 × 30 pixels, e em 10 × 15 quase acaba. O nosso rosto tem uns 45 pixels de altura no zoom em que o jogo abre (conta abaixo).
 2. **O Wind Waker escolhe o rosto por uma lista em ordem:** vale a primeira situação verdadeira. É simples e serve de modelo para a peça Rosto.
 3. **O corpo carrega metade.** Em quase toda situação, o guia de desenho descreve também a cabeça: cai no cansaço, vai para trás no susto.
 

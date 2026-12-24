@@ -10,5 +10,4 @@
 | Olhos que se mexem, além da cabeça | Claude Code, da pesquisa |
 | A pessoa puxada pesa, resiste ou tropeça, e pode recusar | Claude Code |
 | Cada pessoa tem o seu jeito de ir junto: puxada ou de mãos dadas | Dono |
-| Modo Editor: selecionar vários de uma vez | Claude Code |
 | Modo Editor: pincel para trilha, grama e pedrinhas | Claude Code |

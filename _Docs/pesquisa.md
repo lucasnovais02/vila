@@ -1061,7 +1061,7 @@ Pedido do dono: o conceito é conhecido, e o que falta para uma base completa? *
 
 ### O que uma base completa tem, e o que nós temos
 
-**Retrato de antes da 207.** Virar no lugar, variações de parado, sentar, agachar e agachado de lado e de costas já existem, na npc50. O que falta hoje é a coluna `falta` do `movimentos.json`.
+**Retrato de antes da 207.** O que falta hoje é a coluna `falta` do `movimentos.json`.
 
 A lista junta os pacotes vendidos de movimento ([Unity](https://assetstore.unity.com/packages/3d/animations/unarmed-locomotion-pack-248136) **[R]**), o [Golaem](https://help.autodesk.com/cloudhelp/ENU/GOLAEM-Maya/files/tutorials/assets-conversion-0/converting-motions/glm_creating-locomotion-set.html) e o ALS. Não há uma lista oficial.
 
@@ -1069,13 +1069,13 @@ A lista junta os pacotes vendidos de movimento ([Unity](https://assetstore.unity
 |---|---|
 | Parado, andar, correr | Temos |
 | Começar e parar, andando e correndo | Temos, na npc47 e na npc48. Só para a frente |
-| Parado com variações: trocar o peso de perna, coçar, espreguiçar | **Falta.** Um só, com a cabeça olhando em volta. Os guias pedem de 3 a 8 |
-| Virar no lugar, 90 e 180 graus, para os dois lados | **Pela metade:** é o passinho feito por código. `virar_90` existe e não está no jogo |
+| Parado com variações: trocar o peso de perna, coçar, espreguiçar | Temos três, da npc50 em diante. Os guias pedem de 3 a 8 |
+| Virar no lugar, 90 e 180 graus, para os dois lados | Temos, da npc50 em diante |
 | Meia-volta andando e correndo | Por código (`firma_o_pe`), sem gravação |
 | De lado e de costas | Temos andando. **Faltam** as diagonais gravadas. Correndo, só para a frente |
-| Agachar e levantar, como passagem; agachado de lado e de costas | **Falta.** Hoje a pose só se mistura |
+| Agachar e levantar, como passagem; agachado de lado e de costas | Temos, da npc50 em diante |
 | Pular: impulso, ar e pouso, parado e correndo | Prontos na npc52 (204) |
-| Sentar e levantar, como passagem | **Falta** |
+| Sentar e levantar, como passagem | Temos, da npc50 em diante |
 | Pegar do chão e da mesa, pôr no chão | Prontos na npc53 (205, 213) |
 | Andar cansado ou ferido | **Falta.** Pode ser só o tronco, por cima do andar |
 
@@ -1084,7 +1084,7 @@ A lista junta os pacotes vendidos de movimento ([Unity](https://assetstore.unity
 1. **O pai tem todos os nomes.** Um filho nunca inventa um nome que o pai não tem.
 2. **Reserva em ordem:** pessoa + pegada; depois só a pegada; depois só a pessoa; depois o pai.
 3. **Pernas e tronco separados.** A pegada troca o tronco e os braços, e só mexe nas pernas se o peso pedir, como na caixa.
-4. **As passagens também na tabela:** de qual para qual, em quanto tempo e em que pé. Hoje só começar e parar estão (`arranques.json`); os tempos de mistura estão fixos em `animador_humano.gd`.
+4. **As passagens também na tabela:** de qual para qual, em quanto tempo e em que pé. Feito: `movimentos.json` e `arranques.json`.
 5. **Etiquetas são dados,** e não lógica ([Holden](https://theorangeduck.com/page/tags-ranges-masks)): "pé no chão", "segunda mão solta", "pode interromper", com começo e fim, na linha do movimento.
 6. **Um conjunto, um estilo:** não misturar andar de braço alto com correr de braço baixo (Golaem). Cada passo que repete tem um apoio por pé.
 7. **Um teste da base:** acusa nome do pai sem movimento e filho com nome desconhecido.

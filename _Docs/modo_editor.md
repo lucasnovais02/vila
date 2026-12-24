@@ -48,7 +48,7 @@ A faixa no topo avisa quando há **mudanças não salvas**. Fechar o jogo sem sa
 
 ## O que dá para mexer
 
-Tudo o que está em `cenas/objetos/` e as pessoas. O jogador pode ser movido e girado, mas não apagado. Para isso, passe antes o controle para outra pessoa com J. Salvar o mapa guarda também quem é o jogador.
+Tudo o que está em `cenas/objetos/` e as pessoas. O jogador pode ser movido e girado, mas não apagado. Para isso, passe antes o controle para outra pessoa com 8. Salvar o mapa guarda também quem é o jogador.
 
 O chão, as trilhas e a praça são um modelo só e não entram aqui. Quem muda é o Claude Code, em `gerar_modelos.mjs`.
 

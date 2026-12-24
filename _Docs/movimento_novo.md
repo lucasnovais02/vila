@@ -16,7 +16,7 @@ Decisão do dono em 23/12/2026. **A tabela pai, com todos os nomes, as reservas 
 | 4 | `acoes` | Luta, arremesso, trabalho | 2 e 3 |
 
 - **Uma camada só avança com a de baixo aprovada pelo dono.** A capina (193) falhou por isso: é da 4, e as duas mãos na ferramenta, da 3, não existiam. Hoje existem, na npc51 (203).
-- **Exceção, aprovada pelo dono em 23/12/2026:** a pegada (202 e 203, da camada 3) avança antes de ele aprovar a camada 1, porque a 202 não muda o que se vê, e a 203 é em uma pessoa nova. Ele aprova as duas camadas juntas. **Prontas.** No mesmo dia ele estendeu a exceção ao pulo (204), a carregar (205) e a pegar conforme a altura (213), por não poder testar. A ordem está no `pendencias.md`, "A base primeiro".
+- **Exceção já cumprida,** aprovada pelo dono em 23/12/2026 por não poder testar: 202 a 206 e 213 avançaram antes de ele aprovar a camada 1. Ele julga tudo junto, na npc54. Não vale para o que vem depois.
 - **O que o conjunto de um corpo troca** (parado, andar e correr do `homem` e da `mulher`) continua na linha dele. Os conjuntos `homem_*` antigos ficam como estão, porque são de pessoas aprovadas.
 - **O que a herança não faz:** melhorar a base não muda uma gravação de corpo inteiro, como a capina. Melhora a entrada e a saída dela.
 - **A passagem de um movimento a outro** é tabela: `dados/arranques.json`, para começar a andar ou a correr, e parar; e as linhas `passagem` do `movimentos.json`, para virar no lugar, sentar, levantar e agachar. Só a curva e a meia-volta andando continuam no código (`Passo`, `Pisada`).
@@ -31,7 +31,7 @@ Decisão do dono em 23/12/2026. **A tabela pai, com todos os nomes, as reservas 
 
 ## Na ordem
 
-1. **Raio-x:** `node testes/rodar.mjs movimento npc39 NOME`. Leva dois segundos. Todo AVISO se resolve ou se explica.
+1. **Raio-x:** `node testes/rodar.mjs movimento npcNN NOME`. Leva dois segundos. Todo AVISO se resolve ou se explica.
 2. **Tabela com os números medidos**, nunca com os de olho:
 
 | O raio-x diz | Vai para |
@@ -129,7 +129,7 @@ Tecla nova interrompe tudo no mesmo instante: o peso não pode atrasar o control
 7. **Todas as medidas passavam, e o joelho estava ao contrário.** Só o filme mostrou. Conta nova que mexe em osso: filmar sempre, comparar com ela desligada, e pôr no teste o que o filme mostrou.
 8. **Ajustei distância de olho, três vezes, e piorou.** O punho não faltava, sobrava: ela estava perto demais. A conta com a medida que eu já tinha resolveu de primeira.
 9. **O vigia mostrava, e ficou na lista:** 42 vezes um membro dentro de parede.
-10. **A suíte inteira passava, e ainda havia dois defeitos** na npc41: o `vigiar` achou o pé que pulava, e o `percurso`, o tranco. Os três são obrigatórios em movimento novo.
+10. **A suíte inteira passava, e ainda havia dois defeitos** na npc41: o `vigiar` achou o pé que pulava, e o `percurso`, o tranco. Os dois e a prova da base (`97`) são obrigatórios em movimento novo.
 
 ## O que ainda não está resolvido
 

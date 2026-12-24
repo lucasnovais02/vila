@@ -1,6 +1,14 @@
 # Relatório da fila
 
-Um trecho por bloco pronto, do mais novo ao mais antigo. A cópia de antes de cada bloco fica em `_Copias/bloco_X/`.
+Um trecho por bloco pronto, do mais novo ao mais antigo. A cópia de antes de cada bloco fica em `_Copias/bloco_X/`, e a do mapa, em `_Copias/`, com o nome da pessoa que entrou.
+
+## Perguntas para o dono
+
+- **170:** "Arremesse... Em mim" machuca quem pediu. Deve continuar assim, cair aos pés ou ser apanhado no ar?
+- **143:** quem desiste de uma ordem diz o motivo onde está. Deve sempre voltar para contar a quem pediu? Hoje só volta quem precisa de ajuda com a caixa grande.
+- **158:** a ajuda da mira está boa? O corpo desce bastante depois de jogar: agrada, ou prefere mais contido?
+- **147:** quem se joga deve ser guardado em cada jogo salvo? Hoje vem do mapa, e é a mesma pessoa nos três.
+- **157, combate:** as três regras novas (defesa corta o soco comum; golpe forte abre a guarda; esquiva para os lados) ficam?
 
 ## 215 a 222: o que o dono não aprovou na npc53, refeito na npc54 (23/12/2026)
 
@@ -13,7 +21,7 @@ Um trecho por bloco pronto, do mais novo ao mais antigo. A cópia de antes de ca
 - **220:** o raio que mede o teto batia na cabeça de quem estava em cima, e a pessoa só pulava. "A perna cruza" era a coxa fina vista de lado: medidas, as pernas ficam a 15 cm ou mais.
 - **Escolhas minhas:** andar de lado até 0,9 m para achar lugar; a frase quando não há; os braços de antes no andar e na corrida.
 - **Fica como limite:** um canto pequeno no alto do ombro com os braços na vertical, pendurada na beirada.
-- **Conferido:** 84 testes, 9051 conferências; aprovadas, 0 mudaram; percurso certo; prova da base certa, menos a enxada no peito ao capinar (193); vigia, sem salto, e 2 vezes um membro encostado em pedra ou muro (depois do chute e ao pular no canto). Testes novos: `54`, e `82` e `98` com mais corpos. Cópias: `_Copias/bloco_215/`, `bloco_216/`, `bloco_220/`, `bloco_222/` e `mundo_antes_npc54.json`.
+- **Conferido:** 84 testes, 9051 conferências; aprovadas, 0 mudaram; percurso certo; prova da base certa, menos a enxada no peito ao capinar (193); vigia, sem salto, e 2 vezes um membro encostado em pedra ou muro (depois do chute e ao pular no canto). Testes novos: `54`, e `82` e `98` com mais corpos. Cópias: `_Copias/bloco_215/`, `bloco_216/`, `bloco_220/`, `bloco_222/`.
 
 ## 212, 204, 205 e 213: a prova da base, pular, pegar e pôr (23/12/2026)
 
@@ -25,7 +33,7 @@ Um trecho por bloco pronto, do mais novo ao mais antigo. A cópia de antes de ca
 - **Vale para todos, e não só para a npc52:** pular até 0,12 s depois de sair da beirada, e apertar até 0,12 s antes de pousar.
 - **Escolhas minhas:** a rapidez de pegar; o passo para trás ao tirar da mesa; soltar com E procura primeiro a superfície mais alta; sem lugar, solta como antes.
 - **Fica como era:** acima de 1,6 m o objeto ainda voa até a mão. Pegar e pôr sem parar de andar ficou de fora.
-- **Suíte:** 83 testes, 8600 conferências. Aprovadas: 0 mudaram. Percurso e jogo novo certos. Vigia: mão ou canela dentro de objeto por até 20 quadros (ao subir na beirada e no corredor estreito), e um salto do pé, em 1 quadro, ao correr logo depois de um chute, na npc53. Testes novos: `97`, `98` e `99`. Cópias: `_Copias/bloco_212/`, `bloco_204/`, `bloco_205/`, `mundo_antes_npc52.json` e `mundo_antes_npc53.json`.
+- **Suíte:** 83 testes, 8600 conferências. Aprovadas: 0 mudaram. Percurso e jogo novo certos. Vigia: mão ou canela dentro de objeto por até 20 quadros (ao subir na beirada e no corredor estreito), e um salto do pé, em 1 quadro, ao correr logo depois de um chute, na npc53. Testes novos: `97`, `98` e `99`. Cópias: `_Copias/bloco_212/`, `bloco_204/`, `bloco_205/`.
 
 ## 202, 203, 206 e 210: a pegada, na npc51 (23/12/2026)
 
@@ -34,8 +42,7 @@ Um trecho por bloco pronto, do mais novo ao mais antigo. A cópia de antes de ca
 - **206:** lampião e flor novos, e o balde pela alça. Só quem `pega_firme` o leva assim; os outros, nos braços, como antes. O que tem alça fica em pé sozinho. Ids 186 a 189 no mapa.
 - **210:** o móvel em que alguém está sentado conta como parte da pessoa. Sentada: 0 pontos azuis; atrás da casa, continua.
 - **Escolhas minhas:** a enxada atravessada na frente do corpo; o lampião se ergue ao usar, e a flor se cheira; o lampião não ilumina.
-- **Suíte:** 80 testes, 7740 conferências. Aprovadas: 0 mudaram. Percurso, vigia e jogo novo certos. Testes `94`, `95`, `96`, e o `88` ampliado. Cópias: `_Copias/bloco_202/` e `_Copias/mundo_antes_npc51.json`.
-- **Depois:** o plano de ação até a base completa, no `pendencias.md`.
+- **Suíte:** 80 testes, 7740 conferências. Aprovadas: 0 mudaram. Percurso, vigia e jogo novo certos. Testes `94`, `95`, `96`, e o `88` ampliado. Cópias: `_Copias/bloco_202/`.
 
 ## 207: a tabela pai completa, na npc50 (23/12/2026)
 
@@ -55,14 +62,14 @@ Um trecho por bloco pronto, do mais novo ao mais antigo. A cópia de antes de ca
 - **197, tranco da mão ao aterrissar:** `pousar` tocava por baixo de `aterrissar`. Era antigo, também na npc44 e na npc46. Teste `89`.
 - **144, textos:** 274 em `dados/textos.json`, feito por ajudante. O teste `23` acusa frase solta, chave que falta e chave que sobra.
 - **145, silhueta:** feito por ajudante. `dados/silhueta.json`. Teste `88`, foto `30_silhueta`. Custo com 100 pessoas: até 1 ms por quadro. Bonecos inteiros ficaram fora (200).
-- **115, expressões, na npc49:** corpo `homem_p15`, id 183 no mapa (x 8,7). Cópia do mapa: `_Copias/mundo_antes_npc49.json`. Desenhadas pelo sombreador por cima da pintura, sem mexer na cabeça. A neutra não desenha nada: é o rosto aprovado. Teste `91`. Foto: `filme_npc49_expressoes`.
+- **115, expressões, na npc49:** corpo `homem_p15`, id 183 no mapa (x 8,7). Desenhadas pelo sombreador por cima da pintura, sem mexer na cabeça. A neutra não desenha nada: é o rosto aprovado. Teste `91`. Foto: `filme_npc49_expressoes`.
 - **Escolhas minhas:** as formas e os tempos; acenar é sorriso e comemorar é alegria; cansaço com 3 de vida ou menos; a cor da silhueta.
 - **Gravador da tecla 9:** dava erro se a pessoa olhada saísse do mapa. Consertado.
 - **Suíte:** 75 testes, 6737 conferências. Aprovadas: 0 mudaram. Cópias: `_Copias/antes_dos_textos/` e `_Copias/bloco_115/`.
 
 ## 196: corrida completa, na npc48 (23/12/2026)
 
-- **Corpo `homem_p15`,** id 182 no mapa (x 7,8). Cópia do mapa: `_Copias/mundo_antes_npc48.json`; do código: `_Copias/bloco_196/`.
+- **Corpo `homem_p15`,** id 182 no mapa (x 7,8).
 - **Resposta igual à de antes:** sai em 0,20 s, perde metade da velocidade em 0,20 s, meia-volta em 0,55 s. Para em 0,72 m (era 0,61).
 - **Pior que antes:** o pé apoiado, em linha reta, 0,28 → 0,37 m/s; virando 45°, 0,15 → 0,29. O teste aceita até 0,4.
 - **Achado do vigia, já consertado e no teste:** soltar a tecla ao pousar de um pulo fazia a mão saltar 30 cm em um quadro. Agora, 13.
@@ -70,7 +77,7 @@ Um trecho por bloco pronto, do mais novo ao mais antigo. A cópia de antes de ca
 
 ## 195: andar completo, na npc47 (23/12/2026)
 
-- **Corpo `homem_p14`,** id 181 no mapa (x 6,9). Cópia do mapa: `_Copias/mundo_antes_npc47.json`; do código: `_Copias/bloco_195/`.
+- **Corpo `homem_p14`,** id 181 no mapa (x 6,9).
 - **Pé apoiado, em m/s:** virando 90°, 0,45 → 0,03; 135°, 0,61 → 0,05; 180°, 0,67 → 0,21. Começando e parando já era firme: 0,05 e 0,03 antes, 0,09 e 0,04 agora. O ganho ali é o movimento, não a medida.
 - **Resposta:** sai em 0,15 s (era 0,10), perde metade da velocidade em 0,13 s (era 0,10), para em 0,33 m (era 0,11). No rumo novo, igual a antes.
 - **Defeitos achados pelo teste, e consertados antes de entregar:** o corpo andava 6 cm acima do chão, e aparecia 3,5 m à frente da pessoa.
@@ -88,7 +95,7 @@ Um trecho por bloco pronto, do mais novo ao mais antigo. A cópia de antes de ca
 - **Igual a antes:** punho (dedos a 2,0 e 2,9 mm da palma), espada, enxada e caixa. O arquivo do corpo foi de 4,3 a 5,7 MB, e o peso com muita gente não foi medido.
 - **Mixamo:** serve de fonte. O encaixe dele no nosso corpo mediu pior que o `assentar.mjs` (ver 192).
 - **Teste `84`:** falhava às vezes porque a pessoa parada olha para um lado sorteado. O teste desliga essa olhadela.
-- **Mapa:** a npc46 entrou no fim do `mundo.json`. Cópia: `_Copias/mundo_antes_npc46.json`.
+- **Mapa:** a npc46 entrou no fim do `mundo.json`.
 - **Foto:** `estudio_vivo_npc45_npc46_mao_aberta.png` (npc45 em cima, npc46 embaixo).
 
 ## 178, 181 e 182: a npc45, um homem com tudo (23/12/2026)
@@ -179,7 +186,7 @@ Um trecho por bloco pronto, do mais novo ao mais antigo. A cópia de antes de ca
 ## 158 e 167: arremesso, e "1 de 2" na caixa grande (22/12/2026)
 
 - **Segurar T mira, soltar joga.** Alcance: graveto 8,4 m, caneca 8,3, espada 6,0 e caixa pequena 2,6. A curva mostrada erra até 5 cm; o combinado era 30.
-- **Na npc42,** movimento próprio, no corpo `homem_p9`. Mapa: ela entrou no fim do `mundo.json`. Cópia de antes: `_Copias/mundo_antes_npc42.json`.
+- **Na npc42,** movimento próprio, no corpo `homem_p9`. Mapa: ela entrou no fim do `mundo.json`.
 - **"1 de 2":** temporário. Para tirar, apagar `contagem.gd` e o nó `Contagem` da `caixa_grande.tscn`.
 - **Não entrou:** o morador jogar a pedido (170), som, e movimento do corpo para jogar a caixa, que hoje usa só os braços.
 - Testes novos: 73 e 74.
@@ -217,7 +224,7 @@ Eram duas causas, e nenhuma era o pulo.
 - **Colisões nas fotos** do relato, transparentes.
 - **Vigia maior:** todas as pessoas, várias sementes, medida do joelho e comparação com a última vez.
 - **Defeito achado e consertado:** em golpe perto de parede, o joelho da frente dobrava ao contrário, até 17 cm. O teste 50 acusa o código antigo e passa no novo. Em troca, a canela entra na parede por instantes: na npc41, de 44 para 100 quadros em duas partidas de um minuto.
-- Suíte inteira passou. Aprovadas: as mesmas 3 da npc34, da 117. Cópia do desvio antigo: `_Copias/bloco_C4/desvio_antes.gd`.
+- Suíte inteira passou. Aprovadas: as mesmas 3 da npc34, da 117.
 - **Não entrou:** a folha de comparação de movimentos, que fica para a 161.
 
 ## 119 e 117: o ombro (22/12/2026)
@@ -233,8 +240,7 @@ Eram duas causas, e nenhuma era o pulo.
 - O punho, ou o pé, encosta na pele: 0 a 0,2 cm nos seis golpes, em pessoas de 0,85, 1 e 1,12 de altura. O gancho da npc40 pega no ombro, e o da npc41, no rosto. As armas ainda não miram.
 - **Em todos:** o `direto` contava o acerto com o braço já voltando. Agora acerta 0,05 s antes.
 - **Tranco do corpo no fim de um golpe:** 8,6 m/s, visto só no `percurso`, com janela. Consertado (5,3). O teste 53 mede a rapidez, mas não reproduz o defeito antigo: depois de mexer em golpe, rodar também `percurso npc41`.
-- **Fila:** do bloco C faltam a 119 e a 117. Depois, 116, J, D, E, F.
-- Mapa: a npc41 entrou no fim do `mundo.json`. Cópia de antes: `_Copias/bloco_C3/mundo_antes_npc41.json`.
+- Mapa: a npc41 entrou no fim do `mundo.json`.
 - Teste novo: 53. Cenas novas: `direto_no_rival`, `gancho_no_rival`, `soco_forte_no_rival`.
 
 ## 84: mão dada (22/12/2026)
@@ -314,11 +320,3 @@ Eram duas causas, e nenhuma era o pulo.
 
 - Molde novo `homem`, que cria outros iguais. O molde `masculino` continua o do fazendeiro, porque as pessoas antigas dependem dele.
 - Fotos aprovadas da npc37 trocadas pelas da npc39. As antigas e os cinco relatos resolvidos estão em `_Copias/bloco_118/`.
-
-## Perguntas para o dono
-
-- **170:** "Arremesse... Em mim" machuca quem pediu. Deve continuar assim, cair aos pés ou ser apanhado no ar?
-- **143:** quem desiste de uma ordem diz o motivo onde está. Deve sempre voltar para contar a quem pediu? Hoje só volta quem precisa de ajuda com a caixa grande.
-- **158:** a ajuda da mira está boa? O corpo da npc42 desce bastante depois de jogar: agrada, ou prefere mais contido?
-- **147:** quem se joga deve ser guardado em cada jogo salvo? Hoje vem do mapa, e é a mesma pessoa nos três.
-- **157, combate:** as três regras novas (defesa corta o soco comum; golpe forte abre a guarda; esquiva para os lados) ficam?
