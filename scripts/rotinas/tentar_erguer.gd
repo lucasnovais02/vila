@@ -12,20 +12,20 @@ func _init() -> void:
 
 func cansar(cabeca: Cabeca) -> void:
 	if not is_instance_valid(quem_pediu) or quem_pediu == cabeca.humano:
-		cabeca.desistir("Não consigo sem ajuda.")
+		cabeca.desistir(Textos.de("falas.sem_ajuda"))
 		return
 	var aviso := Rotina.criar("avisar")
 	aviso.destinatario = quem_pediu
-	aviso.aviso = cabeca.explicar("Não consigo mover aquela caixa sem ajuda.")
+	aviso.aviso = cabeca.explicar(Textos.de("falas.sem_ajuda_aquela"))
 	cabeca.passar_para(aviso)
 
 
 func pedido() -> String:
-	return "Pegue a caixa grande."
+	return Textos.de("ordens.pegue_a_grande")
 
 
 func resposta() -> String:
-	return "Vou tentar!"
+	return Textos.de("falas.vou_tentar")
 
 
 func guardar(mundo: Mundo) -> Dictionary:

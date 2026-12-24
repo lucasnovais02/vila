@@ -1034,6 +1034,102 @@ O dono pediu para ver como os jogos fazem, antes de escolher.
 - **Mirar andando:** as pernas fazem o andar, e só o tronco e os braços fazem a mira ([Unity](https://docs.unity3d.com/Manual/AnimationLayers.html)). Não achei a velocidade padrão: escolher e ajustar em tabela.
 - **Puxar pela mão:** no Fable 3 dá para levar ou arrastar alguém, conforme a situação ([GamesRadar](https://www.gamesradar.com/uk/fable-iii-a-quite-literal-hands-on)). No ICO, correr de mão dada às vezes parece desajeitado, com puxões ([Destructoid](https://www.destructoid.com/yorda-vs-elika-gameplay-ai-and-human-empathy/)). Não achei a distância entre os dois.
 
+## Conjuntos de andar e correr (23/12/2026)
+
+| Fonte | O que tem | Serve? |
+|---|---|---|
+| [ACCAD, Male 2 e Female 1](https://accad.osu.edu/research/motion-lab/system-data) | BVH, grátis. A mesma pessoa andando e correndo, com partidas, paradas e viradas. O homem tem 149 gravações ([lista](https://accad.osu.edu/sites/accad.osu.edu/files/ACCAD_mocap_Data_Male_2.pdf)), a mulher, 81 | O melhor achado. Falta medir a velocidade |
+| Kalungis, pasta `06` | Partida, parada e virada, só do andar | Não: 0,7 m/s, e virar 90 graus parado leva cerca de 2 s |
+| 100STYLE `neutral`, na pasta `05` | Andar e correr em curva, sem passagens | Não: cerca de 0,8 e 1,5 m/s |
+| [Game Animation Sample, da Epic](https://www.unrealengine.com/blog/game-animation-sample) | Mais de 500, muito completo | Não: só para uso na Unreal |
+
+## Tabela pai de movimentos: como os outros fazem (23/12/2026)
+
+Pedido do dono: o conceito é conhecido, e o que falta para uma base completa? **É conhecido, e tem nome em cada motor.** Sem marca: lido na fonte. **[R]**: só o resumo da busca. **[S]**: sugestão do Claude.
+
+| Onde | Como é | O que ensina |
+|---|---|---|
+| **Unity,** [Animator Override Controller](https://docs.unity3d.com/Manual/AnimatorOverrideController.html) **[R]** | O filho troca os movimentos e mantém a estrutura, as regras e as passagens do pai | A lista de nomes é do pai. O filho só troca o conteúdo |
+| **Unreal,** [filho de Animation Blueprint](https://dev.epicgames.com/documentation/en-us/unreal-engine/animation-blueprint-override-in-unreal-engine) | O filho só deve trocar os movimentos. Mudar o esqueleto ou criar camadas nele não é aceito | Regra nova entra no pai, nunca no filho |
+| **Lyra,** [exemplo da Epic](https://dev.epicgames.com/documentation/en-us/unreal-engine/animation-in-lyra-sample-game-in-unreal-engine) | Um corpo principal, e uma base de que **todas as armas** herdam (`ABP_ItemAnimLayersBase`). O que está na mão decide parado, começar, parar, virar e a mira. As pernas e o tronco são separados por osso | É a tabela pai da pegada (202): o objeto muda o jeito de andar, e não só a mão |
+| **CryEngine,** [escolha do fragmento](https://www.cryengine.com/docs/static/engines/cryengine-3/categories/1114113/pages/15011906) | Pede-se a ação, e etiquetas dizem a situação (arma, ferido). Ganha a versão que combina com mais etiquetas; a sem etiqueta vem sempre por último. Várias iguais: sorteio | A regra de reserva: sem versão própria, vale a comum, e nunca falta movimento |
+| **Hytale,** jogo voxel ([guia da comunidade](https://ijaco25.github.io/guides/hytale_json_systems_review/)) **[R]** | Cada item diz o nome de um conjunto de movimentos de quem o segura (Default, Block, Sword, Axe, Bow...), e os arquivos herdam com `Parent` | O mais parecido com o nosso caso. A página dos conjuntos não abriu |
+| **ALS** (`pesquisa2.md`, L1) | Uma camada só da parte de cima, por cima da mesma caminhada: caixa, barril, tocha, ferido, armas | Uma caminhada boa serve a todos os jeitos de segurar |
+| **Pose por tipo de pegada** ([fórum da Unreal](https://forums.unrealengine.com/t/hand-ik-with-different-grips/1318018)) | Mais de 30 armas e 10 cabos: uma pose por tipo, um deslocamento fixo por objeto, e uma curva que solta a mão quando o movimento precisa dela | Falta em nós: a curva que diz quando a segunda mão larga o cabo |
+
+**Por que vale para nós:** consertar o andar uma vez conserta em todos; pessoa ou objeto novo começa completo, e só diz a diferença; e o que falta aparece como linha vazia. **O risco:** mudar o pai muda todos os filhos, inclusive os aprovados. Por isso `aprovar comparar` vem depois de toda mudança no pai.
+
+### O que uma base completa tem, e o que nós temos
+
+**Retrato de antes da 207.** Virar no lugar, variações de parado, sentar, agachar e agachado de lado e de costas já existem, na npc50. O que falta hoje é a coluna `falta` do `movimentos.json`.
+
+A lista junta os pacotes vendidos de movimento ([Unity](https://assetstore.unity.com/packages/3d/animations/unarmed-locomotion-pack-248136) **[R]**), o [Golaem](https://help.autodesk.com/cloudhelp/ENU/GOLAEM-Maya/files/tutorials/assets-conversion-0/converting-motions/glm_creating-locomotion-set.html) e o ALS. Não há uma lista oficial.
+
+| Movimento | Nós |
+|---|---|
+| Parado, andar, correr | Temos |
+| Começar e parar, andando e correndo | Temos, na npc47 e na npc48. Só para a frente |
+| Parado com variações: trocar o peso de perna, coçar, espreguiçar | **Falta.** Um só, com a cabeça olhando em volta. Os guias pedem de 3 a 8 |
+| Virar no lugar, 90 e 180 graus, para os dois lados | **Pela metade:** é o passinho feito por código. `virar_90` existe e não está no jogo |
+| Meia-volta andando e correndo | Por código (`firma_o_pe`), sem gravação |
+| De lado e de costas | Temos andando. **Faltam** as diagonais gravadas. Correndo, só para a frente |
+| Agachar e levantar, como passagem; agachado de lado e de costas | **Falta.** Hoje a pose só se mistura |
+| Pular: impulso, ar e pouso, parado e correndo | Prontos na npc52 (204) |
+| Sentar e levantar, como passagem | **Falta** |
+| Pegar do chão e da mesa, pôr no chão | Prontos na npc53 (205, 213) |
+| Andar cansado ou ferido | **Falta.** Pode ser só o tronco, por cima do andar |
+
+### Regras para a tabela pai [S]
+
+1. **O pai tem todos os nomes.** Um filho nunca inventa um nome que o pai não tem.
+2. **Reserva em ordem:** pessoa + pegada; depois só a pegada; depois só a pessoa; depois o pai.
+3. **Pernas e tronco separados.** A pegada troca o tronco e os braços, e só mexe nas pernas se o peso pedir, como na caixa.
+4. **As passagens também na tabela:** de qual para qual, em quanto tempo e em que pé. Hoje só começar e parar estão (`arranques.json`); os tempos de mistura estão fixos em `animador_humano.gd`.
+5. **Etiquetas são dados,** e não lógica ([Holden](https://theorangeduck.com/page/tags-ranges-masks)): "pé no chão", "segunda mão solta", "pode interromper", com começo e fim, na linha do movimento.
+6. **Um conjunto, um estilo:** não misturar andar de braço alto com correr de braço baixo (Golaem). Cada passo que repete tem um apoio por pé.
+7. **Um teste da base:** acusa nome do pai sem movimento e filho com nome desconhecido.
+
+**Na Godot 4.8:** o [`TwoBoneIK3D`](https://docs.godotengine.org/en/stable/classes/class_twoboneik3d.html) já leva um braço até um alvo com o cotovelo escolhido. As nossas `Maos` fazem isso; comparar na 203 antes de escrever mais. A sincronia de ciclos e os filtros por osso são do [`AnimationTree`](https://docs.godotengine.org/en/stable/tutorials/animation/animation_tree.html), que não usamos por pesar mais.
+
+**Não deu para confirmar:** como o Hytale define parado, andar e correr por item; e quais peças a Lyra pede por arma, além das citadas.
+
+## O que completa a base (23/12/2026)
+
+Para o plano do `pendencias.md`. **Conclusão: não é preciso baixar nada.** O que falta está em `_Arquivo/Biblioteca de animacoes/`, e o homem do ACCAD (`07`) é o mesmo do andar e da corrida da npc47 e da npc48.
+
+**Medido nos arquivos** (corpo ajustado para 1,78 m; "chão" é a altura mais baixa das mãos):
+
+| Arquivo | Dura | Velocidade | O que se viu |
+|---|---|---|---|
+| `Male2_A5_PickUpBox` | 6,0 s | parado | Mãos a 0,20 m do chão, quadril a 0,41 aos 2,9 s |
+| `Male2_A6_BoxLift` | 11,1 s | parado | Não abaixa: quadril a 0,97, mãos nunca abaixo de 0,93 |
+| `Male2_B19_WalkToPickUpBox` | 5,5 s | 1,5 m/s, para, e volta a andar | Mãos a 0,28 m, por volta dos 3,4 s |
+| `Male2_B20_WalkWithBox` | 4,6 s | 1,7 m/s | Mãos a 1,10 m |
+| `Male2_B21_PutDownBoxToWalk` | 5,4 s | parado, depois 1,7 | Mãos a 0,23 m, por volta de 1,8 s |
+| `Male2_C20`, `C22`, `C23` | 0,8 a 2,7 s | até 5,4 m/s | Pegar, levar e largar correndo. Rápido demais para o jogo |
+| `Male2_B17_WalkToHop` / `B18_WalkToLeap` | 3,8 / 4,2 s | 2,2 / 3,5 m/s no salto | 0,27 / 0,60 s no ar |
+| `Male2_C19_RunToJumpToWalk` | 2,6 s | 3,7 m/s | 0,63 s no ar |
+| `Male2_B15` / `C16_RunTurnAround` | 6,9 / 3,5 s | 1,5 / 3,9 m/s | Meia-volta. A de correr freia e retoma em cerca de 1,5 s |
+| `Female1_B19`, `B20`, `B21`, `C20` | 4,0 a 9,5 s | 1,2 a 1,4 m/s com a caixa | Os mesmos, da mesma mulher |
+
+O ACCAD não tem pulo parado: fica o do Mixamo, que já usamos. Empurrar: `Push_Loop` (Quaternius) e `A_Vend_Push_Cart` (Kalungis).
+
+**Como os outros fazem:**
+
+- **Pulo:** pular até 0,12 s depois de sair da beirada; o botão apertado até 0,12 s antes de pousar fica guardado; soltar cedo corta a subida pela metade ([uhiyama-lab](https://uhiyama-lab.com/en/notes/unity/unity-jump-feel-coyote-time-buffer/)). O último não serve para nós: a altura é a de uma pessoa [S].
+- **Pegar:** o movimento é escolhido pela altura; a correção da mão cresce até o toque, e só nele o objeto passa para a mão ([Arrival in Hell](https://gamedeveloper.com/design/arrival-in-hell-dev-blog-5-picking-up-objects-with-ik)). É a 213.
+
+**Pacotes grátis lidos no Fab, não baixados:**
+
+| Pacote | O que tem | Serve? |
+|---|---|---|
+| [Motifect Locomotion](https://www.fab.com/listings/021d0450-017e-4262-8769-03953338dacc) | 45, em FBX, 9 MB: andar cansado, com peso, correr de lado, pular, passar por cima, meia-volta | **Reserva para a 208.** É gerado por IA, e não gravado: medir o pé antes. O mesmo autor tem Injured (30) |
+| [VanillaLoop Free Sample](https://www.fab.com/listings/5b737d10-b4cd-4294-8f6b-757b9088039d) | 15: pegar a 1 m, erguer, empurrar, puxar corda, picareta, escada | Os melhores para nós, mas só para Unreal e Unity. O resto do conjunto é pago |
+| [Free Animation Library](https://www.fab.com/listings/481ef75b-892b-424f-a213-f1cc058c9c19) | Mais de 100: agachar, nadar, escalar, portas, dormir | Só para Unreal |
+| [Game Animation Sample](https://www.fab.com/listings/880e319a-a59e-4ed2-b268-b32dac7fa016), da Epic | Mais de 500, de andar e transpor | Só para Unreal, projeto inteiro |
+
+Nenhum grátis de "carregar caixa" apareceu na busca do Fab. O nosso é melhor.
+
 ## Procurado e não encontrado
 
 | Assunto | O que procurei | O que achei no lugar | Como resolver |

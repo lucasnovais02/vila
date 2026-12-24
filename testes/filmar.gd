@@ -22,6 +22,7 @@ const DE_LONGE := Vector2(2.1, 0.9)
 const DE_PERTO := Vector2(0.75, 1.5)
 const DOS_PES := Vector2(0.8, 0.28)
 const DOS_BRACOS := Vector2(1.15, 1.1)
+const DO_ROSTO := Vector2(0.55, 1.6)
 ## Movimentos que não dependem de andar, vistos parados.
 const PARADOS: Array[String] = ["sentado", "carregar_parado", "comemorar", "pular"]
 
@@ -63,6 +64,10 @@ func testar() -> void:
 	# num lugar livre: na fila, há gente e pedra na frente
 	await por(_quem, LUGAR)
 	camera.centralizar(_quem)
+	if _quem.expressoes and "expressoes".begins_with(so):
+		await _filmar_expressoes()
+	if "passagens".begins_with(so):
+		await _filmar_passagens()
 	_quem.set_physics_process(false)
 	for movimento in PARADOS:
 		if movimento.begins_with(so):
@@ -99,6 +104,64 @@ func _filmar_andando(nome: String, correndo: bool, lado: float) -> void:
 	_quem.parar_de_encarar()
 
 
+## Virar no lugar, agachar e sentar, ida e volta: cada um na metade de uma tira.
+func _filmar_passagens() -> void:
+	var assento := objeto("banco").get_node("Assento1") as Assento
+	var de := _quem.rotation.y
+	var cenas := {
+		"virar": [func() -> void: _quem.passo.fixar_giro(de + PI / 2.0), func() -> void: _quem.passo.fixar_giro(de - PI / 2.0)],
+		"agachar": [_quem.agachar, _quem.em_pe],
+		"sentar": [assento.interagir.bind(_quem), _quem.ocupacao.deixar],
+	}
+	_quadros = 32
+	for cena: String in cenas:
+		await por(_quem, assento.lugar_de_uso() if cena == "sentar" else LUGAR)
+		_enquadrar(DE_LONGE)
+		camera.centralizar(_quem)
+		camera._olhar = Vector2(-6, rad_to_deg(de) + (90.0 if cena == "sentar" else 35.0))
+		await esperar(0.5 / Engine.time_scale)
+		await _tira("passagens_" + cena, func(q: int) -> void:
+			if q % (_quadros / 2) == 0:
+				cenas[cena][q * 2 / _quadros].call())
+	_quadros = 16
+
+
+## O que acontece com ela muda o rosto: em cima, de perto, e embaixo, como o jogo abre.
+func _filmar_expressoes() -> void:
+	var acontece: Array[Callable] = [
+		func() -> void: pass,
+		func() -> void: _quem.fala.dizer("Olá, tudo bem com você hoje?"),
+		func() -> void: _quem.gesticular("acenar"),
+		func() -> void: _quem.gesticular("comemorar"),
+		func() -> void: _quem.luta.alternar_guarda(),
+		func() -> void: _quem.luta.golpear("direto"),
+		func() -> void: _quem.vida.atual -= 1,
+		func() -> void:
+			_quem.luta.sair_da_guarda()
+			_quem.vida.atual = 2,
+	]
+	var espera := [0.3, 0.4, 0.6, 0.6, 0.6, 0.15, 0.2, 2.5]
+	_quadros = acontece.size() * 2
+	_por_linha = acontece.size()
+	var antes := _intervalo
+	_intervalo = 0.0
+	await _tira("expressoes", func(q: int) -> void:
+		var qual := q % acontece.size()
+		if qual == 0:
+			_quem.vida.atual = Vida.TOTAL
+		while _quem.animador.gesto() != "":
+			await process_frame
+		await por(_quem, LUGAR)
+		_enquadrar(DO_ROSTO if q < acontece.size() else DE_LONGE)
+		camera._olhar = Vector2(-6 if q < acontece.size() else -35, rad_to_deg(_quem.rotation.y) + 20.0)
+		acontece[qual].call()
+		await esperar(espera[qual]))
+	_quem.vida.atual = Vida.TOTAL
+	_quadros = 16
+	_por_linha = 8
+	_intervalo = antes
+
+
 func _filmar_parado(movimento: String) -> void:
 	var animacoes := _quem.aparencia.animacoes
 	var animacao := _quem.aparencia.animacao(movimento)
@@ -116,7 +179,7 @@ func _filmar_parado(movimento: String) -> void:
 func _tira(nome: String, a_cada_quadro: Callable) -> void:
 	var tira := Image.create(_por_linha * _tamanho.x, _quadros / _por_linha * _tamanho.y, false, Image.FORMAT_RGBA8)
 	for q in _quadros:
-		a_cada_quadro.call(q)
+		await a_cada_quadro.call(q)
 		await esperar(_intervalo)
 		await RenderingServer.frame_post_draw
 		var quadro := root.get_texture().get_image()

@@ -1,8 +1,11 @@
 class_name Manobra
 extends Node
-## Os movimentos do corpo todo que a pessoa escolhe fazer: pular uma cerca, subir em um muro ou escada, rolar, esquivar e abaixar para pegar.
+## Os movimentos do corpo todo que a pessoa escolhe fazer: pular uma cerca, subir em um muro ou escada, rolar, esquivar, e o corpo de quem pega e põe.
 ## Nenhum obstáculo é conhecido aqui. Ela mede o que está na frente e escolhe o movimento pela altura.
 ## O caminho do corpo vem gravado no movimento, e é esticado ou encolhido para o tamanho de verdade.
+
+## Acabou, até o fim ou interrompida.
+signal acabou
 
 const TABELA := "res://dados/manobras.json"
 ## Até onde procura um obstáculo, e a altura em que procura. Em metros.
@@ -15,6 +18,10 @@ const MURO := 1.65
 const MAIS_ALTO := 2.3
 ## Funduras de uma cerca, da mais fina à mais grossa. Mais que a última, sobe em vez de saltar.
 const FINAS: Array[float] = [0.3, 0.5, 0.7]
+## Com alguém no lugar em que ia subir, tenta mais para o lado: quantos metros, do que mais convém ao que menos: a meio metro os ombros se tocam. O pé precisa de quanto mais, para fora, e o desnível que ainda é a mesma beirada.
+const DE_LADO: Array[float] = [0.0, 0.65, -0.65, 0.5, -0.5, 0.9, -0.9]
+const PE_PARA_FORA := 0.15
+const MESMA_ALTURA := 0.04
 const TEMPO_PARA_ENCOSTAR := 0.2
 ## No movimento gravado, quantos metros antes e depois do obstáculo o corpo já está no alto.
 const LARGURA_DO_SALTO := Vector2(1.0, 0.8)
@@ -53,11 +60,19 @@ func preso() -> bool:
 	return is_physics_processing()
 
 
+## Não se apoia em nada: braços e pernas saem de dentro das paredes, como andando.
+func desvia() -> bool:
+	return preso() and tabela.get(_passo.get("acao", ""), {}).get("desvia", false)
+
+
 ## Passa pelo que está na frente. Devolve falso se não há nada, ou se não é coisa de passar por cima.
 func transpor() -> bool:
 	var plano := _planejar()
 	if plano.is_empty() or humano.carregador.item != null and tabela[plano.acao].maos.has(Empunhadura.DIREITA):
 		return false # a mão direita está ocupada
+	if not plano.has("rumo"):
+		humano.fala.dizer(Textos.de("falas.sem_lugar_em_cima"))
+		return true
 	humano.passo.fixar_giro(atan2(plano.rumo.x, plano.rumo.z))
 	if plano.has("passos"):
 		_comecar(plano.passos)
@@ -85,7 +100,7 @@ func _amostrar(plano: Dictionary, amostras: int) -> PackedVector3Array:
 	return pontos
 
 
-## Mede o que está na frente e escolhe como passar: {"acao", "rumo", "mover", "apoio", "parede"}, ou vazio.
+## Mede o que está na frente e escolhe como passar: {"acao", "rumo", "mover", "apoio", "parede"}, ou vazio. Só "acao", se daria para subir e não há lugar em cima.
 func _planejar() -> Dictionary:
 	var rumo := humano.global_basis.z
 	var face := _raio(humano.global_position + Vector3.UP * ALTURA_DA_PROCURA, rumo * ALCANCE)
@@ -93,7 +108,7 @@ func _planejar() -> Dictionary:
 		return {}
 	rumo = -(face.normal as Vector3).slide(Vector3.UP).normalized()
 	var ponto := Vector3(face.position.x, humano.global_position.y, face.position.z)
-	if not _raio(humano.global_position + Vector3.UP * (MAIS_ALTO + 0.1), rumo * ALCANCE).is_empty():
+	if not _raio_sem_gente(humano.global_position + Vector3.UP * (MAIS_ALTO + 0.1), rumo * ALCANCE).is_empty():
 		return {}
 	var altura := _altura_em(ponto + rumo * 0.03)
 	if altura < BAIXO or altura > MAIS_ALTO:
@@ -105,11 +120,32 @@ func _planejar() -> Dictionary:
 				if absf(_altura_em(ponto + rumo * fundura)) < 0.3 and absf(_altura_em(chegada)) < 0.3 and humano.cabe_em(chegada):
 					return _plano(acao, ponto, rumo, altura, fundura, ponto.distance_to(humano.global_position))
 	var acao := "subir_parede" if altura <= MURO else "subir_na_beirada"
-	if _escalada.sabe() and humano.cabe_em(ponto + rumo * tabela[acao].passa + Vector3.UP * altura):
-		return {"acao": acao, "rumo": rumo, "passos": _escalada.do_muro(ponto, rumo, altura)}
-	if not humano.cabe_em(ponto + rumo * tabela[acao].passa + Vector3.UP * altura):
+	if not _escalada.sabe() and not humano.aparencia.levam.has(acao):
 		return {}
-	return _plano(acao, ponto, rumo, altura)
+	var livre := _lugar_em_cima(acao, ponto, rumo, altura)
+	if not livre.is_finite():
+		return {"acao": acao}
+	if _escalada.sabe():
+		return {"acao": acao, "rumo": rumo, "passos": _escalada.do_muro(livre, rumo, altura)}
+	var plano := _plano(acao, livre, rumo, altura)
+	if livre != ponto:
+		plano.passos = [{"acao": acao, "chega": humano.global_position + livre - ponto, "rapidez": humano.velocidade_andando, "de_lado": true}, plano.duplicate()] as Array[Dictionary]
+	return plano
+
+
+## O ponto da beirada, o mais perto deste, em que a pessoa sobe e cabe em cima. INF se não há.
+func _lugar_em_cima(acao: String, ponto: Vector3, rumo: Vector3, altura: float) -> Vector3:
+	var de_lado := Vector3.UP.cross(rumo)
+	for lado in DE_LADO:
+		var aqui := ponto + de_lado * lado
+		if not humano.cabe_em(aqui + rumo * tabela[acao].passa + Vector3.UP * altura):
+			continue
+		if lado == 0.0:
+			return aqui
+		var ponta := aqui + de_lado * signf(lado) * PE_PARA_FORA
+		if absf(_altura_em(ponta + rumo * 0.03) - altura) < MESMA_ALTURA and humano.cabe_em(humano.global_position + aqui - ponto):
+			return aqui
+	return Vector3.INF
 
 
 func _plano(acao: String, ponto: Vector3, rumo: Vector3, altura: float, fundura := 0.0, longe := -1.0) -> Dictionary:
@@ -197,11 +233,20 @@ func abaixar() -> float:
 	return _dura
 
 
+## Pegar e pôr: anda até "chega", se for um lugar, e o resto quem faz é "guia", chamada a cada passo da física até devolver que acabou. Ver Pega.
+func pegar(chega: Vector3, rapidez: float, guia: Callable) -> void:
+	var passos: Array[Dictionary] = [{"acao": "pegar", "guia": guia}]
+	if chega.is_finite():
+		passos.push_front({"acao": "pegar", "chega": chega, "rapidez": rapidez})
+	_comecar(passos)
+
+
 func cancelar() -> void:
 	if preso():
 		_passos.clear()
 		if _passo.has("chega"):
 			set_physics_process(false)
+			acabou.emit()
 		elif _passo.has("ritmos"):
 			_largar()
 		else:
@@ -258,7 +303,7 @@ static func _por_cima(frente: float, encosta: float) -> float:
 ## O movimento de subir acaba onde o do topo começa, e o do topo tem o último degrau como medida. Por isso, em uma escada de outra altura, ele começa mais adiante ou mais atrás.
 func _na_escada(pe: Transform3D, altura: float, meia_largura: float, descendo: bool) -> void:
 	if not humano.aparencia.levam.has("topo_da_escada"):
-		humano.fala.dizer("Não sei subir escada.")
+		humano.fala.dizer(Textos.de("falas.nao_sei_escada"))
 		return
 	var rumo := pe.basis.z.normalized()
 	humano.passo.fixar_giro(atan2(rumo.x, rumo.z))
@@ -304,7 +349,7 @@ func _proximo() -> void:
 	_tempo = 0.0
 	_andou = 0.0
 	_de_onde = humano.global_position
-	if _passo.has("chega"):
+	if _passo.has("chega") or _passo.has("guia"):
 		return
 	if _passo.has("ritmos"):
 		_comecar_a_guiar()
@@ -316,11 +361,16 @@ func _proximo() -> void:
 
 ## Em que ponto do movimento gravado ela está, de 0 a 1.
 func _instante() -> float:
-	return lerpf(_passo.get("de", 0.0), _passo.get("ate", 1.0), minf(_tempo / _dura, 1.0))
+	return lerpf(_passo.get("de", 0.0), _passo.get("ate", 1.0), minf(_tempo / _dura, 1.0)) if _dura > 0.0 else 0.0
 
 
 func _physics_process(delta: float) -> void:
 	_tempo += delta
+	if _passo.has("guia"):
+		humano.passo.virar_aos_poucos(delta)
+		if _passo.guia.call(delta):
+			_acabar()
+		return
 	if _passo.has("chega") or _passo.has("ritmos"):
 		humano.passo.virar_aos_poucos(delta)
 		if _chegar(delta) if _passo.has("chega") else _guiar(delta):
@@ -385,8 +435,10 @@ func pe_sai() -> float:
 
 ## Vem andando até o obstáculo.
 func _chegar(delta: float) -> bool:
+	var rumo := humano.global_basis.inverse() * (_passo.chega - humano.global_position as Vector3)
 	humano.global_position = humano.global_position.move_toward(_passo.chega, _passo.rapidez * delta)
-	humano.animador.mover(_passo.rapidez, false)
+	humano.animador.encarando = humano.anda_de_lado and _passo.get("de_lado", false) # quem sabe andar de lado não tira os olhos do obstáculo
+	humano.animador.mover(_passo.rapidez, false, rumo)
 	return humano.global_position.is_equal_approx(_passo.chega)
 
 
@@ -429,6 +481,7 @@ func _quer_seguir() -> bool:
 ## No alto, ou de volta ao chão: quem quer seguir sai andando, sem parar.
 func _largar() -> void:
 	set_physics_process(false)
+	acabou.emit()
 	var aparencia := humano.aparencia
 	aparencia.apoiar_maos(Callable())
 	aparencia.apoiar_pes(Callable())
@@ -447,7 +500,7 @@ func _largar() -> void:
 
 ## Já está quase em pé, e quer ir para algum lugar.
 func _pode_sair_andando() -> bool:
-	return humano.no_embalo and _instante() >= tabela[_passo.acao].get("solta", INF) and humano.direcao != Vector3.ZERO
+	return humano.no_embalo and _instante() >= _regra("solta") and humano.direcao != Vector3.ZERO
 
 
 func _acabar() -> void:
@@ -455,6 +508,7 @@ func _acabar() -> void:
 		_passo.embalo = humano.global_basis.z * humano.velocidade_andando
 	var embalo: Vector3 = _passo.get("embalo", Vector3.ZERO) if _tempo >= _dura or _pode_sair_andando() else Vector3.ZERO # interrompida no meio, para
 	set_physics_process(false)
+	acabou.emit()
 	humano.estatura.encolher(false)
 	humano.aparencia.apoiar_maos(Callable())
 	if embalo != Vector3.ZERO and not humano.agachado:
@@ -468,10 +522,20 @@ func _acabar() -> void:
 
 ## A altura do que está neste ponto, a partir dos pés da pessoa.
 func _altura_em(ponto: Vector3) -> float:
-	var chao := _raio(ponto + Vector3.UP * (MAIS_ALTO + 0.05), Vector3.DOWN * (MAIS_ALTO + 1.5))
+	var chao := _raio_sem_gente(ponto + Vector3.UP * (MAIS_ALTO + 0.05), Vector3.DOWN * (MAIS_ALTO + 1.5))
 	return chao.position.y - humano.global_position.y if not chao.is_empty() else -9.0
 
 
-func _raio(de: Vector3, rumo: Vector3) -> Dictionary:
-	var consulta := PhysicsRayQueryParameters3D.create(de, de + rumo, 1, [humano.get_rid()])
+func _raio(de: Vector3, rumo: Vector3, fora: Array[RID] = []) -> Dictionary:
+	var consulta := PhysicsRayQueryParameters3D.create(de, de + rumo, 1, fora + [humano.get_rid()])
 	return humano.get_world_3d().direct_space_state.intersect_ray(consulta)
+
+
+## O tamanho do obstáculo não muda com quem está em cima dele. Se há lugar para mais um, quem diz é o cabe_em.
+func _raio_sem_gente(de: Vector3, rumo: Vector3) -> Dictionary:
+	var fora: Array[RID] = []
+	var achou := _raio(de, rumo)
+	while not achou.is_empty() and achou.collider is Humano:
+		fora.append(achou.rid)
+		achou = _raio(de, rumo, fora)
+	return achou

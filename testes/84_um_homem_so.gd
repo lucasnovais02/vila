@@ -39,7 +39,7 @@ func testar() -> void:
 
 
 func _heranca() -> void:
-	conferir("a pegada vem do corpo anterior", ObjetoDeMao.encaixes[CORPO] == ObjetoDeMao.encaixes[DE_QUEM_HERDA])
+	conferir("a pegada vem do corpo anterior", Pegadas.encaixes[CORPO] == Pegadas.encaixes[DE_QUEM_HERDA])
 	conferir("a pose também", Aparencia.POSES_DAS_MAOS[CORPO].arma_em_guarda == Aparencia.POSES_DAS_MAOS[DE_QUEM_HERDA].arma_em_guarda)
 	conferir("e o que ele muda vale", Aparencia.POSES_DAS_MAOS[CORPO].bloquear != Aparencia.POSES_DAS_MAOS[DE_QUEM_HERDA].bloquear)
 
@@ -53,6 +53,9 @@ func _no_bloqueio() -> void:
 	await por(quem, LUGAR, LUGAR + Vector3(0, 0, 9))
 	_pessoa = quem.aparencia
 	_esqueleto = _pessoa.find_children("*", "Skeleton3D", true, false)[0]
+	# parada, de vez em quando ela olha para um lado sorteado, e de lado um olho some por conta da cabeça, e não da mão
+	quem.atencao.set_physics_process(false)
+	_pessoa.olhar_para(null)
 	quem.luta.alternar_guarda()
 	await esperar(0.5)
 	quem.luta.defender(true)
@@ -213,6 +216,7 @@ func _levantar() -> void:
 			for i in range(p * n, p * n + n):
 				if dados[Mesh.ARRAY_WEIGHTS][i] > 0.5:
 					var osso: String = corpo.skin.get_bind_name(dados[Mesh.ARRAY_BONES][i])
+					osso = Dedos.fileira_do(osso.get_basename()) + osso.right(2) if "." in osso else osso
 					for parte: String in alturas:
 						if osso == parte or parte != "Hips" and osso.ends_with(parte.right(2)) and osso.get_basename() in ["Fingers", "Pontas", "Unhas", "Thumb", "PontaThumb"]:
 							alturas[parte] = minf(alturas[parte], pele[p].y)

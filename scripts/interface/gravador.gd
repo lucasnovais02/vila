@@ -40,7 +40,7 @@ func _physics_process(delta: float) -> void:
 		return
 	_falta += 1.0 / por_segundo
 	var centro := editor.em_exame()
-	if centro == null:
+	if centro == null or not centro.is_inside_tree():
 		return
 	momentos.append(_agora(centro.global_position))
 	if momentos.size() > SEGUNDOS * por_segundo:

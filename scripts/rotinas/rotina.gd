@@ -51,7 +51,7 @@ func tentar_de_outro_jeito(cabeca: Cabeca) -> void:
 
 ## Chamada quando já tentou o bastante nesta etapa. Precisa acabar com a ordem ou mudar o que está fazendo.
 func sem_saida(cabeca: Cabeca, _etapa: String) -> void:
-	cabeca.desistir("Não consigo chegar.")
+	cabeca.desistir(Textos.de("falas.nao_chego"))
 
 
 ## Quantos segundos esperar antes da próxima decisão.
@@ -88,9 +88,9 @@ func restaurar(_estado: Dictionary, _mundo: Mundo) -> bool:
 ## Quem ela procura saiu do mapa ou morreu: conta e desiste. Devolve se desistiu.
 func _desiste_da_pessoa(cabeca: Cabeca, quem: Humano) -> bool:
 	if not is_instance_valid(quem) or not quem.is_inside_tree():
-		cabeca.desistir("Não achei a pessoa.")
+		cabeca.desistir(Textos.de("falas.nao_achei"))
 	elif quem.vida.morta():
-		cabeca.desistir("%s não responde." % quem.nome)
+		cabeca.desistir(Textos.de("falas.nao_responde", [quem.nome]))
 	else:
 		return false
 	return true

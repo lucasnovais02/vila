@@ -10,13 +10,13 @@ enum Modo { USAR, PEGAR }
 const GRUPO := "interagiveis"
 
 @export var modo := Modo.USAR
-## O que aparece para o jogador, por exemplo "Sentar".
-@export var acao := "Usar"
+## O que aparece para o jogador: uma chave de dados/textos.json, como "acoes.sentar".
+@export var acao := "acoes.usar"
 ## Tipo do objeto que precisa estar nas mãos. Vazio pede mãos livres.
 @export var exige := ""
 ## Mesmo o que se leva em uma mão só atrapalha, como em uma escada.
 @export var pede_as_duas_maos := false
-## O que a pessoa diz quando falta o que o objeto exige.
+## O que a pessoa diz quando falta o que o objeto exige: outra chave de dados/textos.json.
 @export var aviso := ""
 ## A que distância de "lugar_de_uso" a pessoa já consegue usar.
 @export var distancia_de_uso := 0.65
@@ -41,7 +41,7 @@ func falta_algo(quem: Humano) -> bool:
 
 ## O que a roda mostra para este alvo, sempre na mesma ordem. Com uma opção só, a roda nem abre.
 func opcoes(quem: Humano) -> Array[Opcao]:
-	return [Opcao.new(acao, interagir.bind(quem))]
+	return [Opcao.new(Textos.de(acao), interagir.bind(quem))]
 
 
 ## Falso esconde o texto do botão, mas o botão continua funcionando.

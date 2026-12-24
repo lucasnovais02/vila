@@ -69,6 +69,19 @@ O que já funciona, com regras provisórias, escolhidas pelo Claude Code:
 - **A npc43 é o homem da mão nova:** a npc42 com cabelo verde e o corpo `homem_p10`: mão refeita, pulso reto nos golpes, bloqueio de boxeador e guarda própria com arma. Falta o dono comparar.
 - **A npc44 é o homem que escala:** a npc42 com cabelo azul e o corpo `homem_p11`, com a escalada e a escada novas. Falta o dono comparar.
 - **A npc45 é o homem com tudo:** a npc42 com cabelo roxo e o corpo `homem_p12`. Junta a mão da npc43 e a escalada da npc44, e traz o bloqueio com os dois olhos livres, a pele corrigida, o levantar com as mãos no chão, a corrida que freia ao virar e parar (`firma_o_pe`) e a mira andando (`mira_andando`). O dono vai testar com ela.
+- **A npc46 é o homem que trabalha:** a npc45 com cabelo dourado e o corpo `homem_p13`, com movimentos de trabalho gravados com pessoas (pacote da Kalungis) e a mão com os dedos soltos: cada um dobra por conta própria. Em teste, no mapa ao lado da npc45. Ainda não capina no jogo.
+- **A npc47 é o homem que anda:** a npc46 com cabelo verde-azulado e o corpo `homem_p14`. Começa a andar, anda e para com movimentos gravados com a mesma pessoa (ACCAD), e vira andando com o pé firme. É a camada 1 em teste, no mapa ao lado da npc46.
+- **A npc48 é o homem que corre:** a npc47 com cabelo ruivo e o corpo `homem_p15`. Larga, corre e para de correr com movimentos da mesma gravação. Em teste, no mapa ao lado da npc47.
+- **A npc49 é o homem que sente:** a npc48 com cabelo castanho-claro e expressões no rosto (`expressoes`): luta, esforço, dor, susto, conversa, sorriso, alegria, cansaço e desmaio. Em teste, no mapa ao lado da npc48.
+- **A npc50 é o homem que se vira:** a npc49 com cabelo azul-escuro e o corpo `homem_p16`. Parada, vira dando passos; senta, levanta e agacha por movimento gravado; agachada, anda de lado e de costas; e, parada, de vez em quando olha em volta ou solta os braços. Em teste, no mapa ao lado da npc49.
+- **A npc51 é o homem da enxada:** a npc50 com cabelo laranja e `pega_firme`. Segura a enxada com as duas mãos em qualquer movimento, leva o balde e o lampião pela alça e a flor nas pontas dos dedos. Em teste, no mapa ao lado da npc50.
+- **A npc52 é o homem que pula:** a npc51 com cabelo verde e o corpo `homem_p17`. Pula andando e correndo por movimento gravado e continua no mesmo passo. Em teste, no mapa ao lado da npc51.
+- **A npc53 é o homem que pega:** a npc52 com cabelo roxo e o corpo `homem_p18`. Abaixa-se ou estica o braço até o objeto, conforme a altura, e põe do mesmo jeito no chão ou na mesa. Com a caixa, vira dando passos. Em teste, no mapa ao lado da npc52.
+- **A npc54 é o homem de ombros largos:** a npc53 com cabelo loiro-escuro e o corpo `homem_p19`. Refaz o que o dono não aprovou na npc53: ombros, braços e mãos ao andar e correr, punho, coxa, chute, pulo e agachar. Em teste, no mapa ao lado da npc53.
+- **A npc31 e a npc34 sobem em mesa, muro e escada como o homem,** a pedido do dono em 23/12/2026.
+- **Os movimentos crescem em camadas,** ideia do dono, aprovada em 23/12/2026: uma "tabela pai" com os básicos (parado, começar, andar, correr, parar, virar), e os mais avançados em outras, por cima. Uma camada só avança quando a de baixo está aprovada por ele. As camadas estão no `movimento_novo.md`.
+- **A base vem primeiro,** decisão do dono em 23/12/2026: movimento e pegada antes de salvar em qualquer momento, de ferramentas que mudam o mundo e de cooperação.
+- **A pegada também tem uma tabela pai,** ideia do dono em 23/12/2026: o objeto diz a sua classe (espada, balde), a classe diz a pegada, e o objeto só fala quando é diferente, como um espadão de duas mãos.
 - Quem a pessoa é fica separado de como ela é. Trocar a aparência não pode quebrar nada.
 - Cada pessoa tem um número fixo (npc01, npc02...) e usa um molde, como `feminino` ou `masculino`.
 - O npc06 é o fazendeiro, adaptado por nós a partir da fazendeira, que é o npc07.
@@ -84,7 +97,7 @@ O que já funciona, com regras provisórias, escolhidas pelo Claude Code:
 
 ## Jogos salvos
 
-- O jogo abre em uma tela inicial com três jogos separados. O último usado já vem escolhido, e um Enter entra. O mapa e as pessoas são os mesmos nos três; só o progresso é separado.
+- O jogo abre direto, no último jogo usado, por pedido do dono em 23/12/2026: a tela inicial atrasava os testes. Ela continua em Esc, "Sair para a tela inicial", com três jogos separados. O mapa e as pessoas são os mesmos nos três; só o progresso é separado.
 - Apagar pede confirmação e põe o arquivo de lado. "Recomeçar" vale só para o jogo aberto. O nome "Vila" na tela é provisório, em `dados/jogo.json`.
 
 ## Botões

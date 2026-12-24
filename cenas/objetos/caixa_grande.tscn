@@ -46,7 +46,7 @@ collision_mask = 0
 monitoring = false
 script = ExtResource("alca")
 modo = 1
-acao = "Segurar"
+acao = "acoes.segurar"
 distancia_de_uso = 0.6
 carga = NodePath("..")
 
@@ -61,7 +61,7 @@ collision_mask = 0
 monitoring = false
 script = ExtResource("alca")
 modo = 1
-acao = "Segurar"
+acao = "acoes.segurar"
 distancia_de_uso = 0.6
 carga = NodePath("..")
 
@@ -76,7 +76,7 @@ collision_mask = 0
 monitoring = false
 script = ExtResource("alca")
 modo = 1
-acao = "Segurar"
+acao = "acoes.segurar"
 distancia_de_uso = 0.6
 carga = NodePath("..")
 
@@ -91,7 +91,7 @@ collision_mask = 0
 monitoring = false
 script = ExtResource("alca")
 modo = 1
-acao = "Segurar"
+acao = "acoes.segurar"
 distancia_de_uso = 0.6
 carga = NodePath("..")
 

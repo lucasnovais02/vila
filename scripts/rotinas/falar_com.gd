@@ -60,7 +60,7 @@ func sem_saida(cabeca: Cabeca, etapa: String) -> void:
 	if etapa == "ao_lado":
 		_serve_de_lado = true
 	else:
-		cabeca.desistir("Não consigo chegar em %s." % destinatario.nome)
+		cabeca.desistir(Textos.de("falas.nao_chego_em", [destinatario.nome]))
 
 
 func pausa(_humano: Humano) -> float:

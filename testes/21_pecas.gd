@@ -99,7 +99,7 @@ func _conferir_mistura(cabeca: String, corpo: String) -> void:
 			[altura.call("Toe.L"), altura.call("Toe.R"), altura.call("Head")])
 	quem.direcao = Vector3.BACK
 	await esperar(0.6)
-	conferir("%s: anda" % nome, animacao(quem).begins_with("andar") and quem.aparencia.gestos.has("acenar"), animacao(quem))
+	conferir("%s: anda" % nome, (animacao(quem).begins_with("andar") or Arranque.tabela.has(animacao(quem))) and quem.aparencia.gestos.has("acenar"), animacao(quem))
 	quem.free()
 
 

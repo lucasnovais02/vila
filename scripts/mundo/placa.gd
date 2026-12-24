@@ -16,7 +16,7 @@ func _enter_tree() -> void:
 
 func _ready() -> void:
 	if nome == "":
-		nome = "Placa %d" % get_tree().get_node_count_in_group(GRUPO)
+		nome = Textos.de("mundo.placa", [get_tree().get_node_count_in_group(GRUPO)])
 	$Nome.text = nome
 
 

@@ -15,19 +15,23 @@ radius = 0.145
 [sub_resource type="SphereShape3D" id="pegar"]
 radius = 0.2
 
-[node name="Balde" type="RigidBody3D" node_paths=PackedStringArray("agua")]
+[node name="Balde" type="RigidBody3D" node_paths=PackedStringArray("agua", "cabo")]
 collision_layer = 3
 mass = 3.0
 physics_material_override = SubResource("madeira")
 script = ExtResource("script")
 tipo = "balde"
 agua = NodePath("Modelo/raiz/agua")
+cabo = NodePath("Cabo")
 
 [node name="Modelo" parent="." instance=ExtResource("modelo")]
 
 [node name="Forma" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15125, 0)
 shape = SubResource("forma")
+
+[node name="Cabo" type="Marker3D" parent="."]
+transform = Transform3D(0, 1, 0, 0, 0, -1, -1, 0, 0, 0, 0.426, 0.014)
 
 [node name="Pegar" type="Area3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15125, 0)
@@ -36,7 +40,7 @@ collision_mask = 0
 monitoring = false
 script = ExtResource("pegar")
 modo = 1
-acao = "Pegar"
+acao = "acoes.pegar"
 distancia_de_uso = 0.75
 
 [node name="Forma" type="CollisionShape3D" parent="Pegar"]

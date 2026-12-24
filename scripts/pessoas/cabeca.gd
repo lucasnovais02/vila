@@ -200,7 +200,7 @@ func concluir(dizendo := "") -> void:
 		_comecar_passo()
 		return
 	if tem_lista() and dizendo == "":
-		humano.fala.dizer("Pronto!")
+		humano.fala.dizer(Textos.de("falas.pronto"))
 	liberar()
 
 
@@ -306,7 +306,7 @@ func _physics_process(delta: float) -> void:
 		Fazendo.NADA:
 			if _rotina == null:
 				set_physics_process(false)
-			elif _espera <= 0.0:
+			elif _espera <= 0.0 and not humano.carregador.pega.ativa(): # a mão ainda está no objeto
 				_decidir()
 		Fazendo.INDO:
 			if _rotina != null:

@@ -1,6 +1,6 @@
 class_name TelaInicial
 extends Control
-## A primeira tela: escolhe em qual das vagas se joga. A usada por último já vem escolhida, e um Enter entra.
+## Escolhe em qual das vagas se joga. O jogo abre direto, sem passar por ela: chega-se aqui pelo menu de pausa. A usada por último já vem escolhida, e um Enter entra.
 
 const CENA := "res://cenas/interface/tela_inicial.tscn"
 const JOGO := "res://cenas/principal.tscn"
@@ -16,6 +16,7 @@ var _confirmacao := Confirmacao.new()
 
 
 func _ready() -> void:
+	Textos.preencher(self)
 	Opcoes.carregar(get_window())
 	%Nome.text = Tabela.ler(SOBRE_O_JOGO).nome
 	_abrir_opcoes.pressed.connect(_mostrar_opcoes)
@@ -48,7 +49,7 @@ func _linha_da_vaga(vaga: int, com_quem: String) -> HBoxContainer:
 	linha.add_child(entrar)
 	if Progresso.tem_jogo(vaga):
 		var apagar := Button.new()
-		apagar.text = "Apagar"
+		apagar.text = Textos.de("vagas.apagar")
 		apagar.custom_minimum_size.x = 170.0
 		apagar.pressed.connect(_apagar.bind(vaga, apagar))
 		linha.add_child(apagar)
@@ -57,13 +58,13 @@ func _linha_da_vaga(vaga: int, com_quem: String) -> HBoxContainer:
 
 func _descrever(vaga: int, com_quem: String) -> String:
 	if not Progresso.tem_jogo(vaga):
-		return "Vazia. Começar um jogo novo"
+		return Textos.de("vagas.vazia")
 	var dados := Progresso.ler(vaga)
 	if dados.is_empty():
-		return "Não consigo ler este jogo\n     Entrar começa do início, e o arquivo fica guardado"
+		return Textos.de("vagas.ilegivel")
 	var relogio := Relogio.new()
 	relogio.restaurar(dados.relogio)
-	var texto := "Dia %d, %s  -  %s\n     Guardado em %s" % [relogio.dia, relogio.texto(), com_quem, _quando(Progresso.arquivo_da(vaga))]
+	var texto := Textos.de("vagas.guardada", [relogio.dia, relogio.texto(), com_quem, _quando(Progresso.arquivo_da(vaga))])
 	relogio.free()
 	return texto
 
@@ -81,7 +82,7 @@ func _com_quem_se_joga() -> String:
 	for item: Dictionary in Tabela.ler(Mundo.ARQUIVO).objetos:
 		if item.get("jogador", false):
 			return Pessoas.dados_de(item.tipo).nome
-	return "ninguém"
+	return Textos.de("vagas.ninguem")
 
 
 func _botao_de_entrar(vaga: int) -> Button:
@@ -94,7 +95,7 @@ func _entrar(vaga: int) -> void:
 
 
 func _apagar(vaga: int, botao: Button) -> void:
-	if not _confirmacao.confirmou(botao, "Apagar mesmo?"):
+	if not _confirmacao.confirmou(botao, Textos.de("vagas.confirma_apagar")):
 		return
 	_confirmacao.esquecer()
 	Progresso.apagar(vaga)

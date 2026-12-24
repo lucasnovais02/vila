@@ -10,7 +10,7 @@ func decidir(cabeca: Cabeca) -> void:
 	if _usou:
 		cabeca.concluir()
 	elif cabeca.humano.carregador.na_mao() == null:
-		cabeca.desistir("Não tenho nada na mão.")
+		cabeca.desistir(Textos.de("falas.nada_na_mao"))
 	else:
 		_usou = cabeca.humano.uso.usar()
 		if not _usou and cabeca.humano.ocupacao.chegou():
@@ -22,7 +22,7 @@ func o_que_falta(cabeca: Cabeca) -> Array:
 
 
 func sem_saida(cabeca: Cabeca, _etapa: String) -> void:
-	cabeca.desistir("Não consigo usar isto agora.")
+	cabeca.desistir(Textos.de("falas.nao_consigo_usar"))
 
 
 func guardar(_mundo: Mundo) -> Dictionary:
@@ -39,8 +39,8 @@ func pausa(_humano: Humano) -> float:
 
 
 func pedido() -> String:
-	return "Use o que tem na mão."
+	return Textos.de("ordens.use")
 
 
 func resposta() -> String:
-	return "Está bem."
+	return Textos.de("falas.esta_bem")

@@ -62,9 +62,9 @@ collision_layer = 4
 collision_mask = 0
 monitoring = false
 script = ExtResource("agua")
-acao = "Encher o balde"
+acao = "acoes.encher_o_balde"
 exige = "balde"
-aviso = "Preciso de um balde"
+aviso = "falas.preciso_de_balde"
 distancia_de_uso = 1.25
 
 [node name="Forma" type="CollisionShape3D" parent="Agua"]

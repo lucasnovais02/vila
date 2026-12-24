@@ -32,7 +32,7 @@ static func _medir_malha(malha: MeshInstance3D, esqueleto: Skeleton3D, lado: Str
 		var osso := esqueleto.find_bone(nome) if nome != "" else malha.skin.get_bind_bone(b)
 		nome = esqueleto.get_bone_name(osso)
 		poses.append(esqueleto.global_transform * esqueleto.get_bone_global_pose(osso) * malha.skin.get_bind_pose(b))
-		partes.append(PARTES.get(nome.trim_suffix(lado), "") if nome.ends_with(lado) else "")
+		partes.append(PARTES.get(Dedos.fileira_do(nome.trim_suffix(lado)), "") if nome.ends_with(lado) else "")
 	for s in malha.mesh.get_surface_count():
 		var dados := malha.mesh.surface_get_arrays(s)
 		var pontos: PackedVector3Array = dados[Mesh.ARRAY_VERTEX]

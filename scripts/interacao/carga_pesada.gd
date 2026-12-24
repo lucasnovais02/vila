@@ -135,7 +135,7 @@ func conferir_forca() -> void:
 	_erguer(falta_gente() == 0)
 	if falta_gente() > 0:
 		for alca: Alca in _ocupadas():
-			alca.ocupante.fala.dizer("Pesada demais! Falta gente.")
+			alca.ocupante.fala.dizer(Textos.de("falas.pesada_demais"))
 	gente_mudou.emit()
 
 

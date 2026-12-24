@@ -53,6 +53,12 @@ const PASSOS_DE_DESCANSO := 15
 ## Mirando um arremesso, o jogador anda devagar para todo lado. Só para quem anda_de_lado.
 @export var mira_andando := false
 
+## O rosto muda com o que acontece com ela: luta, dor, conversa, alegria. Ver Rosto.
+@export var expressoes := false
+
+## Segura como diz a coluna "firme" de dados/pegadas.json: a ferramenta de cabo comprido sempre com as duas mãos, e a espada longe das pernas. E leva o balde pela alça, e não nos braços.
+@export var pega_firme := false
+
 ## Para onde quer ir, no plano do chão. Zero para ficar parado.
 var direcao := Vector3.ZERO
 var correndo := false
@@ -102,14 +108,18 @@ func _enter_tree() -> void:
 
 func _ready() -> void:
 	passo.fixar_giro(rotation.y)
+	aparencia.pega_firme = pega_firme
 	animador.preparar(aparencia)
 	cabeca.definir_rotina(rotina)
+	if expressoes:
+		add_child(Rosto.new(self))
 
 
 func _physics_process(delta: float) -> void:
 	if minha_vez(PASSOS_DE_DESCANSO):
-		aparencia.desviar(not manobra.preso() and not ocupacao.ativa() and not ocupacao.em_transicao() and estatura.perto_de_parede())
+		aparencia.desviar((not manobra.preso() or manobra.desvia()) and not ocupacao.ativa() and not ocupacao.em_transicao() and estatura.perto_de_parede())
 		pausa.conferir()
+		animador.pode_variar = carregador.item == null and carregador.de_mao_dada() == null and not fala.ativa() and not pausa.parada()
 	if ocupacao.em_transicao() or manobra.preso():
 		return
 	if ocupacao.ativa():
@@ -130,6 +140,8 @@ func _physics_process(delta: float) -> void:
 	# Usa a velocidade real: se uma pedra o segura, ele para de andar no lugar.
 	var real := get_real_velocity()
 	animador.encarando = encarando()
+	animador.arranque.quer = "" if rumo() == Vector3.ZERO else "correr" if correndo else "andar"
+	animador.arranque.livre = passo.arranque_livre()
 	var corria := animador.acao == "correr"
 	var rapidez := Vector2(real.x, real.z).length()
 	# mirando, as pernas andam para todo lado mesmo com os braços cheios
@@ -142,16 +154,13 @@ func _physics_process(delta: float) -> void:
 
 ## Com um obstáculo na frente, passa por ele. Sem nada, ou sem "transpondo", é o pulo comum.
 func pular(transpondo := true) -> void:
-	if not pode_interagir() or carregador.esta_carregando() or not em_pe():
+	if not _livre() or carregador.esta_carregando() or not em_pe():
 		return
 	luta.sair_da_guarda()
 	carregador.soltar_mao()
-	if transpondo and manobra.transpor():
+	if transpondo and is_on_floor() and manobra.transpor():
 		return
-	var gravidade := get_gravity().length()
-	velocity.y = sqrt(2.0 * altura_do_pulo * gravidade)
-	passo.saltou()
-	animador.pular(2.0 * velocity.y / gravidade)
+	passo.pulo.pular()
 
 
 ## Correndo, rola. Parada ou andando, agacha. Agachada, levanta.
@@ -179,7 +188,7 @@ func pode_gesticular(nome: String) -> bool:
 ## Pega o que está ao alcance. Com algo nas mãos, sempre solta, inclusive a mão de alguém.
 func pegar_ou_soltar() -> void:
 	if carregador.item != null:
-		carregador.soltar()
+		carregador.por_ou_soltar()
 	elif carregador.de_mao_dada() != null:
 		carregador.soltar_mao()
 	elif ocupacao.presa_por(Interagivel.Modo.PEGAR):
@@ -297,6 +306,7 @@ func vestir(nova: Aparencia) -> void:
 	antiga.name = "AparenciaAntiga"
 	add_child(nova)
 	aparencia = nova
+	nova.pega_firme = pega_firme
 	carregador.passar_para_a_aparencia(nova)
 	nova.herdar_maos(antiga)
 	vestuario.ajustar()
@@ -355,7 +365,11 @@ func _pode_descansar() -> bool:
 
 ## De pé, no chão e livre.
 func pode_interagir() -> bool:
-	return not ocupacao.ativa() and not ocupacao.em_transicao() and not corpo_ocupado() and is_on_floor()
+	return _livre() and is_on_floor()
+
+
+func _livre() -> bool:
+	return not ocupacao.ativa() and not ocupacao.em_transicao() and not corpo_ocupado()
 
 
 ## Uma vez a cada tantos passos da física.

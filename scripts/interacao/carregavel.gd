@@ -28,6 +28,8 @@ var dono: CharacterBody3D
 var _pai_original: Node
 var _quem_soltou: CharacterBody3D
 var _movimento: Tween
+## Alguém está com a mão a caminho: já é dessa pessoa, mas ainda não saiu do lugar. Ver Pega.
+var _reservado := false
 ## Só enquanto voa, jogado por alguém.
 var _voo: Voo
 
@@ -48,6 +50,52 @@ func _ready() -> void:
 
 ## Devolve falso se já está nas mãos de alguém.
 func ser_pego(por_quem: CharacterBody3D, ponto: Node3D, encaixe := Transform3D.IDENTITY, espera := 0.0) -> bool:
+	if not _ficar_de(por_quem):
+		return false
+	mudar_de_ponto(ponto, encaixe, espera)
+	return true
+
+
+## Passa a ser desta pessoa, e ninguém mais o pega nem esbarra nele, mas fica onde está até "ir_para_as_maos".
+func ser_reservado(por_quem: CharacterBody3D) -> void:
+	_reservado = _ficar_de(por_quem)
+
+
+func reservado() -> bool:
+	return _reservado
+
+
+## A mão chegou: vai junto com ela, sem sair de onde está. "encaixe" é onde ele fica visto pelo ponto: um ponto recém-criado ainda não sabe onde está, e a conta pelo mundo erraria.
+func ir_para_as_maos(ponto: Node3D, encaixe: Transform3D) -> void:
+	_reservado = false
+	reparent(ponto, false)
+	transform = encaixe
+
+
+## Quem ia pegar desistiu.
+func deixar_onde_esta() -> void:
+	_reservado = false
+	_voltar_a_fisica(Vector3.ZERO)
+
+
+## Sai das mãos já no lugar, parado.
+func ser_posto(onde: Transform3D) -> void:
+	_sair_das_maos()
+	global_transform = onde
+	_voltar_a_fisica(Vector3.ZERO)
+
+
+## Se ele cabe aqui sem encostar em nada.
+func cabe_em(onde: Transform3D, fora: Array[RID]) -> bool:
+	var consulta := PhysicsShapeQueryParameters3D.new()
+	consulta.shape = _forma.shape
+	consulta.transform = onde * _forma.transform
+	consulta.collision_mask = collision_mask
+	consulta.exclude = fora + ([get_rid()] as Array[RID])
+	return get_world_3d().direct_space_state.intersect_shape(consulta, 1).is_empty()
+
+
+func _ficar_de(por_quem: CharacterBody3D) -> bool:
 	if dono != null:
 		return false
 	parar_de_voar()
@@ -58,7 +106,6 @@ func ser_pego(por_quem: CharacterBody3D, ponto: Node3D, encaixe := Transform3D.I
 	_forma.disabled = true
 	pegar.set_deferred("monitorable", false)
 	_desviar.avoidance_enabled = false
-	mudar_de_ponto(ponto, encaixe, espera)
 	return true
 
 
@@ -106,6 +153,9 @@ func ir_ja_para(ponto: Node3D, encaixe: Transform3D) -> void:
 
 ## Larga o objeto logo à frente, e ele cai.
 func ser_solto() -> void:
+	if _reservado:
+		deixar_onde_esta()
+		return
 	_sair_das_maos()
 	global_position += _avanco_possivel(dono)
 	_voltar_a_fisica(dono.velocity)
@@ -156,6 +206,11 @@ func meio() -> Vector3:
 
 func meio_dele() -> Vector3:
 	return _forma.position
+
+
+## A altura do que ele tem de mais baixo, visto por ele: é onde apoia.
+func base() -> float:
+	return (_forma.transform * _forma.shape.get_debug_mesh().get_aabb()).position.y
 
 
 ## Metade do lado mais fino do que colide.

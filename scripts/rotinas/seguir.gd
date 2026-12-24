@@ -65,7 +65,7 @@ func tentar_de_outro_jeito(cabeca: Cabeca) -> void:
 
 func sem_saida(cabeca: Cabeca, _etapa: String) -> void:
 	if not _desiste_da_pessoa(cabeca, lider):
-		cabeca.desistir("Não consigo alcançar %s." % lider.nome)
+		cabeca.desistir(Textos.de("falas.nao_alcanco", [lider.nome]))
 
 
 func ao_sair(cabeca: Cabeca) -> void:
@@ -77,11 +77,11 @@ func pausa(_humano: Humano) -> float:
 
 
 func pedido() -> String:
-	return "%s está te chamando." % lider.nome
+	return Textos.de("ordens.chamando", [lider.nome])
 
 
 func resposta() -> String:
-	return "Vamos!"
+	return Textos.de("falas.vamos")
 
 
 func guardar(mundo: Mundo) -> Dictionary:
@@ -105,7 +105,7 @@ func _resolver(cabeca: Cabeca) -> void:
 		_tempo_perdido = 0.0
 	elif Time.get_ticks_msec() / 1000.0 - _ultimo_aviso > TEMPO_ENTRE_AVISOS:
 		_ultimo_aviso = Time.get_ticks_msec() / 1000.0
-		cabeca.humano.fala.dizer("Espera aí!")
+		cabeca.humano.fala.dizer(Textos.de("falas.espera_ai"))
 
 
 ## O ponto mais próximo do líder que está fora da tela e de onde dá para chegar até ele.

@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="Vila"
-run/main_scene="res://cenas/interface/tela_inicial.tscn"
+run/main_scene="res://cenas/principal.tscn"
 config/features=PackedStringArray("4.8", "Forward Plus")
 config/icon="res://icon.svg"
 

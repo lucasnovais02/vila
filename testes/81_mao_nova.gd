@@ -1,9 +1,9 @@
 extends "res://testes/base.gd"
 ## A mão nova, da npc43 em diante: o punho fecha sem vão, com o polegar por cima dos dedos, a emenda no pulso não abre, e o pulso fica reto na guarda, na defesa, nos socos e com a arma.
 
-const CORPOS: Array[String] = ["homem_p10", "homem_p12"]
+const CORPOS: Array[String] = ["homem_p10", "homem_p12", "homem_p13"]
 ## Um corpo por pedaço no "rodar.mjs tudo".
-const FATIAS := 2
+const FATIAS := 3
 const LUGAR := Vector3(-20, 0, 20)
 const SOCOS := ["soco_curto", "direto", "gancho", "gancho_de_baixo", "soco_forte"]
 const ARMAS := {"espada": "espada_direita", "graveto": "graveto"}
@@ -15,6 +15,8 @@ const ENCOSTA := 0.04
 const FOLGA := 1.0
 ## Até onde a emenda pode estar, a partir da junta do pulso, em metros.
 const NO_PULSO := 0.06
+## Graus que o dedo mínimo dobra a mais que o indicador, com a mão solta.
+const DEDOS_DIFERENTES := 8.0
 
 var _corpo: String
 var _quem: Humano
@@ -40,6 +42,7 @@ func _testar_corpo() -> void:
 	_esqueleto = _quem.aparencia.find_children("*", "Skeleton3D", true, false)[0]
 	_esqueleto.skeleton_updated.connect(_olhar)
 	_emenda()
+	await _dedos_soltos()
 	await _pulso_reto()
 	await _punho()
 	await _com_arma()
@@ -60,7 +63,7 @@ func _punho_no_alvo(golpe: String) -> void:
 
 
 func _conferir_pulso(nome: String, lado: String, pegada: String) -> void:
-	var limite: float = ObjetoDeMao.encaixes[_corpo].pulso[pegada]
+	var limite: float = Pegadas.encaixes[_corpo].pulso[pegada]
 	print("MEDIDA %-28s pulso%s a %4.1f graus" % [nome, lado, _torto[lado]])
 	conferir("%s: o pulso%s fica reto" % [nome, lado], _torto[lado] < limite + FOLGA, _torto[lado])
 
@@ -130,6 +133,22 @@ func _com_arma() -> void:
 		arma.free()
 
 
+## Com a mão solta, o dedo mínimo dobra mais que o indicador, e as pontas se abrem. Só no corpo que tem três ossos em cada dedo.
+func _dedos_soltos() -> void:
+	if _esqueleto.find_bone("Indicador1.L") < 0:
+		return
+	await _esqueleto.skeleton_updated
+	for lado: String in Braco.LADOS:
+		var dobra: Array = Dedos.SOLTOS.map(func(dedo: String) -> float: return ["1", "2", "3"].map(_dobra_do_osso.bind(dedo, lado)).reduce(func(soma: float, graus: float) -> float: return soma + graus))
+		print("MEDIDA solta%s: a dobra de cada dedo, em graus: %s" % [lado, dobra.map(func(graus: float) -> int: return roundi(graus))])
+		conferir("mão solta%s: o mínimo dobra mais que o indicador" % lado, dobra[3] > dobra[0] + DEDOS_DIFERENTES, dobra)
+
+
+func _dobra_do_osso(qual: String, dedo: String, lado: String) -> float:
+	var osso := _esqueleto.find_bone(dedo + qual + lado)
+	return rad_to_deg(_esqueleto.get_bone_pose_rotation(osso).angle_to(_esqueleto.get_bone_rest(osso).basis.get_rotation_quaternion()))
+
+
 func _punho() -> void:
 	await _esqueleto.skeleton_updated
 	for lado: String in Braco.LADOS:
@@ -142,7 +161,7 @@ func _punho() -> void:
 		var rumo := (nos - _esqueleto.get_bone_global_pose(_esqueleto.find_bone("Hand" + lado)).origin).normalized()
 		var face: float = (pele["Fingers"] + pele["Pontas"]).map(func(p: Vector3) -> float: return (p - nos).dot(rumo)).max()
 		print("MEDIDA punho%s: face a %.1f mm dos nós" % [lado, face * 1000.0])
-		conferir("punho%s: a face está onde a tabela diz" % lado, absf(face - ObjetoDeMao.encaixes[_corpo].punho.face) < VAO, face)
+		conferir("punho%s: a face está onde a tabela diz" % lado, absf(face - Pegadas.encaixes[_corpo].punho.face) < VAO, face)
 		conferir("punho%s: os dedos encostam na palma" % lado, ate_a_palma < VAO, ate_a_palma)
 		conferir("punho%s: o polegar deita sobre os dedos" % lado, ate_os_dedos < VAO, ate_os_dedos)
 
@@ -174,7 +193,7 @@ func _pele(lado: String) -> Dictionary:
 					if pesos[i] > 0.5:
 						manda = _esqueleto.get_bone_name(osso)
 				if manda.ends_with(lado):
-					achados.get_or_add(manda.trim_suffix(lado), []).append(lugar)
+					achados.get_or_add(Dedos.fileira_do(manda.trim_suffix(lado)), []).append(lugar)
 	return achados
 
 

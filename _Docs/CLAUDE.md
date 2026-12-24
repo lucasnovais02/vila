@@ -37,7 +37,7 @@ Se dois arquivos discordarem sobre uma decisão do jogo, vale o `regras_do_jogo.
 ## Nunca
 
 - **Git:** fazer commit, push, pull request ou merge. Criar branch, só com permissão. O dono cuida de tudo isso: não lembrar, não cobrar e não segurar tarefa por causa de commit. O projeto usa só a conta pessoal do dono, nunca a institucional.
-- **`_Arquivo/`:** alterar, apagar, renomear, mover ou descompactar o que está lá. É o backup do dono, fora do Git: cada arquivo fica exatamente como foi baixado. É só para leitura. Para mudar qualquer coisa, **copiar antes** e mexer só na cópia: dentro do projeto, se for para o jogo, ou em `_Copias/` (criar quando precisar), se for experiência. Baixar algo novo, só a pedido do dono e em pasta nova. O que não serve vai para `_Arquivo/Arquivo Morto/`, com o motivo no `LEIA-ME.txt` de lá: não usar nem sugerir o que está nele. Exceção: `03 - Vault Models Low Poly Style - Versao alternativas`, na biblioteca de personagens, é nossa. Lá entram os modelos que adaptamos, com o mesmo número do original.
+- **`_Arquivo/`:** alterar, apagar, renomear, mover ou descompactar o que está lá. É o backup do dono, fora do Git: cada arquivo fica exatamente como foi baixado. É só para leitura. Para mudar qualquer coisa, **copiar antes** e mexer só na cópia: dentro do projeto, se for para o jogo, ou em `_Copias/` (criar quando precisar), se for experiência. Baixar algo novo, só a pedido do dono e em pasta nova. **No Fab (fab.com), a principal pode navegar e baixar o que for útil,** só o grátis, por decisão dele em 23/12/2026: uma pasta numerada por pacote, sem misturar com Mixamo, Quaternius ou outro, e uma linha no `assets.md` com o link. O que não serve vai para `_Arquivo/Arquivo Morto/`, com o motivo no `LEIA-ME.txt` de lá: não usar nem sugerir o que está nele. Exceção: `03 - Vault Models Low Poly Style - Versao alternativas`, na biblioteca de personagens, é nossa. Lá entram os modelos que adaptamos, com o mesmo número do original.
 - **`dados/mundo.json`:** sobrescrever. É o mapa que o dono arruma pelo Modo Editor. Quando a tarefa pede, só acrescentar no fim, com cópia antes, e avisar o dono para fechar o jogo sem salvar o mapa.
 - **Arquivos `.glb` de `vila_modelos/`:** editar direto. São gerados por script.
 - **O jogo de verdade:** rodar para testar, porque grava no progresso do dono. Os testes usam uma cópia.
@@ -45,6 +45,7 @@ Se dois arquivos discordarem sobre uma decisão do jogo, vale o `regras_do_jogo.
 ## Como trabalhar
 
 - Fazer uma tarefa por vez, e só o que foi pedido. Uma pergunta se responde sem mudar nada.
+- **Antes de sugerir os próximos passos: a base primeiro.** Perguntar o que falta na base (as camadas do `movimento_novo.md`), e só dentro disso o que dá para fazer sem o dono. Rever se a lista antiga ainda faz sentido, em vez de repeti-la. Regra aprovada pelo dono em 23/12/2026, depois de o Claude propor salvar e cooperação com a base incompleta.
 - Código simples, em GDScript com tipos. Nada de sistema sem uso agora.
 - **Nada fixo no código que seja dado.** Nome de modelo, cor, medida de um caso ou lista que cresce vai para uma tabela: `dados/`, para o jogo, e `vila_modelos/tabelas/`, para os modelos. Pedido do dono.
 - O código não depende do visual. Só `aparencia.gd` procura coisas dentro de um modelo.
@@ -69,12 +70,13 @@ O plano do dono tem limite. Economizar no que se repete, nunca no que evita erro
 
 - **Testes:** juntar as mudanças e testar de uma vez. Não repetir o que passou, se nada mudou depois. Exceção: defeito que só aparece às vezes.
 - **Personagem, roupa ou movimento:** antes de entregar, jogar com ele e filmar: `node testes/rodar.mjs filmar npcNN`, com o número do NPC. O dono pediu para não depender só do olho dele. O que parecer defeito na imagem se confirma com medida. Mexendo em corpo ou movimento, também `aprovar comparar` e `vigiar npcNN`.
+- **Olhar os quadros e julgar,** regra do dono em 23/12/2026: em pessoa ou movimento, fotografar no estúdio, abrir os quadros um a um, ao lado da pessoa anterior, e perguntar "isto está bom, ou é trabalho preguiçoso?". Olhar ombro, braço, mão, coxa, pé e rosto, e não só o que mudou. Se parece ruim, não entregar, mesmo com todo teste passando. Aqui não vale o limite de três fotos.
 - **Fotos:** abrir só as que mostram a mudança, no máximo três. Posição, distância e estado se conferem por teste, não por foto.
 - **Leitura:** procurar antes de abrir, ler só o trecho e não reler o que está na conversa. Nunca listar ou vasculhar o `_Arquivo/` inteiro.
 - **Comandos:** juntar em um só o que for possível e mostrar só a parte útil da resposta.
 - **Sem loop:** se a mesma correção falhar duas vezes, parar, achar a causa e mudar de caminho. Se a terceira falhar, contar ao dono o que se sabe e perguntar.
 - **Ajudantes (agentes):** autorizados pelo dono em 22/12/2026: três ao mesmo tempo, ou quatro com tarefas bem separadas. Regras em "Quem faz o quê".
-- **Pesquisa na internet e downloads:** só quando o dono pedir.
+- **Pesquisa na internet e downloads:** só quando o dono pedir. O Fab já está liberado (ver "Nunca", `_Arquivo/`).
 - **Pedido grande ou ambíguo:** perguntar antes de fazer, se a resposta mudar o trabalho.
 
 ## Antes de entregar
@@ -109,7 +111,7 @@ Melhoria grande não entra junto: vai para o `pendencias.md`.
   - Cada um trabalha só na cópia dele, em `_Copias/ajudantes/`: `node testes/ajudante.mjs criar NOME`, depois `ver` e `juntar`. Sem Git.
   - Não mudam `CLAUDE.md`, `pendencias.md`, `relatorio.md`, `regras_do_jogo.md` nem `dados/mundo.json`: contam à principal o que precisa entrar. Não abrem outros ajudantes, não usam Git e não vão à internet.
   - Só em tarefas que não mexem nos mesmos arquivos. Trabalho de ajudante só entra depois de a principal ler a mudança, e com a suíte inteira passando depois de juntar.
-- **Rodada aprovada vai até o fim sem parar,** por decisão do dono em 22/12/2026. Dúvida vai para "Perguntas para o dono", no `relatorio.md`. Parar só se algo puder estragar o que ele aprovou. **As rodadas da lista de hoje seguem uma atrás da outra,** sem esperar por ele, também por decisão dele. **Exceção, dele, em 22/12/2026: as rodadas 3 e 4 do `pendencias.md` esperam a permissão dele.** O que ele precisa jogar se acumula em "Conferir no PC", do mais importante ao menos.
+- **Rodada aprovada vai até o fim sem parar,** por decisão do dono em 22/12/2026. Dúvida vai para "Perguntas para o dono", no `relatorio.md`. Parar só se algo puder estragar o que ele aprovou. **A ordem de agora é "A base primeiro", no `pendencias.md`,** e cada passo só começa quando ele disser. O que está como "Depois" lá (salvar, ferramentas e cooperação) espera a permissão dele. O que ele precisa jogar se acumula em "Conferir no PC", do mais importante ao menos.
 - **Outra sessão no VS Code** (`vila_branch01`, branch `branch01`): parada desde 22/12/2026. A pasta fica; se o dono a usar de novo, cada sessão só escreve na sua.
 - **Para delegar,** a tarefa precisa ter resultado fácil de conferir, e o `pendencias.md` precisa dizer quais arquivos mudar e como saber que deu certo. Sugerir ao dono quando uma tarefa servir para isso.
 - **Claude Web:** dá ideias e revisa. Lê tudo, mas só escreve em `_Docs/prompt/`. O que está lá é proposta: só executar quando o dono pedir.

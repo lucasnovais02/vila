@@ -18,10 +18,10 @@ var _sem_acesso: Array[Alca] = []
 
 func decidir(cabeca: Cabeca) -> void:
 	if not is_instance_valid(carga) or not carga.is_inside_tree():
-		cabeca.desistir("A caixa sumiu.")
+		cabeca.desistir(Textos.de("falas.caixa_sumiu"))
 	elif _segurando(cabeca):
 		if _ja_subiu and _no_chao and not carga.erguida():
-			cabeca.concluir("Pronto!")
+			cabeca.concluir(Textos.de("falas.pronto"))
 			return
 		_ja_subiu = _ja_subiu or carga.erguida()
 		_no_chao = not carga.erguida()
@@ -32,7 +32,7 @@ func decidir(cabeca: Cabeca) -> void:
 		if _alca != null:
 			cabeca.usar(_alca)
 		else:
-			cabeca.desistir("Não tem onde segurar." if _sem_acesso.is_empty() else "Não consigo chegar.")
+			cabeca.desistir(Textos.de("falas.sem_onde_segurar") if _sem_acesso.is_empty() else Textos.de("falas.nao_chego"))
 
 
 ## Com o jogador ou um guia segurando, a direção é assunto deles, e ela aguenta o quanto for.
@@ -58,7 +58,7 @@ func sem_saida(cabeca: Cabeca, etapa: String) -> void:
 		"segurando":
 			cansar(cabeca)
 		"sem_rumo":
-			cabeca.desistir("Ninguém disse para onde levar.")
+			cabeca.desistir(Textos.de("falas.sem_lugar_para_levar"))
 		_:
 			super(cabeca, etapa)
 
@@ -69,10 +69,10 @@ func cansar(cabeca: Cabeca) -> void:
 		if outra != carga and outra.espera_ajuda() and not cabeca.tem_lista():
 			var ajuda := Rotina.criar("ajudar")
 			ajuda.carga = outra
-			cabeca.humano.fala.dizer("Vou ajudar ali.")
+			cabeca.humano.fala.dizer(Textos.de("falas.vou_ajudar_ali"))
 			cabeca.passar_para(ajuda)
 			return
-	cabeca.desistir("Cansei de esperar.")
+	cabeca.desistir(Textos.de("falas.cansei"))
 
 
 func ao_terminar(_cabeca: Cabeca, resultado: Cabeca.Resultado) -> void:
@@ -96,11 +96,11 @@ func pausa(_humano: Humano) -> float:
 
 
 func pedido() -> String:
-	return "Ajude com a caixa grande."
+	return Textos.de("ordens.ajude")
 
 
 func resposta() -> String:
-	return "Vou ajudar!"
+	return Textos.de("falas.vou_ajudar")
 
 
 func guardar(mundo: Mundo) -> Dictionary:

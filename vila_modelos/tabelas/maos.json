@@ -24,5 +24,19 @@
 		"fecha_entre": [90,160],
 		"solta": {"dedos":20,"pontas":28,"unhas":15,"polegar":[20,0,-28],"ponta_do_polegar":[20,0,0]},
 		"fechada": {"dedos":85,"pontas":105,"unhas":55,"polegar":[28,28,-4],"ponta_do_polegar":[75,12,-40]}
+	},
+	"universal_firme": {
+		"como": "universal_solta",
+		"fechada": {"dedos":85,"pontas":105,"unhas":60,"polegar":[28,43,5],"ponta_do_polegar":[75,12,-60],"por_dedo":{"Minimo":{"abre":-10,"dedos":6},"Anelar":{"abre":-4,"dedos":2}}}
+	},
+	"universal_solta": {
+		"como": "universal",
+		"cor_do_pulso": true,
+		"leque": {
+			"Indicador": {"dedos":-8,"pontas":-8,"unhas":-5,"abre":5},
+			"Medio": {"dedos":-2,"pontas":-2,"abre":1},
+			"Anelar": {"dedos":4,"pontas":4,"unhas":2,"abre":-3},
+			"Minimo": {"dedos":8,"pontas":6,"unhas":4,"abre":-8}
+		}
 	}
 }

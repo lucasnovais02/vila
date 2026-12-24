@@ -147,7 +147,7 @@ collision_mask = 0
 monitoring = false
 script = ExtResource("conversa")
 dono = NodePath("..")
-acao = "Falar"
+acao = "acoes.falar"
 distancia_de_uso = 1.0
 
 [node name="Forma" type="CollisionShape3D" parent="Conversa"]
@@ -162,7 +162,7 @@ monitoring = false
 script = ExtResource("mao")
 dono = NodePath("..")
 modo = 1
-acao = "Puxar"
+acao = "acoes.puxar"
 distancia_de_uso = 1.0
 
 [node name="Forma" type="CollisionShape3D" parent="Mao"]

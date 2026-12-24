@@ -21,7 +21,7 @@ var _miras := 0
 var _tentados: Array[Vector3] = []
 var _falhas := 0
 var _alvo_estava := Vector3.ZERO
-var _motivo := "Não consigo jogar daqui."
+var _motivo := Textos.de("falas.nao_jogo_daqui")
 
 
 func decidir(cabeca: Cabeca) -> void:
@@ -32,7 +32,7 @@ func decidir(cabeca: Cabeca) -> void:
 		if not quem.arremesso.preso() and not (is_instance_valid(_item) and _item.voando()):
 			cabeca.concluir()
 	elif quem.carregador.item == null:
-		cabeca.desistir("Não tenho nada na mão.")
+		cabeca.desistir(Textos.de("falas.nada_na_mao"))
 	elif not _alvo_sumiu(cabeca):
 		if quem.arremesso.mirando():
 			_mirar(quem)
@@ -45,7 +45,7 @@ func _alvo_sumiu(cabeca: Cabeca) -> bool:
 		return _desiste_da_pessoa(cabeca, alvo)
 	if is_instance_valid(alvo) and alvo.is_inside_tree():
 		return false
-	cabeca.desistir("Não achei mais onde jogar.")
+	cabeca.desistir(Textos.de("falas.sem_onde_jogar"))
 	return true
 
 
@@ -104,7 +104,7 @@ func _de_onde(cabeca: Cabeca) -> Variant:
 			continue
 		var por_que := _o_que_tapa(cabeca.humano, ponto)
 		if por_que == "" and ponto != aqui and not cabeca.pernas.tem_caminho(aqui, ponto):
-			por_que = "É longe demais, e não consigo chegar mais perto."
+			por_que = Textos.de("falas.longe_demais")
 		if por_que == "":
 			return ponto
 		motivos.append(por_que)
@@ -140,7 +140,7 @@ func _perto_da_curva(onde: Vector3, pontos: PackedVector3Array, folga: float) ->
 
 
 func _no_caminho(de_quem: Object) -> String:
-	return "Tem alguém no caminho." if de_quem is Humano else "Tem algo no caminho."
+	return Textos.de("falas.alguem_no_caminho") if de_quem is Humano else Textos.de("falas.algo_no_caminho")
 
 
 func _numeros(quem: Humano) -> Dictionary:
@@ -183,7 +183,7 @@ func tentar_de_outro_jeito(cabeca: Cabeca) -> void:
 
 
 func sem_saida(cabeca: Cabeca, etapa: String) -> void:
-	cabeca.desistir("Não consigo chegar." if etapa == "indo" else _motivo)
+	cabeca.desistir(Textos.de("falas.nao_chego") if etapa == "indo" else _motivo)
 
 
 func pausa(_humano: Humano) -> float:
@@ -191,19 +191,19 @@ func pausa(_humano: Humano) -> float:
 
 
 func impedimento(quem: Humano) -> String:
-	return "Não tenho nada na mão." if quem.carregador.item == null and not _jogou else ""
+	return Textos.de("falas.nada_na_mao") if quem.carregador.item == null and not _jogou else ""
 
 
 func pedido() -> String:
-	return "Jogue o que tem na mão %s." % _onde()
+	return Textos.de("ordens.jogue", [_onde()])
 
 
 func resposta() -> String:
-	return "Vou jogar %s." % _onde()
+	return Textos.de("falas.vou_jogar", [_onde()])
 
 
 func _onde() -> String:
-	return "em %s" % alvo.nome if "nome" in alvo else "no boneco de treino"
+	return Textos.de("ordens.jogue_em", [alvo.nome]) if "nome" in alvo else Textos.de("ordens.jogue_no_boneco")
 
 
 func guardar(mundo: Mundo) -> Dictionary:

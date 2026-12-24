@@ -11,6 +11,8 @@ Uma linha por pasta numerada. Os formatos incluem os arquivos encontrados no pac
 | `01 - Mixamo - Overdrive Zero - Camera Lenta` | Os mesmos movimentos, com metade da velocidade. Pasta criada pelo dono, para estudo | `.fbx` | Adobe | https://www.mixamo.com |
 | `02 - Universal Animation Library[Standard]` | Animações humanoides da Universal Animation Library | `.fbx`, `.glb`, `.png` | Quaternius | https://quaternius.com/animviewer.html |
 | `03 - Universal Animation Library 2[Standard]` | Segunda biblioteca de animações humanoides da Universal Animation Library | `.blend`, `.fbx`, `.glb`, `.png` | Quaternius | https://quaternius.com/animviewer.html |
+| `06 - Fab - Fantasy Professions and Locomotion (Kalungis)` | 116 movimentos gravados com pessoas: cozinha, ferraria, madeira, roça, animais, pesca, cura, costura, andar, virar e parado. Baixado do Fab em 23/12/2026: o `.zip` como veio, e ele aberto em `glb/`. O nome do arquivo diz o que é: `A_Farm_Hoe`, capinar. `_Start`, `_Loop` e `_End` são começo, repetição e fim. Esqueleto UE5 Mannequin | `.glb` | Kalungis_Arcana | https://www.fab.com/listings/aab373d1-6b57-46a8-930c-6d5db72d044e |
+| `07 - ACCAD Open Motion Project (Ohio State)` | Movimentos gravados com pessoas, com partida, parada e viradas de 45 a 180 graus, andando e correndo: `Homem 2/` (149) e `Mulher 1/` (81). Baixado em 23/12/2026: os dois `.zip` como vieram, e eles abertos. O `LEIA-ME.txt` explica os nomes. Quem lê é o `accad.mjs` | `.bvh` | ACCAD, Ohio State University | https://accad.osu.edu/research/motion-lab/system-data |
 
 ### O que é cada movimento do Mixamo
 
@@ -46,6 +48,10 @@ Os nomes de lá são genéricos. O que vale é esta tabela, com o que foi visto 
 | `Trabalho/Wheelbarrow Walk` | Anda com o carrinho de mão cheio | |
 | `Virar/Right Turn` | Vira para a direita, sem sair do lugar | |
 | `Agachar/Crouch Idle` | Agachado, parado, mão no joelho | `agachado` |
+| `Agachar/Crouching Idle` | Agachado mais baixo, braços nos joelhos. Este e os cinco seguintes foram baixados em 23/12/2026, sem pele, no boneco `homem_p12` | `agachado`, no conjunto `homem_completo` |
+| `Agachar/Standing To Crouched` | De pé a agachado, 0,6 s. Acaba onde o `Crouching Idle` começa | `agachar` e, ao contrário, `desagachar` |
+| `Agachar/Crouch To Stand` | De agachado a de pé, com um passo largo para trás | Nenhum: o passo parece teatral |
+| `Agachar/Crouch Walk Back`, `Left` e `Right` | Agachado, de costas e de lado, braços abertos | `andar_agachado_tras`, `_esquerda` e `_direita`, com os braços contidos |
 | `Agachar/Crouched Walking` | Anda agachado, braços esticados para a frente | `andar_agachado`, com os braços contidos |
 | `Combate/Block` | Mãos juntas no peito, como quem reza. Não parece defesa | Saiu do jogo: a defesa é uma pose das mãos |
 | `Combate/Boxing - direto` | Direto com a mão de trás, dando um passo | `direto` |
@@ -80,13 +86,14 @@ Os nomes de lá são genéricos. O que vale é esta tabela, com o que foi visto 
 | `Queda e dano/Falling Idle` | No ar, encolhido, sem parar | `cair` |
 | `Queda e dano/Falling To Landing` | Chega ao chão e amortece | `aterrissar` |
 | `Queda e dano/Getting Up - de costas` | Deitado de costas, senta e levanta em guarda | `levantar`, sem o começo parado |
+| `Queda e dano/Getting Up - de costas, no homem_p12` | O mesmo, encaixado pelo Mixamo no nosso corpo | Nenhum: só para medir (192) |
 | `Queda e dano/Getting Up - de brucos` | De bruços, levanta em guarda | `levantar_de_brucos` |
 | `Queda e dano/Head Hit - da direita` | Golpe na cabeça, vindo da direita | `cabeca_direita` |
 | `Queda e dano/Head Hit - da esquerda` | Golpe na cabeça, vindo da esquerda | `cabeca_esquerda` |
 | `Queda e dano/Hit To Body` | Dobra o corpo com um golpe na barriga | `levar_golpe` |
 | `Trabalho/Lifting Object` | Agacha, ergue algo pesado com as duas mãos e devolve | O começo é `abaixar` |
-| `Trabalho/Picking Up` | Curva o corpo e pega algo do chão com uma mão | |
-| `Trabalho/Picking Up Object` | Pega com uma mão algo em cima de uma mesa, e não do chão | `pegar_da_mesa` |
+| `Trabalho/Picking Up` | Curva o corpo e pega algo do chão com uma mão | `erguer_com_uma` |
+| `Trabalho/Picking Up Object` | Pega com uma mão algo em cima de uma mesa, e não do chão | `pegar_da_mesa` e, só o começo, `estender_a_mao` |
 | `X Bot` | O boneco, em pose de T, sem movimento | Referência dos ossos |
 | `Carregando Objeto Pessoa/Box Idle` | Parado com caixa larga, uma mão embaixo e outra na frente | |
 | `Carregando Objeto Pessoa/Box Turn` | Vira para um lado, com a caixa larga | |

@@ -22,6 +22,14 @@ const DO_BRACO = ['Forearm', 'Hand', 'Fingers', 'Thumb'];
 // osso a mais → o osso em que está preso. Só tem quem trocou a mão: as unhas são a terceira fileira dos dedos, e o polegar dobra em dois lugares
 export const DA_MAO = { 'Unhas.L': 'Pontas.L', 'PontaThumb.L': 'Thumb.L', 'Unhas.R': 'Pontas.R', 'PontaThumb.R': 'Thumb.R' };
 
+// Com "leque" em maos.json, cada dedo tem os seus três ossos, e as fileiras ficam sem pele: são a referência de quem fecha a mão e de quem mede.
+// Com os dedos presos às fileiras, a mão aberta dobrava os quatro por igual e parecia uma concha. No punho, os dois jeitos dão no mesmo.
+const NOMES_DOS_DEDOS = ['Indicador', 'Medio', 'Anelar', 'Minimo'];
+export const FILEIRAS = ['Fingers', 'Pontas', 'Unhas'];
+export const SOLTOS = Object.fromEntries(Object.keys(LADOS).flatMap(l => NOMES_DOS_DEDOS.flatMap(d => [[d + 1 + l, 'Hand' + l], [d + 2 + l, d + 1 + l], [d + 3 + l, d + 2 + l]])));
+// a fileira de um osso solto: 'Medio2.L' é de 'Pontas.L'. Os outros são deles mesmos
+export const fileiraDo = o => SOLTOS[o] ? FILEIRAS[o.at(-3) - 1] + o.slice(-2) : o;
+
 const entre = (a, b, x) => {
 	const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
 	return t * t * (3 - 2 * t);
@@ -85,6 +93,18 @@ function abrirMao(nome) {
 	const pulso = m.no.hand_l.P;
 	const junta = (d, k) => sub(m.no[d + '_' + k + '_l'].P, pulso);
 	const cima = [0, 1, 0];
+	// de quais dedos é este ponto, e quanto de cada um. Na palma, onde nenhum manda, os dois mais perto
+	const deQuais = (i, p) => {
+		const w = DEDOS.map(d => pesos(i).reduce((s, [o, x]) => s + (o.startsWith(d) ? x : 0), 0));
+		const soma = w.reduce((s, x) => s + x, 0);
+		if (soma > .05)
+			return w.map(x => x / soma);
+		let k = 0;
+		while (k < 2 && p[2] < z[k + 1])
+			k++;
+		const u = entre(z[k], z[k + 1], p[2]);
+		return w.map((_, n) => n == k ? 1 - u : n == k + 1 ? u : 0);
+	};
 	const inclina = Math.tan(T.fileiras_inclinam * Math.PI / 180);
 	const eixo = unir([inclina, 0, 1]);
 	const rumo = unir(cruz(cima, eixo));
@@ -144,9 +164,11 @@ function abrirMao(nome) {
 			peso.Hand -= dobra;
 			peso.Fingers = (peso.Fingers ?? 0) + dobra;
 		}
-		return { p: local(fica), t: UV[i], ilha: ilha(i), peso };
+		return { p: local(fica), t: UV[i], ilha: ilha(i), peso, quais: deQuais(i, v) };
 	});
 	const ossosDela = { Fingers: local(dedos), Pontas: local(pontas), Unhas: local(unhas), Thumb: local(junta('thumb', '01')), PontaThumb: local(junta('thumb', '02')) };
+	// as juntas de cada dedo ficam na linha da fileira, e por isso o punho fecha igual
+	const ossosSoltos = Object.fromEntries(NOMES_DOS_DEDOS.flatMap((d, n) => [nos, fileira[1], fileira[2]].map((x, k) => [d + (k + 1), local(som(som(esc(rumo, x), esc(cima, alturas[k])), esc(eixo, vezes(D[n][k], eixo))))])));
 	for (const q of pontos)
 		if (q)
 			q.fechada = fechar(q, ossosDela, T.dobra_ao_diminuir);
@@ -155,7 +177,7 @@ function abrirMao(nome) {
 		if (pontos[I[i]])
 			tri.push([0, 1, 2].map(k => pontos[I[i + k]]));
 	diminuir(tri, T.triangulos);
-	return abertas[nome] = { T, tri, img: abrir(fs.readFileSync(path.join(path.dirname(path.join(RAIZ, T.arquivo)), T.pintura))), ossos: ossosDela };
+	return abertas[nome] = { T, tri, img: abrir(fs.readFileSync(path.join(path.dirname(path.join(RAIZ, T.arquivo)), T.pintura))), ossos: ossosDela, soltos: T.leque ? ossosSoltos : {} };
 }
 
 // Onde um ponto vai parar com as três fileiras dobradas, em graus cada uma. Serve para saber que pontos a dobra usa
@@ -339,15 +361,26 @@ export function trocarMaos(M, G, ossos, pontos) {
 			q.n = unir(som(esc(q.n, 1 - doCorte), esc(unir(mistura(q.a, x => x.n)), doCorte)));
 			const peso = {};
 			const por = (o, w) => peso[o] = (peso[o] ?? 0) + w;
-			for (const [o, w] of Object.entries(q.peso))
-				por(o + l, w * (1 - doCorte));
+			for (const [o, w] of Object.entries(q.peso)) {
+				const k = FILEIRAS.indexOf(o) + 1;
+				if (T.leque && k)
+					q.quais.forEach((x, n) => x && por(NOMES_DOS_DEDOS[n] + k + l, w * x * (1 - doCorte)));
+				else
+					por(o + l, w * (1 - doCorte));
+			}
 			for (const [x, u] of vizinhos(q.a))
 				x.j.forEach((o, n) => x.w[n] && por(ossos[o], x.w[n] * u * doCorte));
 			const soma = Object.values(peso).reduce((s, w) => s + w, 0);
 			q.mao = Object.entries(peso).map(([o, w]) => [o, w / soma]).filter(([, w]) => w > 1e-3).sort((x, y) => y[1] - x[1]).slice(0, 4);
+			if (T.leque) {
+				const ficou = q.mao.reduce((s, [, w]) => s + w, 0);
+				q.mao = q.mao.map(([o, w]) => [o, w / ficou]);
+			}
 		}
 		// para as contas do corpo, que só conhecem os ossos de sempre
 		const SEMPRE = { ['Pontas' + l]: 'Fingers' + l, ['Unhas' + l]: 'Fingers' + l, ['PontaThumb' + l]: 'Thumb' + l };
+		for (const o in mao.soltos)
+			SEMPRE[o + l] = 'Fingers' + l;
 		const prontos = noBraco.map(q => {
 			const j = new Map();
 			for (const [o, w] of q.mao)
@@ -369,6 +402,8 @@ export function trocarMaos(M, G, ossos, pontos) {
 		G['Thumb' + l].P = noCorpo(mao.ossos.Thumb);
 		G['Pontas' + l] = { P: noCorpo(mao.ossos.Pontas), Q: G['Fingers' + l].Q };
 		G['PontaThumb' + l] = { P: noCorpo(mao.ossos.PontaThumb), Q: G['Thumb' + l].Q };
+		for (const o in mao.soltos)
+			G[o + l] = { P: noCorpo(mao.soltos[o]), Q: G['Fingers' + l].Q };
 		// as unhas nascem viradas: +Y para os dedos e +Z para o polegar. É por elas que o jogo sabe para onde a mão olha
 		G['Unhas' + l] = { P: noCorpo(mao.ossos.Unhas), Q: daBase(cruz(dedos, polegar), dedos, polegar) };
 	}
@@ -428,8 +463,9 @@ function prepararPintura(M, mao, corpo, pinturas) {
 		const tem = new Uint8Array(w * h);
 		for (const { pontos } of pinturas) {
 			const beirada = pontos.filter(q => q.beirada);
-			// a cor da pele do corpo, tão clara quanto a beirada do corte
-			const pele = esc(M.pele, claro(media(beirada, q => q.doBraco)) / claro(M.pele));
+			// a cor da pele do corpo, tão clara quanto a beirada do corte. Com "cor_do_pulso", o próprio tom da beirada: a do corpo é a do rosto, e a mão saía mais pálida que o braço
+			const noPulso = media(beirada, q => q.doBraco);
+			const pele = T.cor_do_pulso ? noPulso : esc(M.pele, claro(noPulso) / claro(M.pele));
 			for (let i = 0; i < pontos.length; i += 3) {
 				const t = pontos.slice(i, i + 3);
 				preencher(t.map(q => [q.t[0] * w, q.t[1] * h]), w, h, (o, u) => {

@@ -13,16 +13,16 @@ func cumprir_ja(cabeca: Cabeca) -> bool:
 ## Quando o recado chega, ela já pode estar em outra coisa, e essa não se perde.
 func impedimento(quem: Humano) -> String:
 	if lider == null:
-		return "" if quem.cabeca.esta_esperando() else "Não estou esperando."
-	return "" if quem.cabeca.esta_seguindo(lider) else "Não estou seguindo %s." % lider.nome
+		return "" if quem.cabeca.esta_esperando() else Textos.de("falas.nao_espero")
+	return "" if quem.cabeca.esta_seguindo(lider) else Textos.de("falas.nao_sigo", [lider.nome])
 
 
 func pedido() -> String:
-	return "Pare de seguir %s." % lider.nome if lider != null else "Pode ir."
+	return Textos.de("ordens.pare_de_seguir", [lider.nome]) if lider != null else Textos.de("ordens.pode_ir")
 
 
 func resposta() -> String:
-	return "Está bem."
+	return Textos.de("falas.esta_bem")
 
 
 func guardar(mundo: Mundo) -> Dictionary:

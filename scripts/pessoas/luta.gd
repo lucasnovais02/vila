@@ -86,10 +86,10 @@ func alternar_guarda() -> void:
 		sair_da_guarda()
 	elif humano.pode_interagir() and not humano.carregador.esta_carregando():
 		if not humano.aparencia.sabe("guarda"):
-			humano.fala.dizer("Não sei lutar.")
+			humano.fala.dizer(Textos.de("falas.nao_sei_lutar"))
 			return
 		if humano.carregador.na_mao() != null and _da_mao("primeiro") == "":
-			humano.fala.dizer("Não dá para lutar com isto na mão.")
+			humano.fala.dizer(Textos.de("falas.nao_lutar_com_isto"))
 			return
 		humano.carregador.soltar_mao()
 		humano.em_pe()
@@ -160,7 +160,8 @@ func golpear(nome: String) -> void:
 	humano.manobra.cancelar()
 	defender(false)
 	_alvo = alvo()
-	_golpe = golpes[nome]
+	# "do_corpo": o que muda no corpo que tem outra gravação deste golpe
+	_golpe = golpes[nome].merged(golpes[nome].get("do_corpo", {}).get(humano.aparencia.corpo, {}), true)
 	if _alvo != null:
 		_encarado = _alvo
 		humano.olhar_para(_alvo.global_position)

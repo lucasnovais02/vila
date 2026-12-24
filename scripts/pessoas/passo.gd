@@ -40,7 +40,10 @@ const QUASE_RETO := 0.001
 
 @export var humano: Humano
 
+var pulo: Pulo
+
 var _angulo_alvo := 0.0
+var _virada: Virada
 var _pulou := false
 var _curva := 0.0
 ## O ponto mais alto desde que saiu do chão.
@@ -56,6 +59,11 @@ var _parando := false
 ## De onde olhou para a frente e não viu nada, e para que lado.
 var _livre_de := Vector3.INF
 var _livre_para := Vector3.ZERO
+
+
+func _ready() -> void:
+	_virada = Virada.new(humano)
+	pulo = Pulo.new(humano)
 
 
 func _process(delta: float) -> void:
@@ -86,9 +94,9 @@ func _desvio_do_passo() -> float:
 	var para := humano.global_basis.inverse() * plana
 	if _raspando():
 		return clampf(atan2(para.x, para.z), -VIRA_NA_PAREDE, VIRA_NA_PAREDE)
-	if humano.carregador.esta_carregando() or not humano.encarando() or not AnimadorHumano.RUMO_DO_PASSO.has(humano.animador.acao):
+	if humano.carregador.esta_carregando() or not humano.encarando() or Movimentos.rumo(humano.animador.acao) == INF:
 		return 0.0
-	return angle_difference(AnimadorHumano.RUMO_DO_PASSO[humano.animador.acao], atan2(para.x, para.z))
+	return angle_difference(Movimentos.rumo(humano.animador.acao), atan2(para.x, para.z))
 
 
 ## Anda para a frente encostada em algo que a desvia. Com as mãos ocupadas, o corpo não vira: levaria junto o que ela segura.
@@ -132,6 +140,11 @@ func girar(delta: float) -> void:
 		virar_para(humano.ponto_encarado - humano.global_position)
 	else:
 		virar_para(humano.rumo())
+	if _virada.seguir(humano.rumo() == Vector3.ZERO and (_solto() or _parada_com_carga()) and Vector2(humano.velocity.x, humano.velocity.z).length() < AnimadorHumano.PARADA):
+		_curva = 0.0
+		return
+	if humano.rumo() != Vector3.ZERO and absf(curva_que_falta()) > CURVA_ABERTA and arranque_livre() and humano.animador.arranque.sabe("andar"):
+		humano.aparencia.firmar_os_pes(SEGURA_O_PE, true) # quem tem o andar completo vira andando com o pé firme. Antes de girar, para o pé não ir junto
 	var antes := humano.rotation.y
 	virar_aos_poucos(delta)
 	# Só deita na curva quando está rápido.
@@ -176,10 +189,17 @@ func _no_ritmo_do_passo(velocidade: float) -> float:
 
 func acelerar(delta: float) -> void:
 	var plana := Vector3(humano.velocity.x, 0.0, humano.velocity.z)
-	if _firma_o_pe(plana.length()):
+	if humano.animador.arranque.ativo() and arranque_livre():
+		var ate := humano.animador.arranque.rapidez()
+		var para := plana.normalized()
+		if humano.rumo() != Vector3.ZERO:
+			para = humano.rumo()
+			ate = minf(maxf(ate, plana.dot(para)), velocidade_maxima()) # o que já ganhou não perde
+		plana = plana.move_toward(para * ate, humano.aceleracao * delta)
+	elif _firma_o_pe(plana.length()):
 		plana = _com_o_pe_firme(plana, delta)
 	else:
-		_plantando = false
+		_plantando = _plantando and plana.length() <= QUASE_PARADO # até sair do lugar, ainda é a meia-volta
 		_parando = false
 		plana = plana.move_toward(humano.rumo() * velocidade_maxima(), (humano.aceleracao if humano.is_on_floor() else humano.aceleracao_no_ar) * delta)
 	humano.velocity.x = plana.x
@@ -188,10 +208,28 @@ func acelerar(delta: float) -> void:
 		humano.velocity += humano.get_gravity() * delta
 
 
-## Se vale agora o jeito de correr de quem firma_o_pe: no chão, com o corpo livre, e no embalo de uma corrida. De mão dada, não: são duas pessoas na mesma curva.
+## No chão, com o corpo livre e sem olhar para um ponto. De mão dada, não: são duas pessoas na mesma curva.
+func _solto() -> bool:
+	return humano.is_on_floor() and not humano.corpo_ocupado() and not humano.encarando() and not humano.luta.em_guarda \
+			and not humano.agachado and not humano.carregador.esta_carregando() and humano.carregador.de_mao_dada() == null
+
+
+## Com uma caixa nos braços, também vira dando os passos. Só para quem sabe pegar com o corpo: ver Pega.
+func _parada_com_carga() -> bool:
+	return humano.carregador.esta_carregando() and humano.carregador.pega.sabe() \
+			and humano.is_on_floor() and not humano.corpo_ocupado() and not humano.encarando()
+
+
+## Se a pessoa pode começar a andar ou correr, e parar, pelo movimento gravado.
+func arranque_livre() -> bool:
+	return _solto() and not _parando and not _plantando and (not humano.correndo or humano.animador.arranque.sabe("correr"))
+
+
+## Se vale agora o jeito de correr de quem firma_o_pe: solta, e no embalo de uma corrida.
 func _firma_o_pe(rapidez: float) -> bool:
-	return humano.firma_o_pe and humano.is_on_floor() and not humano.corpo_ocupado() and not humano.encarando() and not humano.luta.em_guarda \
-			and not humano.agachado and not humano.carregador.esta_carregando() and humano.carregador.de_mao_dada() == null \
+	if humano.rumo() == Vector3.ZERO and humano.animador.arranque.sabe("correr"):
+		return false # para pelo movimento gravado
+	return humano.firma_o_pe and _solto() \
 			and (rapidez > humano.velocidade_andando * 1.1 or (_plantando or _parando) and rapidez > QUASE_PARADO)
 
 
@@ -283,6 +321,7 @@ func esquecer_queda() -> void:
 
 ## Conta de que altura a pessoa caiu. O pulo comum só pousa.
 func acompanhar_queda() -> void:
+	pulo.acompanhar()
 	if not humano.is_on_floor():
 		_topo = maxf(_topo, humano.global_position.y)
 		if humano.velocity.y < -RAPIDEZ_DE_QUEDA and not humano.tombo.preso():
@@ -291,6 +330,8 @@ func acompanhar_queda() -> void:
 		return
 	if _pulou and humano.velocity.y <= 0.0:
 		_pulou = false
-		humano.animador.pousar()
 		humano.tombo.cair_de(_topo - humano.global_position.y)
+		if not humano.tombo.preso() and not pulo.pousou(): # senão ela já cai ou amortece, e o pouso por baixo dava um salto na mão
+			humano.animador.pousar(Vector2(humano.velocity.x, humano.velocity.z).length())
+			humano.carregador.acertar()
 	_topo = humano.global_position.y

@@ -14,4 +14,4 @@ func _ready() -> void:
 
 func _contar() -> void:
 	visible = carga.espera_ajuda()
-	text = "%d de %d" % [carga.pessoas_necessarias - carga.falta_gente(), carga.pessoas_necessarias]
+	text = Textos.de("mundo.contagem", [carga.pessoas_necessarias - carga.falta_gente(), carga.pessoas_necessarias])

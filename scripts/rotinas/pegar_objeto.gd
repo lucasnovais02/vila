@@ -11,13 +11,13 @@ var _falhas := 0
 func decidir(cabeca: Cabeca) -> void:
 	var carregador := cabeca.humano.carregador
 	if carregador.item != null and carregador.item == objeto:
-		cabeca.concluir("Peguei!")
+		cabeca.concluir(Textos.de("falas.peguei"))
 	elif not is_instance_valid(objeto) or not objeto.is_inside_tree():
-		cabeca.desistir("Sumiu.")
+		cabeca.desistir(Textos.de("falas.sumiu"))
 	elif objeto.dono != null:
-		cabeca.desistir("Já pegaram %s." % objeto.dados().nome)
+		cabeca.desistir(Textos.de("falas.ja_pegaram", [objeto.dados().nome]))
 	elif _falhas >= TENTATIVAS:
-		cabeca.desistir("Não consigo chegar.")
+		cabeca.desistir(Textos.de("falas.nao_chego"))
 	else:
 		carregador.soltar()
 		cabeca.usar(objeto.pegar)
@@ -38,11 +38,11 @@ func pausa(_humano: Humano) -> float:
 
 
 func pedido() -> String:
-	return "Pegue %s." % objeto.dados().nome
+	return Textos.de("ordens.pegue", [objeto.dados().nome])
 
 
 func resposta() -> String:
-	return "Vou pegar!"
+	return Textos.de("falas.vou_pegar")
 
 
 func guardar(mundo: Mundo) -> Dictionary:

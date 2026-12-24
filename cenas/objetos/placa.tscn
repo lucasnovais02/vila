@@ -12,7 +12,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.03, 0.04)
 pixel_size = 0.004
 modulate = Color(1, 0.97, 0.9, 1)
 outline_modulate = Color(0, 0, 0, 0.6)
-text = "Placa"
 font_size = 46
 outline_size = 10
 line_spacing = -8.0

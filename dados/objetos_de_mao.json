@@ -1,6 +1,9 @@
 {
-	"caneca": {"nome": "a caneca", "pegada": "caneca", "braco": "caneca", "usar": {"poses": [["beber", 0.6, 1.2], ["caneca", 0.6, 0.1]]}},
-	"enxada": {"nome": "a enxada", "pegada": "ferramenta", "braco": "no_ombro", "usar": {"parada": true, "vezes": 3, "poses": [["enxada_no_alto", 0.45, 0.05], ["enxada_no_chao", 0.25, 0.15], ["enxada_puxando", 0.35, 0.0]]}},
-	"espada": {"nome": "a espada", "pegada": "cabo", "correndo": "arma_correndo", "em_guarda": "arma_em_guarda", "usar": {"movimento": "balancar", "ritmo": 1.2}, "golpes": {"primeiro": "espada_direita", "forte": "espada_de_cima"}},
-	"graveto": {"nome": "o graveto", "pegada": "cabo", "correndo": "arma_correndo", "em_guarda": "arma_em_guarda", "usar": {"movimento": "balancar", "ritmo": 1.2}, "golpes": {"primeiro": "graveto", "forte": "graveto"}}
+	"balde": {"nome": "o balde", "classe": "balde", "meia_grossura": 0.013},
+	"caneca": {"nome": "a caneca", "classe": "caneca"},
+	"enxada": {"nome": "a enxada", "classe": "enxada"},
+	"espada": {"nome": "a espada", "classe": "espada"},
+	"flor": {"nome": "a flor", "classe": "flor"},
+	"graveto": {"nome": "o graveto", "classe": "vara"},
+	"lampiao": {"nome": "o lampião", "classe": "lampiao"}
 }

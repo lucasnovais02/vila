@@ -15,11 +15,11 @@ func decidir(cabeca: Cabeca) -> void:
 	if onde == null:
 		return
 	if not is_instance_valid(onde) or not onde.is_inside_tree():
-		cabeca.desistir("O lugar não existe mais.")
+		cabeca.desistir(Textos.de("falas.lugar_sumiu"))
 	elif _vaga == null:
 		_vaga = onde.reservar_vaga(cabeca.humano)
 		if _vaga == null:
-			cabeca.desistir("Não cabe mais ninguém em %s." % onde.nome)
+			cabeca.desistir(Textos.de("falas.nao_cabe_gente", [onde.nome]))
 	elif cabeca.pernas.distancia_ate(_vaga) > NA_VAGA:
 		cabeca.ir_ate(_vaga, PERTO)
 	elif not _avisou:
@@ -29,7 +29,7 @@ func decidir(cabeca: Cabeca) -> void:
 
 ## Avisa, e continua ali.
 func ao_chegar(cabeca: Cabeca) -> void:
-	cabeca.humano.fala.dizer("Cheguei em %s." % onde.nome)
+	cabeca.humano.fala.dizer(Textos.de("falas.cheguei", [onde.nome]))
 
 
 func durante(cabeca: Cabeca, _delta: float) -> void:
@@ -56,7 +56,7 @@ func tentar_de_outro_jeito(cabeca: Cabeca) -> void:
 
 func sem_saida(cabeca: Cabeca, _etapa: String) -> void:
 	if not _serve_aqui(cabeca):
-		cabeca.desistir("Não consigo chegar em %s." % onde.nome)
+		cabeca.desistir(Textos.de("falas.nao_chego_em", [onde.nome]))
 
 
 ## Alguém parou na vaga dela, mas ela já está em cima do tapete: a vaga passa a ser onde está.
@@ -78,11 +78,11 @@ func pausa(_humano: Humano) -> float:
 
 
 func pedido() -> String:
-	return "Espere em %s." % onde.nome if onde != null else "Espere aqui."
+	return Textos.de("ordens.espere_em", [onde.nome]) if onde != null else Textos.de("ordens.espere_aqui")
 
 
 func resposta() -> String:
-	return "Vou esperar em %s." % onde.nome if onde != null else "Eu espero."
+	return Textos.de("falas.vou_esperar", [onde.nome]) if onde != null else Textos.de("falas.eu_espero")
 
 
 func guardar(mundo: Mundo) -> Dictionary:

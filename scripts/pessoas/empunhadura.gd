@@ -10,6 +10,9 @@ const TEMPO_PARA_CHEGAR := 0.25
 ## A esquerda chega depois, quando a ferramenta já saiu do ombro.
 const TEMPO_DA_ESQUERDA := 0.45
 
+## Partes do braço esticado até onde a esquerda vai buscar o cabo.
+const QUASE_ESTICADO := 0.98
+
 ## O objeto cujo segundo cabo a mão esquerda segura.
 var _objeto: ObjetoDeMao
 ## Onde o cabo dele fica nesta mão: ver ObjetoDeMao.ate_o_cabo.
@@ -36,7 +39,7 @@ func _init(de_quem: Aparencia = null, na_mao := Transform3D.IDENTITY) -> void:
 	active = false
 
 
-## A "direita" de uma pose de dados/poses_das_maos.json, a "esquerda", se houver, e o "tronco", que são os graus que ele se inclina para a frente. Vazia, o braço volta ao movimento.
+## A "direita" de uma pose de dados/poses_das_maos.json, a "esquerda", se houver, o "tronco", que são os graus que ele se inclina para a frente, e "com_o_peito", de 0 a 1: quanto ela gira junto com ele. Vazia, o braço volta ao movimento.
 func por_o_braco(pose: Dictionary, segundos := TEMPO_PARA_CHEGAR) -> void:
 	if pose.is_empty() and _peso == 0.0:
 		return
@@ -44,7 +47,7 @@ func por_o_braco(pose: Dictionary, segundos := TEMPO_PARA_CHEGAR) -> void:
 		_braco.kill()
 	_braco = create_tween().set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	if not pose.is_empty():
-		var nova := {"tronco": pose.get("tronco", 0.0), DIREITA: _contato(pose.direita)}
+		var nova := {"tronco": pose.get("tronco", 0.0), "com_o_peito": pose.get("com_o_peito", 0.0), DIREITA: _contato(pose.direita)}
 		if pose.has("esquerda"):
 			nova[ESQUERDA] = _contato(pose.esquerda)
 		elif _para.has(ESQUERDA):
@@ -87,7 +90,7 @@ static func _vetor(lista: Array) -> Vector3:
 
 
 func _entre() -> Dictionary:
-	var pose := {"tronco": lerpf(_de.tronco, _para.tronco, _foi)}
+	var pose := {"tronco": lerpf(_de.tronco, _para.tronco, _foi), "com_o_peito": lerpf(_de.com_o_peito, _para.com_o_peito, _foi)}
 	for lado: String in Braco.LADOS:
 		if _para.has(lado):
 			var de: Dictionary = _de[lado]
@@ -106,16 +109,51 @@ func _process_modification_with_delta(_delta: float) -> void:
 		var pose := _entre()
 		_inclinar(esqueleto, (da_pessoa.basis.inverse() * Vector3.RIGHT).normalized(), deg_to_rad(pose.tronco * _peso))
 		var cabeca := da_pessoa * esqueleto.get_bone_global_pose(esqueleto.find_bone("Head")).origin
-		for lado: String in pose:
-			var quanto := _peso if lado == DIREITA else _peso_da_outra if lado == ESQUERDA else 0.0
-			if quanto > 0.0:
+		var girou := Quaternion.IDENTITY.slerp(_giro_do_peito(esqueleto, da_pessoa), pose.com_o_peito)
+		for lado: String in Braco.LADOS:
+			var quanto := _peso if lado == DIREITA else _peso_da_outra
+			if quanto > 0.0 and pose.has(lado):
 				var contato: Dictionary = pose[lado]
-				contato.ponto += cabeca
+				for rumo: String in ["cotovelo", "dedos", "palma"]:
+					contato[rumo] = girou * (contato[rumo] as Vector3)
+				contato.ponto = cabeca + girou * (contato.ponto as Vector3)
 				contato.peso = quanto
 				Braco.por_aos_poucos(esqueleto, da_pessoa.affine_inverse(), lado, contato)
-	if _peso_da_esquerda > 0.0 and is_instance_valid(_objeto):
-		var cabo := esqueleto.global_transform * esqueleto.get_bone_global_pose(esqueleto.find_bone("Hand" + DIREITA)) * _na_mao * _objeto.transform * _objeto.segundo_cabo.transform
-		Braco.por_aos_poucos(esqueleto, do_mundo, ESQUERDA, _no_cabo(esqueleto, cabo.orthonormalized()))
+		if _segurando() and pose.has(DIREITA):
+			_trazer_para_a_esquerda(esqueleto, da_pessoa, pose[DIREITA])
+	if _segurando():
+		Braco.por_aos_poucos(esqueleto, do_mundo, ESQUERDA, _no_cabo(esqueleto, _segundo_cabo(esqueleto)))
+
+
+func _segurando() -> bool:
+	return _peso_da_esquerda > 0.0 and is_instance_valid(_objeto)
+
+
+## No mundo, contado da mão direita desta pose: o objeto mesmo só chega lá depois.
+func _segundo_cabo(esqueleto: Skeleton3D) -> Transform3D:
+	return (esqueleto.global_transform * esqueleto.get_bone_global_pose(esqueleto.find_bone("Hand" + DIREITA)) * _na_mao * _objeto.transform * _objeto.segundo_cabo.transform).orthonormalized()
+
+
+## Se o movimento leva o ombro esquerdo para longe, a direita chega a ferramenta para perto, só o que falta.
+func _trazer_para_a_esquerda(esqueleto: Skeleton3D, da_pessoa: Transform3D, contato: Dictionary) -> void:
+	var osso := func(nome: String) -> Vector3: return da_pessoa * esqueleto.get_bone_global_pose(esqueleto.find_bone(nome + ESQUERDA)).origin
+	var ombro: Vector3 = osso.call("UpperArm")
+	var cotovelo: Vector3 = osso.call("Forearm")
+	var alcance := (ombro.distance_to(cotovelo) + cotovelo.distance_to(osso.call("Hand"))) * QUASE_ESTICADO
+	for vez in 2: # chegando para perto, a mão muda um pouco de rumo
+		var ate_la := _pessoa.global_transform.affine_inverse() * Braco.pulso_de(_no_cabo(esqueleto, _segundo_cabo(esqueleto))) - ombro
+		var falta := ate_la.length() - alcance
+		if falta <= 0.0:
+			return
+		contato.ponto -= ate_la.normalized() * falta * _peso_da_esquerda
+		Braco.por_aos_poucos(esqueleto, da_pessoa.affine_inverse(), DIREITA, contato)
+
+
+## Quanto o peito saiu do repouso, visto pela pessoa. Quem leva algo com as duas mãos o leva junto com os ombros: senão, quando o peito vira, um dos braços não alcança.
+func _giro_do_peito(esqueleto: Skeleton3D, da_pessoa: Transform3D) -> Quaternion:
+	var peito := esqueleto.find_bone("Chest")
+	var girou := esqueleto.get_bone_global_pose(peito).basis * esqueleto.get_bone_global_rest(peito).basis.inverse()
+	return (da_pessoa.basis * girou * da_pessoa.basis.inverse()).orthonormalized().get_rotation_quaternion()
 
 
 func _inclinar(esqueleto: Skeleton3D, para_o_lado: Vector3, quanto: float) -> void:

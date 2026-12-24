@@ -1,0 +1,13 @@
+{
+	"tolerancia": {"depois_da_beirada": 0.12, "antes_de_pousar": 0.12},
+	"movimentos": {
+		"pular_andando": {"passo": "andar", "fase": 0.52, "pousa": 0.81, "sai": {"andar": 0.92, "correr": 0.56}},
+		"pular_andando_espelhado": {"passo": "andar", "fase": 0.04, "pousa": 0.81, "sai": {"andar": 0.42, "correr": 0.08}},
+		"pular_correndo": {"passo": "correr", "fase": 0.52, "pousa": 0.81, "sai": {"andar": 0.52, "correr": 0.56}},
+		"pular_correndo_espelhado": {"passo": "correr", "fase": 0.04, "pousa": 0.81, "sai": {"andar": 0.02, "correr": 0.08}},
+		"saltar_andando": {"passo": "andar", "fase": 0.04, "pousa": 0.7, "sai": {"andar": 0.84, "correr": 0.6}},
+		"saltar_andando_espelhado": {"passo": "andar", "fase": 0.52, "pousa": 0.7, "sai": {"andar": 0.3, "correr": 0.12}},
+		"saltar_correndo": {"passo": "correr", "fase": 0.04, "pousa": 0.7, "sai": {"andar": 0.76, "correr": 0.64}},
+		"saltar_correndo_espelhado": {"passo": "correr", "fase": 0.52, "pousa": 0.7, "sai": {"andar": 0.24, "correr": 0.18}}
+	}
+}

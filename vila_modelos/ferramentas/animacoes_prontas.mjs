@@ -9,9 +9,22 @@ export const { pacotes: PACOTES, ...CONJUNTOS } = tabela('animacoes');
 for (const p in PACOTES)
 	PACOTES[p] = path.join(RAIZ, PACOTES[p]);
 
+// Pode trazer mais de um, em lista. As camadas são base, mundo, maos e acoes, e cada uma só traz a de baixo: ver _Docs/movimento_novo.md
 export function conjuntoDeMovimentos(nome) {
 	const { com, ...proprios } = CONJUNTOS[nome];
-	return { ...(nome == 'quaternius' ? {} : conjuntoDeMovimentos(com ?? 'quaternius')), ...proprios };
+	const de = nome == 'quaternius' ? [] : [com ?? 'quaternius'].flat();
+	const juntos = Object.assign({}, ...de.map(conjuntoDeMovimentos));
+	// um movimento escrito só com os ajustes, sem a lista, é o do conjunto de baixo com esses ajustes a mais
+	// null tira o movimento que veio de baixo
+	for (const [acao, m] of Object.entries(proprios)) {
+		if (m === null) {
+			delete juntos[acao];
+			continue;
+		}
+		const [pacote, animacao, repete, ajuste] = juntos[acao] ?? [];
+		juntos[acao] = Array.isArray(m) ? m : [pacote, animacao, repete, { ...ajuste, ...m }];
+	}
+	return juntos;
 }
 
 // ---------- contas

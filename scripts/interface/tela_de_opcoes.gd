@@ -4,30 +4,29 @@ extends VBoxContainer
 
 signal voltou
 
-## Os comandos que podem trocar de tecla, na ordem em que aparecem. O zoom é da roda do mouse, e o Esc é do menu.
+## Os comandos que podem trocar de tecla, na ordem em que aparecem, com a chave do nome em dados/textos.json. O zoom é da roda do mouse, e o Esc é do menu.
 const TROCAVEIS := {
-	"andar_cima": "Andar para cima",
-	"andar_baixo": "Andar para baixo",
-	"andar_esquerda": "Andar para a esquerda",
-	"andar_direita": "Andar para a direita",
-	"correr": "Correr, esquivar",
-	"encarar": "Andar de lado",
-	"pular": "Pular, chutar",
-	"agachar": "Agachar, rolar",
-	"pegar": "Pegar e soltar",
-	"usar": "Usar, falar",
-	"arremessar": "Arremessar",
-	"gestos": "Gestos",
-	"chapeu": "Chapéu",
-	"guarda": "Guarda",
-	"golpe": "Soco, usar o que está na mão",
-	"defender": "Defender",
+	"andar_cima": "comandos.andar_cima",
+	"andar_baixo": "comandos.andar_baixo",
+	"andar_esquerda": "comandos.andar_esquerda",
+	"andar_direita": "comandos.andar_direita",
+	"correr": "comandos.correr",
+	"encarar": "comandos.encarar",
+	"pular": "comandos.pular",
+	"agachar": "comandos.agachar",
+	"pegar": "comandos.pegar",
+	"usar": "comandos.usar",
+	"arremessar": "comandos.arremessar",
+	"gestos": "comandos.gestos",
+	"chapeu": "comandos.chapeu",
+	"guarda": "comandos.guarda",
+	"golpe": "comandos.golpe",
+	"defender": "comandos.defender",
 }
 ## Já têm dono: as ferramentas de quem faz o jogo.
 const RESERVADAS: Array[Key] = [KEY_F1, KEY_F2, KEY_F3, KEY_F4, KEY_5, KEY_6, KEY_8, KEY_9]
 ## A roda é do zoom, e o botão do meio gira a câmera.
 const BOTOES_ACEITOS: Array[MouseButton] = [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT, MOUSE_BUTTON_XBUTTON1, MOUSE_BUTTON_XBUTTON2]
-const AJUDA := "Clique em um comando e aperte a tecla nova"
 ## O que o painel ocupa na altura, além da lista de teclas.
 const FORA_DA_LISTA := 330.0
 const LISTA_MINIMA := 90.0
@@ -43,6 +42,7 @@ var _botoes: Dictionary[String, Button] = {}
 
 
 func _ready() -> void:
+	Textos.preencher(self)
 	_tela.pressed.connect(_trocar_tela)
 	%TeclasDeFabrica.pressed.connect(_voltar_ao_de_fabrica)
 	%Voltar.pressed.connect(voltou.emit)
@@ -60,7 +60,7 @@ func _ready() -> void:
 		_tamanhos.add_child(botao)
 	for comando: String in TROCAVEIS:
 		var descricao := Label.new()
-		descricao.text = TROCAVEIS[comando]
+		descricao.text = Textos.de(TROCAVEIS[comando])
 		descricao.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		_teclas.add_child(descricao)
 		var botao := Button.new()
@@ -106,7 +106,7 @@ func _input(evento: InputEvent) -> void:
 	if tecla != null and tecla.physical_keycode == KEY_ESCAPE:
 		_parar_de_esperar()
 	elif tecla != null and tecla.physical_keycode in RESERVADAS or botao != null and not botao.button_index in BOTOES_ACEITOS:
-		_aviso.text = "%s já tem outro uso. Escolha outra" % Teclas.nome_do_evento(evento)
+		_aviso.text = Textos.de("opcoes.tecla_com_dono", [Teclas.nome_do_evento(evento)])
 	else:
 		_por(evento)
 
@@ -119,7 +119,7 @@ func _por(evento: InputEvent) -> void:
 	for outro: String in TROCAVEIS:
 		if outro != comando and InputMap.action_get_events(outro)[0].is_match(evento, false):
 			Opcoes.trocar_tecla(outro, antiga)
-			aviso = "%s ficou com %s" % [TROCAVEIS[outro], Teclas.nome(outro)]
+			aviso = Textos.de("opcoes.ficou_com", [Textos.de(TROCAVEIS[outro]), Teclas.nome(outro)])
 	Opcoes.trocar_tecla(comando, evento)
 	_parar_de_esperar()
 	_guardar(aviso)
@@ -127,8 +127,8 @@ func _por(evento: InputEvent) -> void:
 
 func _esperar_tecla(comando: String) -> void:
 	_esperando = comando
-	_botoes[comando].text = "Aperte a tecla..."
-	_aviso.text = "Esc desiste"
+	_botoes[comando].text = Textos.de("opcoes.aperte")
+	_aviso.text = Textos.de("opcoes.desiste")
 
 
 func _parar_de_esperar() -> void:
@@ -153,25 +153,25 @@ func _mudar_janela() -> void:
 
 func _voltar_ao_de_fabrica() -> void:
 	Opcoes.teclas_de_fabrica()
-	_guardar("Todas as teclas voltaram")
+	_guardar(Textos.de("opcoes.teclas_voltaram"))
 
 
 func _guardar(aviso := "") -> void:
 	var gravou := Opcoes.gravar()
 	_escrever()
 	if not gravou:
-		_aviso.text = "NÃO consegui guardar as opções"
+		_aviso.text = Textos.de("opcoes.nao_guardou")
 	elif aviso != "":
 		_aviso.text = aviso
 
 
 func _escrever() -> void:
-	_tela.text = "Tela cheia" if Opcoes.tela_cheia else "Janela"
+	_tela.text = Textos.de("opcoes.tela_cheia") if Opcoes.tela_cheia else Textos.de("opcoes.janela")
 	_tela.disabled = not Opcoes.pode_tela_cheia()
 	if _tela.disabled:
-		_tela.text = "Janela (dentro da Godot)"
+		_tela.text = Textos.de("opcoes.janela_na_godot")
 	for i in Opcoes.TAMANHOS.size():
 		(_tamanhos.get_child(i) as Button).set_pressed_no_signal(Opcoes.TAMANHOS[i] == Opcoes.tamanho)
 	for comando in _botoes:
 		_botoes[comando].text = Teclas.nome(comando)
-	_aviso.text = AJUDA
+	_aviso.text = Textos.de("opcoes.ajuda")

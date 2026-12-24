@@ -21,7 +21,7 @@ func interagir(modo: Interagivel.Modo) -> void:
 	var recusado := _melhor(modo, func(opcao: Interagivel) -> bool: return opcao.falta_algo(dono))
 	if recusado != null:
 		dono.olhar_para(recusado.global_position)
-		dono.fala.dizer(recusado.aviso)
+		dono.fala.dizer(Textos.de(recusado.aviso))
 
 
 func _melhor(modo: Interagivel.Modo, serve: Callable) -> Interagivel:

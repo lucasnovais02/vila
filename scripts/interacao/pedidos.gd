@@ -26,14 +26,14 @@ static func para_pessoa(quem: Humano, de_quem: Humano, entregar: Callable, com_r
 
 ## O jogador escolhe um passo atrás do outro, nas mesmas rodas de sempre, até "É só isso". Só então a ordem é entregue.
 static func _varios_passos(quem: Humano, de_quem: Humano, entregar: Callable) -> Opcao:
-	return Opcao.com_roda("Vários passos...", _titulo_do_passo(1), _de_um_passo.bind(quem, de_quem, entregar, []))
+	return Opcao.com_roda(Textos.de("pedidos.varios_passos"), _titulo_do_passo(1), _de_um_passo.bind(quem, de_quem, entregar, []))
 
 
 ## "Siga-me" e "Espere aqui" não têm fim, e por isso são sempre o último passo.
 static func _de_um_passo(quem: Humano, de_quem: Humano, entregar: Callable, passos: Array) -> Array[Opcao]:
 	var entregar_com := func(ultimo: Rotina) -> void: entregar.call(_lista(passos + [ultimo]))
 	var opcoes: Array[Opcao] = [
-		Opcao.new("É só isso", func() -> void: entregar.call(_lista(passos)), "Escolha o primeiro passo" if passos.is_empty() else ""),
+		Opcao.new(Textos.de("pedidos.e_so_isso"), func() -> void: entregar.call(_lista(passos)), Textos.de("pedidos.escolha_o_primeiro") if passos.is_empty() else ""),
 		_siga_me(de_quem, entregar_com),
 		_espere_aqui(entregar_com),
 	]
@@ -64,7 +64,7 @@ static func _com_proximo(opcao: Opcao, titulo: String, proximo: Callable) -> Opc
 
 
 static func _titulo_do_passo(numero: int) -> String:
-	return "Passo %d: fazer o quê?" % numero
+	return Textos.de("pedidos.passo", [numero])
 
 
 ## Um passo só é uma ordem comum.
@@ -80,17 +80,17 @@ static func _lista(passos: Array) -> Rotina:
 
 static func _seguir(quem: Humano, de_quem: Humano, entregar: Callable) -> Opcao:
 	if quem.cabeca.esta_seguindo(de_quem):
-		return _dispensar("Pare de me seguir", {"lider": de_quem}, entregar)
+		return _dispensar(Textos.de("pedidos.pare_de_me_seguir"), {"lider": de_quem}, entregar)
 	return _siga_me(de_quem, entregar)
 
 
 static func _siga_me(de_quem: Humano, entregar: Callable) -> Opcao:
-	return Opcao.new("Siga-me", func() -> void: entregar.call(_rotina("seguir", {"lider": de_quem})))
+	return Opcao.new(Textos.de("pedidos.siga_me"), func() -> void: entregar.call(_rotina("seguir", {"lider": de_quem})))
 
 
 static func _esperar(quem: Humano, entregar: Callable) -> Opcao:
 	if quem.cabeca.esta_esperando():
-		return _dispensar("Pode ir", {}, entregar)
+		return _dispensar(Textos.de("pedidos.pode_ir"), {}, entregar)
 	return _espere_aqui(entregar)
 
 
@@ -99,35 +99,35 @@ static func _dispensar(nome: String, dados: Dictionary, entregar: Callable) -> O
 
 
 static func _espere_aqui(entregar: Callable) -> Opcao:
-	return Opcao.new("Espere aqui", func() -> void: entregar.call(_rotina("esperar", {})))
+	return Opcao.new(Textos.de("pedidos.espere_aqui"), func() -> void: entregar.call(_rotina("esperar", {})))
 
 
 static func _esperar_em(quem: Humano, entregar: Callable) -> Opcao:
-	return _com_lugares("Espere em...", "Esperar onde?", quem, [], func(onde: Lugar) -> Opcao:
+	return _com_lugares(Textos.de("pedidos.espere_em"), Textos.de("pedidos.esperar_onde"), quem, [], func(onde: Lugar) -> Opcao:
 		return Opcao.new(onde.nome, func() -> void: entregar.call(_rotina("esperar", {"onde": onde}))))
 
 
 static func _ir_para(quem: Humano, entregar: Callable) -> Opcao:
-	return _com_lugares("Vá até...", "Ir até onde?", quem, [], func(onde: Lugar) -> Opcao:
+	return _com_lugares(Textos.de("pedidos.va_ate"), Textos.de("pedidos.ir_ate_onde"), quem, [], func(onde: Lugar) -> Opcao:
 		return Opcao.new(onde.nome, func() -> void: entregar.call(_rotina("ir_para", {"onde": onde}))))
 
 
 static func _levar(quem: Humano, entregar: Callable) -> Opcao:
-	return _com_lugares("Leve caixas...", "Levar de onde?", quem, [], func(de: Lugar) -> Opcao:
-		return _com_lugares(de.nome, "De %s para onde?" % de.nome, quem, [de], func(para: Lugar) -> Opcao:
+	return _com_lugares(Textos.de("pedidos.leve_caixas"), Textos.de("pedidos.levar_de_onde"), quem, [], func(de: Lugar) -> Opcao:
+		return _com_lugares(de.nome, Textos.de("pedidos.de_para_onde", [de.nome]), quem, [de], func(para: Lugar) -> Opcao:
 			return Opcao.new(para.nome, func() -> void: entregar.call(_rotina("levar", {"de": de, "para": para})))))
 
 
 static func _caixa_grande(quem: Humano, de_quem: Humano, entregar: Callable) -> Opcao:
 	var cargas := _mais_perto(quem, CargaPesada.GRUPO, [])
 	if cargas.is_empty():
-		return Opcao.new("Caixa grande...", Callable(), "Não há nada pesado")
+		return Opcao.new(Textos.de("pedidos.caixa_grande"), Callable(), Textos.de("pedidos.nada_pesado"))
 	var dados := {"carga": cargas[0], "quem_pediu": de_quem}
-	return Opcao.com_roda("Caixa grande...", "Fazer o quê?", func() -> Array[Opcao]:
+	return Opcao.com_roda(Textos.de("pedidos.caixa_grande"), Textos.de("pedidos.fazer_o_que"), func() -> Array[Opcao]:
 		return [
-			Opcao.new("Pegue", func() -> void: entregar.call(_rotina("tentar_erguer", dados))),
-			Opcao.new("Ajude a erguer", func() -> void: entregar.call(_rotina("ajudar", {"carga": cargas[0]}))),
-			_com_lugares("Leve para...", "Levar para onde?", quem, [], func(para: Lugar) -> Opcao:
+			Opcao.new(Textos.de("pedidos.pegue"), func() -> void: entregar.call(_rotina("tentar_erguer", dados))),
+			Opcao.new(Textos.de("pedidos.ajude_a_erguer"), func() -> void: entregar.call(_rotina("ajudar", {"carga": cargas[0]}))),
+			_com_lugares(Textos.de("pedidos.leve_para"), Textos.de("pedidos.levar_para_onde"), quem, [], func(para: Lugar) -> Opcao:
 				return Opcao.new(para.nome, func() -> void:
 					entregar.call(_rotina("levar_pesada", dados.merged({"para": para}))))),
 			_levar_com_alguem(quem, de_quem, entregar, dados),
@@ -138,13 +138,13 @@ static func _caixa_grande(quem: Humano, de_quem: Humano, entregar: Callable) -> 
 static func _na_mao(quem: Humano, de_quem: Humano, entregar: Callable) -> Opcao:
 	if quem.carregador.na_mao() == null:
 		return _pegar(quem, entregar)
-	return Opcao.com_roda("Na mão...", "Fazer o quê?", func() -> Array[Opcao]:
+	return Opcao.com_roda(Textos.de("pedidos.na_mao"), Textos.de("pedidos.fazer_o_que"), func() -> Array[Opcao]:
 		return [_usar(entregar), _arremessar(quem, de_quem, entregar), _largar(entregar)])
 
 
 ## Aqui aparece tudo: o que ela vai ter na mão depende dos passos de antes.
 static func _na_mao_em_um_passo(quem: Humano, de_quem: Humano, entregar: Callable) -> Opcao:
-	return Opcao.com_roda("Na mão...", "Fazer o quê?", func() -> Array[Opcao]:
+	return Opcao.com_roda(Textos.de("pedidos.na_mao"), Textos.de("pedidos.fazer_o_que"), func() -> Array[Opcao]:
 		return [
 			_pegar(quem, entregar),
 			_usar(entregar),
@@ -155,29 +155,29 @@ static func _na_mao_em_um_passo(quem: Humano, de_quem: Humano, entregar: Callabl
 
 static func _pegar(quem: Humano, entregar: Callable) -> Opcao:
 	var perto := _mais_perto(quem, ObjetoDeMao.GRUPO_DE_MAO, []).filter(func(item: ObjetoDeMao) -> bool:
-		return item.dono == null and item.global_position.distance_to(quem.global_position) < LONGE_DEMAIS)
-	return _com_nos("Pegue...", "Pegar o quê?", perto, "Não há nada por perto", func(item: ObjetoDeMao) -> Opcao:
+		return item.dono == null and (quem.aparencia.pega_firme or not item is Balde) and item.global_position.distance_to(quem.global_position) < LONGE_DEMAIS)
+	return _com_nos(Textos.de("pedidos.pegue_algo"), Textos.de("pedidos.pegar_o_que"), perto, Textos.de("pedidos.nada_por_perto"), func(item: ObjetoDeMao) -> Opcao:
 		return Opcao.new(item.nome, func() -> void: entregar.call(_rotina("pegar_objeto", {"objeto": item}))))
 
 
 static func _usar(entregar: Callable) -> Opcao:
-	return Opcao.new("Use", func() -> void: entregar.call(_rotina("usar_objeto", {})))
+	return Opcao.new(Textos.de("pedidos.use"), func() -> void: entregar.call(_rotina("usar_objeto", {})))
 
 
 static func _largar(entregar: Callable) -> Opcao:
-	return Opcao.new("Largue", func() -> void: entregar.call(_rotina("largar_objeto", {})))
+	return Opcao.new(Textos.de("pedidos.largue"), func() -> void: entregar.call(_rotina("largar_objeto", {})))
 
 
 ## Em quem pede, no boneco de treino mais perto ou em um lugar.
 static func _arremessar(quem: Humano, de_quem: Humano, entregar: Callable) -> Opcao:
 	var fatia := func(nome: String, alvo: Node3D) -> Opcao:
 		return Opcao.new(nome, func() -> void: entregar.call(_rotina("arremessar", {"alvo": alvo})))
-	return Opcao.com_roda("Arremesse...", "Jogar onde?", func() -> Array[Opcao]:
+	return Opcao.com_roda(Textos.de("pedidos.arremesse"), Textos.de("pedidos.jogar_onde"), func() -> Array[Opcao]:
 		var gente := quem.get_tree().get_nodes_in_group(Humano.GRUPO)
 		var bonecos := _mais_perto(quem, Luta.ALVOS, gente)
 		var opcoes: Array[Opcao] = [
-			fatia.call("Em mim", de_quem),
-			Opcao.new("No boneco", Callable(), "Não há boneco de treino") if bonecos.is_empty() else fatia.call("No boneco", bonecos[0]),
+			fatia.call(Textos.de("pedidos.em_mim"), de_quem),
+			Opcao.new(Textos.de("pedidos.no_boneco"), Callable(), Textos.de("pedidos.sem_boneco")) if bonecos.is_empty() else fatia.call(Textos.de("pedidos.no_boneco"), bonecos[0]),
 		]
 		var lugares := _mais_perto(quem, Lugar.GRUPO, []).slice(0, Roda.LIMITE_DE_OPCOES - opcoes.size())
 		lugares.sort_custom(_pelo_nome)
@@ -188,8 +188,8 @@ static func _arremessar(quem: Humano, de_quem: Humano, entregar: Callable) -> Op
 
 ## "Chame fulano e levem os dois": quem recebe a ordem busca ajuda e depois guia.
 static func _levar_com_alguem(quem: Humano, de_quem: Humano, entregar: Callable, dados: Dictionary) -> Opcao:
-	return _com_pessoas("Chame alguém e leve...", "Chamar quem?", quem, [quem, de_quem], func(outro: Humano) -> Opcao:
-		return _com_lugares(outro.nome, "Levar para onde?", quem, [], func(para: Lugar) -> Opcao:
+	return _com_pessoas(Textos.de("pedidos.chame_e_leve"), Textos.de("pedidos.chamar_quem"), quem, [quem, de_quem], func(outro: Humano) -> Opcao:
+		return _com_lugares(outro.nome, Textos.de("pedidos.levar_para_onde"), quem, [], func(para: Lugar) -> Opcao:
 			return Opcao.new(para.nome, func() -> void:
 				entregar.call(_rotina("chamar_ajuda", {
 					"destinatario": outro,
@@ -200,10 +200,10 @@ static func _levar_com_alguem(quem: Humano, de_quem: Humano, entregar: Callable,
 
 ## Como passo, as opções não dependem do que a outra pessoa faz agora: quando chegar a vez, ela pode estar em outra coisa.
 static func _recado(quem: Humano, de_quem: Humano, entregar: Callable, como_passo := false) -> Opcao:
-	return _com_pessoas("Dê um recado...", "Para quem?", quem, [quem, de_quem], func(outro: Humano) -> Opcao:
+	return _com_pessoas(Textos.de("pedidos.recado"), Textos.de("pedidos.para_quem"), quem, [quem, de_quem], func(outro: Humano) -> Opcao:
 		var mandar := func(ordem: Rotina) -> void:
 			entregar.call(_rotina("recado", {"destinatario": outro, "ordem": ordem}))
-		return Opcao.com_roda(outro.nome, "Dizer o quê?", _recado_como_passo.bind(outro, de_quem, mandar) if como_passo else para_pessoa.bind(outro, de_quem, mandar, false)))
+		return Opcao.com_roda(outro.nome, Textos.de("pedidos.dizer_o_que"), _recado_como_passo.bind(outro, de_quem, mandar) if como_passo else para_pessoa.bind(outro, de_quem, mandar, false)))
 
 
 static func _recado_como_passo(quem: Humano, de_quem: Humano, entregar: Callable) -> Array[Opcao]:
@@ -228,11 +228,11 @@ static func _rotina(nome: String, valores: Dictionary) -> Rotina:
 
 ## Uma opção que abre outra roda, com uma fatia por lugar do mapa, em ordem alfabética.
 static func _com_lugares(nome: String, titulo: String, quem: Humano, menos: Array, fatia: Callable) -> Opcao:
-	return _com_nos(nome, titulo, _mais_perto(quem, Lugar.GRUPO, menos), "Falta lugar no mapa", fatia)
+	return _com_nos(nome, titulo, _mais_perto(quem, Lugar.GRUPO, menos), Textos.de("pedidos.falta_lugar"), fatia)
 
 
 static func _com_pessoas(nome: String, titulo: String, quem: Humano, menos: Array, fatia: Callable) -> Opcao:
-	return _com_nos(nome, titulo, _mais_perto(quem, Humano.GRUPO, menos), "Não há mais ninguém", fatia)
+	return _com_nos(nome, titulo, _mais_perto(quem, Humano.GRUPO, menos), Textos.de("pedidos.sem_ninguem"), fatia)
 
 
 static func _com_nos(nome: String, titulo: String, nos: Array, se_vazio: String, fatia: Callable) -> Opcao:

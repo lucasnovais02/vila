@@ -6,7 +6,7 @@ extends "res://testes/base.gd"
 ## Cada parte e os números das fotos dela, na ordem em que são tiradas.
 const PARTES := {
 	"_horas": [1, 2, 3, 4], "_conversa": [5, 6, 9, 10, 11, 12], "_puxar": [26, 27], "_pedidos": [13, 14, 15, 16, 17, 18], "_caixa_grande": [19, 20],
-	"_desistir_e_avisar": [21, 22], "_levar_os_dois": [23, 24, 25], "_editor_e_menu": [7, 8], "_area_de_testes": [28, 29],
+	"_desistir_e_avisar": [21, 22], "_levar_os_dois": [23, 24, 25], "_editor_e_menu": [7, 8], "_area_de_testes": [28, 29], "_silhueta": [30],
 }
 
 ## Os números pedidos. Vazio é todas.
@@ -278,3 +278,117 @@ func _ver_do_alto(tamanho: float) -> void:
 	cena.add_child(alto)
 	alto.global_transform = Transform3D(camera.global_basis, camera.global_basis.z * 50.0)
 	alto.current = true
+
+
+## Quem está atrás de algo aparece em cor lisa. Cada linha: o que se vê, o objeto, onde a pessoa fica em relação a ele, e quantos pontos da tela a silhueta pinta, no mínimo e no máximo.
+const SILHUETAS := [
+	["arvore", "arvore_carvalho", Vector3(0, 0, -1.6), 1500, INF],
+	["rocha", "rocha_grande", Vector3(0, 0, -1.6), 1500, INF],
+	["casa", "casinha_voxel", Vector3(0, 0, -2.6), 1500, INF],
+	["metade", "casinha_voxel", Vector3(2.4, 0, -2.6), 700, INF],
+	["frente", "casinha_voxel", Vector3(0.6, 0, 2.6), 0, 0],
+	["duas", "casinha_voxel", Vector3(1.9, 0, -2.4), 1500, INF],
+	["caixa", "", Vector3.ZERO, 0, 0],
+	["enxada", "", Vector3.ZERO, 0, 0],
+	["flores", "flores_margaridas", Vector3(0, 0, -0.3), 0, INF],
+	["noite", "casinha_voxel", Vector3(0, 0, -2.6), 1500, INF],
+	["perto", "arvore_carvalho", Vector3(0, 0, -1.6), 1500, INF],
+	["perto_frente", "arvore_carvalho", Vector3(0, 0, 1.6), 0, 0],
+	["encostada", "pista_muro_alto", Vector3(0, 0, -0.45), 1500, INF],
+	["junco", "junco", Vector3(0, 0, -0.4), 0, INF],
+	["pessoas", "", Vector3.ZERO, 0, 0],
+	["sentada", "banco", Vector3(0, 0, -1), 0, 0],
+]
+const CENTRO_DA_SILHUETA := Vector3(-20, 0, 20)
+const QUADRO_DA_SILHUETA := Vector2i(480, 420)
+const COLUNAS_DA_SILHUETA := 4
+
+
+## Mede ligando e desligando a silhueta com o jogo parado: só ela muda na tela.
+func _silhueta(_quem: Humano) -> void:
+	esvaziar(CENTRO_DA_SILHUETA, jogador)
+	teclado(false)
+	await por(jogador, CENTRO_DA_SILHUETA + Vector3(0, 0, 12))
+	var ela := mundo.criar(Pessoas.nova({"molde": "feminino"}), Transform3D(Basis.IDENTITY, CENTRO_DA_SILHUETA)) as Humano
+	mundo.adicionar(ela)
+	ela.cabeca.definir_rotina("")
+	camera.seguir(ela)
+	var folha := Image.create(QUADRO_DA_SILHUETA.x * COLUNAS_DA_SILHUETA, QUADRO_DA_SILHUETA.y * ceili(SILHUETAS.size() / float(COLUNAS_DA_SILHUETA)), false, Image.FORMAT_RGBA8)
+	for i in SILHUETAS.size():
+		var caso: Array = SILHUETAS[i]
+		var nome: String = caso[0]
+		var onde: Vector3 = CENTRO_DA_SILHUETA + caso[2]
+		var postos: Array[Node3D] = []
+		if caso[1] != "":
+			postos.append(mundo.criar(caso[1], Transform3D(Basis(Vector3.UP, PI if nome == "sentada" else 0.0), CENTRO_DA_SILHUETA)))
+		if nome in ["duas", "pessoas"]:
+			postos.append(mundo.criar(Pessoas.nova({"molde": "masculino"}), Transform3D(Basis.IDENTITY, onde + (Vector3(0.5, 0, -0.5) if nome == "duas" else Vector3(0.15, 0, -0.7)))))
+		if nome in ["caixa", "enxada"]:
+			postos.append(mundo.criar(nome, Transform3D(Basis.IDENTITY, onde)))
+		for posto in postos:
+			mundo.adicionar(posto)
+		await por(ela, onde, onde + Vector3(0.3, 0, 1))
+		if nome in ["caixa", "enxada"]:
+			ela.carregador.pegar(postos[0] as Carregavel, true)
+		if nome == "sentada":
+			ela.ocupacao.ocupar(postos[0].find_children("*", "Assento", true, false)[0])
+			await ate(ela.ocupacao.chegou, 5.0)
+		relogio.hora = 22.0 if nome == "noite" else 10.0
+		if nome.begins_with("perto"):
+			camera.trocar_de_modo()
+		else:
+			_aproximar(4.5)
+		camera.centralizar(ela)
+		await esperar(1.0)
+		paused = true # antes do tempo parar: a física com tempo zero estraga as contas
+		Engine.time_scale = 0.0
+		camera.set_process(false)
+		var com := await _tela()
+		_ligar_silhueta(false)
+		var sem := await _tela()
+		_ligar_silhueta(true)
+		camera.set_process(true)
+		Engine.time_scale = 1.0
+		paused = false
+		var pintados := _pontos_diferentes(com, sem)
+		print("MEDIDA  silhueta %-14s %d pontos" % [nome, pintados])
+		conferir("silhueta, %s" % nome, pintados >= caso[3] and pintados <= caso[4], pintados)
+		folha.blit_rect(com, Rect2i((com.get_size() - QUADRO_DA_SILHUETA) / 2, QUADRO_DA_SILHUETA), Vector2i(i % COLUNAS_DA_SILHUETA, i / COLUNAS_DA_SILHUETA) * QUADRO_DA_SILHUETA)
+		if nome.begins_with("perto"):
+			camera.trocar_de_modo()
+		if nome in ["caixa", "enxada"]:
+			ela.carregador.entregar()
+		ela.ocupacao.soltar_e_afastar()
+		for posto in postos:
+			if posto.get_parent() == mundo:
+				mundo.retirar(posto)
+			else:
+				mundo.itens.erase(posto)
+			posto.queue_free()
+		await quadros()
+	folha.save_png(OS.get_cmdline_user_args()[0].path_join("30_silhueta.png"))
+	camera.seguir(jogador)
+	teclado(true)
+
+
+func _tela() -> Image:
+	await quadros()
+	await RenderingServer.frame_post_draw
+	var imagem := root.get_texture().get_image()
+	imagem.convert(Image.FORMAT_RGBA8)
+	return imagem
+
+
+func _ligar_silhueta(ligada: bool) -> void:
+	for material: ShaderMaterial in Montagem._materiais.values():
+		material.next_pass = Montagem._silhueta if ligada else null
+
+
+func _pontos_diferentes(a: Image, b: Image) -> int:
+	var de := a.get_data()
+	var para := b.get_data()
+	var quantos := 0
+	for i in range(0, de.size(), 4):
+		if absi(de[i] - para[i]) + absi(de[i + 1] - para[i + 1]) + absi(de[i + 2] - para[i + 2]) > 12:
+			quantos += 1
+	return quantos

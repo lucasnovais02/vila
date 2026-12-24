@@ -91,7 +91,7 @@ func _reviver_todos() -> void:
 	for quem: Humano in get_tree().get_nodes_in_group(Humano.GRUPO):
 		quem.reviver()
 	if editor.ativo:
-		editor.avisar("Todos revividos")
+		editor.avisar(Textos.de("editor.todos_revividos"))
 
 
 ## A pausa para os scripts, e o tempo em zero para também o que é desenhado sozinho, como a piscada.
@@ -105,4 +105,4 @@ func _trocar_camera() -> void:
 	if camera.terceira_pessoa:
 		camera.centralizar(editor.em_exame())
 	if editor.ativo:
-		editor.avisar("Terceira pessoa" if camera.terceira_pessoa else "Câmera normal")
+		editor.avisar(Textos.de("editor.terceira_pessoa") if camera.terceira_pessoa else Textos.de("editor.camera_normal"))

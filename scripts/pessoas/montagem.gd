@@ -6,12 +6,20 @@ class_name Montagem
 
 const PASTA := "res://vila_modelos/%s"
 const SOMBREADOR := preload("res://shaders/pessoa.gdshader")
+const SILHUETA := preload("res://shaders/silhueta.gdshader")
+const MARCA := preload("res://shaders/marca.gdshader")
+## A silhueta e a marca vêm antes de tudo o que é transparente, e a marca vem primeiro.
+const ORDEM_DA_MARCA := Material.RENDER_PRIORITY_MIN
+const ORDEM_DA_SILHUETA := ORDEM_DA_MARCA + 1
 
 ## Uma linha por tipo de peça: as malhas que ela traz do seu modelo, e as pastas onde estão os modelos. Um nome só existe em uma pasta.
 ## Quem não tiver alguma das malhas fica sem ela.
 static var partes: Dictionary = Tabela.ler("res://dados/partes.json")
 ## Um material por imagem, usado por todas as pessoas que têm aquela peça.
 static var _materiais: Dictionary[Texture2D, ShaderMaterial] = {}
+## Pinta de cor lisa quem está atrás de algo. Um só para todas as pessoas. Vazio, se estiver desligada na tabela.
+static var _silhueta := _criar_silhueta(Tabela.ler("res://dados/silhueta.json"))
+static var _marca := _criar_marca()
 
 
 ## Tudo vem da tabela. "pecas" diz os modelos: {"cabeca": "guild_tailor", "corpo": "fazendeiro"}. Essas duas são obrigatórias.
@@ -52,9 +60,14 @@ static func montar(pecas: Dictionary, cores := {}, medidas := {}) -> Aparencia:
 	_malha(base, "corpo").set_instance_shader_parameter("coberto", coberto)
 	if do_rosto.has("pisca"):
 		_piscar(_malha(base, "cabeca"), do_rosto)
+	aparencia.com_expressoes = Expressao.serve(pecas.cabeca)
+	if aparencia.com_expressoes:
+		Expressao.preparar(_malha(base, "cabeca").material_override, pecas.cabeca)
 	if do_rosto.has("chapeu"):
 		_assentar_chapeu(base, do_rosto.chapeu)
 	_medir(aparencia, malhas, medidas, _medidas(base))
+	if _silhueta != null:
+		_marcar_o_que_leva(base)
 
 	for modelo: String in abertos:
 		if abertos[modelo] != base:
@@ -191,5 +204,53 @@ static func _material_de(malha: MeshInstance3D) -> ShaderMaterial:
 		var novo := ShaderMaterial.new()
 		novo.shader = SOMBREADOR
 		novo.set_shader_parameter("imagem", imagem)
+		novo.next_pass = _silhueta
 		_materiais[imagem] = novo
 	return _materiais[imagem]
+
+
+static func _criar_silhueta(tabela: Dictionary) -> ShaderMaterial:
+	if not tabela.ligada:
+		return null
+	var nova := ShaderMaterial.new()
+	nova.shader = SILHUETA
+	nova.render_priority = ORDEM_DA_SILHUETA
+	nova.set_shader_parameter("cor", Color(Color(tabela.cor), tabela.forca))
+	nova.set_shader_parameter("folga", tabela.folga)
+	return nova
+
+
+static func _criar_marca() -> ShaderMaterial:
+	var nova := ShaderMaterial.new()
+	nova.shader = MARCA
+	nova.render_priority = ORDEM_DA_MARCA
+	return nova
+
+
+## A caixa nos braços, a enxada na mão e o chapéu tapam a pessoa, e isso não é estar escondida. Fora dela, voltam a ser objetos comuns.
+static func _marcar_o_que_leva(base: Node3D) -> void:
+	for nome: String in ["ponto_carga", "ponto_cabeca"]:
+		var ponto := base.find_child(nome, true, false)
+		if ponto != null:
+			_marcar_o_que_entra(ponto)
+	# o ponto da mão só nasce quando a pessoa pega algo: a Aparencia prende um nó no osso, e o ponto dentro dele
+	base.find_children("*", "Skeleton3D", true, false)[0].child_entered_tree.connect(_ao_prender_no_osso)
+
+
+static func _ao_prender_no_osso(preso: Node) -> void:
+	if preso is BoneAttachment3D and not preso.child_entered_tree.is_connected(_marcar_o_que_entra):
+		preso.child_entered_tree.connect(_marcar_o_que_entra)
+
+
+## Quem volta ao mapa passa aqui de novo, e não se liga duas vezes.
+static func _marcar_o_que_entra(ponto: Node) -> void:
+	var entra := marcar.bind(true)
+	if not ponto.child_entered_tree.is_connected(entra):
+		ponto.child_entered_tree.connect(entra)
+		ponto.child_exiting_tree.connect(marcar.bind(false))
+
+
+## O que está marcado não faz de ninguém uma silhueta. Marca-se também o banco em que ela senta: ver Ocupacao.
+static func marcar(item: Node, sim: bool) -> void:
+	for malha: GeometryInstance3D in item.find_children("*", "GeometryInstance3D", true, false):
+		malha.material_overlay = _marca if sim else null

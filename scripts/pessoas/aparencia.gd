@@ -6,25 +6,6 @@ extends Node3D
 ## Os feitos por gerar_modelos.mjs funcionam direto. Para um de fora, preencher "Modelo de fora".
 ## O que o modelo não tiver é substituído pelo mais parecido, e o jogo continua funcionando.
 
-## O que usar quando falta uma animação. As que não estão aqui são apenas puladas.
-const RESERVAS := {
-	"correr": "andar",
-	"andar": "parado",
-	"carregar_andar": "andar",
-	"carregar_parado": "parado",
-	"segurar": "carregar_parado",
-	"sentado": "parado",
-	"pular": "parado",
-	"cair": "pular",
-	"agachado": "parado",
-	"andar_agachado": "andar",
-	"guarda": "parado",
-	"guarda_frente": "andar",
-	"guarda_tras": "andar",
-	"guarda_esquerda": "andar",
-	"guarda_direita": "andar",
-}
-const REPETEM := ["parado", "andar", "correr", "carregar_parado", "carregar_andar", "segurar", "sentado"]
 ## Camada de desenho das pessoas, para a luz que é só delas.
 const CAMADA_DAS_PESSOAS := 2
 static var POSES_DAS_MAOS: Dictionary = Tabela.ler("res://dados/poses_das_maos.json")
@@ -54,6 +35,8 @@ const PONTO_DA_CABECA_PADRAO := Vector3(0.0, 1.68, 0.0)
 var movimentos: Dictionary = {}
 ## O caminho do corpo nos movimentos que levam a pessoa: movimento → [para a frente, para cima], em amostras iguais no tempo, em metros.
 var levam: Dictionary = {}
+## Quanto da virada já foi, de 0 a 1, em amostras iguais no tempo, nos movimentos que viram a pessoa.
+var viram: Dictionary = {}
 ## Passos para um rumo (os da guarda, de lado e de costas) → velocidade em que o pé não desliza, em m/s.
 var passos_por_rumo: Dictionary = {}
 var animacoes: AnimationPlayer
@@ -64,11 +47,17 @@ var ponto_cabeca: Node3D
 
 ## O modelo da peça "corpo", de quem é a mão. Vazio nos bonecos inteiros. Quem escreve é a Montagem.
 var corpo := ""
+## Se a cabeça sabe mostrar expressões. Quem escreve é a Montagem.
+var com_expressoes := false
+## Quem a põe é o Humano: ver a coluna dele.
+var pega_firme := false
 
 ## Só nos modelos com ossos.
 var _esqueleto: Skeleton3D
 ## Se as mãos fecham. Perguntado muitas vezes por passo, e procurar os ossos custa.
 var _com_dedos := false
+## A malha que mostra a expressão. Procurada na primeira vez.
+var _rosto: MeshInstance3D
 ## Vira a cabeça para onde a pessoa presta atenção. Só nos modelos com pescoço.
 var _olhar: Olhar
 ## Fecha as mãos na luta e em volta do que se segura.
@@ -100,7 +89,7 @@ func _ready() -> void:
 	ponto_carga = _ponto("ponto_carga", PONTO_DE_CARGA_PADRAO)
 	ponto_cabeca = _ponto("ponto_cabeca", PONTO_DA_CABECA_PADRAO)
 	_sem_chapeu = _achar("sem_chapeu", "VisualInstance3D") as Node3D
-	for acao: String in REPETEM:
+	for acao: String in Movimentos.que_repetem():
 		if sabe(acao):
 			animacoes.get_animation(_nome(acao)).loop_mode = Animation.LOOP_LINEAR
 	for malha: VisualInstance3D in find_children("*", "VisualInstance3D", true, false):
@@ -118,9 +107,9 @@ func _ready() -> void:
 ## Nome da animação que mostra esta ação, ou vazio se não há nenhuma que sirva.
 func animacao(acao: String) -> String:
 	while not sabe(acao):
-		if not RESERVAS.has(acao):
+		acao = Movimentos.reserva(acao)
+		if acao == "":
 			return ""
-		acao = RESERVAS[acao]
 	return _nome(acao)
 
 
@@ -167,10 +156,25 @@ func olhar_para(ponto: Variant, rapida := false, falando := false, de_onde_esta 
 			_olhar.active = true
 
 
+## Muda a sobrancelha, a boca e a pálpebra. Ver Expressao.forma.
+func expressar(partes: Array[Vector4]) -> void:
+	if not com_expressoes:
+		return
+	if _rosto == null:
+		_rosto = _achar("cabeca", "MeshInstance3D") as MeshInstance3D
+	Expressao.mostrar(_rosto, partes)
+
+
 ## As mãos passam a acompanhar a superfície deste objeto. O modelo sem ossos fica com o movimento dele.
-func segurar(objeto: Node3D, jeito := Maos.Jeito.LADOS) -> void:
+func segurar(objeto: Node3D, jeito := Maos.Jeito.LADOS, segundos := Maos.TEMPO_PARA_CHEGAR, curvando := false) -> void:
 	if _tem_maos():
-		_maos.segurar(objeto, jeito)
+		_maos.segurar(objeto, jeito, segundos, curvando)
+
+
+## Em cada quadro, "como" leva o objeto que está nas duas mãos. Vazio, ele volta a ficar onde está preso. Ver Maos.levar.
+func levar(como: Callable) -> void:
+	if _maos != null:
+		_maos.levar(como)
 
 
 func largar() -> void:
@@ -276,7 +280,7 @@ func alcance_do_braco() -> float:
 
 ## Da junta do pulso até a face da palma, em metros.
 func grossura_da_mao() -> float:
-	return ObjetoDeMao.encaixes.get(corpo, {}).get("aberta", {}).get("palma", Braco.ATE_A_PALMA)
+	return Pegadas.encaixes.get(corpo, {}).get("aberta", {}).get("palma", Braco.ATE_A_PALMA)
 
 
 ## Cria as Maos na primeira vez. Falso se o modelo não tem braços que elas saibam dobrar.
@@ -431,6 +435,14 @@ func caminho(acao: String, andamento: float) -> Vector2:
 	return Vector2(lerpf(frente[i], frente[i + 1], onde - i), lerpf(alto[i], alto[i + 1], onde - i)) * altura
 
 
+## Quanto da virada já foi neste ponto do movimento. Os dois vão de 0 a 1.
+func virada(acao: String, andamento: float) -> float:
+	var amostras: Array = viram[acao]
+	var onde := andamento * (amostras.size() - 1)
+	var i := mini(int(onde), amostras.size() - 2)
+	return lerpf(amostras[i], amostras[i + 1], onde - i)
+
+
 func cobrir_cabeca(coberta: bool) -> void:
 	if _sem_chapeu != null:
 		_sem_chapeu.visible = not coberta
@@ -465,5 +477,5 @@ func _ler_medidas() -> void:
 	for no in find_children("*", "Node3D", true, false):
 		var medidas: Dictionary = no.get_meta("extras", {})
 		for nome: String in medidas:
-			if nome in ["gestos", "levam", "movimentos", "passos_por_rumo"] or nome.begins_with("passo_"):
+			if nome in ["gestos", "levam", "movimentos", "passos_por_rumo", "viram"] or nome.begins_with("passo_"):
 				set(nome, medidas[nome])

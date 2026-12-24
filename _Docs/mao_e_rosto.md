@@ -1,6 +1,6 @@
 # Mão com ferramentas, e rosto
 
-Pedido do dono em 21/12/2026: vem **antes das roupas**. Como a mão segura graveto, espada, enxada e caneca; e como fica o rosto lutando, apanhando e conversando. **A mão está feita (21/12/2026),** com os quatro objetos. O rosto o dono aprovou fazer em 22/12/2026, em uma pessoa nova. Falta fazer.
+Pedido do dono em 21/12/2026: vem **antes das roupas**. Como a mão segura graveto, espada, enxada e caneca; e como fica o rosto lutando, apanhando e conversando. **A mão está feita (21/12/2026),** com os quatro objetos. O rosto está na npc49 (23/12/2026). A tabela pai da pegada, as duas mãos, a alça e a pinça estão prontas na npc51 (23/12/2026). Pegar e pôr conforme a altura está pronto na npc53 (213). **O próximo passo da mão** é trabalhar com a ferramenta (193), no `pendencias.md`.
 
 # Parte 1: a mão
 
@@ -44,9 +44,15 @@ Não há movimento de enxada. A nossa capina é feita por poses do braço e do t
 - **`Sword_Attack` e `TreeChopping_Loop` não servem para a enxada.** No primeiro, a mão esquerda atravessa o peito; no segundo, a lâmina não chega ao chão.
 - **Correndo, o balanço do homem levava o graveto para dentro da cabeça.** Por isso a pose `arma_correndo`.
 - **O fim do cabo entra na barriga** se as mãos seguram longe dele. As da enxada ficam a 13 e 42 cm da ponta de trás.
-- **Falta, se o dono pedir:** as pegadas `gancho` (alça do balde, lanterna) e `pinca` (semente, flor); encher a caneca no poço; a enxada mudar o chão.
+- **Duas mãos no cabo (23/12/2026):** a pose tem de girar com o peito, senão a esquerda fica a até 20 cm do cabo quando ele vira; e, se ainda faltar braço, a direita traz a ferramenta. Agachada ou sentada precisa de pose própria: a ponta entrava na coxa.
+- **Não há gravação** de andar com ferramenta de duas mãos na nossa biblioteca: é pose por cima do andar.
+- **Falta,** depois da base (135): encher a caneca no poço; a enxada mudar o chão.
+
+- **`por_dedo`,** em `maos.json` e no punho do `encaixes.json`: o que um dedo dobra a mais que os outros, e `abre`, quanto ele vai para o lado do polegar. O punho da `universal_firme` (npc54) usa. **A mão esquerda é o espelho da direita:** ao mudar o polegar, olhar as duas (`rodar.mjs mao npcNN punho`).
 
 # Parte 2: o rosto
+
+**Feito em 23/12/2026, na npc49, pelo plano B:** desenho por cima, da cor da pele, pelo sombreador, sem folha de desenhos nem cabeça nova. O que vale hoje está no `estrutura.md` (`dados/expressoes.json`). A proposta e a pesquisa abaixo ficam para o que falta: olho arregalado, dúvida, tristeza e medo, e sinal acima da cabeça.
 
 ## O que já temos
 

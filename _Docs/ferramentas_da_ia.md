@@ -13,6 +13,9 @@ O que a IA usa para ver, medir e achar defeito sem depender do olho do dono, e o
 | Este corpo está bom? | `estudio`: ronda, `amplitude`, `piores`, zona de perto |
 | A mão encosta no objeto sem entrar? | `estudio ... vivo mao_graveto` (e `mao_caneca`, `mao_enxada`, `mao_enxada_outra`, `mao_espada`, `mao_balde`, `mao_caixa`; de duas pessoas, sem medida: `mao_dada`, `mao_puxando`; de golpe em alguém: `direto_no_rival`, `gancho_no_rival`, `soco_forte_no_rival`): oito ângulos de perto e, em milímetros, quanto cada parte da mão falta ou entra. Para consertar um objeto de mão, `encaixar npcNN` |
 | A mão, a defesa ou a pista estão certas? | `estudio ... vivo` (também com a caixa, e com graveto, caneca, enxada e espada, na coluna `na_mao`) |
+| O punho e os dedos estão certos? | `mao npcNN punho espada`: 8 ângulos, a direita em cima e a esquerda embaixo. Aceita um arquivo com graus, para comparar antes de escolher |
+| Os ombros, os pés e os joelhos ficam no lugar ao andar, correr, chutar e agachar? | Teste `54`, contra o `homem_p13` |
+| Subir na mesa, livre ou com alguém em cima? | `estudio npcA npcB vivo mesa` e `mesa_ocupada` |
 | Este movimento novo vai ficar natural? | `movimento npcNN NOME`: velocidade, apoios, emendas e avisos. Roteiro: `movimento_novo.md` |
 | O que está errado que ninguém viu? | `vigiar`: joga sozinho e mede. Cada achado se refaz com `relato` |
 | A entrega grande piorou alguém? | `vigiar todas sementes=1,2 minutos=1`: compara com `testes/vigia_antes.json`. Aceita a mudança, repetir com `guardar`. 4 minutos |
@@ -20,6 +23,7 @@ O que a IA usa para ver, medir e achar defeito sem depender do olho do dono, e o
 | Estraguei algo já aprovado? | `aprovar comparar` |
 | O dono gosta disto? | `gosto.png` e `gosto.md` |
 | Trava alguma combinação? | Teste `16` |
+| Cada objeto combina com cada estado do corpo? | A prova da base: `node testes/rodar.mjs 97 [npcNN...] [objeto...]`. Mostra uma grade com a letra do que falhou. Sem nome, a pessoa mais nova. Objeto novo entra sozinho |
 | Documento ou código envelheceu? | `node testes/conferir_organizacao.mjs` |
 
 ## O que cada uma já pagou

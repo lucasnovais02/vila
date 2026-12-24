@@ -3,12 +3,12 @@ extends Rotina
 
 
 func cumprir_ja(cabeca: Cabeca) -> bool:
-	cabeca.humano.carregador.soltar()
+	cabeca.humano.carregador.por_ou_soltar()
 	return true
 
 
 func decidir(cabeca: Cabeca) -> void:
-	cabeca.humano.carregador.soltar()
+	cabeca.humano.carregador.por_ou_soltar()
 	cabeca.concluir()
 
 
@@ -18,12 +18,12 @@ func o_que_falta(_cabeca: Cabeca) -> Array:
 
 
 func impedimento(quem: Humano) -> String:
-	return "Não tenho nada na mão." if quem.carregador.item == null else ""
+	return Textos.de("falas.nada_na_mao") if quem.carregador.item == null else ""
 
 
 func pedido() -> String:
-	return "Largue o que tem na mão."
+	return Textos.de("ordens.largue")
 
 
 func resposta() -> String:
-	return "Está bem."
+	return Textos.de("falas.esta_bem")

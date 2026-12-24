@@ -11,7 +11,7 @@ const TEMPO_DE_SEGURAR := 0.25
 ## Metros à frente do ponto para onde olha quem segura a tecla de andar de lado: longe, para não passar dele.
 const LONGE := 1000.0
 ## Os gestos que aparecem na roda, na ordem. O modelo pode não saber todos.
-const GESTOS := {"acenar": "Acenar", "chamar": "Chamar", "apontar": "Apontar", "comemorar": "Comemorar", "concordar": "Sim", "negar": "Não"}
+const GESTOS := {"acenar": "gestos.acenar", "chamar": "gestos.chamar", "apontar": "gestos.apontar", "comemorar": "gestos.comemorar", "concordar": "gestos.concordar", "negar": "gestos.negar"}
 
 @export var camera: CameraIsometrica
 
@@ -257,8 +257,8 @@ func _opcoes_de_gestos() -> Array[Opcao]:
 	var opcoes: Array[Opcao] = []
 	for gesto: String in GESTOS:
 		if humano.aparencia.gestos.has(gesto):
-			opcoes.append(Opcao.new(GESTOS[gesto], humano.gesticular.bind(gesto),
-					"" if humano.pode_gesticular(gesto) else "Mãos ocupadas"))
+			opcoes.append(Opcao.new(Textos.de(GESTOS[gesto]), humano.gesticular.bind(gesto),
+					"" if humano.pode_gesticular(gesto) else Textos.de("gestos.maos_ocupadas")))
 	return opcoes
 
 
@@ -266,5 +266,5 @@ func _mostrar_dica(dica: Label3D, comando: String, modo: Interagivel.Modo) -> vo
 	var alvo := humano.interator.alvo(modo) if humano.pode_interagir() else null
 	dica.visible = alvo != null and alvo.mostra_dica()
 	if dica.visible:
-		dica.text = "%s  %s" % [Teclas.nome(comando), alvo.acao]
+		dica.text = "%s  %s" % [Teclas.nome(comando), Textos.de(alvo.acao)]
 		dica.global_position = alvo.global_position + Vector3.UP * ALTURA_DA_DICA

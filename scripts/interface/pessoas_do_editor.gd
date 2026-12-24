@@ -28,7 +28,7 @@ func mudar_movimento(quem: Array[Humano], anda: bool) -> void:
 	_editor._lista.montar(_editor.mundo)
 	if _editor._ficha.visible:
 		_editor._ficha.atualizar()
-	_editor.atualizar_titulo("%s: %s" % [_editor.mundo.tipo_de(quem[0]) if quem.size() == 1 else "%d pessoas" % quem.size(), "anda" if anda else "parado"])
+	_editor.atualizar_titulo("%s: %s" % [_editor.mundo.tipo_de(quem[0]) if quem.size() == 1 else Textos.de("editor.varias_pessoas", [quem.size()]), Textos.de("editor.anda") if anda else Textos.de("editor.parado")])
 
 
 func _dar_rotina(quem: Humano, npc: String, rotina: String) -> void:
@@ -40,7 +40,7 @@ func _dar_rotina(quem: Humano, npc: String, rotina: String) -> void:
 func mostrar_movimento(quem: Humano, acao: String) -> void:
 	_editor.pintar(quem, null)
 	quem.animador.mostrar(acao)
-	_editor.atualizar_titulo("Mostrando: %s" % acao.replace("_", " "))
+	_editor.atualizar_titulo(Textos.de("editor.mostrando", [acao.replace("_", " ")]))
 
 
 ## Um modelo vazio tira a peça.
@@ -50,7 +50,7 @@ func trocar_peca(quem: Humano, parte: String, modelo: String) -> void:
 	_editor.historico.add_do_method(_dar_peca.bind(quem, npc, parte, modelo))
 	_editor.historico.add_undo_method(_dar_peca.bind(quem, npc, parte, Pessoas.dados_de(npc).pecas.get(parte, "")))
 	_editor.historico.commit_action()
-	_editor.atualizar_titulo("%s: %s" % [parte, modelo if modelo != "" else "nenhuma"])
+	_editor.atualizar_titulo("%s: %s" % [parte, modelo if modelo != "" else Textos.de("editor.peca_nenhuma")])
 
 
 func _dar_peca(quem: Humano, npc: String, parte: String, modelo: String) -> void:
@@ -66,7 +66,7 @@ func trocar_jogador() -> void:
 	if novo == null or novo == _editor.mundo.jogador:
 		novo = proxima()
 	if novo == _editor.mundo.jogador:
-		_editor.atualizar_titulo("Não há outra pessoa no mapa")
+		_editor.atualizar_titulo(Textos.de("editor.sem_outra_pessoa"))
 		return
 	_editor.historico.create_action("trocar jogador")
 	_editor.historico.add_do_method(_editor.mundo.definir_jogador.bind(novo))
@@ -74,7 +74,7 @@ func trocar_jogador() -> void:
 	_editor.historico.commit_action()
 	_editor.camera.centralizar(novo)
 	_editor._selecionar(novo)
-	_editor.atualizar_titulo("agora é o jogador")
+	_editor.atualizar_titulo(Textos.de("editor.e_o_jogador"))
 
 
 func proxima() -> Humano:

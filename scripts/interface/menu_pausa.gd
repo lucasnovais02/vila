@@ -2,31 +2,31 @@ class_name MenuPausa
 extends CanvasLayer
 ## Menu que abre com Esc e pausa o jogo.
 
-## O que aparece em Controles: descrição, comandos e, se for o caso, o que vai antes da tecla. Comando novo entra aqui.
+## O que aparece em Controles: a chave da descrição em dados/textos.json, os comandos e, se for o caso, a chave do texto em volta da tecla. Comando novo entra aqui.
 const CONTROLES := [
-	["Andar", ["andar_cima", "andar_esquerda", "andar_baixo", "andar_direita"]],
-	["Correr, segurando", ["correr"]],
-	["Andar de lado e de costas, segurando. Só quem sabe", ["encarar"]],
-	["Pular, ou passar por cima", ["pular"]],
-	["Pegar e soltar", ["pegar"]],
-	["Usar, sentar, falar", ["usar"]],
-	["Mais opções", ["usar"], "segurar "],
-	["Mirar para jogar o que segura. Soltar joga, pegar desiste", ["arremessar"], "segurar "],
-	["Pôr e tirar o chapéu", ["chapeu"]],
-	["Acenar", ["gestos"]],
-	["Mais gestos", ["gestos"], "segurar "],
-	["Agachar. Correndo, rolar", ["agachar"]],
-	["Entrar e sair da guarda", ["guarda"]],
-	["Em guarda: socos em sequência", ["golpe"]],
-	["Em guarda: soco forte", ["golpe"], "segurar "],
-	["Em guarda: chute", ["pular"]],
-	["Em guarda: esquivar", ["correr"]],
-	["Em guarda: defender, segurando", ["defender"]],
-	["Zoom", ["zoom_aproximar", "zoom_afastar"]],
+	["controles.andar", ["andar_cima", "andar_esquerda", "andar_baixo", "andar_direita"]],
+	["controles.correr", ["correr"]],
+	["controles.encarar", ["encarar"]],
+	["controles.pular", ["pular"]],
+	["controles.pegar", ["pegar"]],
+	["controles.usar", ["usar"]],
+	["controles.mais_opcoes", ["usar"], "controles.segurar_tecla"],
+	["controles.mirar", ["arremessar"], "controles.segurar_tecla"],
+	["controles.chapeu", ["chapeu"]],
+	["controles.acenar", ["gestos"]],
+	["controles.mais_gestos", ["gestos"], "controles.segurar_tecla"],
+	["controles.agachar", ["agachar"]],
+	["controles.guarda", ["guarda"]],
+	["controles.socos", ["golpe"]],
+	["controles.soco_forte", ["golpe"], "controles.segurar_tecla"],
+	["controles.chute", ["pular"]],
+	["controles.esquivar", ["correr"]],
+	["controles.defender", ["defender"]],
+	["controles.zoom", ["zoom_aproximar", "zoom_afastar"]],
 ]
 
 ## Ferramentas de quem faz o jogo. Não vão para o jogo final.
-const SO_NA_GODOT := [["Modo Editor", "F1"], ["Câmera lenta", "F2"], ["Congelar", "F3"], ["Terceira pessoa", "F4"], ["Reviver todos", "5"], ["Desenhos de conferência", "6"], ["Trocar de pessoa", "8"], ["Isto está estranho", "9"]]
+const SO_NA_GODOT := [["controles.modo_editor", "F1"], ["controles.camera_lenta", "F2"], ["controles.congelar", "F3"], ["controles.terceira_pessoa", "F4"], ["controles.reviver", "5"], ["controles.desenhos", "6"], ["controles.trocar_pessoa", "8"], ["controles.estranho", "9"]]
 
 @export var progresso: Progresso
 @export var relogio: Relogio
@@ -60,6 +60,7 @@ var _confirmacao := Confirmacao.new()
 
 func _ready() -> void:
 	hide()
+	Textos.preencher(self)
 	Opcoes.carregar(get_window()) # a tela inicial já carregou, mas esta cena também abre sem ela
 	_continuar.pressed.connect(_fechar)
 	_abrir_controles.pressed.connect(_mostrar_controles)
@@ -96,7 +97,7 @@ func _unhandled_input(evento: InputEvent) -> void:
 func _abrir() -> void:
 	get_tree().paused = true
 	show()
-	_titulo.text = "Dia %d, %s" % [relogio.dia, relogio.texto()]
+	_titulo.text = Textos.de("menu.dia", [relogio.dia, relogio.texto()])
 	_abrir_placas.visible = OS.has_feature("editor") and get_tree().get_node_count_in_group(Placa.GRUPO) > 0
 	_mostrar_inicio(_continuar)
 	progresso.guardar()
@@ -108,7 +109,7 @@ func _fechar() -> void:
 
 
 func _ao_recomecar() -> void:
-	if _confirmacao.confirmou(_recomecar, "Clique de novo: apaga este progresso"):
+	if _confirmacao.confirmou(_recomecar, Textos.de("menu.confirma_recomecar")):
 		progresso.recomecar()
 
 
@@ -125,7 +126,7 @@ func _ao_sair_para_a_tela() -> void:
 
 ## O progresso é salvo ao sair, então só pergunta se há mudanças do mapa por salvar.
 func _guardou_para_sair(botao: Button) -> bool:
-	if modo_editor.tem_mudancas() and not _confirmacao.confirmou(botao, "Mapa não salvo. Sair assim mesmo?"):
+	if modo_editor.tem_mudancas() and not _confirmacao.confirmou(botao, Textos.de("menu.confirma_sair")):
 		return false
 	progresso.guardar()
 	return true
@@ -145,11 +146,12 @@ func _mostrar_controles() -> void:
 	for antigo in _lista.get_children():
 		antigo.free()
 	for linha: Array in CONTROLES:
-		_acrescentar(linha[0], (linha[2] if linha.size() > 2 else "") + Teclas.nomes(linha[1]))
-	_acrescentar("Abrir este menu", "Esc")
+		var teclas := Teclas.nomes(linha[1])
+		_acrescentar(Textos.de(linha[0]), Textos.de(linha[2], [teclas]) if linha.size() > 2 else teclas)
+	_acrescentar(Textos.de("controles.abrir_menu"), Textos.de("teclas.esc"))
 	if OS.has_feature("editor"):
 		for linha: Array in SO_NA_GODOT:
-			_acrescentar(linha[0], linha[1])
+			_acrescentar(Textos.de(linha[0]), linha[1])
 	_inicio.hide()
 	_controles.show()
 	_caber()

@@ -95,6 +95,20 @@ func refazer_caminhos() -> Caminhos:
 	return caminhos
 
 
+## O miolo de um objeto, de ponta a ponta, visto por ele: ao longo do cabo, se é comprido, ou de cima a baixo pelo meio, como o balde.
+func miolo(item: Carregavel) -> Array[Vector3]:
+	var caixa := Formas.caixa(item)
+	var eixo := caixa.size.max_axis_index()
+	var meio := caixa.get_center()
+	var de_mao := item as ObjetoDeMao
+	if de_mao != null and absf(de_mao.cabo.transform.basis.y.normalized()[eixo]) > 0.9:
+		meio = de_mao.cabo.position
+	var pontas: Array[Vector3] = [meio, meio]
+	pontas[0][eixo] = caixa.position[eixo]
+	pontas[1][eixo] = caixa.end[eixo]
+	return pontas
+
+
 # ---------- fatias
 
 ## Os itens da lista que cabem a esta Godot. Um teste demorado com "const FATIAS := 3" roda em três ao mesmo tempo, no "rodar.mjs tudo". Rodado sozinho, faz todos.

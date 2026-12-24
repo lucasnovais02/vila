@@ -4,6 +4,31 @@ Pedido do dono em 22/12/2026: guardar por que os movimentos saíram errados, por
 
 **A regra que resume tudo:** o movimento gravado quase sempre está bom. O que o estraga é a ligação dele com o jogo: por onde se entra, por onde se sai, onde se apoia e quem anda com o corpo. Medir essas quatro coisas **antes** de escolher números para a tabela.
 
+## As camadas
+
+Decisão do dono em 23/12/2026. **A tabela pai, com todos os nomes, as reservas e as passagens, é o `dados/movimentos.json`** (colunas em `estrutura.md`); mudar nela muda todos, então `aprovar comparar` vem depois. As camadas são conjuntos do `animacoes.json`, e cada um só traz o de baixo:
+
+| Camada | Conjunto | O que tem | Depende de |
+|---|---|---|---|
+| 1 | `base` | Parado, começar, andar, correr, parar, virar, de lado e de costas | Nada |
+| 2 | `mundo` | Pular, cair, levantar, agachar, subir, rolar | 1 |
+| 3 | `maos` | Pegar, carregar, segurar com uma ou duas mãos, empurrar | 1 |
+| 4 | `acoes` | Luta, arremesso, trabalho | 2 e 3 |
+
+- **Uma camada só avança com a de baixo aprovada pelo dono.** A capina (193) falhou por isso: é da 4, e as duas mãos na ferramenta, da 3, não existiam. Hoje existem, na npc51 (203).
+- **Exceção, aprovada pelo dono em 23/12/2026:** a pegada (202 e 203, da camada 3) avança antes de ele aprovar a camada 1, porque a 202 não muda o que se vê, e a 203 é em uma pessoa nova. Ele aprova as duas camadas juntas. **Prontas.** No mesmo dia ele estendeu a exceção ao pulo (204), a carregar (205) e a pegar conforme a altura (213), por não poder testar. A ordem está no `pendencias.md`, "A base primeiro".
+- **O que o conjunto de um corpo troca** (parado, andar e correr do `homem` e da `mulher`) continua na linha dele. Os conjuntos `homem_*` antigos ficam como estão, porque são de pessoas aprovadas.
+- **O que a herança não faz:** melhorar a base não muda uma gravação de corpo inteiro, como a capina. Melhora a entrada e a saída dela.
+- **A passagem de um movimento a outro** é tabela: `dados/arranques.json`, para começar a andar ou a correr, e parar; e as linhas `passagem` do `movimentos.json`, para virar no lugar, sentar, levantar e agachar. Só a curva e a meia-volta andando continuam no código (`Passo`, `Pisada`).
+- **As duas pontas da passagem têm de combinar** com os movimentos que ela liga: altura do quadril e para onde ele está virado. O `Standing To Crouched` acaba a 60° do `Crouch Idle`; o par dele é o `Crouching Idle`, do mesmo ator.
+- **Quem levanta de um banco** está, no movimento, 0,34 m à frente do ponto da pessoa. O corpo que colide avança no mesmo tempo da mistura; senão as pernas voltam para dentro do banco.
+- **Todo passo que repete começa no mesmo pé:** o começo do `andar` emenda com o começo do `correr`, e o raio-x (`movimento`) diz. Senão, trocar de um para o outro troca de pé.
+- **Cortou uma volta do meio de uma gravação que anda?** Pôr `"do_lugar":[0,0],"ao_lugar":[0,0]`. Sem isso o corpo aparece metros à frente da pessoa, e o `estudio` não mostra.
+
+**Procurar um conjunto gravado antes de inventar no código.** Um conjunto é da mesma pessoa e já traz as passagens; o código só ajusta. Duas tentativas sem dar certo: voltar às referências.
+
+**Medir a velocidade da gravação antes de escolher.** O jogo anda a 1,5 m/s e corre a 3,4, e as pernas aceleram no máximo 1,3 vez.
+
 ## Na ordem
 
 1. **Raio-x:** `node testes/rodar.mjs movimento npc39 NOME`. Leva dois segundos. Todo AVISO se resolve ou se explica.
@@ -20,7 +45,7 @@ Pedido do dono em 22/12/2026: guardar por que os movimentos saíram errados, por
 3. **Decidir quando ele solta o jogador:** a partir de que instante andar, defender ou esquivar interrompe. `solta`, em `manobras.json` (parte do movimento) ou em `golpes.json` (segundos depois do acerto). Sem isso, sobra fila de ações.
 4. **Filmar chegando e saindo,** e não só o movimento: cena em `estudio.json`, com `longe` e `pula_a` ou `rola_a`, ao lado da pessoa anterior: `estudio npc39 npc40 vivo cerca_correndo`.
 5. **Medir a velocidade quadro a quadro,** com o jogo rodando, como no teste `49`. Foto não mostra tranco.
-6. `vigiar npcNN`, `percurso npcNN` e a suíte.
+6. **A prova da base, `node testes/rodar.mjs 97 npcNN`,** e então `vigiar npcNN`, `percurso npcNN` e a suíte.
 7. **Movimento que muda o jeito de uma pessoa** vai na próxima pessoa numerada, para o dono comparar.
 
 ## Que tipo de movimento é?
@@ -36,6 +61,8 @@ Cada tipo já tem quem cuide dele. Achar a linha antes de escrever código: quas
 | **Arremesso** | Linha em `movimentos`, no `arremesso.json`: `mira_em` e `solta_em` saem do raio-x, que diz quando a mão está mais atrás e quando vai mais rápida. `sai_de` sai do teste `74`, "saiu a ... do previsto" | `Arremesso` para o corpo na mira e solta. A rapidez se corrige sozinha para cair onde a curva mostrava | Teste `74` |
 | **Atravessar algo:** cerca, muro, escada | Muro e escada: `escalada.json`. O resto: linha em `manobras.json`, e `"leva": true` no `animacoes.json` | `Manobra` e `Maos` | Testes `36`, `37`, `49`, `82`; `percurso` |
 | **Rolar, esquivar** | O mesmo, com `solta` e `sai` | `Manobra` | Testes `48` e `49` |
+| **Pulo** | Linha em `pulos.json`; as fases saem do raio-x | `Pulo` e `Pisada` | Teste `98`; cenas `pulo_andando` e `pulo_correndo` |
+| **Pegar e pôr** | Linha em `movimentos`, no `pegar.json`: os `pontos` saem da gravação | `Pega`, `Manobra` e `Maos` | Teste `99`; cenas `pega_caixa`, `pega_espada` e `pega_enxada` |
 | **Gesto só do braço** | Os ossos que mexem, em `gestos` do modelo | `AnimadorHumano.gesticular` | `filmar` |
 | **Usar ferramenta, segurar objeto** | `poses_das_maos.json`, e `encaixar npcNN` em corpo novo | `Empunhadura`, `Dedos`, `Maos` | Teste `45`; cena `mao_...` |
 | **Duas pessoas juntas** | Um ponto comum aos dois, como o `Aperto` | `Maos.apoiar` | Teste `52` como modelo |
@@ -73,6 +100,10 @@ Cada tipo já tem quem cuide dele. Achar a linha antes de escrever código: quas
 | Mão ou braço que salta | Um ajuste liga ou desliga de uma vez | `vigiar`: "pula de um lugar a outro" | Todo ajuste entra e sai aos poucos |
 | Conserto que não faz efeito em quem está parado | Parado, golpeando, conta como descanso, e o passo da física é pulado | Imprimir o estado durante o defeito | Não pôr verificação depois do descanso, em `humano.gd` |
 | Objeto comprido que cai antes ou depois da curva | A ponta bate no chão antes do meio, porque ele chega em pé ou de lado. O lado comprido **não** é sempre o +Y da cena: no graveto é outro | Teste `74`, "erro da curva" (era 24 a 51 cm; ficou em até 5) | `Arremesso._giro`: gira no plano da ponta, e chega deitado. O lado comprido vem da forma que colide |
+| Ombros caídos e braços colados | O ator tem os ombros em outra altura, e o ângulo é copiado | Teste `54` | `nivela_ombro` e, para os braços, `bracos_de` |
+| Mão que salta ao largar algo | Duas poses quase opostas se misturam, e o meio passa longe | `82`: rapidez da mão | O ponto acompanha a mão ao largar (`escalada.gd`, "larga") |
+| Pula em vez de subir | O raio que mede o espaço bateu em uma pessoa | `82`, com alguém em cima | Raio que ignora gente |
+| De pernas abertas no meio de uma passagem | A gravação liga duas poses que não são as nossas | Quadros do `estudio` | `entre`, no `animacoes.json` |
 
 ## Parar, virar e mudar de movimento com peso
 

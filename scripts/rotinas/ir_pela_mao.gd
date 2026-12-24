@@ -25,7 +25,7 @@ func decidir(cabeca: Cabeca) -> void:
 		cabeca.liberar() # alguém soltou a mão de propósito
 		return
 	if not is_instance_valid(lider) or not lider.is_inside_tree() or eu.global_position.distance_to(lider.global_position) > SOLTA_DE:
-		cabeca.desistir("Não consigo acompanhar.")
+		cabeca.desistir(Textos.de("falas.nao_acompanho"))
 		return
 	var medidas: Dictionary = JEITOS[jeito]
 	var vaga := lider.global_position + lider.global_basis * Vector3(lado * medidas.ao_lado, 0.0, -medidas.atras)

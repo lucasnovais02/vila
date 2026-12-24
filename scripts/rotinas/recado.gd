@@ -14,11 +14,11 @@ func depois_de_falar(cabeca: Cabeca) -> void:
 
 
 func pedido() -> String:
-	return "Dê um recado a %s." % destinatario.nome
+	return Textos.de("ordens.recado", [destinatario.nome])
 
 
 func resposta() -> String:
-	return "Vou falar com %s." % destinatario.nome
+	return Textos.de("falas.vou_falar", [destinatario.nome])
 
 
 func guardar(mundo: Mundo) -> Dictionary:

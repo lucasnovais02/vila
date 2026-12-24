@@ -13,7 +13,7 @@ func decidir(cabeca: Cabeca) -> void:
 
 ## "Parei no passo 2 de 3."
 func onde_parou() -> String:
-	return "Parei no passo %d de %d." % [feitos + 1, feitos + passos.size()]
+	return Textos.de("falas.parei_no_passo", [feitos + 1, feitos + passos.size()])
 
 
 ## Só dura até a primeira decisão. Depois quem responde às perguntas da Paciencia é o passo.
@@ -31,11 +31,11 @@ func impedimento(quem: Humano) -> String:
 
 
 func pedido() -> String:
-	return " Depois: ".join(passos.map(func(passo: Rotina) -> String: return passo.pedido()))
+	return (" %s " % Textos.de("falas.depois")).join(passos.map(func(passo: Rotina) -> String: return passo.pedido()))
 
 
 func resposta() -> String:
-	return "Certo, são %d passos." % passos.size()
+	return Textos.de("falas.certo_passos", [passos.size()])
 
 
 func guardar(mundo: Mundo) -> Dictionary:

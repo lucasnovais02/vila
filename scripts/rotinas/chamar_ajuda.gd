@@ -14,11 +14,11 @@ func impedimento(quem: Humano) -> String:
 
 
 func pedido() -> String:
-	return "Chame %s para ajudar." % destinatario.nome
+	return Textos.de("ordens.chame", [destinatario.nome])
 
 
 func resposta() -> String:
-	return "Vou chamar %s." % destinatario.nome
+	return Textos.de("falas.vou_chamar", [destinatario.nome])
 
 
 func guardar(mundo: Mundo) -> Dictionary:

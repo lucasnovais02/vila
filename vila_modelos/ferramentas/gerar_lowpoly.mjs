@@ -2,7 +2,7 @@
 // Uso, a partir da raiz do projeto: node vila_modelos/ferramentas/gerar_lowpoly.mjs
 // Medidas em metros. A frente é +Z, e o chão é y=0.
 import { gravar } from './glb.mjs';
-const CORES = { madeira: '#7d5a3c', tabua: '#99704a', porta: '#6a4a33', galho: '#6b4f38', ferro: '#3f3833', aco: '#a9adb0', barro: '#a8623f', bebida: '#5b3420', pedra: '#857f78', reboco: '#a3957c', telha: '#8a4b38', vidro: '#2f3a40', metal: '#a08a5a' };
+const CORES = { madeira: '#7d5a3c', tabua: '#99704a', porta: '#6a4a33', galho: '#6b4f38', ferro: '#3f3833', aco: '#a9adb0', barro: '#a8623f', bebida: '#5b3420', pedra: '#857f78', reboco: '#a3957c', telha: '#8a4b38', vidro: '#2f3a40', metal: '#a08a5a', chama: '#f2b84b', caule: '#5f7a3f', petala: '#e6ddca', miolo: '#d39a2f' };
 const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
 const lin = c => c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4;
 const sorteio = s => () => {
@@ -272,7 +272,38 @@ function espada() {
 	m.salvar('espada', [], 'objetos');
 }
 
+// A alça vai de lado a lado, em cima, e a mão a segura por baixo dela
+function lampiao() {
+	const m = Modelo(13);
+	const { peca } = m;
+	peca('ferro', [0, .012, 0], [.12, .024, .12], { chanfro: .008, torto: .001, tom: 1.2 });
+	peca('chama', [0, .085, 0], [.076, .118, .076], { chanfro: .012, torto: .001, tom: 1.05 });
+	for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]])
+		peca('ferro', [x * .045, .085, z * .045], [.012, .124, .012], { chanfro: .003, torto: .001, tom: 1.2 });
+	peca('ferro', [0, .155, 0], [.12, .02, .12], { chanfro: .008, torto: .001, tom: 1.2 });
+	peca('ferro', [0, .178, 0], [.07, .03, .07], { chanfro: .012, torto: .001, tom: 1.3 });
+	for (const x of [-.056, .056])
+		peca('ferro', [x, .228, 0], [.009, .15, .012], { chanfro: .003, torto: 0, tom: 1.3 });
+	peca('ferro', [0, .3, 0], [.121, .014, .014], { chanfro: .004, torto: 0, tom: 1.3 });
+	m.salvar('lampiao', [], 'objetos');
+}
+
+function flor() {
+	const m = Modelo(15);
+	const { peca } = m;
+	peca('caule', [0, .13, 0], [.008, .26, .008], { chanfro: .002, torto: 0, tom: 1 });
+	peca('caule', [.022, .2, .002], [.044, .004, .018], { chanfro: .0015, torto: .001, giro: [0, 0, .6], tom: 1.15 });
+	for (let i = 0; i < 6; i++) {
+		const a = Math.PI * i / 3;
+		peca('petala', [Math.sin(a) * .027, .268, Math.cos(a) * .027], [.026, .007, .038], { chanfro: .003, torto: .001, giro: [-.35, a, 0], tom: 1 + i % 2 * .06 });
+	}
+	peca('miolo', [0, .269, 0], [.026, .016, .026], { chanfro: .006, torto: 0, tom: 1.05 });
+	m.salvar('flor', [], 'objetos');
+}
+
 graveto();
 caneca();
 enxada();
 espada();
+lampiao();
+flor();

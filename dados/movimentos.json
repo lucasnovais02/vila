@@ -1,114 +1,101 @@
 {
-	"BÁSICOS": {
-		"no_jogo": true,
-		"movimentos": {
-			"parado": "parado",
-			"andar": "andar",
-			"correr": "correr",
-			"pular": "pular",
-			"pousar": "pousar",
-			"sentado": "sentado"
-		}
-	},
-	"ANDAR DE LADO E DE COSTAS": {
-		"no_jogo": true,
-		"movimentos": {
-			"andar_tras": "andar de costas",
-			"andar_esquerda": "passo para a esquerda",
-			"andar_direita": "passo para a direita"
-		}
-	},
-	"CARGA": {
-		"no_jogo": true,
-		"movimentos": {
-			"abaixar": "abaixar para pegar",
-			"carregar_parado": "segurar a caixa",
-			"carregar_andar": "andar com a caixa",
-			"segurar": "empurrar e puxar"
-		}
-	},
-	"GESTOS": {
-		"no_jogo": true,
-		"movimentos": {
-			"acenar": "acenar",
-			"apontar": "apontar",
-			"chamar": "chamar",
-			"comemorar": "comemorar",
-			"concordar": "concordar",
-			"negar": "negar",
-			"mao_direita": "dar a mão direita",
-			"mao_esquerda": "dar a mão esquerda",
-			"puxar_direita": "puxar com a direita",
-			"puxar_esquerda": "puxar com a esquerda",
-			"ser_puxado_direita": "ser puxado pela direita",
-			"ser_puxado_esquerda": "ser puxado pela esquerda"
-		}
-	},
-	"AGACHAR": {
-		"no_jogo": true,
-		"movimentos": {
-			"agachado": "agachado",
-			"andar_agachado": "andar agachado"
-		}
-	},
-	"QUEDA E DANO": {
-		"no_jogo": true,
-		"movimentos": {
-			"cair": "cair",
-			"aterrissar": "aterrissar",
-			"levar_golpe": "levar golpe no corpo",
-			"cabeca_esquerda": "levar golpe na cabeça, da esquerda",
-			"cabeca_direita": "levar golpe na cabeça, da direita",
-			"morrer": "morrer",
-			"cair_de_frente": "cair de bruços",
-			"levantar": "levantar do chão",
-			"levantar_de_brucos": "levantar de bruços"
-		}
-	},
-	"COMBATE BÁSICO": {
-		"no_jogo": true,
-		"movimentos": {
-			"guarda": "guarda",
-			"guarda_frente": "avançar em guarda",
-			"guarda_tras": "recuar em guarda",
-			"guarda_esquerda": "guarda para a esquerda",
-			"guarda_direita": "guarda para a direita",
-			"soco_curto": "soco curto",
-			"direto": "direto",
-			"gancho": "gancho",
-			"gancho_de_baixo": "gancho de baixo",
-			"soco_forte": "soco forte",
-			"chute": "chute",
-			"esquivar": "esquivar para trás"
-		}
-	},
-	"OBJETOS": {
-		"no_jogo": false,
-		"movimentos": {
-			"pegar_da_mesa": "pegar da mesa"
-		}
-	},
-	"FERRAMENTAS": {
-		"no_jogo": true,
-		"movimentos": {
-			"arremessar": "arremessar por cima do ombro",
-			"balancar": "balançar o que está na mão",
-			"espada_direita": "golpe de espada da direita",
-			"espada_esquerda": "golpe de espada da esquerda",
-			"espada_de_cima": "golpe de espada de cima"
-		}
-	},
-	"PARKOUR": {
-		"no_jogo": true,
-		"movimentos": {
-			"pular_cerca": "pular cerca",
-			"subir_parede": "subir em muro baixo",
-			"subir_na_beirada": "subir na beirada",
-			"subir_muro": "subir em muro de um impulso",
-			"subir_muro_espelhado": "subir em muro, com a outra perna",
-			"subir_escada": "subir escada",
-			"topo_da_escada": "chegar ao alto da escada",
-			"rolar": "rolar"
-		}
-	}
+	"parado": {"classe":"BÁSICOS","camada":"base","mostra":"parado","tipo":"em_pe","repete":true},
+	"andar": {"classe":"BÁSICOS","camada":"base","mostra":"andar","reserva":"parado","tipo":"passo","rumo":0,"repete":true},
+	"correr": {"classe":"BÁSICOS","camada":"base","mostra":"correr","reserva":"andar","tipo":"passo","repete":true},
+	"comecar_a_andar": {"classe":"BÁSICOS","camada":"base","mostra":"começar a andar"},
+	"parar_de_andar": {"classe":"BÁSICOS","camada":"base","mostra":"parar de andar"},
+	"parar_de_andar_espelhado": {"classe":"BÁSICOS","camada":"base","mostra":"parar de andar, com o outro pé"},
+	"comecar_a_correr": {"classe":"BÁSICOS","camada":"base","mostra":"começar a correr"},
+	"parar_de_correr": {"classe":"BÁSICOS","camada":"base","mostra":"parar de correr"},
+	"parar_de_correr_espelhado": {"classe":"BÁSICOS","camada":"base","mostra":"parar de correr, com o outro pé"},
+	"pular": {"classe":"BÁSICOS","camada":"mundo","mostra":"pular","reserva":"parado","entra":0.08},
+	"pousar": {"classe":"BÁSICOS","camada":"mundo","mostra":"pousar","entra":0.06,"tipo":"passagem","acaba_em":"parado"},
+	"sentado": {"classe":"BÁSICOS","camada":"mundo","mostra":"sentado","reserva":"parado","repete":true},
+	"parado_2": {"classe":"BÁSICOS","camada":"base","mostra":"parado, olhando em volta","tipo":"passagem","de":"parado","acaba_em":"parado","varia":true},
+	"parado_3": {"classe":"BÁSICOS","camada":"base","mostra":"parado, soltando os braços","tipo":"passagem","de":"parado","acaba_em":"parado","varia":true},
+	"virar_esquerda": {"classe":"BÁSICOS","camada":"base","mostra":"virar parado, para a esquerda","tipo":"passagem","de":"parado","acaba_em":"parado","vira":90,"ritmo":1.7},
+	"virar_direita": {"classe":"BÁSICOS","camada":"base","mostra":"virar parado, para a direita","tipo":"passagem","de":"parado","acaba_em":"parado","vira":-90,"ritmo":1.7},
+	"meia_volta_esquerda": {"classe":"BÁSICOS","camada":"base","mostra":"meia-volta parado, pela esquerda","tipo":"passagem","de":"parado","acaba_em":"parado","vira":180,"ritmo":1.7},
+	"meia_volta_direita": {"classe":"BÁSICOS","camada":"base","mostra":"meia-volta parado, pela direita","tipo":"passagem","de":"parado","acaba_em":"parado","vira":-180,"ritmo":1.7},
+	"andar_cansado": {"classe":"BÁSICOS","camada":"base","mostra":"andar cansado","reserva":"andar","tipo":"passo","falta":true},
+	"pular_andando": {"classe":"BÁSICOS","camada":"mundo","mostra":"pular andando","reserva":"pular","entra":0.1},
+	"pular_andando_espelhado": {"classe":"BÁSICOS","camada":"mundo","mostra":"pular andando, com o outro pé","reserva":"pular","entra":0.1},
+	"pular_correndo": {"classe":"BÁSICOS","camada":"mundo","mostra":"pular correndo","reserva":"pular","entra":0.1},
+	"pular_correndo_espelhado": {"classe":"BÁSICOS","camada":"mundo","mostra":"pular correndo, com o outro pé","reserva":"pular","entra":0.1},
+	"saltar_andando": {"classe":"BÁSICOS","camada":"mundo","mostra":"saltar andando e seguir","reserva":"pular","entra":0.1},
+	"saltar_andando_espelhado": {"classe":"BÁSICOS","camada":"mundo","mostra":"saltar andando e seguir, com o outro pé","reserva":"pular","entra":0.1},
+	"saltar_correndo": {"classe":"BÁSICOS","camada":"mundo","mostra":"saltar correndo e seguir","reserva":"pular","entra":0.1},
+	"saltar_correndo_espelhado": {"classe":"BÁSICOS","camada":"mundo","mostra":"saltar correndo e seguir, com o outro pé","reserva":"pular","entra":0.1},
+	"sentar": {"classe":"BÁSICOS","camada":"mundo","mostra":"sentar","tipo":"passagem","de":"parado","acaba_em":"sentado","ritmo":1.3},
+	"levantar_do_banco": {"classe":"BÁSICOS","camada":"mundo","mostra":"levantar do banco","tipo":"passagem","de":"sentado","acaba_em":"parado","ritmo":1.3},
+	"andar_tras": {"classe":"ANDAR DE LADO E DE COSTAS","camada":"base","mostra":"andar de costas","reserva":"andar","tipo":"passo","rumo":180},
+	"andar_esquerda": {"classe":"ANDAR DE LADO E DE COSTAS","camada":"base","mostra":"passo para a esquerda","reserva":"andar","tipo":"passo","rumo":90},
+	"andar_direita": {"classe":"ANDAR DE LADO E DE COSTAS","camada":"base","mostra":"passo para a direita","reserva":"andar","tipo":"passo","rumo":-90},
+	"andar_frente_esquerda": {"classe":"ANDAR DE LADO E DE COSTAS","camada":"base","mostra":"na diagonal, para a frente e a esquerda","reserva":"andar","tipo":"passo","falta":true},
+	"andar_frente_direita": {"classe":"ANDAR DE LADO E DE COSTAS","camada":"base","mostra":"na diagonal, para a frente e a direita","reserva":"andar","tipo":"passo","falta":true},
+	"andar_tras_esquerda": {"classe":"ANDAR DE LADO E DE COSTAS","camada":"base","mostra":"na diagonal, para trás e a esquerda","reserva":"andar_tras","tipo":"passo","falta":true},
+	"andar_tras_direita": {"classe":"ANDAR DE LADO E DE COSTAS","camada":"base","mostra":"na diagonal, para trás e a direita","reserva":"andar_tras","tipo":"passo","falta":true},
+	"abaixar": {"classe":"CARGA","camada":"maos","mostra":"abaixar para pegar"},
+	"carregar_parado": {"classe":"CARGA","camada":"maos","mostra":"segurar a caixa","reserva":"parado","tipo":"em_pe","repete":true},
+	"carregar_andar": {"classe":"CARGA","camada":"maos","mostra":"andar com a caixa","reserva":"andar","tipo":"passo","repete":true},
+	"segurar": {"classe":"CARGA","camada":"maos","mostra":"empurrar e puxar","reserva":"carregar_parado","repete":true},
+	"erguer_com_as_duas": {"classe":"CARGA","camada":"maos","mostra":"erguer do chão com as duas mãos"},
+	"erguer_com_uma": {"classe":"CARGA","camada":"maos","mostra":"erguer do chão com uma mão"},
+	"estender_a_mao": {"classe":"CARGA","camada":"maos","mostra":"pegar no alto, com uma mão"},
+	"acenar": {"classe":"GESTOS","camada":"maos","mostra":"acenar"},
+	"apontar": {"classe":"GESTOS","camada":"maos","mostra":"apontar"},
+	"chamar": {"classe":"GESTOS","camada":"maos","mostra":"chamar"},
+	"comemorar": {"classe":"GESTOS","camada":"maos","mostra":"comemorar"},
+	"concordar": {"classe":"GESTOS","camada":"maos","mostra":"concordar"},
+	"negar": {"classe":"GESTOS","camada":"maos","mostra":"negar"},
+	"mao_direita": {"classe":"GESTOS","camada":"maos","mostra":"dar a mão direita"},
+	"mao_esquerda": {"classe":"GESTOS","camada":"maos","mostra":"dar a mão esquerda"},
+	"puxar_direita": {"classe":"GESTOS","camada":"maos","mostra":"puxar com a direita"},
+	"puxar_esquerda": {"classe":"GESTOS","camada":"maos","mostra":"puxar com a esquerda"},
+	"ser_puxado_direita": {"classe":"GESTOS","camada":"maos","mostra":"ser puxado pela direita"},
+	"ser_puxado_esquerda": {"classe":"GESTOS","camada":"maos","mostra":"ser puxado pela esquerda"},
+	"agachado": {"classe":"AGACHAR","camada":"mundo","mostra":"agachado","reserva":"parado","tipo":"em_pe"},
+	"andar_agachado": {"classe":"AGACHAR","camada":"mundo","mostra":"andar agachado","reserva":"andar","tipo":"passo","rumo":0},
+	"agachar": {"classe":"AGACHAR","camada":"mundo","mostra":"agachar","tipo":"passagem","de":"parado","acaba_em":"agachado","ritmo":1.2},
+	"desagachar": {"classe":"AGACHAR","camada":"mundo","mostra":"levantar de agachado","tipo":"passagem","de":"agachado","acaba_em":"parado","ritmo":1.0},
+	"andar_agachado_tras": {"classe":"AGACHAR","camada":"mundo","mostra":"agachado, de costas","reserva":"andar_agachado","tipo":"passo","rumo":180},
+	"andar_agachado_esquerda": {"classe":"AGACHAR","camada":"mundo","mostra":"agachado, para a esquerda","reserva":"andar_agachado","tipo":"passo","rumo":90},
+	"andar_agachado_direita": {"classe":"AGACHAR","camada":"mundo","mostra":"agachado, para a direita","reserva":"andar_agachado","tipo":"passo","rumo":-90},
+	"cair": {"classe":"QUEDA E DANO","camada":"mundo","mostra":"cair","reserva":"pular","entra":0.25},
+	"aterrissar": {"classe":"QUEDA E DANO","camada":"mundo","mostra":"aterrissar"},
+	"levar_golpe": {"classe":"QUEDA E DANO","camada":"acoes","mostra":"levar golpe no corpo"},
+	"cabeca_esquerda": {"classe":"QUEDA E DANO","camada":"acoes","mostra":"levar golpe na cabeça, da esquerda"},
+	"cabeca_direita": {"classe":"QUEDA E DANO","camada":"acoes","mostra":"levar golpe na cabeça, da direita"},
+	"morrer": {"classe":"QUEDA E DANO","camada":"mundo","mostra":"morrer"},
+	"cair_de_frente": {"classe":"QUEDA E DANO","camada":"mundo","mostra":"cair de bruços"},
+	"levantar": {"classe":"QUEDA E DANO","camada":"mundo","mostra":"levantar do chão"},
+	"levantar_de_brucos": {"classe":"QUEDA E DANO","camada":"mundo","mostra":"levantar de bruços"},
+	"guarda": {"classe":"COMBATE BÁSICO","camada":"acoes","mostra":"guarda","reserva":"parado","tipo":"em_pe"},
+	"guarda_frente": {"classe":"COMBATE BÁSICO","camada":"acoes","mostra":"avançar em guarda","reserva":"andar","tipo":"passo"},
+	"guarda_tras": {"classe":"COMBATE BÁSICO","camada":"acoes","mostra":"recuar em guarda","reserva":"andar","tipo":"passo"},
+	"guarda_esquerda": {"classe":"COMBATE BÁSICO","camada":"acoes","mostra":"guarda para a esquerda","reserva":"andar","tipo":"passo"},
+	"guarda_direita": {"classe":"COMBATE BÁSICO","camada":"acoes","mostra":"guarda para a direita","reserva":"andar","tipo":"passo"},
+	"soco_curto": {"classe":"COMBATE BÁSICO","camada":"acoes","mostra":"soco curto"},
+	"direto": {"classe":"COMBATE BÁSICO","camada":"acoes","mostra":"direto"},
+	"gancho": {"classe":"COMBATE BÁSICO","camada":"acoes","mostra":"gancho"},
+	"gancho_de_baixo": {"classe":"COMBATE BÁSICO","camada":"acoes","mostra":"gancho de baixo"},
+	"soco_forte": {"classe":"COMBATE BÁSICO","camada":"acoes","mostra":"soco forte"},
+	"chute": {"classe":"COMBATE BÁSICO","camada":"acoes","mostra":"chute"},
+	"esquivar": {"classe":"COMBATE BÁSICO","camada":"acoes","mostra":"esquivar para trás"},
+	"capinar": {"classe":"TRABALHO","camada":"acoes","mostra":"capinar","so_para_ver":true},
+	"virar_90": {"classe":"TRABALHO","camada":"base","mostra":"virar 90 graus para a esquerda","so_para_ver":true},
+	"pegar_da_mesa": {"classe":"OBJETOS","camada":"maos","mostra":"pegar da mesa","so_para_ver":true},
+	"arremessar": {"classe":"FERRAMENTAS","camada":"acoes","mostra":"arremessar por cima do ombro"},
+	"balancar": {"classe":"FERRAMENTAS","camada":"acoes","mostra":"balançar o que está na mão"},
+	"espada_direita": {"classe":"FERRAMENTAS","camada":"acoes","mostra":"golpe de espada da direita"},
+	"espada_esquerda": {"classe":"FERRAMENTAS","camada":"acoes","mostra":"golpe de espada da esquerda"},
+	"espada_de_cima": {"classe":"FERRAMENTAS","camada":"acoes","mostra":"golpe de espada de cima"},
+	"pular_cerca": {"classe":"PARKOUR","camada":"mundo","mostra":"pular cerca"},
+	"subir_parede": {"classe":"PARKOUR","camada":"mundo","mostra":"subir em muro baixo"},
+	"subir_na_beirada": {"classe":"PARKOUR","camada":"mundo","mostra":"subir na beirada"},
+	"subir_muro": {"classe":"PARKOUR","camada":"mundo","mostra":"subir em muro de um impulso"},
+	"subir_muro_espelhado": {"classe":"PARKOUR","camada":"mundo","mostra":"subir em muro, com a outra perna"},
+	"subir_escada": {"classe":"PARKOUR","camada":"mundo","mostra":"subir escada"},
+	"topo_da_escada": {"classe":"PARKOUR","camada":"mundo","mostra":"chegar ao alto da escada"},
+	"rolar": {"classe":"PARKOUR","camada":"mundo","mostra":"rolar"}
 }

@@ -8,7 +8,6 @@ signal mapa_mudou
 
 const PASSO_DO_GIRO := 15.0
 const AFASTAMENTO_DA_COPIA := 0.66
-const AJUDA := "lista à esquerda coloca  ·  botão direito em alguém mostra a ficha  ·  segurar o botão direito e arrastar gira a câmera  ·  WASD câmera  ·  roda zoom  ·  arrastar move  ·  Shift+clique, ou arrastar no vazio, seleciona vários  ·  Q/R gira  ·  Ctrl+D duplica  ·  Delete apaga  ·  8 joga com quem está selecionado  ·  M anda ou fica parado  ·  T avança uma hora  ·  V troca o visual  ·  F4 terceira pessoa, e segurar a roda do mouse gira  ·  Ctrl+Z desfaz  ·  Ctrl+Y refaz  ·  Ctrl+S salva  ·  F1 ou Esc sai"
 ## Pixels que o mouse pode andar com o botão direito apertado e ainda contar como clique.
 const CLIQUE_PARADO := 6.0
 
@@ -45,7 +44,6 @@ var _pessoas := PessoasDoEditor.new(self)
 var _mira: MiraDoEditor
 
 @onready var _titulo: Label = %Titulo
-@onready var _ajuda: Label = %Ajuda
 @onready var _lista: ListaDoEditor = %Lista
 @onready var _ficha: FichaDaPessoa = %Ficha
 @onready var _laco: ColorRect = %Laco
@@ -53,12 +51,12 @@ var _mira: MiraDoEditor
 
 func _ready() -> void:
 	hide()
+	Textos.preencher(self)
 	_mira = MiraDoEditor.new(mundo, camera, chao)
 	if not OS.has_feature("editor"):
 		process_mode = Node.PROCESS_MODE_DISABLED # o menu ainda pergunta se há mudanças
 		return
 	_versao_salva = historico.get_version()
-	_ajuda.text = AJUDA
 	_lista.colocar.connect(_colocar_da_lista)
 	_lista.achar.connect(_achar)
 	_lista.mudar_movimento.connect(_pessoas.mudar_movimento)
@@ -325,7 +323,7 @@ func _girar(graus: float) -> void:
 		if plantas.size() > 1:
 			var lugar := meio + giro * (plantas[i].origin - meio)
 			if not _mira.cabe_no_mapa(lugar):
-				atualizar_titulo("Não gira: sairia do mapa")
+				atualizar_titulo(Textos.de("editor.nao_gira"))
 				return
 			plantas[i].origin = _mira.no_chao(lugar)
 		plantas[i].basis = Basis(Vector3.UP, plantas[i].basis.get_euler().y + deg_to_rad(graus))
@@ -401,7 +399,7 @@ func _apagar() -> void:
 			historico.add_undo_reference(item)
 		historico.commit_action()
 		_lista.montar(mundo)
-	atualizar_titulo("O jogador não dá para apagar" if tem_jogador else "")
+	atualizar_titulo(Textos.de("editor.jogador_nao_apaga") if tem_jogador else "")
 
 
 # ---------- jogador e visual
@@ -419,39 +417,38 @@ func _trocar_visual() -> void:
 	var colecoes := Pessoas.colecoes()
 	_selecionar(null)
 	mundo.mudar_colecao(colecoes[(colecoes.find(Pessoas.colecao) + 1) % colecoes.size()])
-	atualizar_titulo("visual: " + Pessoas.colecao)
+	atualizar_titulo(Textos.de("editor.visual", [Pessoas.colecao]))
 
 
 func _desfazer() -> void:
 	_selecionar(null)
-	atualizar_titulo("" if historico.undo() else "Nada para desfazer")
+	atualizar_titulo("" if historico.undo() else Textos.de("editor.nada_para_desfazer"))
 	_lista.montar(mundo)
 
 
 func _refazer() -> void:
 	_selecionar(null)
-	atualizar_titulo("" if historico.redo() else "Nada para refazer")
+	atualizar_titulo("" if historico.redo() else Textos.de("editor.nada_para_refazer"))
 	_lista.montar(mundo)
 
 
 func _salvar() -> void:
 	if mundo.salvar():
 		_versao_salva = historico.get_version()
-		atualizar_titulo("Mapa salvo")
+		atualizar_titulo(Textos.de("editor.mapa_salvo"))
 	else:
-		atualizar_titulo("NÃO consegui salvar o mapa")
+		atualizar_titulo(Textos.de("editor.mapa_nao_salvo"))
 
 
 func atualizar_titulo(aviso := "") -> void:
-	var texto := "MODO EDITOR"
+	var partes := PackedStringArray([Textos.de("editor.titulo")])
 	if tem_mudancas():
-		texto += "  ·  mudanças não salvas"
+		partes.append(Textos.de("editor.mudancas_nao_salvas"))
 	if _selecionados.size() > 1:
-		texto += "  ·  %d selecionados" % _selecionados.size()
+		partes.append(Textos.de("editor.selecionados", [_selecionados.size()]))
 	elif _selecionado != null:
-		texto += "  ·  " + mundo.tipo_de(_selecionado)
-		if _selecionado == mundo.jogador:
-			texto += " (jogador)"
+		var tipo := mundo.tipo_de(_selecionado)
+		partes.append(Textos.de("editor.e_quem_joga", [tipo]) if _selecionado == mundo.jogador else tipo)
 	if aviso != "":
-		texto += "  ·  " + aviso
-	_titulo.text = texto
+		partes.append(aviso)
+	_titulo.text = "  ·  ".join(partes)

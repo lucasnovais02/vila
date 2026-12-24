@@ -16,6 +16,8 @@ const PE_NA_FACE := 0.05
 const PE_DENTRO := 0.08
 const MAO_DENTRO := 0.07
 const MAO_NO_DEGRAU := 0.035
+## Mais longe que isto, de lado, do ponto em que sobe, anda até lá em vez de escorregar.
+const AO_LADO := 0.2
 ## O pé que vai do chão ao primeiro degrau passa por cima de uma linha reta.
 const ARCO := 0.08
 
@@ -161,16 +163,19 @@ func _na_vara_ou_degrau(apoio: Callable, pe: Transform3D) -> Callable:
 		if contato.is_empty():
 			return contato
 		var vara: bool = contato.onde == "vara"
+		if contato.get("larga", false): # o ponto vai com a mão. Parado longe dela, o braço preso e o livre ficavam quase opostos, e a mistura dos dois trocava de lado em um quadro
+			contato.ponto = livre.lerp(contato.ponto, contato.peso)
 		return contato.merged({"palma": pe.basis * (Vector3(-Braco.LADOS[lado], 0, 0) if vara else Vector3.BACK), "dedos": pe.basis * (Vector3.BACK if vara else Vector3.UP)})
 
 
 # ---------- o que serve aos dois
 
-## Se está longe, vem andando ou correndo, como já vinha, até onde o movimento começa.
+## Se está longe, vem andando ou correndo, como já vinha, até onde o movimento começa. Se vai subir mais para o lado, primeiro anda até lá.
 func _chegar_antes(passos: Array[Dictionary], base: Transform3D, longe: float) -> void:
 	var aqui := base.affine_inverse() * humano.global_position
-	if -aqui.z > longe:
-		passos.push_front({"chega": base * Vector3(aqui.x, aqui.y, -longe), "rapidez": maxf(humano.velocity.length(), humano.velocidade_andando)})
+	var ao_lado := absf(aqui.x) > AO_LADO
+	if -aqui.z > longe or ao_lado:
+		passos.push_front({"chega": base * Vector3(0.0 if ao_lado else aqui.x, aqui.y, maxf(aqui.z, -longe)), "rapidez": maxf(humano.velocity.length(), humano.velocidade_andando), "de_lado": ao_lado})
 
 
 ## Do lugar em que ela está até onde o movimento começa. "mergulha": quanto o corpo desce antes de pular. "pe_sai": em que parte da entrada o pé larga o chão, se já não vai a um apoio logo.
@@ -217,7 +222,7 @@ func _apoiar(passo: Dictionary, lista: Dictionary, osso: String, lugar: Callable
 		if membro.firme and chegando:
 			peso = 1.0 # já veio preso da entrada
 		membro.firme = membro.firme or dentro
-		return {"ponto": membro.preso, "peso": peso, "onde": janela[2]}
+		return {"ponto": membro.preso, "peso": peso, "onde": janela[2], "larga": not dentro and not chegando}
 
 
 ## O trecho de apoio que vale neste instante: [de, até, onde, folga de antes, folga de depois], ou vazio. Entre dois trechos vizinhos, cada um fica com metade do vão: senão a mão pula de um ao outro.

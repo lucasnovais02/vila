@@ -55,7 +55,7 @@ func comecar(parado: Vector3, com: String) -> void:
 	_parado = parado
 	_com = com
 	_golpeando = true
-	_punho = Dedos.pegada("punho", _pessoa.corpo) if com.begins_with("Fingers") else {}
+	_punho = Pegadas.da_mao("punho", _pessoa.corpo) if com.begins_with("Fingers") else {}
 	_rumo = Vector3.ZERO
 	_falta = INF
 	encosta = Vector3.INF

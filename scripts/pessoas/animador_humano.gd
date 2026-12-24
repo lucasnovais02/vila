@@ -3,9 +3,11 @@ extends Node
 ## Escolhe e mistura as animações de um Humano. Fala em ações ("andar", "sentado"),
 ## e a Aparencia diz qual animação do modelo corresponde a cada uma.
 
+## Segundos misturando um movimento com o de antes. Os que têm um tempo só seu o dizem na tabela, em "entra".
 const MISTURA := 0.2
 const MISTURA_DO_GESTO := 0.18
 const MISTURA_DO_CORPO_TODO := 0.12
+const MISTURA_DO_POSTO := 0.3
 ## O tremor de quem apanhou, durante o hitstop: metros e idas e voltas.
 const TREMOR := 0.025
 const VAIVENS := 4
@@ -13,10 +15,6 @@ const VAIVENS := 4
 const RITMO_DOS_PASSOS := 2.5
 ## Segundos parado no fim de um movimento mostrado, antes de ele recomeçar.
 const PAUSA_DA_MOSTRA := 0.8
-## Ações de passos. Ao trocar entre elas, a pessoa continua no mesmo pé.
-const PASSOS := ["guarda_frente", "guarda_tras", "guarda_esquerda", "guarda_direita", "andar", "andar_tras", "andar_esquerda", "andar_direita", "andar_agachado", "correr", "carregar_andar"]
-## Ações de quem está de pé no lugar. Entre elas e os passos, o pé apoiado fica onde pisou.
-const EM_PE := ["parado", "guarda", "agachado", "carregar_parado"]
 ## Fronteiras, em graus a partir da frente, entre andar para a frente, de lado e de costas: o passo mais perto do rumo.
 ## O que sobra, até 45°, o Humano acerta girando o corpo. Folga para não ficar trocando na fronteira.
 const ATE_A_FRENTE := 45.0
@@ -25,12 +23,25 @@ const FOLGA := 10.0
 ## Os ossos que andam. Quem mira andando usa o resto no movimento da mira.
 const QUADRIL := "Hips"
 const PERNAS := ["Root", "Hips", "Thigh", "Shin", "Foot", "Toe", "Virilha", "Joelho"]
-## O rumo de cada passo, em radianos a partir da frente. A esquerda da pessoa é +X.
-const RUMO_DO_PASSO := {"andar": 0.0, "andar_esquerda": PI / 2.0, "andar_direita": -PI / 2.0, "andar_tras": PI}
+## Quanto tempo alguém fica parado antes de trocar o peso de perna ou se mexer, em segundos: de, até.
+const PARADA_ENTRE := Vector2(9.0, 22.0)
+## Mais devagar que isto, em m/s, a pessoa está parada.
+const PARADA := 0.15
 
 var acao := ""
+## Está virando no lugar, pelos passos gravados. Quem liga é a Virada.
+var virando := false
 ## A pessoa olha para um ponto e anda para qualquer lado sem virar o corpo. Quem liga é o Humano.
 var encarando := false
+## Nada pede as mãos nem a atenção dela: parada, pode se mexer de vez em quando. Quem diz é o Humano.
+var pode_variar := false
+## O que este modelo sabe fazer enquanto está parado, e depois de quantos passos da física.
+var _variacoes := []
+var _varia_depois := int(PARADA_ENTRE.x * Engine.physics_ticks_per_second)
+## Em que passo da física o movimento de agora começou.
+var _comecou := 0
+## Começar a andar e parar.
+var arranque := Arranque.new(self)
 var aparencia: Aparencia
 
 var _animacoes: AnimationPlayer
@@ -40,6 +51,7 @@ var _corpo_todo := false
 ## Como a pessoa fica quando está parada: "agachado", "guarda"... Vazio é em pé, normal.
 var _postura := ""
 var _gesto: Animation
+var _nome_do_gesto := ""
 ## Segundos desde o começo do gesto. O _process só fica ligado enquanto ele dura.
 var _tempo_do_gesto := 0.0
 ## Partes do corpo que o gesto atual mexe: número da trilha e como girar a parte.
@@ -102,6 +114,7 @@ func _ready() -> void:
 func preparar(nova: Aparencia) -> void:
 	aparencia = nova
 	_animacoes = nova.animacoes
+	_variacoes = Movimentos.variacoes("parado").filter(nova.sabe)
 	_mostrando = ""
 	set_process(false) # um gesto no meio era do modelo antigo
 	_gesto = null
@@ -146,9 +159,12 @@ func mover(rapidez: float, carregando: bool, para := Vector3.BACK) -> void:
 		_interromper_gesto() # as mãos estão ocupadas
 	if _no_ar or _corpo_todo:
 		return
-	if rapidez <= 0.15:
-		if acao != "pousar" or not _animacoes.is_playing() or _postura != "":
-			_tocar("carregar_parado" if carregando else _postura if _postura != "" else "parado")
+	if not carregando and not encarando and _postura == "" and arranque.seguir(rapidez):
+		return
+	if rapidez <= PARADA:
+		var como := _postura if _postura != "" else "parado"
+		if Movimentos.acaba_em(acao) != como or not tocando() or carregando and Movimentos.sai_de(acao) != "" and not virando:
+			_parar("carregar_parado" if carregando else como)
 	elif carregando:
 		_dar_passos("carregar_andar", rapidez / aparencia.passo_carregando)
 	elif _postura == "guarda":
@@ -156,7 +172,9 @@ func mover(rapidez: float, carregando: bool, para := Vector3.BACK) -> void:
 		_dar_passos(passo, rapidez / aparencia.passos_por_rumo.get(passo, aparencia.passo_andando))
 	elif encarando:
 		var passo := passo_por_rumo(para)
-		_dar_passos(passo, rapidez / aparencia.passos_por_rumo.get(passo, aparencia.passo_andando))
+		if _postura == "agachado" and aparencia.sabe("andar_agachado_tras"):
+			passo = passo.replace("andar", "andar_agachado")
+		_dar_passos(passo, rapidez / aparencia.passos_por_rumo.get(passo, aparencia.passo_agachado if passo == "andar_agachado" else aparencia.passo_andando))
 	elif _postura == "agachado":
 		_dar_passos("andar_agachado", rapidez / aparencia.passo_agachado)
 	elif rapidez > _limite_para_correr():
@@ -165,10 +183,60 @@ func mover(rapidez: float, carregando: bool, para := Vector3.BACK) -> void:
 		_dar_passos("andar", rapidez / aparencia.passo_andando)
 
 
+## Para no que se pede, pelo movimento curto entre os dois, se o modelo o sabe. Já parada, de vez em quando se mexe.
+func _parar(nova: String) -> void:
+	var passagem := Movimentos.passagem(acao, nova)
+	if acao == "parado" and acao == nova and pode_variar and gesto() == "" and not _variacoes.is_empty() and Engine.get_physics_frames() > _comecou + _varia_depois:
+		_varia_depois = int(randf_range(PARADA_ENTRE.x, PARADA_ENTRE.y) * Engine.physics_ticks_per_second)
+		passagem = _variacoes.pick_random()
+	if passagem != "" and aparencia.sabe(passagem):
+		comecar_passagem(passagem)
+	else:
+		_tocar(nova)
+
+
+## Um movimento curto de quem está de pé, como virar no lugar. Ao acabar, "mover" toca aquele em que ele acaba.
+func comecar_passagem(nome: String) -> void:
+	aparencia.usar_a_pose()
+	_tocar(nome, Movimentos.ritmo(nome))
+
+
+func largar_passagem() -> void:
+	_tocar(Movimentos.acaba_em(acao))
+
+
+## Em pé e parada, com ou sem carga, mesmo que se mexendo no lugar: dali se começa a andar.
+func parada() -> bool:
+	return acao in ["parado", "carregar_parado"] or Movimentos.sai_de(acao) == "parado" and Movimentos.acaba_em(acao) == "parado"
+
+
 func mudar_postura(nova: String) -> void:
 	_postura = nova
-	if not acao in PASSOS: # parada, a pessoa só seria vista daqui a pouco. Andando, parar por um quadro dava um salto
+	if not Movimentos.e_passo(acao) and not arranque.ativo(): # parada, a pessoa só seria vista daqui a pouco. Andando, parar por um quadro dava um salto
 		mover(0.0, false)
+
+
+## Em que ponto do passo o pé está, de 0 a 1.
+func fase() -> float:
+	if arranque.ativo():
+		return arranque.fase(acao, instante())
+	return _animacoes.current_animation_position / _animacoes.current_animation_length if tocando() else 0.0
+
+
+## O movimento de antes ainda aparece misturado a este.
+func misturando() -> bool:
+	return Engine.get_physics_frames() - _comecou < MISTURA * Engine.physics_ticks_per_second
+
+
+func tocando() -> bool:
+	return _animacoes.is_playing()
+
+
+## Um movimento de quem está de pé, a partir deste ponto dele, de 0 a 1.
+func tocar_desde(nome: String, ritmo: float, desde: float) -> void:
+	aparencia.usar_a_pose()
+	_tocar(nome, ritmo)
+	_animacoes.seek(desde * aparencia.duracao(nome))
 
 
 ## Um movimento do corpo todo, do começo, ou de "desde", de 0 a 1. Devolve quanto ele dura, ou zero se o modelo não o sabe. Vale até "terminar".
@@ -179,8 +247,9 @@ func fazer(nome: String, ritmo := 1.0, ao_contrario := false, desde := 0.0) -> f
 		return 0.0
 	if _pose == "":
 		_interromper_gesto()
+	var mistura := MISTURA if acao == "cair" and misturando() else MISTURA_DO_CORPO_TODO # caiu por um instante só: a mão ainda vinha do passo, e saltava
 	acao = ""
-	_tocar(nome, ritmo, MISTURA_DO_CORPO_TODO)
+	_tocar(nome, ritmo, mistura)
 	if ao_contrario:
 		_animacoes.play(_animacoes.current_animation, MISTURA_DO_CORPO_TODO, -1.0, true)
 	else:
@@ -263,26 +332,52 @@ func terminar_andando(rapidez: float, fases: Dictionary) -> void:
 ## Caindo de um lugar alto. Acaba em "pousar" ou em outro movimento do corpo todo.
 func cair() -> void:
 	_no_ar = true
-	_tocar("cair", 1.0, 0.25)
+	_tocar("cair")
 
 
-## Recebe quanto tempo o pulo dura no ar, para a animação acabar junto.
-func pular(duracao: float) -> void:
+## Recebe quanto tempo o pulo dura no ar, para o pé do movimento tocar o chão junto. "nome" é o "pular" ou um dos de quem anda: ver Pulo.
+func pular(duracao: float, nome := "pular") -> void:
 	_no_ar = true
-	_tocar("pular", 1.0, 0.08)
+	acao = "" # um pulo logo depois do outro recomeça
+	_tocar(nome)
 	if _animacoes.is_playing():
-		_animacoes.speed_scale = _animacoes.current_animation_length / duracao
+		_animacoes.speed_scale = _animacoes.current_animation_length * Pulo.tabela.movimentos.get(nome, {}).get("pousa", 1.0) / duracao
 
 
-func pousar() -> void:
+## Pulando ou caindo.
+func no_ar() -> bool:
+	return _no_ar
+
+
+## De um pulo de quem anda, continua andando, no pé certo.
+func pousar(rapidez := 0.0) -> void:
 	_no_ar = false
-	_tocar("pousar", 1.0, 0.06)
+	if Pulo.tabela.movimentos.has(acao) and rapidez > PARADA:
+		terminar_andando(rapidez, Pulo.tabela.movimentos[acao].sai)
+		aparencia.firmar_os_pes(MISTURA, true)
+	else:
+		_tocar("pousar")
+
+
+## "andar" ou "correr", contando o começo e o fim deles, ou vazio.
+func passo_de_agora() -> String:
+	return Arranque.tabela[acao].passo if arranque.ativo() else acao if acao in ["andar", "correr"] else ""
+
+
+## Vai de um movimento a outro pelo que há entre os dois, como sentar, e devolve quantos segundos ele dura. Sem ele, só troca, e devolve zero.
+func passar(de: String, para: String) -> float:
+	var passagem := Movimentos.passagem(de, para)
+	if passagem == "" or not aparencia.sabe(passagem):
+		ficar(para)
+		return 0.0
+	_tocar(passagem, Movimentos.ritmo(passagem), MISTURA_DO_POSTO)
+	return aparencia.duracao(passagem) / Movimentos.ritmo(passagem)
 
 
 ## Mostra a ação de um posto, como "sentado". A rapidez, em m/s, só importa nas de andar.
 func ficar(nova: String, rapidez := 0.0) -> void:
 	var ritmo := rapidez / aparencia.passo_carregando if nova == "carregar_andar" else 1.0
-	_tocar(nova, ritmo, 0.3)
+	_tocar(nova, ritmo, MISTURA_DO_POSTO)
 
 
 func gesticular(nome: String) -> void:
@@ -294,6 +389,11 @@ func gesticular(nome: String) -> void:
 func manter(nome: String) -> void:
 	if _comecar_gesto(nome):
 		_pose = nome
+
+
+## O gesto que faz agora, ou vazio.
+func gesto() -> String:
+	return _nome_do_gesto if _gesto != null else ""
 
 
 ## A pose sai suave, como o fim de um gesto.
@@ -381,6 +481,7 @@ func _comecar_gesto(nome: String) -> bool:
 	aparencia.usar_a_pose()
 	_pose = ""
 	_gesto = _animacoes.get_animation(animacao)
+	_nome_do_gesto = nome
 	var nomes: Array = aparencia.gestos.get(nome, [])
 	_partes = _partes_do_movimento(_gesto, func(parte: String) -> bool: return parte in nomes)
 	_tempo_do_gesto = 0.0
@@ -398,8 +499,10 @@ func passo_em_guarda(para: Vector3) -> String:
 ## Como em passo_em_guarda, mas com fronteiras em ângulo e folga para o passo atual. A esquerda da pessoa é +X.
 func passo_por_rumo(para: Vector3) -> String:
 	var angulo := rad_to_deg(atan2(para.x, para.z))
-	var frente := ATE_A_FRENTE + (FOLGA if acao == "andar" else -FOLGA if acao in ["andar_esquerda", "andar_direita"] else 0.0)
-	var lado := ATE_O_LADO + (FOLGA if acao in ["andar_esquerda", "andar_direita"] else -FOLGA if acao == "andar_tras" else 0.0)
+	var agora := absf(Movimentos.rumo(acao))
+	var de_lado := is_equal_approx(agora, PI / 2.0)
+	var frente := ATE_A_FRENTE + (FOLGA if agora == 0.0 else -FOLGA if de_lado else 0.0)
+	var lado := ATE_O_LADO + (FOLGA if de_lado else -FOLGA if is_equal_approx(agora, PI) else 0.0)
 	if absf(angulo) <= frente:
 		return "andar"
 	if absf(angulo) >= lado:
@@ -414,33 +517,34 @@ func _dar_passos(nova: String, ritmo: float) -> void:
 
 ## Dá passos, espera ou está sentada: o movimento se repete, e nada espera por ele.
 func em_ciclo() -> bool:
-	return (_de_pe(acao) or acao == "sentado") and not _no_ar and not _corpo_todo and not is_processing() and _mostrando == ""
+	return (_de_pe(acao) and not arranque.ativo() and Movimentos.acaba_em(acao) == "" or acao == "sentado") and not _no_ar and not _corpo_todo and not is_processing() and _mostrando == ""
 
 
-func _tocar(nova: String, ritmo := 1.0, mistura := MISTURA) -> void:
+func _tocar(nova: String, ritmo := 1.0, mistura := Movimentos.entra(nova, MISTURA)) -> void:
 	_animacoes.speed_scale = maxf(ritmo, 0.4)
 	if acao == nova:
 		return
 	if not _de_pe(nova):
 		aparencia.usar_a_pose()
-	var mesmo_pe := acao in PASSOS and nova in PASSOS and _animacoes.is_playing()
-	var fase := _animacoes.current_animation_position / _animacoes.current_animation_length if mesmo_pe else 0.0
+	var mesmo_pe := Movimentos.e_passo(nova) and (arranque.ativo() or Movimentos.e_passo(acao) and tocando())
+	var onde := fase() if mesmo_pe else 0.0
 	var de_pe := (_de_pe(acao) or aparencia.investindo()) and _de_pe(nova) and mistura > 0.0
 	acao = nova
+	_comecou = Engine.get_physics_frames()
 	var nome := aparencia.animacao(nova)
 	if nome == "":
 		return
 	if de_pe:
-		aparencia.firmar_os_pes(mistura * maxf(_animacoes.speed_scale, 1.0) / _animacoes.speed_scale, nova in PASSOS)
+		aparencia.firmar_os_pes(mistura * maxf(_animacoes.speed_scale, 1.0) / _animacoes.speed_scale, Movimentos.e_passo(nova) or arranque.ativo() or aparencia.viram.has(nova))
 	else:
 		aparencia.soltar_os_pes()
 	_animacoes.play(nome, mistura * maxf(_animacoes.speed_scale, 1.0)) # a Godot conta a mistura no ritmo da animação, e com as pernas rápidas ela virava um salto
 	if mesmo_pe:
-		_animacoes.seek(fase * _animacoes.current_animation_length)
+		_animacoes.seek(onde * _animacoes.current_animation_length)
 
 
 func _de_pe(qual: String) -> bool:
-	return qual in PASSOS or qual in EM_PE
+	return Movimentos.e_passo(qual) or Movimentos.em_pe(qual) or Movimentos.em_pe(Movimentos.sai_de(qual)) and Movimentos.em_pe(Movimentos.acaba_em(qual)) or Arranque.tabela.has(qual)
 
 
 ## Um pouco menor para quem já corre, para a animação não ficar trocando no limite.

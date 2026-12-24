@@ -30,7 +30,9 @@ func testar() -> void:
 		_esqueleto = _quem.aparencia.find_children("*", "Skeleton3D", true, false)[0]
 		_esqueleto.skeleton_updated.connect(_guardar_maos)
 		process_frame.connect(_olhar)
-		for tipo: String in ObjetoDeMao.tabela:
+		for tipo: String in Pegadas.objetos:
+			if tipo == "balde": # só quem pega_firme o leva em uma mão: teste 96
+				continue
 			await _um_objeto(nome, tipo)
 		process_frame.disconnect(_olhar)
 		_esqueleto.skeleton_updated.disconnect(_guardar_maos)

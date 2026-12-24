@@ -23,8 +23,8 @@ const VAGAS := 3
 ## O número da vaga aberta por último, para a tela inicial.
 const ULTIMA_VAGA := "user://progresso_ultima_vaga.txt"
 
-## A vaga em que se joga. A tela inicial escolhe antes de abrir o jogo.
-static var vaga := 1
+## A vaga em que se joga. O jogo abre direto na última, e a tela inicial troca.
+static var vaga := ultima_vaga()
 
 @export var mundo: Mundo
 @export var relogio: Relogio

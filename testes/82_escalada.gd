@@ -3,9 +3,9 @@ extends "res://testes/base.gd"
 
 const LUGAR := Vector3(-20, 0, 20)
 const QUEM := "npc88"
-const CORPOS: Array[String] = ["homem_p11", "homem_p12"]
+const CORPOS: Array[String] = ["homem_p11", "homem_p12", "homem_p19", "mulher_p5"]
 ## Um corpo por pedaço no "rodar.mjs tudo".
-const FATIAS := 2
+const FATIAS := 4
 const MUROS: Array[float] = [0.6, 1.0, 1.15, 1.2, 1.4, 1.65, 1.75, 2.1, 2.3]
 const ESCADAS: Array[float] = [2.3, 2.6, 3.1, 4.0]
 const PONTAS: Array[String] = ["Fingers.L", "Fingers.R", "Toe.L", "Toe.R"]
@@ -31,7 +31,7 @@ func testar() -> void:
 
 
 func _testar_corpo(corpo: String) -> void:
-	Pessoas.npcs[QUEM] = {"molde": "homem", "pecas": {"corpo": corpo}, "no_embalo": true}
+	Pessoas.npcs[QUEM] = {"molde": "homem", "pecas": {"corpo": corpo}, "no_embalo": true, "anda_de_lado": true}
 	_quem = mundo.criar(QUEM, Transform3D(Basis.IDENTITY, LUGAR + Vector3(0, 0, -5))) as Humano
 	mundo.adicionar(_quem)
 	_quem.cabeca.definir_rotina("")
@@ -40,6 +40,7 @@ func _testar_corpo(corpo: String) -> void:
 	for altura in MUROS:
 		await _muro(altura)
 	await _parar_no_alto()
+	await _com_alguem_em_cima()
 	await _interromper()
 	for altura in ESCADAS:
 		await _escada(altura)
@@ -52,11 +53,11 @@ func _ver() -> void:
 		_vistas.append(PONTAS.map(func(osso: String) -> Vector3: return _esqueleto.global_transform * _esqueleto.get_bone_global_pose(_esqueleto.find_bone(osso)).origin))
 
 
-func _bloco(altura: float) -> StaticBody3D:
+func _bloco(altura: float, largura := 3.0) -> StaticBody3D:
 	var bloco := StaticBody3D.new()
 	var forma := CollisionShape3D.new()
 	forma.shape = BoxShape3D.new()
-	forma.shape.size = Vector3(3.0, altura, 4.0)
+	forma.shape.size = Vector3(largura, altura, 4.0)
 	bloco.add_child(forma)
 	mundo.add_child(bloco)
 	bloco.global_position = LUGAR + Vector3(0, altura / 2.0, 2.0)
@@ -94,6 +95,33 @@ func _parar_no_alto() -> void:
 	await esperar(0.6)
 	conferir("sem a tecla, para no alto", animacao(_quem) == "parado" and rapidez(_quem) < 0.05 and absf(_quem.global_position.y - 1.4) < 0.05, [animacao(_quem), _quem.global_position - LUGAR])
 	bloco.free()
+
+
+## Com alguém no lugar, sobe ao lado. Em um bloco em que só cabe um, diz que não dá, e não pula à toa.
+func _com_alguem_em_cima() -> void:
+	Pessoas.npcs["npc87"] = {"molde": "homem"}
+	var outro := mundo.criar("npc87", Transform3D(Basis.IDENTITY, LUGAR + Vector3(0, 0, -5))) as Humano
+	mundo.adicionar(outro)
+	outro.cabeca.definir_rotina("")
+	for largura: float in [2.0, 0.9]:
+		for desvio: float in [0.0, 0.2, -0.3]:
+			var qual := "bloco de %.1f m com alguém em cima, %.1f m ao lado" % [largura, desvio]
+			var bloco := _bloco(0.85, largura)
+			await por(outro, LUGAR + Vector3(0, 0.87, 0.4), LUGAR + Vector3(0, 0, -9))
+			await por(_quem, LUGAR + Vector3(desvio, 0, -0.6), LUGAR + Vector3(desvio, 0, 9))
+			_quem.pular()
+			var subiu := _quem.manobra.preso()
+			await ate(func() -> bool: return not _quem.manobra.preso(), 6.0)
+			await esperar(0.4)
+			var onde := _quem.global_position - LUGAR
+			if largura > 1.0:
+				conferir("%s: sobe ao lado" % qual, subiu and absf(onde.y - 0.85) < 0.05 and absf(onde.x) > 0.4 and absf(onde.x) < 1.0, onde)
+			else:
+				conferir("%s: não pula, e diz por quê" % qual, not subiu and absf(onde.y) < 0.05 and _quem.fala.ativa(), [onde, subiu])
+			_quem.fala.calar()
+			bloco.free()
+	mundo.retirar(outro)
+	outro.free()
 
 
 func _interromper() -> void:

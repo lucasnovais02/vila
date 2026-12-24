@@ -50,12 +50,12 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"Titulo"
 theme_override_font_sizes/font_size = 18
-text = "MODO EDITOR"
+text = "editor.titulo"
 
 [node name="Ajuda" type="Label" parent="Faixa/Textos"]
-unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 13
+text = "editor.ajuda"
 autowrap_mode = 2
 
 [node name="Ficha" type="PanelContainer" parent="."]
@@ -84,7 +84,7 @@ unique_name_in_owner = true
 layout_mode = 2
 focus_mode = 0
 theme_override_font_sizes/font_size = 13
-text = "Fechar"
+text = "ficha.fechar"
 
 [node name="Linhas" type="Tree" parent="Ficha/Conteudo"]
 unique_name_in_owner = true
@@ -99,4 +99,4 @@ select_mode = 1
 [node name="Legenda" type="Label" parent="Ficha/Conteudo"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 12
-text = "Claro: só desta pessoa. Apagado: vem do molde ou do modelo."
+text = "ficha.ajuda"

@@ -27,15 +27,15 @@ theme_override_constants/separation = 10
 [node name="Titulo" type="Label" parent="Centro/Painel/Linhas"]
 layout_mode = 2
 theme_type_variation = &"Titulo"
-text = "O que está estranho?"
+text = "estranho.pergunta"
 horizontal_alignment = 1
 
 [node name="Frase" type="LineEdit" parent="Centro/Painel/Linhas"]
 unique_name_in_owner = true
 layout_mode = 2
-placeholder_text = "Pode deixar em branco"
+placeholder_text = "estranho.em_branco"
 
 [node name="Ajuda" type="Label" parent="Centro/Painel/Linhas"]
 layout_mode = 2
-text = "Enter guarda. Esc desiste."
+text = "estranho.ajuda"
 horizontal_alignment = 1

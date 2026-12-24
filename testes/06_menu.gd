@@ -22,3 +22,5 @@ func testar() -> void:
 	await teclar(KEY_ESCAPE)
 	await teclar(KEY_ESCAPE)
 	conferir("Esc fecha", not menu.visible and not paused)
+	var escritos := cena.find_children("*", "Control", true, false).filter(func(no: Control) -> bool: return "text" in no).map(func(no: Control) -> String: return no.get("text"))
+	conferir("as cenas mostram frases, e não chaves", "Continuar" in escritos and "O que está estranho?" in escritos and not escritos.any(Textos.tem), escritos.filter(Textos.tem))

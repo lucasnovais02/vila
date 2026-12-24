@@ -9,6 +9,8 @@ const BRACO := ["UpperArm", "Forearm", "Hand", ["Forearm", "Hand", "Fingers", "P
 const PERNA := ["Thigh", "Shin", "Foot", ["Shin", "Foot", "Toe"]]
 ## Do tronco, metade da grossura de cada parte, em metros.
 const TRONCO := {"Hips": 0.14, "Chest": 0.14, "Head": 0.12}
+## Com o quadril mais baixo que isto acima dos pés, em metros, ela está agachada: o joelho não tem para onde ir, e o corpo todo recua por ele.
+const AGACHADA := 0.75
 ## Metros entre a junta e a parede: a grossura da mão e do pé.
 const FOLGA := 0.035
 ## Com que rapidez uma parte recua e volta, em m/s: de uma vez, ela daria um salto.
@@ -60,8 +62,12 @@ func _process_modification_with_delta(delta: float) -> void:
 func _recuar_o_tronco(esqueleto: Skeleton3D, delta: float) -> void:
 	var sai := Vector3.ZERO
 	for parte: String in TRONCO:
-		var esta := _quanto_entra(esqueleto.global_transform * esqueleto.get_bone_global_pose(esqueleto.find_bone(parte)).origin, TRONCO[parte])
+		var esta := _quanto_entra(_onde(esqueleto, parte), TRONCO[parte])
 		sai = esta if esta.length() > sai.length() else sai
+	if _onde(esqueleto, "Hips").y - _pessoa.global_position.y < AGACHADA:
+		for lado: String in Braco.LADOS:
+			var do_joelho := _quanto_entra(_onde(esqueleto, "Shin" + lado))
+			sai = do_joelho if do_joelho.length() > sai.length() else sai
 	sai = _aos_poucos("tronco", sai, delta)
 	if sai != Vector3.ZERO:
 		var quadril := esqueleto.find_bone("Hips")
@@ -69,6 +75,10 @@ func _recuar_o_tronco(esqueleto: Skeleton3D, delta: float) -> void:
 		do_pai.origin += esqueleto.global_basis.inverse() * sai
 		var pai := esqueleto.get_bone_parent(quadril)
 		esqueleto.set_bone_pose_position(quadril, (esqueleto.get_bone_global_pose(pai).affine_inverse() * do_pai).origin if pai >= 0 else do_pai.origin)
+
+
+func _onde(esqueleto: Skeleton3D, osso: String) -> Vector3:
+	return esqueleto.global_transform * esqueleto.get_bone_global_pose(esqueleto.find_bone(osso)).origin
 
 
 func _aos_poucos(parte: String, para: Vector3, delta: float) -> Vector3:

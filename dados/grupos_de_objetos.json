@@ -5,6 +5,6 @@
 	"CONSTRUÇÕES": ["casinha_", "poco"],
 	"MÓVEIS": ["banco", "mesa_"],
 	"PARA CARREGAR": ["balde", "caixa", "chapeu_"],
-	"FERRAMENTAS": ["caneca", "enxada", "espada", "graveto"],
+	"FERRAMENTAS": ["caneca", "enxada", "espada", "flor", "graveto", "lampiao"],
 	"TESTES": ["boneco_", "lugar", "pista_", "placa", "tatame", "teste_"]
 }

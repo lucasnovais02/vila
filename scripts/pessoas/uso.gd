@@ -33,7 +33,7 @@ func do_corpo_todo() -> bool:
 ## Devolve se começou.
 func usar() -> bool:
 	var objeto := humano.carregador.na_mao()
-	if objeto == null or ativo():
+	if objeto == null or not objeto.dados().has("usar") or ativo():
 		return false
 	var como: Dictionary = objeto.dados().usar
 	_do_corpo_todo = como.has("movimento")
@@ -47,7 +47,7 @@ func usar() -> bool:
 		return false
 	if _do_corpo_todo:
 		if not humano.aparencia.sabe(como.movimento):
-			humano.fala.dizer("Não sei usar isto.")
+			humano.fala.dizer(Textos.de("falas.nao_sei_usar"))
 			return false
 		_falta = humano.animador.fazer(como.movimento, como.ritmo)
 	else:

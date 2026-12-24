@@ -95,7 +95,7 @@ static func dados_de(npc: String) -> Dictionary:
 		if do_molde is Dictionary and proprios[coluna] is Dictionary:
 			dados[coluna] = (do_molde as Dictionary).merged(proprios[coluna], true)
 	if not proprios.has("nome"):
-		dados["nome"] = "%s %s" % [dados.get("nome", "Pessoa"), npc.trim_prefix("npc")]
+		dados["nome"] = "%s %s" % [dados.get("nome", Textos.de("mundo.pessoa")), npc.trim_prefix("npc")]
 	return dados
 
 

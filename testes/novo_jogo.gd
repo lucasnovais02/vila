@@ -45,7 +45,7 @@ func testar() -> void:
 	change_scene_to_file(TelaInicial.CENA)
 	await quadros(3)
 	var tela := current_scene as TelaInicial
-	conferir("a tela inicial é a primeira, com o nome deste jogo", ProjectSettings.get_setting("application/run/main_scene") == TelaInicial.CENA and tela.get_node("%Nome").text == "Vila testes")
+	conferir("a tela inicial abre com o nome deste jogo", tela.get_node("%Nome").text == "Vila testes")
 	conferir("e mostra o jogo guardado", tela._botao_de_entrar(1).text.contains("Dia 1"), tela._botao_de_entrar(1).text)
 
 

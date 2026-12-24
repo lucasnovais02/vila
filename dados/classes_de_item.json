@@ -1,0 +1,9 @@
+{
+	"balde": {"pegada": "alca"},
+	"caneca": {"pegada": "copo", "usar": {"poses": [["beber", 0.6, 1.2], ["caneca", 0.6, 0.1]]}},
+	"enxada": {"pegada": "cabo_de_duas", "usar": {"parada": true, "vezes": 3, "poses": [["enxada_no_alto", 0.45, 0.05], ["enxada_no_chao", 0.25, 0.15], ["enxada_puxando", 0.35, 0.0]]}},
+	"espada": {"pegada": "cabo", "usar": {"movimento": "balancar", "ritmo": 1.2}, "golpes": {"primeiro": "espada_direita", "forte": "espada_de_cima"}},
+	"flor": {"pegada": "pinca", "usar": {"poses": [["cheirando", 0.6, 1.4], ["flor", 0.6, 0.1]]}},
+	"lampiao": {"pegada": "alca", "usar": {"poses": [["luz_no_alto", 0.6, 2.0], ["pendurado", 0.6, 0.1]]}},
+	"vara": {"pegada": "cabo", "usar": {"movimento": "balancar", "ritmo": 1.2}, "golpes": {"primeiro": "graveto", "forte": "graveto"}}
+}

@@ -30,6 +30,11 @@ func ativa() -> bool:
 	return visible
 
 
+## Falando mesmo: depois disso a frase só fica à vista mais um pouco.
+func mexe_a_boca() -> bool:
+	return visible and $Tempo.time_left > TEMPO
+
+
 ## Diz a próxima das frases, e depois da última volta para a primeira.
 func responder(frases: Array) -> void:
 	if not frases.is_empty():

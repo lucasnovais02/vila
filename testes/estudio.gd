@@ -6,6 +6,7 @@ extends "res://testes/base.gd"
 ##   ... defeitos     pinta a pele: vermelho estica, azul esmaga, amarelo vira do avesso
 ##   ... outros       os outros 4 ângulos: o outro lado, três quartos do outro lado, do alto e de cima
 ##   npc33+coque      prova um cabelo sem mudar a NPC
+##   npc33=dor        com uma expressão de dados/expressoes.json. Com a zona "rosto", de perto
 ##   node testes/rodar.mjs estudio npc34 npc36 amplitude      cada junta no limite, sem movimento nenhum: acha defeito de pele antes de haver animação. As poses estão em LISTAS.amplitude
 ##   node testes/rodar.mjs estudio npc34 npc36 piores         mede todos os movimentos em 8 instantes, e fotografa os 8 em que a última pessoa está pior que a primeira
 ##   node testes/rodar.mjs estudio npc34 npc36 vivo           a pessoa de verdade, com os comandos e os obstáculos: todas as cenas de LISTAS.vivo
@@ -15,7 +16,7 @@ const ContatoDaMao := preload("res://testes/contato_da_mao.gd")
 ## As poses, zonas e cenas, em testes/estudio.json. Uma nova é só mais uma linha lá.
 ## "zonas": o osso no meio da foto, quanto acima dele, e quantos metros cabem no quadro. Sem osso, a altura é fixa.
 ## "amplitude": para onde aponta cada osso do lado esquerdo, com +X para a esquerda da pessoa e +Z para a frente; o direito é o espelho, menos em "so_esquerda". "vira" é a torção, em graus.
-## "vivo": "peca" é o obstáculo, "longe" é de onde a pessoa sai, "dura" é quanto se fotografa, e "largo", quantos metros cabem no quadro. "na_mao" é o que a pessoa já leva. "pula_a" é a quantos metros do obstáculo, vindo de "longe", ela pula, e "rola_a", rola. "rival" é quem fica na frente, a "rival_a" metros, e "golpe", qual. "com" é quem ela leva pela mão, e "jeito", como. "foco" é o osso no meio da foto: em uma mão, mede também o contato dela com o objeto.
+## "vivo": "peca" é o obstáculo, "longe" é de onde a pessoa sai, "dura" é quanto se fotografa, e "largo", quantos metros cabem no quadro. "na_mao" é o que a pessoa já leva. "pula_a" é a quantos metros do obstáculo, vindo de "longe", ela pula, e "rola_a", rola. "rival" é quem fica na frente, a "rival_a" metros, e "golpe", qual. "rival_sobe" o põe em cima da peça, a tantos metros. "com" é quem ela leva pela mão, e "jeito", como. "foco" é o osso no meio da foto: em uma mão, mede também o contato dela com o objeto.
 static var LISTAS: Dictionary = Tabela.ler("res://testes/estudio.json")
 ## Quanto a pessoa gira, e quanto a câmera sobe, em graus.
 const LADOS := [[0.0, 0.0], [45.0, 0.0], [90.0, 0.0], [180.0, 0.0]]
@@ -128,7 +129,8 @@ func _montar_sala() -> void:
 
 
 func _pessoa(nome: String) -> Aparencia:
-	var pedaco := nome.split("+")
+	var expressao := nome.get_slice("=", 1) if "=" in nome else Expressao.NEUTRA
+	var pedaco := nome.get_slice("=", 0).split("+")
 	var dados: Dictionary = Tabela.ler("res://dados_do_jogo/npcs.json")[pedaco[0]]
 	var pecas: Dictionary = Tabela.ler("res://dados_do_jogo/moldes.json")[dados.molde].get("pecas", {}).merged(dados.pecas, true)
 	if pedaco.size() > 1:
@@ -137,6 +139,7 @@ func _pessoa(nome: String) -> Aparencia:
 	_sala.add_child(pessoa)
 	for malha: MeshInstance3D in pessoa.find_children("*", "MeshInstance3D", true, false):
 		malha.set_instance_shader_parameter("pisca", 0.0) # de olhos abertos
+	Expressao.mostrar(pessoa.find_child("cabeca", true, false), Expressao.forma(expressao))
 	return pessoa
 
 
@@ -333,7 +336,7 @@ func _passagem(nome: String, c: Dictionary, vista: int, folha: Image, y: int, ce
 		await esperar(0.6)
 	var rival: Humano
 	if c.has("rival"):
-		rival = mundo.criar(c.rival, Transform3D(Basis.IDENTITY, PALCO + Vector3(0, 0, c.get("rival_a", 1.0)))) as Humano
+		rival = mundo.criar(c.rival, Transform3D(Basis.IDENTITY, PALCO + Vector3(0, c.get("rival_sobe", 0.0), c.get("rival_a", 1.0)))) as Humano
 		mundo.adicionar(rival)
 		rival.cabeca.definir_rotina("")
 		_so_na_foto(rival)
@@ -347,11 +350,19 @@ func _passagem(nome: String, c: Dictionary, vista: int, folha: Image, y: int, ce
 		par.get_node("Mao").interagir(quem)
 		await esperar(0.6)
 	match c.faz:
+		"agachar":
+			quem.agachar()
+			quem.direcao = Vector3.BACK if c.get("segue", false) else Vector3.ZERO
+		"sentar":
+			quem.ocupacao.ocupar(peca.find_children("*", "Assento", true, false)[0])
 		"andar", "correr":
 			quem.direcao = Vector3.BACK
 			quem.correndo = c.faz == "correr"
 			if c.has("pula_a"):
 				await ate(func() -> bool: return quem.global_position.z > PALCO.z + face - c.pula_a, 5.0)
+				quem.pular()
+			if c.has("pula_em"):
+				await esperar(c.pula_em)
 				quem.pular()
 			if c.has("rola_a"):
 				await ate(func() -> bool: return quem.global_position.z > PALCO.z - c.rola_a, 5.0)
@@ -384,6 +395,8 @@ func _passagem(nome: String, c: Dictionary, vista: int, folha: Image, y: int, ce
 		if c.get("perto", false):
 			var esqueleto: Skeleton3D = quem.find_children("*", "Skeleton3D", true, false)[0]
 			meio = esqueleto.global_transform * esqueleto.get_bone_global_pose(esqueleto.find_bone(c.get("foco", "Neck"))).origin
+			if c.get("foco", "") == "Hand.R" and quem.carregador.item is ObjetoDeMao:
+				meio = quem.carregador.item.cabo.global_position # o braço em pose só está no lugar depois do movimento
 			if par != null:
 				meio = quem.carregador._aperto.ponto
 		var giro := deg_to_rad((k * 45.0 if c.get("perto", false) else [90.0, 145.0][vista]))
@@ -405,7 +418,7 @@ func _passagem(nome: String, c: Dictionary, vista: int, folha: Image, y: int, ce
 		for parte: String in medida:
 			print("MEDIDA %-16s %s %-8s falta %5.1f mm  entra %5.1f mm" % [cena_viva, nome, parte, medida[parte].falta, medida[parte].entra])
 	if quem.carregador.item != null:
-		quem.pegar_ou_soltar()
+		quem.carregador.soltar()
 		await esperar(1.0)
 	quem.carregador.soltar_mao()
 	for pessoa: Humano in [quem, par, rival]:

@@ -90,6 +90,13 @@ Eu disse que a mão na caixa "mudou um pouco" e que só tinha olhado a pose sem 
 
 O degrau no alto do ombro, em guarda, vem da largura da troca em cima, na coluna `axila` (0,08). Provados: 0,065 e 0,073 tiram o degrau na guarda, mas o ombro afunda nos outros movimentos (0,16 → 0,10) e há mais triângulos ruins (1053 → 1137 e 1099); 0,10 a 0,16 entortam a gola. **Desfeito.** Uma pose boa não aprova uma receita: rodar o `40` antes de ficar com ela. **Resolvido em 22/12/2026** por outro caminho: alisar o peso só no alto do ombro (`alisa_em_cima`). A dedução de que faltavam pontos na malha estava errada.
 
+## Teste passando, e o dono não aprovou (npc53, 23/12/2026)
+
+- **Todos os testes passavam, e os ombros estavam caídos.** Nenhum comparava com a pessoa anterior. Agora o `54` compara, e os quadros se olham lado a lado.
+- **O que o dono descreve é o que se vê, e não a causa.** "A perna cruza" era a coxa fina vista de lado. Medir antes de mexer no que a frase aponta.
+- **Olhar também o que não mudou.** O dente no ombro ao comemorar estava ali desde a npc45, e só apareceu ao olhar cada quadro do filme.
+- **Medida que piora pode ter trocado de referência.** No `40`, o "volume" caiu a 0 quando a pele do ombro passou do peito para a clavícula. Provar medindo os mesmos pontos nos dois corpos, e só depois mudar o limite.
+
 ## Ainda sem prova
 
 - **A cara brava vem do desenho.** A sobrancelha inclinada está mesmo na folha, mas não se comparou quanto o Tripo acentuou.

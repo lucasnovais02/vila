@@ -103,7 +103,7 @@ script = ExtResource("escada")
 pe = NodePath("../Pe")
 altura = 2.6
 descendo = false
-acao = "Subir"
+acao = "acoes.subir"
 distancia_de_uso = 0.8
 
 [node name="Forma" type="CollisionShape3D" parent="Embaixo"]
@@ -118,7 +118,7 @@ script = ExtResource("escada")
 pe = NodePath("../Pe")
 altura = 2.6
 descendo = true
-acao = "Descer"
+acao = "acoes.descer"
 distancia_de_uso = 0.8
 
 [node name="Forma" type="CollisionShape3D" parent="EmCima"]

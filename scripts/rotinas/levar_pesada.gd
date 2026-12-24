@@ -19,11 +19,11 @@ func decidir(cabeca: Cabeca) -> void:
 	if is_instance_valid(carga) and (not is_instance_valid(carga.guia) or carga.guia.vida.morta()):
 		carga.guia = cabeca.humano
 	if not is_instance_valid(para) or not para.is_inside_tree():
-		cabeca.desistir("O lugar não existe mais.")
+		cabeca.desistir(Textos.de("falas.lugar_sumiu"))
 	elif not _na_direcao(cabeca):
 		super(cabeca)
 	elif Pernas.distancia_entre(carga.global_position, para.global_position) < PERTO:
-		cabeca.concluir("Pronto!")
+		cabeca.concluir(Textos.de("falas.pronto"))
 	else:
 		_ja_subiu = true
 		_guiar(cabeca)
@@ -66,9 +66,9 @@ func tentar_de_outro_jeito(cabeca: Cabeca) -> void:
 func sem_saida(cabeca: Cabeca, etapa: String) -> void:
 	match etapa:
 		"no_lugar":
-			cabeca.concluir("Pronto!") # já em cima do lugar, se algo impede de chegar ao meio dele, está bom assim
+			cabeca.concluir(Textos.de("falas.pronto")) # já em cima do lugar, se algo impede de chegar ao meio dele, está bom assim
 		"guiando":
-			cabeca.desistir("A caixa ficou presa.")
+			cabeca.desistir(Textos.de("falas.caixa_presa"))
 		_:
 			super(cabeca, etapa)
 
@@ -103,7 +103,7 @@ func _caminho(quem: Humano) -> PackedVector3Array:
 
 
 func _sem_caminho() -> String:
-	return "Não há caminho largo até %s." % para.nome
+	return Textos.de("falas.sem_caminho_largo", [para.nome])
 
 
 func impedimento(quem: Humano) -> String:
@@ -124,11 +124,11 @@ func pausa(humano: Humano) -> float:
 
 
 func pedido() -> String:
-	return "Leve a caixa grande para %s." % para.nome
+	return Textos.de("ordens.leve_a_grande", [para.nome])
 
 
 func resposta() -> String:
-	return "Vou tentar levar para %s." % para.nome
+	return Textos.de("falas.vou_tentar_levar", [para.nome])
 
 
 func guardar(mundo: Mundo) -> Dictionary:

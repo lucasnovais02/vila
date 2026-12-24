@@ -25,6 +25,7 @@ func agachar() -> void:
 	agachado = true
 	_mudar_altura_do_corpo(ALTURA_AGACHADO)
 	humano.animador.mudar_postura("agachado")
+	humano.carregador.acertar()
 
 
 ## Fica em pé, se estava agachada. Devolve falso se algo em cima não deixa.
@@ -33,6 +34,7 @@ func em_pe() -> bool:
 		agachado = false
 		_mudar_altura_do_corpo(_forma_em_pe.height)
 		humano.animador.mudar_postura("")
+		humano.carregador.acertar()
 	return not agachado
 
 
@@ -68,6 +70,7 @@ func encolher(sim: bool) -> void:
 	elif not agachado:
 		agachado = true
 		humano.animador.mudar_postura("agachado")
+		humano.carregador.acertar()
 
 
 func _mudar_altura_do_corpo(altura: float) -> void:

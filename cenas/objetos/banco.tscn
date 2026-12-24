@@ -46,7 +46,7 @@ collision_layer = 4
 collision_mask = 0
 monitoring = false
 script = ExtResource("assento")
-acao = "Sentar"
+acao = "acoes.sentar"
 distancia_de_uso = 0.25
 
 [node name="Forma" type="CollisionShape3D" parent="Assento1"]
@@ -59,7 +59,7 @@ collision_layer = 4
 collision_mask = 0
 monitoring = false
 script = ExtResource("assento")
-acao = "Sentar"
+acao = "acoes.sentar"
 distancia_de_uso = 0.25
 
 [node name="Forma" type="CollisionShape3D" parent="Assento2"]

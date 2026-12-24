@@ -39,7 +39,7 @@ collision_mask = 0
 monitoring = false
 script = ExtResource("pegar")
 modo = 1
-acao = "Pegar"
+acao = "acoes.pegar"
 distancia_de_uso = 0.75
 
 [node name="Forma" type="CollisionShape3D" parent="Pegar"]

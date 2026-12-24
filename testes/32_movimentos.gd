@@ -3,7 +3,7 @@ extends "res://testes/base.gd"
 
 const PADRAO := "mulher_p2"
 ## Movimentos que só um corpo tem, por enquanto.
-const SO_DE := {"arremessar": "homem_p9", "subir_muro": "homem_p11", "subir_muro_espelhado": "homem_p11"}
+const SO_DE := {"erguer_com_as_duas": "homem_p18", "erguer_com_uma": "homem_p18", "estender_a_mao": "homem_p18", "arremessar": "homem_p9", "subir_muro": "homem_p11", "subir_muro_espelhado": "homem_p11", "capinar": "homem_p13", "virar_90": "homem_p13", "comecar_a_andar": "homem_p14", "parar_de_andar": "homem_p14", "parar_de_andar_espelhado": "homem_p14", "comecar_a_correr": "homem_p15", "parar_de_correr": "homem_p15", "parar_de_correr_espelhado": "homem_p15", "parado_2": "homem_p16", "parado_3": "homem_p16", "virar_esquerda": "homem_p16", "virar_direita": "homem_p16", "sentar": "homem_p16", "levantar_do_banco": "homem_p16", "agachar": "homem_p16", "desagachar": "homem_p16", "andar_agachado_tras": "homem_p16", "andar_agachado_esquerda": "homem_p16", "andar_agachado_direita": "homem_p16", "meia_volta_esquerda": "homem_p16", "meia_volta_direita": "homem_p16", "pular_andando": "homem_p17", "pular_andando_espelhado": "homem_p17", "pular_correndo": "homem_p17", "pular_correndo_espelhado": "homem_p17", "saltar_andando": "homem_p19", "saltar_andando_espelhado": "homem_p19", "saltar_correndo": "homem_p19", "saltar_correndo_espelhado": "homem_p19"}
 const PESSOAS := "res://vila_modelos/pessoas/"
 ## Metros que um pé, mão ou cabeça pode ficar abaixo do chão.
 const FUNDO := 0.12
@@ -13,12 +13,7 @@ const LEVAM := {"pular_cerca": [3.2, 0.0], "rolar": [3.5, 0.0], "esquivar": [-2.
 
 
 func testar() -> void:
-	var classes := Tabela.ler("res://dados/movimentos.json")
-	var classificados: Array[String] = []
-	for classe: String in classes:
-		for acao: String in classes[classe].movimentos:
-			conferir("%s está em uma classe só" % acao, not acao in classificados)
-			classificados.append(acao)
+	var classificados: Array = Movimentos.tabela.keys().filter(func(acao: String) -> bool: return not Movimentos.tabela[acao].get("falta", false))
 	for arquivo in ResourceLoader.list_directory(PESSOAS):
 		if arquivo.ends_with(".glb"):
 			var modelo := (load(PESSOAS + arquivo) as PackedScene).instantiate()

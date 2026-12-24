@@ -1,12 +1,14 @@
 class_name ObjetoDeMao
 extends Carregavel
 ## O que se leva em uma mão só, sem atrapalhar o resto: graveto, caneca, enxada, espada. A pessoa anda, corre e pula com ele, e o usa.
-## Objeto novo é uma cena e uma linha em dados/objetos_de_mao.json, com o nome do "tipo". Não precisa de código.
+## Objeto novo é uma cena e uma linha em dados/objetos_de_mao.json, com o nome do "tipo" e a classe dele. Não precisa de código. Ver Pegadas.
 
 const GRUPO_DE_MAO := "objetos_de_mao"
-static var tabela: Dictionary = Tabela.ler("res://dados/objetos_de_mao.json")
-## Para cada corpo e cada objeto, o que muda na pegada para a mão encostar no cabo sem entrar nele. Quem grava é "rodar.mjs encaixar".
-static var encaixes: Dictionary = Tabela.ler("res://dados/encaixes.json")
+
+## O que se leva pela alça pende: gira em volta dela até ficar em pé, com este atraso, que é o balanço. Maior é mais firme.
+const RAPIDEZ_DE_PENDER := 14.0
+## Com a alça quase em pé, não há para que lado pender. Parte da gravidade que sobra.
+const ALCA_EM_PE := 0.2
 
 ## Onde a mão segura, no meio do cabo: +Y aponta para a ponta, e +Z, para o lado que bate ou corta.
 @export var cabo: Node3D
@@ -19,19 +21,63 @@ var nome: String:
 		return tipo.capitalize()
 
 
+## Quanto girou em volta da alça.
+var _pendeu := 0.0
+
+
 func _enter_tree() -> void:
 	super()
 	add_to_group(GRUPO_DE_MAO)
 
 
-## A linha dele na tabela.
+func _ficar_de(por_quem: CharacterBody3D) -> bool:
+	_pendeu = 0.0
+	return super(por_quem)
+
+
+## Se fica em pé pendurado na mão, girando em volta da alça.
+func pende() -> bool:
+	return dados().get("pende", false)
+
+
+func _process(delta: float) -> void:
+	var quem := dono as Humano
+	if quem == null or _reservado or not pende() or _movimento != null and _movimento.is_running() or quem.carregador.na_mao() != self:
+		return
+	var na_mao := encaixe_nas_maos(quem.aparencia)
+	var para_baixo := ((get_parent() as Node3D).global_basis * na_mao.basis * cabo.basis).orthonormalized().inverse() * Vector3.DOWN
+	if Vector2(para_baixo.x, para_baixo.z).length() > ALCA_EM_PE:
+		_pendeu = lerp_angle(_pendeu, atan2(para_baixo.x, para_baixo.z), 1.0 - exp(-RAPIDEZ_DE_PENDER * delta))
+	_girar_na_alca(na_mao)
+
+
+func ir_para_as_maos(ponto: Node3D, encaixe: Transform3D) -> void:
+	super(ponto, encaixe)
+	if pende(): # já está em pé, como vai ficar
+		var na_mao := encaixe_nas_maos((dono as Humano).aparencia)
+		var girou := ((na_mao * cabo.transform).basis.orthonormalized().inverse() * (transform * cabo.transform).basis.orthonormalized()).get_rotation_quaternion()
+		_pendeu = 2.0 * atan2(girou.y, girou.w)
+		_girar_na_alca(na_mao)
+
+
+func _girar_na_alca(na_mao: Transform3D) -> void:
+	transform = na_mao * cabo.transform * Transform3D(Basis(Vector3.UP, _pendeu), Vector3.ZERO) * cabo.transform.affine_inverse()
+
+
+## De onde a mão segura até a ponta mais longe, em metros.
+func ate_a_ponta() -> float:
+	var caixa := Formas.caixa(self)
+	return range(8).map(func(i: int) -> float: return cabo.position.distance_to(caixa.get_endpoint(i))).max()
+
+
+## A linha dele, já com o que vem da classe e da pegada.
 func dados() -> Dictionary:
-	return tabela[tipo]
+	return Pegadas.objetos[tipo]
 
 
 ## Como este corpo o segura: os graus de cada junta, e "palma" e "meio", a distância da junta do pulso até a beirada do cabo, para fora da palma e na direção dos dedos.
 func pegada(de_quem: Aparencia) -> Dictionary:
-	return Dedos.do_corpo(tipo, de_quem.corpo).merged(Dedos.pegadas[dados().pegada]).merged({"palma": Braco.ATE_A_PALMA, "meio": Braco.ATE_O_MEIO})
+	return Pegadas.da_mao(tipo, de_quem.corpo).merged({"palma": Braco.ATE_A_PALMA, "meio": Braco.ATE_O_MEIO})
 
 
 ## Do ponto da mão até o meio do cabo, em metros: x para fora da palma, z na direção dos dedos.
@@ -53,5 +99,5 @@ func onde_fica(de_quem: Aparencia) -> Node3D:
 func encaixe_nas_maos(de_quem: Aparencia) -> Transform3D:
 	if ocupa_os_bracos(de_quem):
 		return super(de_quem)
-	var inclinado := Basis(Vector3.RIGHT, deg_to_rad(Dedos.pegadas[dados().pegada].inclina))
+	var inclinado := Basis(Vector3.RIGHT, deg_to_rad(dados().inclina))
 	return Transform3D(inclinado, ate_o_cabo(de_quem)) * cabo.transform.affine_inverse()

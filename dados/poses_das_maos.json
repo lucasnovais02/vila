@@ -1,6 +1,16 @@
 {
+	"arma_baixa": {"com_o_peito": 1, "direita": {"ponto": [-0.33, -0.74, 0.06], "palma": [0.95, 0, 0.3], "dedos": [0, -1, 0.05], "cotovelo": [-0.4, 0, -1]}},
 	"arma_correndo": {"direita": {"ponto": [-0.25, -0.55, 0.12], "palma": [1, 0, 0], "dedos": [0.1, -0.35, 1], "cotovelo": [-0.4, -0.3, -1]}},
+	"arma_encolhida": {"com_o_peito": 1, "direita": {"ponto": [-0.32, -0.3, 0.3], "palma": [0.95, 0, 0.3], "dedos": [0, -0.2, 1], "cotovelo": [-0.7, -0.5, -0.8]}},
 	"arma_em_guarda": {"direita": {"ponto": [-0.2, -0.45, 0.3], "palma": [1, 0, 0], "dedos": [0.1, 0.25, 1], "cotovelo": [-0.5, -1, -0.4]}},
+	"atravessada": {"com_o_peito": 1, "direita": {"ponto": [-0.14,-0.32,0.22], "palma": [0.827,0.524,-0.207], "dedos": [-0.002,0.37,0.929], "cotovelo": [-0.7, -1, -0.3]}},
+	"atravessada_correndo": {"com_o_peito": 1, "direita": {"ponto": [-0.13,-0.27,0.24], "palma": [0.752,0.631,-0.188], "dedos": [-0.027,0.314,0.949], "cotovelo": [-0.7, -1, -0.3]}},
+	"atravessada_encolhido": {"com_o_peito": 0, "direita": {"ponto": [-0.13,-0.16,0.3], "palma": [0.503,0.855,-0.126], "dedos": [0.064,0.108,0.992], "cotovelo": [-0.7, -1, -0.3]}},
+	"cheirando": {"direita": {"ponto": [-0.07, -0.07, 0.21], "palma": [1, 0, 0], "dedos": [0.1, 0.5, 0.8], "cotovelo": [-0.8, -1, 0.3]}},
+	"flor": {"direita": {"ponto": [-0.15, -0.36, 0.28], "palma": [1, 0, 0], "dedos": [0.2, 0.1, 1], "cotovelo": [-0.5, -1, -0.5]}},
+	"luz_no_alto": {"direita": {"ponto": [-0.2, 0.06, 0.4], "palma": [0.2, -1, 0], "dedos": [0, 0, 1], "cotovelo": [-0.8, -0.8, 0]}},
+	"pendurado": {"com_o_peito": 1, "direita": {"ponto": [-0.335, -0.71, 0.04], "palma": [1, 0, 0], "dedos": [0, -1, 0], "cotovelo": [-0.3, 0, -1]}},
+	"pendurado_encolhido": {"direita": {"ponto": [-0.36, -0.2, 0.26], "palma": [1, 0, 0], "dedos": [0, -1, 0], "cotovelo": [-0.7, 0, -1]}},
 	"beber": {"direita": {"ponto": [-0.07, 0.0, 0.17], "palma": [1, 0, 0], "dedos": [0, 0.75, 0.6], "cotovelo": [-0.8, -1, 0.3]}},
 	"bloquear": {"segundos": 0.1, "frente": 30, "esquerda": {"ponto": [0.07, 0.1, 0.2], "palma": [-0.35, 0, -1], "dedos": [0, 1, 0.1], "cotovelo": [0.45, -1, 0.3]}},
 	"caneca": {"direita": {"ponto": [-0.17, -0.4, 0.3], "palma": [1, 0, 0], "dedos": [0.25, 0, 1], "cotovelo": [-0.5, -1, -0.5]}},
@@ -14,5 +24,12 @@
 	"homem_p12": {"como":"homem_p10",
 		"bloquear": {"segundos": 0.1, "frente": 20, "esquerda": {"com_a_cabeca": true, "pulso": 6, "ponto": [0.16, 0.13, 0.13], "palma": [-1, 0, -0.3], "dedos": [0.05, 1, 0], "cotovelo": [0, -1, 0.3]}}
 	},
+	"homem_p13": {"como":"homem_p12"},
+	"homem_p14": {"como":"homem_p12"},
+	"homem_p15": {"como":"homem_p12"},
+	"homem_p16": {"como":"homem_p12"},
+	"homem_p17": {"como":"homem_p12"},
+	"homem_p18": {"como":"homem_p12"},
+	"homem_p19": {"como":"homem_p12"},
 	"no_ombro": {"direita": {"ponto": [-0.24, -0.32, 0.22], "palma": [1, 0, 0], "dedos": [0, 0.75, 0.6], "cotovelo": [-0.5, -1, -0.2]}}
 }

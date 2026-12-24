@@ -20,6 +20,7 @@ var _estava_pausado := false
 
 func _ready() -> void:
 	hide()
+	Textos.preencher(self)
 	set_process_input(OS.has_feature("editor"))
 
 

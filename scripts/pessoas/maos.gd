@@ -16,6 +16,9 @@ const TEMPO_PARA_CHEGAR := 0.25
 ## Apoiando-se na pista, ou empurrando, o corpo todo vai até tantos metros na direção da mão que não alcança, e o braço fica quase esticado.
 const CORPO_VAI_ATE := 0.35
 const QUASE_ESTICADO := 0.98
+## Quem pega algo longe curva o tronco até tantos radianos, em tantas tentativas.
+const CURVA_ATE := 1.0
+const TENTATIVAS := 6
 ## Subindo em algo, da junta dos dedos do pé até a sola, e até a ponta deles.
 const ATE_A_SOLA := 0.03
 const ATE_A_PONTA := 0.07
@@ -38,6 +41,10 @@ var _movimento: Tween
 var _frente := 0.0
 ## Os pontos da pose viram e tombam junto com a cabeça: "com_a_cabeca", em dados/poses_das_maos.json. Sem isto, no bloqueio, a cabeça inclinada punha um olho atrás do punho.
 var _com_a_cabeca := false
+## O tronco se curva para a mão que não alcança, em vez de o corpo todo ir: ver _curvar.
+var _curvando := false
+## Chamada em cada quadro, antes de as mãos irem para o lugar, com o meio das duas no movimento, no mundo: ela leva o objeto. Ver Pega.
+var _leva := Callable()
 ## Na pista, quem diz onde cada mão se apoia é a Manobra. Ver "apoiar".
 var _apoio := Callable()
 ## A beirada do que ela sobe, com +Z para dentro, no mundo. Nulo se não sobe em nada.
@@ -65,19 +72,26 @@ func _init(de_quem: Aparencia = null) -> void:
 
 func _ready() -> void:
 	if _pessoa != null and Dedos.serve(get_skeleton()):
-		_aberta = ObjetoDeMao.encaixes.get(_pessoa.corpo, {}).get("aberta", {})
+		_aberta = Pegadas.encaixes.get(_pessoa.corpo, {}).get("aberta", {})
 		for lado: String in Braco.LADOS:
 			_juntas[lado] = Dedos.juntas(get_skeleton(), lado)
 
 
-func segurar(qual: Node3D, como: Jeito) -> void:
+## "curvando" deixa o tronco ir atrás do que está longe, como uma caixa no chão.
+func segurar(qual: Node3D, como: Jeito, segundos := TEMPO_PARA_CHEGAR, curvando := false) -> void:
+	_curvando = curvando
 	_apoio = Callable()
 	_em_pose = false
 	objeto = qual
 	jeito = como
 	_medido_em.origin = Vector3.INF
 	active = true
-	_mudar_peso(1.0)
+	_mudar_peso(1.0, segundos)
+
+
+func levar(como: Callable) -> void:
+	_leva = como
+	_curvando = _curvando or como.is_valid()
 
 
 ## As mãos vão para lugares escolhidos, sem objeto: os pontos são a partir da junta da cabeça, com o +Z para a frente da pessoa, e servem a qualquer altura.
@@ -166,6 +180,8 @@ func _encostar(esqueleto: Skeleton3D) -> void:
 	if _apoio.is_valid():
 		_apoiar_as_duas(esqueleto)
 		return
+	if _leva.is_valid():
+		_leva.call(esqueleto.global_transform * (_junta(esqueleto, "Hand.L").lerp(_junta(esqueleto, "Hand.R"), 0.5)))
 	var da_pessoa := _pessoa.global_transform.affine_inverse() * esqueleto.global_transform
 	if is_instance_valid(objeto) and objeto.is_inside_tree():
 		_medir(esqueleto, da_pessoa)
@@ -177,6 +193,11 @@ func _encostar(esqueleto: Skeleton3D) -> void:
 			var esta := _quanto_falta(esqueleto, lado, da_pessoa.affine_inverse() * Braco.pulso_de(_contatos[lado]))
 			falta = esta if esta.length() > falta.length() else falta
 		_aproximar(esqueleto, falta)
+	elif _curvando:
+		var pulsos: Dictionary[String, Vector3] = {}
+		for lado in _contatos:
+			pulsos[lado] = da_pessoa.affine_inverse() * Braco.pulso_de(_contatos[lado])
+		_curvar(esqueleto, pulsos, 1.0)
 	var osso := esqueleto.find_bone("Head")
 	var cabeca := da_pessoa * esqueleto.get_bone_global_pose(osso)
 	var girou := (cabeca.basis * esqueleto.get_bone_global_rest(osso).basis.inverse() * da_pessoa.basis.inverse()).orthonormalized() if _com_a_cabeca else Basis.IDENTITY
@@ -263,15 +284,22 @@ func _apoiar_as_duas(esqueleto: Skeleton3D) -> void:
 	var do_mundo := esqueleto.global_transform.affine_inverse()
 	var contatos: Dictionary[String, Dictionary] = {}
 	var falta := Vector3.ZERO
+	var pulsos: Dictionary[String, Vector3] = {}
+	var curva := 0.0
 	for lado: String in Braco.LADOS:
 		var contato: Dictionary = _apoio.call(lado, esqueleto.global_transform * esqueleto.get_bone_global_pose(esqueleto.find_bone("Fingers" + lado)).origin)
 		if not contato.is_empty() and contato.peso > 0.0:
 			contatos[lado] = contato
 			if contato.get("so_o_braco", false):
 				continue
+			if contato.get("curvando", false):
+				pulsos[lado] = do_mundo * Braco.pulso_de(contato)
+				curva = maxf(curva, contato.peso)
+				continue
 			var esta: Vector3 = _quanto_falta(esqueleto, lado, do_mundo * Braco.pulso_de(contato)) * contato.peso
 			falta = esta if esta.length() > falta.length() else falta
 	_aproximar(esqueleto, falta)
+	_curvar(esqueleto, pulsos, curva)
 	for lado in contatos:
 		Braco.por_aos_poucos(esqueleto, do_mundo, lado, contatos[lado])
 	if _parede != null:
@@ -301,6 +329,41 @@ func _aproximar(esqueleto: Skeleton3D, falta: Vector3) -> void:
 	if falta != Vector3.ZERO:
 		var quadril := esqueleto.find_bone("Hips")
 		esqueleto.set_bone_pose_position(quadril, esqueleto.get_bone_pose_position(quadril) + falta.limit_length(CORPO_VAI_ATE))
+
+
+## O tronco gira no quadril, na direção da mão a que mais falta braço, até ela chegar ao pulso pedido, no espaço do esqueleto.
+func _curvar(esqueleto: Skeleton3D, pulsos: Dictionary[String, Vector3], quanto: float) -> void:
+	var ossos: Array[int] = [esqueleto.find_bone("Spine"), esqueleto.find_bone("Chest")]
+	var antes := ossos.map(func(osso: int) -> Quaternion: return esqueleto.get_bone_pose_rotation(osso))
+	var resta := CURVA_ATE
+	for vez in TENTATIVAS:
+		var pior := ""
+		var falta := 0.002
+		for lado in pulsos:
+			var ombro := _junta(esqueleto, "UpperArm" + lado)
+			var cotovelo := _junta(esqueleto, "Forearm" + lado)
+			var braco := (ombro.distance_to(cotovelo) + cotovelo.distance_to(_junta(esqueleto, "Hand" + lado))) * QUASE_ESTICADO
+			if ombro.distance_to(pulsos[lado]) - braco > falta:
+				falta = ombro.distance_to(pulsos[lado]) - braco
+				pior = lado
+		if pior == "" or resta <= 0.0:
+			break
+		var base := esqueleto.get_bone_global_pose(ossos[0]).origin
+		var do_ombro := _junta(esqueleto, "UpperArm" + pior) - base
+		var eixo := do_ombro.cross(pulsos[pior] - base).normalized()
+		if eixo == Vector3.ZERO:
+			break
+		var giro := minf(falta / do_ombro.length(), resta)
+		resta -= giro
+		for osso in ossos:
+			Braco.por_giro(esqueleto, osso, Quaternion(eixo, giro / 2.0) * esqueleto.get_bone_global_pose(osso).basis.get_rotation_quaternion())
+	if quanto < 1.0:
+		for i in ossos.size():
+			esqueleto.set_bone_pose_rotation(ossos[i], (antes[i] as Quaternion).slerp(esqueleto.get_bone_pose_rotation(ossos[i]), quanto))
+
+
+static func _junta(esqueleto: Skeleton3D, nome: String) -> Vector3:
+	return esqueleto.get_bone_global_pose(esqueleto.find_bone(nome)).origin
 
 
 ## Quem tem o braço curto se puxa para o apoio: quanto o corpo anda para a mão chegar lá, ou zero. Apoio acima do ombro puxa para cima, senão o pé entra na parede.

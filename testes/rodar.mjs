@@ -9,6 +9,7 @@
 //   node testes/rodar.mjs filmar npc26   joga com a pessoa e guarda cada movimento em uma tira de quadros, em _Docs/fotos
 //   node testes/rodar.mjs filmar npc26 devagar bracos   o mesmo em câmera lenta, com o triplo dos quadros, e só as cenas que começam com esse nome
 //   node testes/rodar.mjs estudio npc31 npc33   as duas no estúdio, em 12 poses e 4 ângulos, com os defeitos da pele contados. Também: amplitude, piores e vivo. Ver testes/estudio.gd
+//   node testes/rodar.mjs mao npc54 punho         a mão de perto, em 8 ângulos, em cada pegada pedida. Ver testes/mao.gd
 //   node testes/rodar.mjs percurso npc39     passa por todas as estações da área de testes, filma e diz o que falhou. Com "Cerca" no fim, só ela. Ver testes/percurso.gd
 //   node testes/rodar.mjs novo_jogo         cria um jogo novo só com a base e joga nele. Ver novo_jogo/criar.mjs
 //   node testes/rodar.mjs encaixar npc34 npc39   acha como cada corpo segura cada objeto de mão, e grava em dados/encaixes.json. Ver testes/encaixar.gd
@@ -22,7 +23,7 @@
 import fs from 'node:fs';import os from 'node:os';import path from 'node:path';import{spawnSync}from'node:child_process';import{fileURLToPath}from'node:url';import{rodarTudo}from'./tudo.mjs';import{LINHAS_POR_GODOT,pegarTodas,pegarVaga}from'./vagas.mjs';
 const RAIZ=path.join(path.dirname(fileURLToPath(import.meta.url)),'..');
 const GODOT=process.env.GODOT||'C:/Godot_v4.8/Godot_v4.8-stable_win64_console.exe';
-const filtro=process.argv[2]??'',fotos=filtro=='fotos',solto=['fotos','medir','filmar','estudio','relato','vigiar','aprovar','percurso','novo_jogo','encaixar','movimento','cena'].includes(filtro),novoJogo=filtro=='novo_jogo',janela=solto&&!['vigiar','novo_jogo','encaixar','movimento','cena'].includes(filtro); // os soltos usam o mapa do dono
+const filtro=process.argv[2]??'',fotos=filtro=='fotos',solto=['fotos','medir','filmar','estudio','mao','relato','vigiar','aprovar','percurso','novo_jogo','encaixar','movimento','cena'].includes(filtro),novoJogo=filtro=='novo_jogo',janela=solto&&!['vigiar','novo_jogo','encaixar','movimento','cena'].includes(filtro); // os soltos usam o mapa do dono
 // O nome da pasta do projeto entra na cópia e no progresso: duas pastas do mesmo projeto (git worktree) testam ao mesmo tempo sem uma apagar a da outra
 const PARTE='_'+path.basename(path.resolve(RAIZ))+(/^\d$/.test(filtro)?'_'+filtro:''),COPIA=path.join(os.tmpdir(),'vila_testes'+PARTE),FOTOS=path.join(RAIZ,'_Docs/fotos');
 

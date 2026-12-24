@@ -3,12 +3,12 @@ extends "res://scripts/rotinas/esperar.gd"
 
 
 func ao_chegar(cabeca: Cabeca) -> void:
-	cabeca.concluir("Cheguei em %s." % onde.nome)
+	cabeca.concluir(Textos.de("falas.cheguei", [onde.nome]))
 
 
 func pedido() -> String:
-	return "Vá até %s." % onde.nome
+	return Textos.de("ordens.va_ate", [onde.nome])
 
 
 func resposta() -> String:
-	return "Vou até %s." % onde.nome
+	return Textos.de("falas.vou_ate", [onde.nome])

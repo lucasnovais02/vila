@@ -8,8 +8,8 @@ var tela: TelaInicial
 
 
 func testar() -> void:
-	conferir("o jogo abre na tela inicial", ProjectSettings.get_setting("application/run/main_scene") == TelaInicial.CENA)
-	conferir("aberto direto, sem a tela, é a vaga 1", Progresso.vaga == 1)
+	conferir("o jogo abre direto, sem a tela inicial", ProjectSettings.get_setting("application/run/main_scene") == TelaInicial.JOGO)
+	conferir("na primeira vez, é a vaga 1", Progresso.vaga == 1)
 
 	# o progresso de quando não havia vagas
 	for arquivo in DirAccess.get_files_at("user://"):
@@ -32,6 +32,7 @@ func testar() -> void:
 	# sair para a tela, com um jogo novo em outra vaga
 	await _sair_para_a_tela()
 	conferir("sair volta à tela, sem pausa", tela != null and not paused)
+	conferir("os botões mostram frases, e não chaves", tela.get_node("%Sair").text == "Sair" and tela._abrir_opcoes.text == "Opções")
 	await clicar(tela._botao_de_entrar(2).get_global_rect().get_center())
 	await _pegar_a_cena()
 	conferir("a vaga vazia começa do mapa", Progresso.vaga == 2 and relogio.dia == 1 and objeto("caixa").global_position.distance_to(PERTO) > 1.0 and jogador.carregador.item == null)
@@ -41,6 +42,7 @@ func testar() -> void:
 	await _sair_para_a_tela()
 	conferir("guardar a vaga 2 não mexe na 1", FileAccess.get_file_as_string("user://progresso.json") == antes and _texto(1).contains("Dia 2") and _texto(2).contains("Dia 7"), [_texto(1), _texto(2)])
 	conferir("a última usada vem escolhida", root.gui_get_focus_owner() == tela._botao_de_entrar(2))
+	conferir("e é nela que o jogo abre direto", Progresso.ultima_vaga() == 2)
 	await _entrar_com_enter()
 	conferir("continua de onde parou", relogio.dia == 7 and objeto("caixa").global_position.distance_to(LONGE) < 0.1, objeto("caixa").global_position)
 	await _sair_para_a_tela()

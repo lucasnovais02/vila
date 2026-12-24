@@ -18,7 +18,7 @@ var _entregues := 0
 
 func decidir(cabeca: Cabeca) -> void:
 	if not is_instance_valid(de) or not is_instance_valid(para) or not de.is_inside_tree() or not para.is_inside_tree():
-		cabeca.desistir("O lugar não existe mais.")
+		cabeca.desistir(Textos.de("falas.lugar_sumiu"))
 	elif cabeca.humano.carregador.esta_carregando():
 		_entregar(cabeca)
 	else:
@@ -31,9 +31,9 @@ func _buscar(cabeca: Cabeca) -> void:
 	var livres := de.soltos(TIPO).filter(func(caixa: Carregavel) -> bool: return caixa.pegar.esta_livre(cabeca.humano) and not para.contem(caixa.global_position))
 	if livres.is_empty():
 		if _entregues > 0:
-			cabeca.concluir("Pronto!")
+			cabeca.concluir(Textos.de("falas.pronto"))
 		else:
-			cabeca.desistir("Não há caixas em %s." % de.nome)
+			cabeca.desistir(Textos.de("falas.sem_caixas", [de.nome]))
 		return
 	livres.sort_custom(func(a: Carregavel, b: Carregavel) -> bool:
 		return cabeca.pernas.distancia_ate(a.global_position) < cabeca.pernas.distancia_ate(b.global_position))
@@ -47,7 +47,7 @@ func _entregar(cabeca: Cabeca) -> void:
 		_vaga = para.reservar_vaga(cabeca.humano)
 	if _vaga == null:
 		cabeca.humano.carregador.soltar()
-		cabeca.desistir("Não cabe mais nada em %s." % para.nome)
+		cabeca.desistir(Textos.de("falas.nao_cabe_nada", [para.nome]))
 	elif cabeca.pernas.distancia_ate(_vaga) > DISTANCIA_DE_SOLTAR + 0.15:
 		cabeca.ir_ate(_vaga, DISTANCIA_DE_SOLTAR)
 	elif cabeca.pernas.esta_de_frente_para(_vaga):
@@ -88,11 +88,11 @@ func pausa(_humano: Humano) -> float:
 
 
 func pedido() -> String:
-	return "Leve as caixas de %s para %s." % [de.nome, para.nome]
+	return Textos.de("ordens.leve_caixas", [de.nome, para.nome])
 
 
 func resposta() -> String:
-	return "Levo de %s para %s." % [de.nome, para.nome]
+	return Textos.de("falas.levo", [de.nome, para.nome])
 
 
 func guardar(mundo: Mundo) -> Dictionary:
