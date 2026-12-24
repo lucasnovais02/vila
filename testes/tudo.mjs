@@ -7,7 +7,7 @@ import path from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
 import { VAGAS, pegarVaga } from './vagas.mjs';
 
-const EMPRESTADO = ['.godot', 'vila_modelos'];
+const EMPRESTADO = ['.godot', 'vila_modelos', 'visitantes'];
 
 export async function rodarTudo({ raiz, base, godot, limite, copiar, importar, julgar }) {
 	const inicio = Date.now();
@@ -19,7 +19,7 @@ export async function rodarTudo({ raiz, base, godot, limite, copiar, importar, j
 	await importar(vagas[0]);
 	vagas.slice(1).forEach((vaga, i) => {
 		copiar(vaga, `_tudo_${i + 2}`, EMPRESTADO);
-		for (const pasta of EMPRESTADO)
+		for (const pasta of EMPRESTADO.filter(p => fs.existsSync(path.join(raiz, p))))
 			fs.symlinkSync(path.join(vagas[0], pasta), path.join(vaga, pasta), 'junction');
 	});
 
@@ -34,7 +34,7 @@ export async function rodarTudo({ raiz, base, godot, limite, copiar, importar, j
 			proprias.push(propria);
 			fs.rmSync(propria, { recursive: true, force: true });
 			copiar(propria, '_tudo_' + arquivo.slice(0, 2), EMPRESTADO);
-			EMPRESTADO.forEach(pasta => fs.cpSync(path.join(vagas[0], pasta), path.join(propria, pasta), { recursive: true }));
+			EMPRESTADO.filter(p => fs.existsSync(path.join(raiz, p))).forEach(pasta => fs.cpSync(path.join(vagas[0], pasta), path.join(propria, pasta), { recursive: true }));
 		}
 		return Array.from({ length: fatias }, (_, i) => {
 			const fatia = fatias > 1 ? `fatia=${i + 1}/${fatias}` : '';

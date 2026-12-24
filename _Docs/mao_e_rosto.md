@@ -1,6 +1,6 @@
 # Mão com ferramentas, e rosto
 
-Pedido do dono em 21/12/2026: vem **antes das roupas**. Como a mão segura graveto, espada, enxada e caneca; e como fica o rosto lutando, apanhando e conversando. **Os dois estão feitos;** a versão mais nova é a da npc54. **O próximo passo da mão** é trabalhar com a ferramenta (193), no `pendencias.md`.
+Pedido do dono em 21/12/2026: vem **antes das roupas**. Como a mão segura graveto, espada, enxada e caneca; e como fica o rosto lutando, apanhando e conversando. **Os dois estão feitos;** a mão mais nova é a da npc54, e a npc55 usa a mesma. **O que vem agora,** no `pendencias.md`: refazer a mão (227), olhos vivos (228), a boca (229) e trabalhar com a ferramenta (193).
 
 # Parte 1: a mão
 
@@ -34,10 +34,25 @@ Pedido do dono em 21/12/2026: vem **antes das roupas**. Como a mão segura grave
 - **Uma pose de mão por tipo de pegada, e não por objeto.** Um estúdio com mais de 30 armas e 10 cabos usa uma pose por tipo de cabo e corrige a diferença com um deslocamento ([fórum da Unreal](https://forums.unrealengine.com/t/hand-ik-with-different-grips/1318018)).
 - **O objeto diz onde se segura:** um marcador no cabo, e outro para a segunda mão, que vai até ele dobrando ombro e cotovelo ([Unreal](https://forums.unrealengine.com/t/weapon-hand-location-during-animations/210913)). Nós já temos a parte de dobrar.
 - **Erros comuns deles:**
-  - O pulso vai ao marcador, e não a palma. O nosso `_pulso_de` já resolve.
+  - O pulso vai ao marcador, e não a palma. O nosso `pulso_de`, em `braco.gd`, já resolve.
   - A segunda mão chega um quadro atrasada, por ler o lugar no mundo. Ler o marcador em relação à mão que segura.
   - O objeto fica certo em um movimento e torto em outro, porque cada fonte gira o osso da mão de um jeito, até 130 graus ([fórum da Godot](https://forum.godotengine.org/t/best-practice-for-attaching-weapons-items-to-a-characters-hand-across-many-animations-godot-4/141270)). Os nossos movimentos passam todos pelo `animar_pecas.mjs`, no mesmo esqueleto. **Medir isto primeiro.**
 - **Quantas pegadas existem:** a ciência conta [33](https://www.eng.yale.edu/grablab/pubs/Feix_THMS2016.pdf), em três famílias: força, precisão e intermediária. Com os dedos juntos, bastam 6.
+
+## Por que a mão do npc_z06 é melhor (227, medido em 24/12/2026)
+
+As duas no mesmo movimento, sem pintura, com a câmera presa à mão:
+
+| | Nossa (`homem_p20`) | npc_z06 |
+|---|---|---|
+| Mindinho aberto para fora, parado e andando | 15 a 16° | 4 a 5° |
+| Dobra do primeiro nó andando, do indicador ao mindinho | 28, 28, 32, 37° | 29, 39, 44, 48° |
+| Dobra do segundo nó, na guarda, do indicador ao mindinho | 53, 57, 60, 62° | 88, 96, 113, 85° |
+| Largura da palma, contra o comprimento dela | 0,75 | 0,60 |
+
+- **Dobra:** os dedos dele vêm da gravação, cada um por si. Os nossos seguem um número só, de solta a fechada (`dobrar_maos.mjs`), em toda gravação, mesmo na que traz os dedos.
+- **Forma:** o nosso `leque` (`universal_solta`, em `maos.json`) abre o mindinho demais, e as juntas dele são bolas separadas, que não derretem a pele entre os dedos.
+- **Proposta do Claude, na próxima pessoa:** fechar o leque para uns 5°, e copiar da gravação a dobra de cada dedo, quando ela os tiver (Mixamo, Explosive, Kalungis). A mão continua a nossa: a dele é de boneco articulado.
 
 ## O que se aprendeu fazendo
 
@@ -63,20 +78,27 @@ Pedido do dono em 21/12/2026: vem **antes das roupas**. Como a mão segura grave
 
 | Jeito | Bom | Ruim | Para nós |
 |---|---|---|---|
-| **Trocar desenhos** de olho, sobrancelha e boca | Barato, combina com anime, a troca seca é aceita. Foi o do Wind Waker: [7 olhos, 6 sobrancelhas e 9 bocas](https://medium.com/@gordonnl/links-expressions-eb7beae2c62c) que se combinam | Não muda o contorno | **O indicado** |
+| **Trocar desenhos** de olho, sobrancelha e boca | Barato, combina com anime, a troca seca é aceita. Foi o do Wind Waker: [7 olhos, 6 sobrancelhas e 9 bocas](https://medium.com/@gordonnl/links-expressions-eb7beae2c62c) que se combinam | Não muda o contorno | Era o indicado. Fizemos parecido, sem folha: o plano B, acima |
 | Deformar a malha | Suave, dá para misturar | A cabeça precisa ser feita para isso, e as nossas do Tripo não são. Refazer a cada cabeça | Não |
 | Ossos no rosto | Bom para o queixo | O mesmo | Talvez só o queixo, um dia |
 | [Uma cabeça para cada expressão](https://gamedeveloper.com/design/how-facial-expressions-were-made-in-y2k) (jogo Y2K) | Muda até o contorno | Muito trabalho por pessoa | Não |
 
 - **Na Godot,** o número da expressão pode ser de cada pessoa sem criar um material para cada uma (`instance uniform`, como o `pisca` de hoje), mas a imagem não pode: todas usam a mesma folha de desenhos ([fórum](https://forum.godotengine.org/t/cannot-use-per-instance-for-uniform-sampler2d/86647)).
 
+## O que se aprendeu com os visitantes (24/12/2026)
+
+- **Os olhos da Scarlet (npc_z05), que o dono quer aprender.** Não há osso nem malha: o olho é pintado, e o sombreador (`face.gdshaderinc`) empurra a pintura. A pálpebra pintada desce sobre o olho, a íris anda dentro dele, a sobrancelha sobe e inclina, e a boca estica e curva.
+- **O que dá vida é o tempo** (`face.gd`): pisca a cada 2,2 a 5 s, e às vezes duas vezes seguidas; fecha em 0,07 s e abre em 0,14 s; o olhar dá um pulinho a cada 0,8 a 2,6 s; e uma cara vira a outra aos poucos, sem troca seca. Cada cara são 8 números.
+- **O que nós já temos:** piscar, sobrancelha e boca redesenhadas. **O que falta (228):** a íris que se move, a pálpebra a meio caminho em cada cara, e a passagem macia.
+- **A boca da moça do Manneko (npc_z07)** é osso: queixo, seis nos lábios, língua, pálpebras e sobrancelhas. Tem 9 formatos para a fala. Nas nossas cabeças pediria malha nova com a boca aberta por dentro. O dono acha que talvez não precise de osso: comparar na 229.
+
 ## O que falta (115)
 
-Do desenho pensado em 21/12/2026, faltam `medo`, `triste` e `duvida`, o olho arregalado e o sinal acima da cabeça. Expressão nova é uma forma em `dados/expressoes.json`; o olho arregalado precisa da íris separada.
+Prontas: `alegria`, `cansaco`, três `conversa_`, `desmaiado`, `dor`, `esforco`, `luta`, `sorriso` e `susto`. Faltam `medo`, `triste` e `duvida`, o olho arregalado e o sinal acima da cabeça. Expressão nova é uma forma em `dados/expressoes.json`; o olho arregalado precisa da íris separada.
 
 ## Expressões do rosto (tarefa 162, 22/12/2026)
 
-Para a 115. Completa o que está acima. **[S]** é sugestão do Claude: não veio de fonte. **[R]** é lido em resumo, não no original. Sem marca, foi lido na fonte. Medium, Animation Mentor e a wiki de Stardew bloquearam a leitura, e o que vem deles é **[R]**. Nenhum jogo foi visto rodando: do código se sabe quando o rosto troca, não como é o desenho.
+**É a pesquisa de antes de fazer, e não o estado de hoje.** O que está pronto, com os tempos e a ordem de quem ganha, está em `dados/expressoes.json`. **[S]** é sugestão do Claude: não veio de fonte. **[R]** é lido em resumo, não no original. Sem marca, foi lido na fonte. Medium, Animation Mentor e a wiki de Stardew bloquearam a leitura, e o que vem deles é **[R]**. Nenhum jogo foi visto rodando: do código se sabe quando o rosto troca, não como é o desenho.
 
 ### O que mais importa
 
@@ -133,30 +155,7 @@ Conta nossa, em tela de 1080 de altura, com a cabeça em 29 cm (6 cabeças em 1,
 - **Aparece de longe [S]:** boca aberta escura, olho fechado ou arregalado, inclinação forte da sobrancelha. **Só de perto [S]:** uma sobrancelha mais alta, pálpebra um pouco baixa, boca reta contra boca normal, dentes.
 - **O que isso muda [S]:** tristeza, medo, dúvida e cansaço precisam do corpo (cabeça baixa, recuo, ombro caído) para valer na câmera normal.
 
-### 3. Por quais começar [S]
-
-1. **Neutra,** com a piscada de hoje: é a prova de que apagar a sobrancelha e a boca não estragou o rosto aprovado.
-2. **Dor:** curta, forte, com hora certa para entrar, e o olho fechado já existe na pálpebra.
-3. **Alegria:** a que melhor se lê de longe, e a que mais serve a um jogo de cooperar.
-4. **Susto:** lê-se tão bem quanto a alegria. Depende de um olho arregalado, que a pálpebra não faz: é desenho novo.
-5. **Conversa:** só boca, três desenhos, e aparece o tempo todo.
-6. **Esforço e luta:** dividem a sobrancelha baixa. O esforço também conta que carregar junto é pesado.
-7. **Cansaço e tristeza:** dividem a sobrancelha e a pálpebra a meio. Mudam na boca e no corpo.
-8. **Dúvida e medo** por último: as mais fáceis de confundir.
-
-**Para a proposta acima [S]:**
-
-- Faltam nela `cansada` e `duvida`. `medo` junta duas coisas: separar o susto, curto, do medo, que dura.
-- A ordem de quem ganha, em uma coluna da tabela: dor, susto, esforço, medo, luta, fala, alegria e tristeza, dúvida, cansaço, neutra.
-- 6 sobrancelhas e 8 bocas bastam. Falta só o olho arregalado e, talvez, o olho em arco do sorriso.
-
-### Perguntas para o dono
-
-1. **Sinal acima da cabeça,** como a exclamação do Animal Crossing: quer, ou só rosto e corpo?
-2. **Exagero:** discreto, como o rosto de hoje, ou de anime, com boca bem aberta e olho em arco?
-3. **Vida baixa:** a pessoa fica com cara de cansada o tempo todo, ou só parada?
-
-### 4. De onde veio
+### 3. De onde veio
 
 | Fonte | O que foi tirado |
 |---|---|
@@ -185,7 +184,7 @@ Pedido do dono, para a 115. Mesmas marcas da seção anterior: **[S]** é sugest
 
 **Combinado com a sessão principal, na linha do que o dono disse:** sinal só em emoção forte; cansaço sempre, menos lutando.
 
-**Os rascunhos:** [página de escolha](https://claude.ai/artifact/JBr9GmYfxCzotSQCX2HshZ), só o dono abre. Dez expressões em cima do rosto das folhas `material_corpos/homem_v3` e `material_corpos/mulher`, em três níveis. A escolha dele vem pela conversa. **Falta ele escolher.** São desenho por cima de foto de frente, e não o modelo do jogo.
+**Os rascunhos:** [página de escolha](https://claude.ai/artifact/JBr9GmYfxCzotSQCX2HshZ), só o dono abre. Dez expressões em três níveis, por cima de foto de frente, e não no modelo do jogo. As formas que foram para o jogo são escolha do Claude: **falta ele dizer se gosta,** jogando ("Conferir no PC").
 
 ### O que se viu nos jogos
 
@@ -203,7 +202,7 @@ Olhado em miniaturas de busca de imagem, e não jogando.
 
 - **A cara neutra já tem emoção.** O homem parece bravo (sobrancelha grossa e baixa por dentro), e a mulher, um pouco triste. A mesma expressão precisa de medida diferente em cada um: a tabela guarda **quanto mudar a partir da sobrancelha da pessoa**, e não a posição final.
 - **Na miniatura de 52 pixels** leem-se alegria, susto, dor e os olhos fechados. Luta discreta, tristeza discreta e cansaço discreto somem.
-- **O olho precisa de camadas:** branco, íris e cílio de cima separados. Só com a pálpebra de hoje não se faz a íris menor, e sem ela não há susto. É a maior mudança na proposta da folha de desenhos: além de 6 sobrancelhas e 8 bocas, a íris por pessoa.
+- **O olho precisa de camadas:** branco, íris e cílio de cima separados. Só com a pálpebra de hoje não se faz a íris menor, e por isso o susto do jogo não arregala o olho (115, 228).
 - **Oito bocas bastam:** reta, para baixo, sorriso fechado, sorriso aberto, dentes, redonda pequena, redonda grande e tremida. A torta da dúvida pode ser a reta inclinada.
 - **Sinais:** exclamação, interrogação, gota, nota e estrela de pancada. É peça separada do rosto, e serve também a quem ainda não tem expressão.
 - **Forte só em cena ou piada,** como no Genshin. No resto do tempo, meio-termo.

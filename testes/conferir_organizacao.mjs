@@ -18,10 +18,12 @@ const andar = (pasta, aceita) => fs.readdirSync(path.join(RAIZ, pasta), { withFi
 const ler = p => fs.readFileSync(path.join(RAIZ, p), 'utf8');
 const mostrar = (titulo, lista) => console.log(`\n${titulo}: ${lista.length}${lista.map(l => '\n  ' + l).join('')}`);
 
-const scripts = [...andar('scripts', /\.gd$/), ...andar('testes', /\.gd$/)];
-const tabelas = [...andar('dados', /\.json$/), ...andar('vila_modelos/tabelas', /\.json$/), ...andar('testes', /\.json$/)];
+// personagens de outros autores: a pasta pode ser apagada
+const VISITANTES = fs.existsSync(path.join(RAIZ, 'visitantes')) ? andar('visitantes', /\.(gd|json|tscn)$/) : [];
+const scripts = [...andar('scripts', /\.gd$/), ...VISITANTES.filter(p => p.endsWith('.gd')), ...andar('testes', /\.gd$/)];
+const tabelas = [...andar('dados', /\.json$/), ...andar('vila_modelos/tabelas', /\.json$/), ...VISITANTES.filter(p => p.endsWith('.json')), ...andar('testes', /\.json$/)];
 const ferramentas = [...andar('vila_modelos/ferramentas', /\.(mjs|gd)$/), ...andar('testes', /\.mjs$/)];
-const cenas = andar('cenas', /\.tscn$/);
+const cenas = [...andar('cenas', /\.tscn$/), ...VISITANTES.filter(p => p.endsWith('.tscn'))];
 const texto = Object.fromEntries([...scripts, ...ferramentas, ...cenas, ...tabelas, 'project.godot'].map(p => [p, ler(p)]));
 const tudo = Object.values(texto).join('\n');
 const vezes = (nome, onde = tudo) => onde.match(new RegExp(`(?<![\\w])${nome}(?![\\w])`, 'g'))?.length ?? 0;

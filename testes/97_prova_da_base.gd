@@ -32,8 +32,8 @@ var _antes := {}
 var _olhando := false
 ## O miolo do objeto, de ponta a ponta.
 var _linha: Array[Vector3] = []
-## Soma ao lugar do objeto, para provar que as medidas acusam.
-var _estrago := Vector3.ZERO
+## Recebe onde o objeto está e devolve quanto tirá-lo do lugar, para provar que as medidas acusam. Chamada dentro da medida: fora dela, os ossos estão sem os ajustes do braço.
+var _estrago := Callable()
 
 
 func testar() -> void:
@@ -226,11 +226,11 @@ func _olhar() -> void:
 		_o_objeto()
 
 
-## Onde ele está nesta pose: o nó preso ao osso só chega lá depois.
+## Onde o objeto está nesta pose: o nó preso ao osso só chega lá depois.
 func _o_objeto() -> void:
-	var preso := _quem.aparencia.ponto_da_mao()
-	var ali := _osso("Hand.R") * preso.transform * _item.transform
-	ali.origin += _estrago
+	var ali := _osso("Hand.R") * _quem.aparencia.ponto_da_mao().transform * _item.transform
+	if _estrago.is_valid():
+		ali.origin += _estrago.call(ali)
 	_na_mao(".R", ali * _item.cabo.transform)
 	if _quem.aparencia._empunhadura._peso_da_esquerda == 1.0:
 		_na_mao(".L", ali * _item.segundo_cabo.transform)
@@ -259,13 +259,15 @@ func _na_mao(lado: String, cabo: Transform3D) -> void:
 
 func _acusa() -> void:
 	await _segurar("graveto")
-	var ponta := _osso("Hand.R").origin
 	for medida: String in ["mao", "chao", "corpo"]:
 		await _preparar("graveto")
-		ponta = _osso("Hand.R").origin
-		_estrago = {"mao": Vector3(0.04, 0, 0.04), "chao": Vector3.DOWN * 1.2, "corpo": _osso("Spine").origin - ponta}[medida]
+		_estrago = {
+			"mao": func(_ali: Transform3D) -> Vector3: return Vector3(0.04, 0, 0.04),
+			"chao": func(_ali: Transform3D) -> Vector3: return Vector3.DOWN * 1.2,
+			"corpo": func(ali: Transform3D) -> Vector3: return _osso("Spine").origin - ali * _linha[0].lerp(_linha[1], 0.5),
+		}[medida]
 		await _medir(func() -> void: await esperar(0.4))
-		_estrago = Vector3.ZERO
+		_estrago = Callable()
 		conferir("a prova acusa quando %s" % DIZ[medida], _pior[medida] > LIMITES[medida], _pior)
 	await _preparar("graveto")
 	await _medir(func() -> void:

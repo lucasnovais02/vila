@@ -8,13 +8,25 @@ O que falta fazer e o que falta o dono conferir. O que já foi feito está no `r
 2. O dono escolhe uma tarefa pelo número. O Claude Code faz, testa e passa para "Conferir no PC".
 3. O dono joga o roteiro e diz os números que falharam. Os outros contam como aprovados e saem da lista.
 
-O número é fixo e nunca é reaproveitado. A próxima tarefa nova é a **223**. O porquê de cada tarefa está no `pesquisa.md`.
+O número é fixo e nunca é reaproveitado. A próxima tarefa nova é a **232**. O porquê de cada tarefa está no `pesquisa.md`.
 
 ## A base primeiro: a ordem de agora
 
 **Decisões do dono em 23/12/2026:** a base antes de salvar, ferramentas e cooperação; e não avançar para objetos enquanto os passos simples não estiverem bons.
 
-**Agora: esperando o dono jogar a npc54.** Ela junta tudo o que foi feito da npc39 à npc53 e refaz o que ele não aprovou na npc53 (215 a 222). O passo 4 em diante espera a aprovação dela.
+**Agora: esperando o dono jogar a npc54 e a npc55.** A npc55 é a npc54 com a luta do npc_z08 (225) e, só para ver, cavar, empurrar e guardar no bolso (225, 226): prontas, ver o `relatorio.md`. A npc54 junta tudo o que foi feito da npc39 à npc53 e refaz o que ele não aprovou na npc53 (215 a 222). Ele andou com ela em 24/12/2026: a travada sumiu. O passo 4 em diante espera a aprovação dela.
+
+**Os visitantes (223, 224): o dono jogou com os oito.** O que achou está no `relatorio.md`. **Aprovado por ele em 24/12/2026, sem esperar a npc54:**
+
+| Nº | Tarefa | Pronta quando |
+|---|---|---|
+| 227 | **Por que a mão do npc_z06 é melhor:** **causa medida** (`mao_e_rosto.md`): o leque aberto demais, e os dedos que seguem um número só. Falta refazer, na próxima pessoa | A nossa mão, ao lado da dele, parada, andando, cavando e na guarda, tão natural quanto |
+| 228 | **Olhos vivos,** como os do npc_z05: íris que se move, pálpebra a meio caminho e passagem macia entre as caras. Completa a 115. `mao_e_rosto.md` | Em `estudio`, de perto, ao lado do npc_z05 |
+| 229 | **A boca: qual o jeito mais eficiente de melhorar a nossa.** Pedido do dono: investigar a da npc_z07, tirar fotos bem de perto e perguntar "está bom?". Ele acha que talvez não precise de osso. Comparar pintura movida (npc_z05), desenho por cima (o nosso) e osso (npc_z07) | Uma folha de fotos de perto, lado a lado, e uma recomendação |
+| 230 | **Micro defeito no andar da npc54,** relatado pelo dono, difícil de perceber. Não é prioridade. Não é quadro repetido (medido). Procurar na velocidade do corpo e do quadril, quadro a quadro | Uma causa medida |
+| 231 | **Saltos que sobraram na luta da npc55,** achados pelo `vigiar`: um ou dois quadros, de 18 a 23 m/s, no chute, no direto, ao sair correndo no meio do chute e no pulo andando de lado. **Achado do Claude, e não pedido do dono:** só se ele sentir algo ao jogar | `vigiar npc55` sem salto, e o teste `56` passa |
+
+**Não procurar mais personagens agora:** falta aproveitar estes. Procurar de novo só com um alvo, como combate com arma. O que ele responder decide se o plano abaixo continua como está. Depois, se ele quiser: a moça anime do Prashanna135, que precisa de um jeito de abrir `.vrm`.
 
 ### Quando a base está completa
 
@@ -30,7 +42,7 @@ O número é fixo e nunca é reaproveitado. A próxima tarefa nova é a **223**.
 | Passo | Nº | O que é | Pessoa | O dono |
 |---|---|---|---|---|
 | **1 a 3** | 212, 204, 205, 213, 215 a 222 | Prova da base, pular, carregar, pegar e pôr, e os consertos: **prontos** | npc54 | **Jogar e aprovar** |
-| **4** | 214, 193 | **Empurrar e puxar,** e **trabalhar** (capinar, varrer, serrar) com a ferramenta na mão | npc55 | Aprovar |
+| **4** | 214, 193 | **Empurrar e puxar,** e **trabalhar** (cavar, capinar, varrer, serrar) com a ferramenta na mão | npc56 | Aprovar |
 | **5** | 211 | **A tabela pai das pessoas** | Todas | Sim: muda moradores antigos |
 | **6** | 188, 199 | **Mulher com tudo,** expressões incluídas, com as gravações dela | Próxima | Aprovar |
 | **7** | 198 | **Fechar a base:** peso com 100 pessoas, a prova da base inteira, `novo_jogo` | | Dizer que está completa |
@@ -45,16 +57,16 @@ O número é fixo e nunca é reaproveitado. A próxima tarefa nova é a **223**.
 
 | Nº | Tarefa | Pronta quando |
 |---|---|---|
-| 214 | **Empurrar e puxar completo,** camada 3, na **npc55**. Hoje é um movimento só (`segurar`). Há `Push_Loop` (Quaternius) e `A_Vend_Push_Cart` (Kalungis). Começar, andar, parar e puxar de costas, com as mãos presas na alça. É a base da carga em grupo | As mãos não saem da alça, o pé não patina na velocidade da carga, teste `46` igual |
-| 193 | **Movimentos de trabalho,** com a ferramenta na mão. As gravações são da Kalungis (pasta `06`, ver `assets.md`), lidas pelo `kalungis.mjs`. O conjunto `homem_trabalha` já traz `capinar`, natural no estúdio, só no `homem_p13` (npc46, fora do mapa): falta somá-lo ao conjunto da npc55. No jogo, a capina ainda é por poses. **Tentado em 23/12/2026 e desfeito:** só ligar o movimento ao uso não serve. Na gravação a esquerda vai à frente, com o polegar para longe da lâmina, e a direita na ponta do cabo, a 40 cm. Espelhado, a enxada fica de ponta-cabeça; sem espelhar, a lâmina bate na altura da cintura, virada para cima. **Falta:** na `Empunhadura`, a ferramenta seguir a linha entre as duas mãos, com a lâmina para baixo, a direita escorregar para a ponta do cabo, e a esquerda ir para a frente dela; o bom trecho é de 3,5 a 9,75 s, com dois golpes. Só então trocar as três poses do uso, em `objetos_de_mao.json`, para quem tem o movimento. Resolve o defeito que a prova da base anota: a ponta da enxada passa pelo peito ao capinar. Depois: varrer, serrar, foice, bigorna | A npc55 capina com a enxada nas duas mãos, começa e para sem salto, e o `97` não anota mais a enxada |
+| 214 | **Empurrar e puxar completo,** camada 3, na **npc56**. Hoje é um movimento só (`segurar`). O corpo da npc55 já tem `comecar_a_empurrar`, `empurrar` e `parar_de_empurrar`, só para ver: falta ligar ao jogo, com as mãos na alça. Há `Push_Loop` (Quaternius) e `A_Vend_Push_Cart` (Kalungis). Começar, andar, parar e puxar de costas, com as mãos presas na alça. É a base da carga em grupo | As mãos não saem da alça, o pé não patina na velocidade da carga, teste `46` igual |
+| 193 | **Movimentos de trabalho,** com a ferramenta na mão. As gravações são da Kalungis (pasta `06`, ver `assets.md`), lidas pelo `kalungis.mjs`. O conjunto `homem_trabalha` já traz `capinar`, natural no estúdio, só no `homem_p13` (npc46, fora do mapa): falta somá-lo ao conjunto da próxima pessoa. O `cavar` já está no `homem_p20` (npc55), só para ver: falta a pá. No jogo, a capina ainda é por poses. **Tentado em 23/12/2026 e desfeito:** só ligar o movimento ao uso não serve. Na gravação a esquerda vai à frente, com o polegar para longe da lâmina, e a direita na ponta do cabo, a 40 cm. Espelhado, a enxada fica de ponta-cabeça; sem espelhar, a lâmina bate na altura da cintura, virada para cima. **Falta:** na `Empunhadura`, a ferramenta seguir a linha entre as duas mãos, com a lâmina para baixo, a direita escorregar para a ponta do cabo, e a esquerda ir para a frente dela; o bom trecho é de 3,5 a 9,75 s, com dois golpes. Só então trocar as três poses do uso, em `objetos_de_mao.json`, para quem tem o movimento. Resolve o defeito que a prova da base anota: a ponta da enxada passa pelo peito ao capinar. Depois: varrer, serrar, foice, bigorna | A pessoa capina com a enxada nas duas mãos, começa e para sem salto, e o `97` não anota mais a enxada |
 | 211 | **A tabela pai das pessoas.** `anda_de_lado`, `ritmo_maximo`, `no_embalo`, `golpe_no_alvo`, `firma_o_pe`, `mira_andando`, `expressoes` e `pega_firme` se repetem em cada npc nova. Passam ao molde (`moldes.json`), e a linha só diz a diferença. Só as que o dono aprovou. **Perguntar a ele junto:** a regra do 1,3 (`ritmo_maximo`) vale para os moradores antigos também? Quem fica no jeito antigo diz isso na linha dele | Pessoa nova com uma linha de aparência já faz tudo; `aprovar comparar` só muda quem o dono disser |
-| 188 | **Mulheres com o que a npc54 tem.** Linha própria em `maos.json` (mão mais fina) e `encaixar`; as colunas do corpo marcadas "usar em todo corpo novo", no `estrutura.md`; `assenta` no conjunto de movimentos delas; bloqueio `com_a_cabeca` medido no corpo delas; gravações `Female1` do ACCAD. As expressões já funcionam na `careca_mulher`, menos a marca da 199 | Os testes `54`, `84` e `97` passam também com o corpo novo da mulher |
+| 188 | **Mulheres com o que a npc54 tem,** e a luta da npc55, se ele aprovar. Linha própria em `maos.json` (mão mais fina) e `encaixar`; as colunas do corpo marcadas "usar em todo corpo novo", no `estrutura.md`; `assenta` no conjunto de movimentos delas; bloqueio `com_a_cabeca` medido no corpo delas; gravações `Female1` do ACCAD. As expressões já funcionam na `careca_mulher`, menos a marca da 199 | Os testes `54`, `84` e `97` passam também com o corpo novo da mulher |
 | 199 | **Relevo da sobrancelha e da boca na `careca_mulher`.** A malha tem as duas em relevo, e com expressão a marca antiga aparece de perto. Alisar a malha ali, em um modelo novo | De perto, em `estudio npc34=susto rosto`, não se vê a marca |
 | 198 | **Aliviar a mão nova com muita gente.** 100 pessoas andando: `homem_p12`, 13 ms por quadro; `homem_p13`, 15,5; `homem_p15`, 18. Ideia: tirar dos movimentos as trilhas dos dedos que não se mexem. Só se fizer falta: 100 pessoas ainda passam de 50 quadros por segundo | `medir corpos homem_p12 homem_p15` mostra menos de 1 ms de diferença |
 | 200 | **Silhueta nos bonecos inteiros** (rapaz, moça e velho): só as pessoas de peças têm. Mexe em `pessoas.gd` | Os antigos aparecem atrás da casa |
 | 201 | **Rolar contra o poço:** mão e antebraço ainda passam 11 de 60 quadros dentro (eram 17) | Teste `90` com limite 3 também para rolar |
 | 208 | **O que ainda falta na tabela pai,** marcado com `falta` em `movimentos.json` (o teste `92` lista): diagonais gravadas e andar cansado. As diagonais: hoje o corpo gira até 45° e cobre; só se o dono notar. O cansado precisa antes de uma regra do jogo que diga quando alguém se cansa. | Nenhum `falta` que o jogo use |
-| 209 | **Meia-volta andando e correndo, gravada.** O ACCAD tem `B15_WalkTurnAround` e `C16_RunTurnAround`. Hoje é por código (`firma_o_pe`). Só se o dono estranhar a de hoje | O dono prefere à da npc54 |
+| 209 | **Meia-volta andando e correndo, gravada.** O ACCAD tem `B15_WalkTurnAround` e `C16_RunTurnAround`. Hoje é por código (`firma_o_pe`). Só se o dono estranhar a de hoje | O dono prefere à da pessoa mais nova |
 
 ## Trabalho sem o dono por perto
 
@@ -87,7 +99,7 @@ Não começam sem o dono pedir. A ordem dentro de cada tabela é só a do númer
 | 75 | **Pesquisa funda de braços, ombros e pescoço:** como outros jogos pequenos resolvem as dobras. Pedido do dono | O `pesquisa.md` diz o que copiar, com os links |
 | 101 | **O resto do olhar do Overgrowth:** correndo, alternar entre o caminho e o alvo, e o corpo se ajeitar para não perder o equilíbrio depois de virar a cabeça. A mola, o balanço ao falar e o sensor de proximidade já estão feitos | Correndo, a pessoa olha o caminho e o alvo, alternando |
 | 105 | **Corpo que aceita qualquer movimento.** Plano em `pesquisa.md`, com esse título. Feito: o teste `40` mede a pele, e as colunas de `modelos.json` corrigem ombro, axila, clavícula e coxa. **Falta:** comparar a nossa adaptação de movimentos com a da Godot; trocar a cópia dos pesos do doador pelo preenchimento (Epic), se o `40` ainda apontar o doador; e, se o chão deixar de ser plano, pés no chão com `TwoBoneIK3D` | Os números do `40` caem a cada corpo novo |
-| 106 | **Um catálogo único de movimentos,** de todas as fontes: Mixamo (`00` e `01`), Quaternius (`02` e `03`), Kalungis (`06`) e ACCAD (`07`), em `_Arquivo/Biblioteca de animacoes/`. Juntar os parecidos por ação (andar, parar, socar...) para o dono escolher o melhor de cada grupo, vendo lado a lado. Pedido do dono: às vezes o Mixamo faz melhor, às vezes outro. Depois da 105, para comparar já no corpo certo | Cada ação da vila tem uma lista de candidatos, e o dono escolheu |
+| 106 | **Um catálogo único de movimentos,** de todas as fontes: Mixamo (`00` e `01`), Quaternius (`02` e `03`), Kalungis (`06`), ACCAD (`07`) e a pasta `08`, em `_Arquivo/Biblioteca de animacoes/`, mais a Explosive, em `visitantes/explosive/`. Juntar os parecidos por ação (andar, parar, socar...) para o dono escolher o melhor de cada grupo, vendo lado a lado. Pedido do dono: às vezes o Mixamo faz melhor, às vezes outro. Depois da 105, para comparar já no corpo certo | Cada ação da vila tem uma lista de candidatos, e o dono escolheu |
 | 161 | **Provar movimentos novos,** da lista do `pesquisa.md`, "Movimentos para experimentar". Primeiro os que já estão baixados | Uma tira de cada um na pessoa mais nova, e o dono risca os que não quer |
 | 175 | **Subir muro correndo sem perder o embalo.** Falta um movimento de quem vem correndo. Procurar no Mixamo "Running Jump To Hang" ou "Run To Climb" (nomes de memória). Baixar é com o dono. Só se ele sentir falta, depois de jogar a npc54 | Correndo, sobe o muro baixo sem parar |
 | 187 | **Sobras da 185 e da 186.** Meia-volta correndo de mão dada: por um instante os corpos se encostam (0,43 m) e o pulso de quem vai torce até uns 135°. Mirando com a caixa e andando na diagonal, o pé escorrega 0,54 m/s. Só se o dono notar | Na meia-volta, 0,6 m entre os dois e pulso até 90°; na diagonal, pé abaixo de 0,2 m/s |
@@ -125,7 +137,7 @@ O estudo no `pesquisa.md`, "Cooperar sem irritar", diz que o preferido é combin
 
 | Nº | Tarefa | Pronta quando |
 |---|---|---|
-| 12 | Abrir caminho em grupo: um obstáculo que só sai com mais de uma pessoa. A primeira parte, com a caixa grande, está feita | **O dono mandou esperar.** Antes, ele quer um teste com duas barreiras: uma baixa, que se passa pulando, e outra que só se passa dando a volta |
+| 12 | Abrir caminho em grupo: um obstáculo que só sai com mais de uma pessoa. A primeira parte, com a caixa grande, está feita | **O dono mandou esperar.** O teste que ele queria antes, com duas barreiras, já existe na área de testes do leste |
 | 103 | **Os moradores lembram do que o jogador fez:** ajudou, bateu, roubou, e passam a tratá-lo de outro jeito. Modelo: o Veloren, no `pesquisa2.md` (achados V6, V7 e V13) | **O dono aprovou a ideia e mandou esperar:** o foco agora é o movimento |
 | 148 | **O morador propõe e pede ajuda:** oferta ou pergunta, com sim ou não. Recusou, aceita sem insistir. **O dono, em 22/12/2026:** ainda é cedo. Não é o começo do jogo; pode virar um cenário de teste | Sair do "só dou ordens" |
 | 149 | **Ações em dupla por tabela:** quem começa, quem acompanha, onde cada um fica. Serve para pezinho no muro, erguer e entregar | Ação nova em dupla sem código novo |
@@ -133,7 +145,7 @@ O estudo no `pesquisa.md`, "Cooperar sem irritar", diz que o preferido é combin
 | 151 | **Baú e estoque:** guardar, tirar e contar. O morador sabe onde buscar | Obras e plantio com material |
 | 152 | **Obra em etapas:** cada etapa pede material e pessoas. Começar com uma cerca ou uma ponte | O primeiro objetivo de verdade do jogo |
 | 153 | **Plantar:** terra capinada, semente, água e tempo. Depende da 135 | O primeiro ciclo de trabalho |
-| 154 | **Portão que precisa de dois:** um segura a alavanca, o outro passa. O portão precisa avisar os `Caminhos` ao abrir. É a tarefa 12, depois da 126 | Um obstáculo que ninguém passa sozinho |
+| 154 | **Portão que precisa de dois:** um segura a alavanca, o outro passa. O portão precisa avisar os `Caminhos` ao abrir. É a tarefa 12 | Um obstáculo que ninguém passa sozinho |
 
 ### Mapa e vila
 
@@ -168,9 +180,21 @@ O estudo no `pesquisa.md`, "Cooperar sem irritar", diz que o preferido é combin
 
 Feito e testado pelo Claude Code. Falta o dono jogar. **Só a primeira parte segura o próximo passo.** Quem está parado na fila anda com F1 e a caixinha "Anda". 8 troca de pessoa.
 
-### 1. A npc54, a que importa
+### 0. Velocidade de andar e correr
 
-Cabelo loiro-escuro, a última da fila, à direita da npc53. Ela tem tudo das anteriores: não é preciso jogar com as outras, só comparar quando houver dúvida.
+- [ ] Os nossos andam a 1,5 e correm a 3,4 m/s, e os visitantes correm a 3,9 a 5,3. Qual ficou melhor no nosso mapa?
+
+### 1. A npc55, a luta
+
+Cabelo prateado, atrás da caixa que fica ao lado da npc54. No resto, é igual à npc54.
+
+- [ ] **A luta (225):** em guarda (Q), andar para os lados; clicar no ritmo para a sequência; segurar o clique para o soco forte; Espaço para o chute; botão direito para defender; Shift com uma direção para esquivar, e C correndo para rolar. É tão boa quanto a do npc_z08? Alguma ficou acelerada?
+- [ ] **Apanhar e cair (225):** deixar outra pessoa bater nela. A defesa do corpo inteiro agrada? Cair para longe de quem bateu?
+- [ ] **Só para ver (225, 226):** F1, clicar nela, e na ficha tocar cavar, começar a empurrar, empurrar, parar de empurrar e guardar no bolso.
+
+### 2. A npc54, a que importa
+
+Cabelo loiro-escuro, à direita da npc53. Ela tem tudo das anteriores: não é preciso jogar com as outras, só comparar quando houver dúvida.
 
 - [ ] **Andar e correr (195, 196, 215):** começar, parar, virar para todo lado, meia-volta. Ombros, braços e mãos estão bons? Ela responde bem às teclas? Parar um pouco adiante incomoda?
 - [ ] **Virar, sentar e agachar (207, 221):** pedir algo a ela pelas costas; sentar e levantar de um banco; agachar e levantar (C), e andar agachada; deixá-la parada uns 20 s. Algo demora demais?
@@ -189,7 +213,7 @@ Cabelo loiro-escuro, a última da fila, à direita da npc53. Ela tem tudo das an
 
 Respondido em 23/12/2026, com a npc45: correr, "não perfeito, mas bem melhor que antes"; mirar andando, a lentidão está "aceitável"; a mão, melhor, mas com algo estranho (daí a 191).
 
-### 2. A vila e os moradores
+### 3. A vila e os moradores
 
 - [ ] **145 e 210, silhueta:** andar atrás da árvore, da rocha e da casa, de dia e de noite. A cor e a força agradam? Sentada no banco, não pode haver azul
 - [ ] **176, 112 e 164, encostado em objeto:** agachar, pegar algo, socar e rolar junto da casinha, do poço e de uma pedra. O corpo recua sem parecer estranho?
@@ -204,7 +228,7 @@ Respondido em 23/12/2026, com a npc45: correr, "não perfeito, mas bem melhor qu
 - [ ] **55, muita gente:** girar e afastar a câmera depressa. Ninguém pode aparecer congelado
 - [ ] **163, degrau baixo:** na estação dos degraus, os dois primeiros se sobem andando, sem tranco?
 
-### 3. Telas e Modo Editor
+### 4. Telas e Modo Editor
 
 - [ ] **147 e 190:** F5 abre direto no jogo, na última vaga. A tela das três vagas fica em Esc, "Sair para a tela inicial"
 - [ ] **144, textos:** o menu, os controles, as opções e o Modo Editor. Tudo escrito como antes?
@@ -213,7 +237,7 @@ Respondido em 23/12/2026, com a npc45: correr, "não perfeito, mas bem melhor qu
 - [ ] **51 e 52:** grupos que abrem e fecham; em PESSOA NOVA, clicar em `feminino` e em `masculino`
 - [ ] **30:** colocar algumas das peças de natureza e dizer quais ficam
 
-### 4. Só se sobrar vontade: o visual e as pessoas antigas
+### 5. Só se sobrar vontade: o visual e as pessoas antigas
 
 - [ ] **34:** as duas casinhas e as duas mesas ao norte, a oeste da estrada: low poly à esquerda, voxel à direita. Qual combina mais com as pessoas?
 - [ ] **120:** as casas aparecem de frente. A luz e as sombras continuam boas?

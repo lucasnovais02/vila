@@ -6,7 +6,7 @@ extends "res://testes/base.gd"
 ## Cada parte e os números das fotos dela, na ordem em que são tiradas.
 const PARTES := {
 	"_horas": [1, 2, 3, 4], "_conversa": [5, 6, 9, 10, 11, 12], "_puxar": [26, 27], "_pedidos": [13, 14, 15, 16, 17, 18], "_caixa_grande": [19, 20],
-	"_desistir_e_avisar": [21, 22], "_levar_os_dois": [23, 24, 25], "_editor_e_menu": [7, 8], "_area_de_testes": [28, 29], "_silhueta": [30],
+	"_desistir_e_avisar": [21, 22], "_levar_os_dois": [23, 24, 25], "_editor_e_menu": [7, 8], "_area_de_testes": [28, 29], "_silhueta": [30], "_visitantes": [31, 32, 33, 34],
 }
 
 ## Os números pedidos. Vazio é todas.
@@ -392,3 +392,32 @@ func _pontos_diferentes(a: Image, b: Image) -> int:
 		if absi(de[i] - para[i]) + absi(de[i + 1] - para[i + 1]) + absi(de[i + 2] - para[i + 2]) > 12:
 			quantos += 1
 	return quantos
+
+
+## Os personagens de outros autores, ao lado do nosso mais novo: parados, andando e correndo.
+func _visitantes(_quem: Humano) -> void:
+	var fila := get_nodes_in_group(Visitante.GRUPO)
+	if fila.is_empty():
+		return
+	camera.alvo = fila[2]
+	camera.centralizar(fila[2])
+	_aproximar(5.0)
+	await esperar(0.6)
+	await foto("31_visitantes")
+	mundo.mostrar_em(mundo.itens.filter(func(item: Node3D) -> bool: return item is Humano).back(), Transform3D(Basis.IDENTITY, Vector3(-20.0, 0.0, 20.0)))
+	for i in fila.size():
+		mundo.mostrar_em(fila[i], Transform3D(Basis.IDENTITY, Vector3(-18.8 + i * 1.2, 0.0, 20.0)))
+		fila[i].assumir(camera)
+	camera.alvo = fila[3]
+	camera.centralizar(fila[3])
+	_aproximar(7.0)
+	await esperar(0.5)
+	await foto("32_visitantes_de_perto")
+	Input.action_press("andar_direita")
+	await esperar(0.9)
+	await foto("33_visitantes_andando")
+	Input.action_press("correr")
+	await esperar(0.7)
+	await foto("34_visitantes_correndo")
+	Input.action_release("correr")
+	Input.action_release("andar_direita")

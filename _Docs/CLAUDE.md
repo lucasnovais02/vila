@@ -34,6 +34,8 @@ Ler só o que a tarefa pede.
 
 Se dois arquivos discordarem sobre uma decisão do jogo, vale o `regras_do_jogo.md`. Se um texto discordar do código, vale o código: corrigir o texto e avisar.
 
+**Texto pode estar vencido.** Antes de agir por um número, uma tecla, um "hoje", um "falta" ou um "o mais novo" lido em documento, conferir na tabela ou no código. `relatorio.md`, `pesquisa.md`, `pesquisa2.md` e `prompt/` valem só na data em que foram escritos.
+
 ## Nunca
 
 - **Git:** fazer commit, push, pull request ou merge. Criar branch, só com permissão. O dono cuida de tudo isso: não lembrar, não cobrar e não segurar tarefa por causa de commit. O projeto usa só a conta pessoal do dono, nunca a institucional.
@@ -85,8 +87,8 @@ O plano do dono tem limite. Economizar no que se repete, nunca no que evita erro
 2. **Simplificar.** O que se repete vira uma peça. Valor usado em mais de um lugar ganha um nome. Coisas do mesmo tipo viram linhas de tabela.
 3. **Organizar.** Ordem numérica para o que tem número e alfabética para o resto, a não ser que a ordem tenha função, como a de um menu. Número é fixo e nunca é reaproveitado.
 4. **Pensar em escala.** Funcionaria com 100 no lugar de 3?
-5. **Conferir,** conforme a tabela acima. Se arquivo foi criado, apagado ou renomeado: `node testes/conferir_organizacao.mjs`. Um assunto: `node testes/rodar.mjs 08`. Todos: `node testes/rodar.mjs tudo`, uns dois minutos. Não lançar as partes à mão: os testes de todas as pastas dividem 8 vagas. Fotos: `node testes/rodar.mjs fotos`, e mandar ao dono as que importam. Não entregar com teste falhando.
-6. **Atualizar os documentos** que a mudança deixou vencidos, e o `pendencias.md`.
+5. **Conferir,** conforme a tabela acima. Se arquivo foi criado, apagado ou renomeado: `node testes/conferir_organizacao.mjs`. Um assunto: `node testes/rodar.mjs 08`. Todos: `node testes/rodar.mjs tudo`, uns três minutos. Não lançar as partes à mão: os testes de todas as pastas dividem 8 vagas. Fotos: `node testes/rodar.mjs fotos`, e mandar ao dono as que importam. Não entregar com teste falhando.
+6. **Atualizar os documentos** que a mudança deixou vencidos, e o `pendencias.md`. Procurar em `_Docs/` inteiro o nome do que mudou: a mesma coisa costuma estar em mais de um lugar.
 
 Melhoria grande não entra junto: vai para o `pendencias.md`.
 

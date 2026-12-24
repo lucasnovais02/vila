@@ -77,7 +77,7 @@ func _ver(nome: String) -> void:
 		if quadril > QUADRIL:
 			print("MEDIDA    AVISO: o quadril sai %.2f m do lugar, e o corpo que colide não vai junto: entra em parede e em gente" % quadril)
 	for linha: String in Manobra.tabela:
-		var dela: Dictionary = Manobra.tabela[linha]
+		var dela := _quem.aparencia.no_corpo(Manobra.tabela[linha])
 		if dela.get("movimento", linha) == nome and dela.has("encosta") and not maos.is_empty() and absf(dela.encosta - maos[0]) > ENCOSTA:
 			print("MEDIDA    AVISO: em manobras.json, %s tem encosta %.2f, e a mão apoia em %.2f" % [linha, dela.encosta, maos[0]])
 	_ver_alcance(nome)
@@ -102,7 +102,7 @@ func _ver_avanco(nome: String, dura: float) -> void:
 ## De cada golpe da tabela que usa este movimento: qual mão ou pé vai mais longe, quando, e onde está no acerto. É daqui que saem "com", "acerta_em" e "distancia".
 func _ver_alcance(nome: String) -> void:
 	for linha: String in Luta.golpes:
-		var golpe: Dictionary = Luta.golpes[linha]
+		var golpe := _quem.aparencia.no_corpo(Luta.golpes[linha])
 		if golpe.get("movimento", linha) != nome:
 			continue
 		var longe := {"osso": "", "z": -INF, "em": 0.0}

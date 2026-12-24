@@ -8,9 +8,11 @@
 	"guarda_aberta": {"solta": 0.7, "ritmo": 1.0},
 	"janela": 0.15,
 	"mira": {"cone": 60, "folga": 15},
+	"reacoes": {"do_corpo": {"homem_p20": {"ritmo": 1.0}}},
 	"segurar_para_o_forte": 0.2,
 	"tombo": {
-		"de_costas": {"cair": "morrer", "ritmo": 1.4, "ate": 0.6, "levantar": "levantar", "ritmo_de_levantar": 1.9, "solta": 1.8},
+		"de_costas": {"cair": "morrer", "ritmo": 1.4, "ate": 0.6, "levantar": "levantar", "ritmo_de_levantar": 1.9, "solta": 1.8,
+			"do_corpo": {"homem_p20": {"empurra": 2.2, "ritmo": 1.2, "ate": 0.75, "ritmo_de_levantar": 1.4, "solta": 1.55}}},
 		"de_brucos": {"cair": "cair_de_frente", "ritmo": 1.4, "ate": 0.6, "levantar": "levantar_de_brucos", "ritmo_de_levantar": 2.1, "solta": 1.85},
 		"folga": 0.5
 	}

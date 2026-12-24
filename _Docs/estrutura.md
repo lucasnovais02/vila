@@ -4,7 +4,7 @@ Como o projeto é montado, para criar coisas novas sem mexer no que já funciona
 
 Nesta ordem: peças, pastas, tabelas, receitas, modelos, testes e medidas.
 
-**Técnico:** Godot 4.8 versão padrão, GDScript com tipos, Forward+, física Jolt. O F5 abre `cenas/interface/tela_inicial.tscn`, e o jogo é `cenas/principal.tscn`, que também abre direto, na vaga 1.
+**Técnico:** Godot 4.8 versão padrão, GDScript com tipos, Forward+, física Jolt. O F5 abre direto o jogo, `cenas/principal.tscn`, na última vaga usada. A `cenas/interface/tela_inicial.tscn` só se abre pelo menu do Esc.
 
 ## A ideia
 
@@ -79,6 +79,11 @@ O código trata de **corpos** e **ações**. O visual é uma camada por cima, e 
 | Montagem | Junta peças de modelos diferentes em uma pessoa | De quem são as peças, nem por quê |
 | Pessoas | Monta uma pessoa a partir das tabelas | Onde ela está no mapa |
 | Mundo | Monta e salva o mapa | O que cada objeto faz |
+| ModoEditor | O editor de mapa do F1. A `MiraDoEditor` diz para onde o mouse aponta, e o `PessoasDoEditor` faz o que é de pessoa: andar, trocar peça, mostrar movimento | Como o mapa é gravado |
+| Observador | As teclas de achar defeito (F2, F3, F4, 5, 6 e 8), só ao rodar pela Godot | O que é defeito |
+| MenuPausa | O menu do Esc, com a lista de controles (`CONTROLES`) | O que cada tecla faz |
+| CameraIsometrica | Segue quem se joga, gira e aproxima | Quem é ele |
+| Rotulo | Texto no mundo, do mesmo tamanho em qualquer zoom | O que está escrito |
 | Quadrados | A lista de quadrados do mapa: onde cada um fica, e o que está dentro do mapa | O que há em cada um |
 | Cenario | Monta o chão, o piso de segurança e as paredes de cada quadrado | Quem anda nele |
 | Enfeites | Monta o capim, e refaz só o bloco em que um tapete mudou | Por que o tapete mudou |
@@ -100,6 +105,7 @@ O código trata de **corpos** e **ações**. O visual é uma camada por cima, e 
 | `cenas/aparencias/` | Uma pasta por coleção, e nela um arquivo por aparência |
 | `cenas/interface/` | Menus, textos e o tema com as cores |
 | `cenas/objetos/` | Um objeto do mapa por arquivo |
+| `visitantes/` | Personagens prontos de outros autores, para comparar com os nossos. Ver "Visitantes" |
 | `cenas/pessoas/` | O corpo padrão |
 | `dados/` | As tabelas e o mapa |
 | `scripts/apoio/` | Ferramentas usadas por várias peças: tabelas, medidas e lugares |
@@ -107,14 +113,16 @@ O código trata de **corpos** e **ações**. O visual é uma camada por cima, e 
 | `scripts/interface/` | Câmera, menu, Modo Editor e textos |
 | `scripts/mundo/` | Mapa, caminhos, hora, céu e progresso |
 | `scripts/pessoas/` | Corpo, cabeça, aparência e teclado |
-| `scripts/rotinas/` | Uma atividade por arquivo: `ajudar`, `avisar`, `dispensar`, `esperar`, `levar`, `passear`, `pegar_objeto`, `usar_objeto`, `chamar_ajuda`, `ir_pela_mao`, `levar_pesada`, `recado`, `seguir`, `tentar_erguer`. `falar_com` é a base de quem procura alguém para dizer algo |
+| `scripts/rotinas/` | Uma atividade por arquivo. `rotina.gd` é a base de todas, `falar_com` é a de quem procura alguém para dizer algo, e `varios_passos` guarda uma lista delas |
+| `novo_jogo/` | O que faz um jogo novo com esta base. Ver "Começar outro jogo com esta base" |
 | `shaders/` | O que a placa de vídeo pinta: chão, pessoas, silhueta e régua do estúdio |
 | `testes/` | Confere tudo de uma vez |
 | `vila_modelos/` | Os modelos e os scripts que os geram |
 | `_Docs/` | Os documentos |
 | `_Arquivo/` | Assets baixados e backup do dono, fora do Git |
+| `_Copias/` | Cópias de antes de cada bloco e as dos ajudantes, fora do Git |
 
-A Godot ignora `testes/`, `_Docs/` e `_Arquivo/`, por causa do arquivo `.gdignore` em cada uma.
+A Godot ignora `testes/`, `novo_jogo/`, `vila_modelos/ferramentas/`, `_Docs/`, `_Arquivo/` e `_Copias/`, por causa do arquivo `.gdignore` em cada uma.
 
 ## Tabelas
 
@@ -122,7 +130,7 @@ A Godot ignora `testes/`, `_Docs/` e `_Arquivo/`, por causa do arquivo `.gdignor
 
 **Herdar de outra linha.** Em qualquer tabela de `dados/` e nas de `vila_modelos/tabelas/`, `{"como": "outra_linha", ...}` vale o mesmo que a outra linha, e só muda o que estiver escrito. Troca a coluna inteira, e a outra pode herdar também. É assim que um corpo novo leva a mão, as pegadas e as poses do anterior: `"homem_p12": {"como": "homem_p10"}`. Quem lê é o `Tabela.ler`, no jogo, e o `tabelas.mjs`, nos modelos. Teste `84`.
 
-**`dados/moldes.json`** diz como a pessoa é. `feminino` e `masculino` são os **corpos padrão**, montados por peças. `rapaz`, `moca` e `velho` são os de cubos.
+**`dados/moldes.json`** diz como a pessoa é. `feminino` (a `cargo_pants_girl`) e `masculino` (o `fazendeiro`) são os primeiros feitos de peças, e **não** os corpos padrão de hoje. `homem` é o homem padrão, o corpo da npc39. A mulher padrão, a npc34, ainda não tem molde. As pessoas da npc26 em diante usam `feminino` ou `masculino` e trocam as `pecas` (211). `rapaz`, `moca` e `velho` são os de cubos.
 **`dados/npcs.json`** diz quem ela é: npc01, npc02 e assim por diante. Cada um aponta para um molde, e o que estiver na linha dele vale por cima.
 **`dados/partes.json`** tem uma linha por tipo de peça: as malhas que ela traz do seu modelo, as pastas onde estão os modelos, se é obrigatória e se só entra em careca.
 
@@ -145,7 +153,9 @@ A Godot ignora `testes/`, `_Docs/` e `_Arquivo/`, por causa do arquivo `.gdignor
 
 **Passagem nova** é uma linha aqui com `de` e `acaba_em`, e a gravação no conjunto do corpo: o `AnimadorHumano` e a `Ocupacao` a tocam sozinhos.
 
-**`dados/golpes.json`** tem uma linha por golpe: `ritmo`; a `parada`, que é o hitstop, em segundos; em que parte do movimento ele `acerta_em`, de 0 a 1; a `distancia` de quem golpeia até o alvo e o `alcance`, em metros; o `dano`; quanto `empurra`, em m/s; a `reacao` de quem apanha, ou `derruba`; em quantos segundos depois do acerto se `solta` para andar, defender ou esquivar (sem ela, 0,08); e em `depois`, o golpe seguinte da sequência. Só para quem tem `golpe_no_alvo`: `com`, o osso que encosta (`Fingers.L`, `Toe.L`); `mira`, a parte preferida (`cabeca` ou `peito`); e `mais_perto`, quanto encurtar a `distancia`. A distância certa é o alcance do punho no acerto mais 0,15 m. Golpe novo é uma linha aqui e o movimento de mesmo nome, ou o da coluna `movimento`, em `animacoes.json`. Só precisa de botão se não entrar na sequência. A vida cheia é `TOTAL`, em `vida.gd`. `forte` é o golpe que não tem volta, não emenda e abre a guarda. `balanco` é o de quem apanha: o `ritmo` da reação e em quantos segundos ela `solta` para defender ou esquivar. `janela` troca, só naquele golpe, a de `combate.json`. `do_corpo` troca colunas para um corpo, quando a gravação do golpe dele é outra.
+**`dados/golpes.json`** tem uma linha por golpe: `ritmo`; a `parada`, que é o hitstop, em segundos; em que parte do movimento ele `acerta_em`, de 0 a 1; a `distancia` de quem golpeia até o alvo e o `alcance`, em metros; o `dano`; quanto `empurra`, em m/s; a `reacao` de quem apanha, ou `derruba`; em quantos segundos depois do acerto se `solta` para andar, defender ou esquivar (sem ela, 0,08); e em `depois`, o golpe seguinte da sequência. Só para quem tem `golpe_no_alvo`: `com`, o osso que encosta (`Fingers.L`, `Toe.L`); `mira`, a parte preferida (`cabeca` ou `peito`); e `mais_perto`, quanto encurtar a `distancia`. A distância certa é o alcance do punho no acerto mais 0,15 m. Golpe novo é uma linha aqui e o movimento de mesmo nome, ou o da coluna `movimento`, em `animacoes.json`. Só precisa de botão se não entrar na sequência. A vida cheia é `TOTAL`, em `vida.gd`. `forte` é o golpe que não tem volta, não emenda e abre a guarda. `balanco` é o de quem apanha: o `ritmo` da reação e em quantos segundos ela `solta` para defender ou esquivar. `janela` troca, só naquele golpe, a de `combate.json`. `do_corpo` troca colunas para um corpo, quando a gravação do golpe dele é outra. Vale também em `manobras.json` e, no `combate.json`, em `reacoes` e em cada queda de `tombo`. Quem junta é `Aparencia.no_corpo(linha)`. Em `tombo`, `empurra` joga quem cai para longe de quem bateu, em m/s.
+
+**Defender:** corpo com o movimento `defender` (npc55) usa uma postura do corpo todo, com `defesa_atingida` e `defesa_aberta`. Os outros continuam com a pose dos braços. Teste `56`. `velocidade_em_guarda`, em `npcs.json`, é quanto ela anda em guarda, em m/s: a da gravação, para o pé não patinar.
 
 **`dados/combate.json`** tem as regras e os tempos que não são de um golpe só. Três se ligam e desligam (`true` ou `false`): `defesa_corta_o_soco`, defender ou esquivar interrompe o golpe comum antes do acerto; `forte_abre_a_guarda`; e `esquiva_para_os_lados`. O resto, em segundos: `janela`, **quanto antes de dar para sair do movimento um clique já conta** (antes disso é ignorado: não há fila); `erro`, o que um golpe no ar demora a mais para soltar; `segurar_para_o_forte`; `balanco`, para o golpe que não tem o seu, como o de objeto jogado; `guarda_aberta`, o balanço de quem defendia um golpe forte. Em `mira`, o `cone`, em graus para cada lado do rumo pedido, e a `folga`, em graus somados ao ângulo antes de multiplicar pela distância: ganha o menor. Em `tombo`, os movimentos de cair e levantar, até que parte da queda se usa (`ate`), quando levantar `solta`, e a `folga` sem poder apanhar. Em `anel`, a forma e a cor dele. O teste `77` confere tudo isto.
 
@@ -197,7 +207,7 @@ A Godot ignora `testes/`, `_Docs/` e `_Arquivo/`, por causa do arquivo `.gdignor
 | `nome` | Como os outros a chamam. Sem nome próprio, usa o do molde com o número |
 | `falas` | O que responde, uma frase por vez |
 | `rotina` | Nome de um arquivo de `scripts/rotinas/`, ou vazio para ficar parado |
-| `velocidade_...` | `andando`, `carregando` e `correndo`, em metros por segundo |
+| `velocidade_...` | `andando`, `carregando`, `correndo`, `agachado`, `em_guarda` e `na_escada`, em metros por segundo. Sem a coluna, vale a de `humano.gd` |
 | `anda_de_lado` | `true`: anda de lado e de costas olhando para um ponto (`humano.encarar`), fora da guarda. Da npc28 em diante |
 | `no_embalo` | `true`: pula a cerca sem perder a velocidade e sai da cambalhota andando. Da npc40 em diante |
 | `golpe_no_alvo` | `true`: o corpo que colide vai junto no golpe, e o punho encosta em quem apanha. Da npc41 em diante |
@@ -299,19 +309,19 @@ Ainda fica no código o que é desenho, e não dado: a forma do poço, do banco 
 | `movimentos` | Só se este corpo usar outro conjunto de movimentos |
 | `pele_no_chao` | `true`: no `animar_pecas.mjs`, em cada quadro de cada movimento, se a pele (um ponto a cada 3, preso ao osso que mais manda nele) fica abaixo do chão, o quadril sobe o que falta. Respeita `no_chao` e pula `fora_do_chao`. Usar em todo corpo novo: já tem quem vem da `mulher_p4` e do `homem_p2` |
 | `ombro_acompanha` | `{desde, quanto}` em radianos. No `animar_pecas.mjs` (`acompanharOmbro`), em todos os movimentos e gestos: quando o braço passa de `desde` do "para baixo" do peito, a clavícula sobe `quanto` do resto, na direção do braço; o braço mantém a direção. Substitui o `subirOmbro` dos gestos (fixo: 0,7 e 0,3). Testado: `0.5, 0.33`. Usar em todo corpo novo: já tem quem vem da `mulher_p4` e do `homem_p2` |
-| `nivela_ombro` | `true`: nas gravações do ACCAD, a clavícula guarda a variação do ator e fica na altura do nosso `parado`. A altura do ator vem do `em_pe`, em `accad.json`: a gravação e o trecho em que ele está em pé. Sem ela, ombros caídos. Teste `54`. Hoje: `homem_p19`. Usar em todo corpo com ACCAD |
-| `ombro_ligado` | `[de, ate, quanto]`: metros para o lado, contados do meio do corpo, em que a pele do alto do ombro passa do tronco para a clavícula, e até quanto. Tira o dente com o braço erguido. `ligarOmbro`, no `fazer_pecas.mjs`. Testado: `[0.08, 0.2, 0.65]`; com 1, vira corcova; com 0,5, o dente fica. Subir mais a clavícula piora. Hoje: `homem_p19` |
-| `coxa_solta` | `[de, ate]`, em metros ao longo da coxa: onde a pele da frente e do lado de fora passa do quadril para a coxa. Sem ela, a coxa afina com a perna alta. Virilha e glúteo ficam de fora: esticavam. `soltarCoxa`, no `fazer_pecas.mjs`. Testado: `[-0.04, 0.09]`. Hoje: `homem_p19` |
+| `nivela_ombro` | `true`: nas gravações do ACCAD, a clavícula guarda a variação do ator e fica na altura do nosso `parado`. A altura do ator vem do `em_pe`, em `accad.json`: a gravação e o trecho em que ele está em pé. Sem ela, ombros caídos. Teste `54`. Do `homem_p19` em diante. Usar em todo corpo com ACCAD |
+| `ombro_ligado` | `[de, ate, quanto]`: metros para o lado, contados do meio do corpo, em que a pele do alto do ombro passa do tronco para a clavícula, e até quanto. Tira o dente com o braço erguido. `ligarOmbro`, no `fazer_pecas.mjs`. Testado: `[0.08, 0.2, 0.65]`; com 1, vira corcova; com 0,5, o dente fica. Subir mais a clavícula piora. Do `homem_p19` em diante |
+| `coxa_solta` | `[de, ate]`, em metros ao longo da coxa: onde a pele da frente e do lado de fora passa do quadril para a coxa. Sem ela, a coxa afina com a perna alta. Virilha e glúteo ficam de fora: esticavam. `soltarCoxa`, no `fazer_pecas.mjs`. Testado: `[-0.04, 0.09]`. Do `homem_p19` em diante |
 | `palpebra` | `true`, na linha da cabeça: `palpebra.mjs` faz uma folha lisa na frente de cada olho, e o `pessoa.gdshader` a guarda quando aberta. Hoje: `careca_homem_2` e `careca_mulher` |
 | `postura` | Troca a postura do tipo de corpo por outra de `posturas.json`. `solta`, na `homem_p5`: braços 5 graus para dentro e costas quase retas. A `firme`, dos outros homens, abre cada braço mais 11 graus e o antebraço mais 6, em todos os movimentos, e deixa cara de fisiculturista |
-| `mao` | A linha de `tabelas/maos.json` de onde vem a mão. O `trocar_maos.mjs` corta a do corpo no pulso, solda a nova e a pinta com a pele do corpo; o `dobrar_maos.mjs` a abre e fecha nos movimentos, entre as poses `solta` e `fechada` da tabela. Com ela, `punho` não vale. Do `homem_p12` em diante, e no `homem_p10`. A mais nova é a `universal_firme`, do `homem_p19` |
+| `mao` | A linha de `tabelas/maos.json` de onde vem a mão. O `trocar_maos.mjs` corta a do corpo no pulso, solda a nova e a pinta com a pele do corpo; o `dobrar_maos.mjs` a abre e fecha nos movimentos, entre as poses `solta` e `fechada` da tabela. Com ela, `punho` não vale. Do `homem_p12` em diante, e no `homem_p10`. A mais nova é a `universal_firme`, do `homem_p19` em diante |
 | `gola` | Quanto a ponta do corpo que entra na cabeça se aperta até o fim, de 0 a 1. Com a coluna, ela também gira com a cabeça, e não atravessa a pele. Testado: `0.15`. Do `homem_p12` em diante. Usar em todo corpo novo |
 | `meio_do_ombro` | `[de, ate]`, em partes do braço: até onde o osso de meia dobra do ombro vale por inteiro, e onde acaba. Sem ela, a pele de trás da axila fica para trás com o braço erguido, em pontas. Testado: `[0.1, 0.35]`. Do `homem_p12` em diante. Usar em todo corpo novo |
-| `punho` | `{dedo, ponta}`, em graus: até onde dobram a junta dos dedos e a da ponta, em todos os movimentos. Sem ele, a mão soma as três juntas do Mixamo em uma, gira 166 graus na guarda e o punho vira garra. Testado: `115, 125`. Só para corpo sem `mao`: a `mulher_p5` e os homens do `homem_p4` ao `homem_p11` |
+| `punho` | `{dedo, ponta}`, em graus: até onde dobram a junta dos dedos e a da ponta, em todos os movimentos. Sem ele, a mão soma as três juntas do Mixamo em uma, gira 166 graus na guarda e o punho vira garra. Testado: `115, 125`. Só para corpo sem `mao`: a `mulher_p5` e os homens do `homem_p4` ao `homem_p9`, e o `homem_p11` |
 | `braco_cruza` | `{ate, ombro}`. `ate`, em graus contados de "reto para a frente": até onde o osso do braço cruza o peito, em todos os movimentos de fora. `ombro`: que parte do que passa a clavícula faz. O antebraço continua apontando para o mesmo lado. `conterCruzado`, no `animar_pecas.mjs`, que lista os movimentos mudados. Sem ela, `espada_esquerda` cruzava 46 graus com o braço erguido, e a pele ficava a 5% da distância normal do osso. Testado: `22, 0.45`; com 15, mudava também dois movimentos bons. Na `mulher_p5` e do `homem_p8` em diante. Usar em todo corpo novo |
 | `torcao_do_braco` | Em graus: até onde o osso do braço gira em torno dele mesmo, em todos os movimentos. O que passa vai para o antebraço, e a mão não muda. Sem ela, `segurar` (Quaternius) girava 150 graus com o braço esticado, e o ombro virava uma ombreira. Testado: `60`; com `80` ainda há ponta. Do `homem_p6` em diante. A `mulher_p5` tem o mesmo giro (136) e disfarça melhor: usar no próximo corpo dela |
 | `sombra_do_queixo` | De 0 a 1. Cabeça e corpo são pintados separados: o pescoço do homem não tinha a sombra do queixo, com um corte reto e riscos na emenda. Com ela, o `sombrearPescoco` (`fazer_pecas.mjs`) faz o lugar do `igualarPescoco`: nivela só o tubo, sem tocar no queixo, e escurece com a mesma conta nas duas peças. **Cabeça e corpo precisam do mesmo número.** Pintar isso antes, no `preparar_modelo.mjs`, não adianta: o `igualarPescoco` apaga. Do `homem_p8` em diante e na `careca_homem_2`, com 0,24 |
-| `pescoco` | `[meia largura, meia fundura]` do pescoço no corte, em metros. Sem ela vale a do `encaixe.json`, `0.036, 0.044`, que é de mulher: deixava o homem de pescoço fino e puxava o queixo 8 cm para trás. Com ela, só o tubo é levado à medida (`SO_O_TUBO`, no `cortar_pecas.mjs`). **Cabeça e corpo precisam da mesma:** a `careca_homem` só serve em `homem_p3`, `homem_p4` e `homem_p5`. O teste `28` confere o queixo e se cada NPC combina |
+| `pescoco` | `[meia largura, meia fundura]` do pescoço no corte, em metros. Sem ela vale a do `encaixe.json`, `0.036, 0.044`, que é de mulher: deixava o homem de pescoço fino e puxava o queixo 8 cm para trás. Com ela, só o tubo é levado à medida (`SO_O_TUBO`, no `cortar_pecas.mjs`). **Cabeça e corpo precisam da mesma:** a `careca_homem` serve do `homem_p3` ao `homem_p7` (sem `sombra_do_queixo`), e a `careca_homem_2`, do `homem_p8` em diante. O teste `28` confere o queixo e se cada NPC combina |
 | `so_cabeca` | O modelo não tem corpo |
 | `tapar` | Cor `[r,g,b]` do branco do olho. Só para cabeça em que o Tripo fez a íris como pedaço solto sobre um buraco, sem o branco (na régua dos olhos, o fundo cinza aparece dos lados da íris). O `cortar_pecas.mjs` (`tapar`) fecha só o buraco do olho, `FUNDO_DO_OLHO` atrás da beirada, para não passar na frente da íris. Precisa de `olhos` preenchido. Hoje: `careca_homem` e `careca_homem_2` |
 
@@ -517,6 +527,21 @@ Escrever no script do objeto as funções `guardar` e `restaurar`. O resto é au
 
 Escutar o sinal `hora_cheia` do `Relogio`, ou ler `hora`. As cores do céu são uma tabela em `ceu.gd`. À noite, uma luz fraca ilumina só as pessoas.
 
+### Visitantes
+
+Personagens prontos de outros autores, com o corpo e as animações deles, pedidos pelo dono em 23/12/2026 para descobrir se o problema dos nossos está no corpo, no encaixe, no mundo ou em código demais. **Não usam nada de `Humano`, e nada conserta o movimento deles.** Não acrescentar correção: estragaria a comparação.
+
+- **Tudo mora em `visitantes/`:** `visitante.gd` (o controle de todos, menos o da Scarlet), `visitante_snayneo.gd` (ver abaixo), `visitantes.json` (quem é quem, e ação → animação do autor), uma cena `npc_zNN.tscn` por visitante e uma pasta de arquivos por autor.
+- **Animação e deslocamento:** a animação toca no ritmo dela, e a pessoa anda o que a raiz da animação anda. Só quem anda sem sair do lugar (npc_z07) tem a velocidade na tabela, medida no pé apoiado. Giro, aceleração e pulo são os números do controle do catprisbrey.
+- **Esqueleto:** os `.import` ligam os ossos ao esqueleto humano padrão da Godot (`BoneMap`), como cada autor manda. Sem isso, o corpo do Quaternius deforma com as animações dele mesmo.
+- **npc_z05, a Scarlet, usa o controle do próprio autor,** que calcula o corpo na hora em vez de tocar animações. O `visitante_snayneo.gd` só liga as nossas teclas e a nossa câmera às dele. Na pasta `snayneo` mudaram só os endereços e o limite do cenário (`FIELD_RADIUS`).
+- **npc_z06:** os 208 movimentos do kirbycope foram juntados em `Mixamo.res`, só com as trilhas dos ossos. O controle dele, de 50 mil linhas, não veio.
+- **npc_z07:** a cena do autor foi regravada na Godot 4.8 (`girl.scn`), com a pele ligada ao esqueleto. **Lição:** em cena antiga, a ligação ficava subentendida, e na 4.8 o corpo desliza parado, sem erro nenhum.
+- **Tabela:** `teclas` tocam uma vez, `modos` valem enquanto se segura (agachar, empurrar), e `vitrine` é o que o G passa um a um.
+- **Ligação com a base:** `mundo.gd` também procura a cena em `visitantes/`, e o `observador.gd` os inclui na tecla 8. `mundo.jogador` continua sendo a pessoa do mapa.
+- **Novo visitante:** arquivos na pasta do autor, com o `BoneMap` no `.import`; uma cena; uma linha em `visitantes.json`; uma linha no fim de `dados/mundo.json`.
+- **Tirar todos:** apagar as linhas `npc_z` do mapa, a pasta `visitantes/`, o teste `55` e a parte `_visitantes` do `fotos.gd`.
+
 ### Mudar quem é o jogador
 
 No Modo Editor, selecionar a pessoa e apertar 8. No código, é `definir_jogador`, no `Mundo`. O teclado desliga a Cabeca de quem ele controla.
@@ -549,17 +574,19 @@ No Modo Editor, selecionar a pessoa e apertar 8. No código, é `definir_jogador
 
 O passo 2 usa o `abrir_pessoa.mjs`, que descobre o que é cabelo, pele e tecido, e o `cortar_pecas.mjs`, que corta e encaixa. No fim, chama sozinho o `animar_pecas.mjs`, que põe as animações prontas, os nossos gestos e as poses. Os gestos são copiados do `1-rapaz.glb`: se um mudar lá, rodar o passo 2 de novo.
 
-**De onde vêm os movimentos.** O `animacoes.json` tem conjuntos: `mixamo`, o padrão, `quaternius`, `mulher`, e as quatro camadas do que serve a qualquer corpo: `base`, `mundo`, `maos` e `acoes` (ver `movimento_novo.md`, "As camadas"). `com` traz outro conjunto inteiro, ou vários, em lista. `"com": "acoes"` traz as quatro, e pode se apoiar em outro que já se apoia: `homem_leve` é o `homem` com o pulo e o pouso da mulher, e `homem_joga` é o `homem_anda` com o `arremessar`, e dele vêm todos os do homem que seguem. **Para o homem:** criar o conjunto `homem` com essa linha e só o que for diferente, como andar e correr. O `mixamo` já tem essa linha. A coluna `movimentos`, em `modelos.json`, escolhe, e o que um conjunto não diz vem do Quaternius. Para só experimentar: `animar_pecas.mjs nome quaternius`. **Antes de escolher um movimento,** `medir limites mixamo` mostra quais passam do que um corpo humano consegue. `escalada` só tem as subidas, sem trazer nada (`"com": []`): `homem_escala` e `mulher_escala` a somam ao seu conjunto.
+**De onde vêm os movimentos.** O `animacoes.json` tem conjuntos: `mixamo`, o padrão, `quaternius`, `mulher`, e as quatro camadas do que serve a qualquer corpo: `base`, `mundo`, `maos` e `acoes` (ver `movimento_novo.md`, "As camadas"). `com` traz outro conjunto inteiro, ou vários, em lista, e o conjunto só diz o que muda. `"com": "acoes"` traz as quatro. **Os do homem são uma corrente,** cada um com o anterior e algo a mais: `homem`, `homem_leve`, `homem_em_pe`, `homem_anda`, `homem_joga`, `homem_escala`, `homem_assenta`, `homem_base`, `homem_corre`, `homem_completo`, `homem_salta`, `homem_pega`, `homem_solto` e `homem_luta`, o mais novo (`homem_p20`). O `homem_trabalha` sai do `homem_assenta` e fica fora da corrente: a `capinar` dele não chega aos outros. Conjunto novo se apoia no último. As mulheres usam `mulher` e `mulher_escala`. A coluna `movimentos`, em `modelos.json`, escolhe, e o que um conjunto não diz vem do Quaternius. Para só experimentar: `animar_pecas.mjs nome quaternius`. **Antes de escolher um movimento,** `medir limites mixamo` mostra quais passam do que um corpo humano consegue. `escalada` só tem as subidas, sem trazer nada (`"com": []`): `homem_escala` e `mulher_escala` a somam ao seu conjunto.
 
 **Só um pedaço, ou mais contido.** Uma entrada do `animacoes.json` pode ter um quarto item: `de` e `ate`, em segundos, `bracos` e `pernas`, de 0 a 1, para quanto do movimento fica, `virar`, para o que veio de costas, e `no_chao`, para o corpo não subir, porque no pulo quem levanta a pessoa é o jogo. `desce`: em metros, para o que foi gravado com a pessoa já no alto (a escada). `vira_cotovelo`: para o movimento de fora que dobra o cotovelo para fora (a espada). `fora_do_chao`: o chão fica para trás (subir parede, beirada, escada); a regra `pele_no_chao` não vale nele. `abre_bracos`: em graus, cada braço se afasta do corpo e o antebraço continua caído; para quem tem costas largas. `vira`: guarda o giro da raiz (só Kalungis), para a `Virada`. `senta`: sentar e levantar, do pacote do `sentado`, acertados com ele no banco. `ao_contrario`: a gravação de trás para a frente. `em_pe`: `{pes, joelhos, tronco}`, para um parado gravado em corpo fino: metros que cada pé vai para fora, graus que dobra a perna de apoio, e inclinação média do tronco contada da pose do desenho. O balanço do movimento continua. O teste `44` confere os dois.
 
-**Braços, dedos e passagens, no mesmo quarto item.** `bracos_de`: `[conjunto, movimento, de, ate]`, os braços vêm de outro movimento, no compasso das pernas deste. `fecha_a_mao`, de 0 a 1: o ACCAD não grava dedos. `gira`, em graus: o que veio de lado. `entre`: `[pose, pose]`, com `dura`, `inclina` e `passo`: passagem construída (`ligarPoses`), para quando nenhuma gravação liga as duas. Um movimento com `null` tira o que veio do conjunto de baixo.
+**Braços, dedos e passagens, no mesmo quarto item.** `bracos_de`: `[conjunto, movimento, de, ate]`, os braços vêm de outro movimento, no compasso das pernas deste. `fecha_a_mao`, de 0 a 1: o ACCAD não grava dedos. `gira`, em graus: o que veio de lado. `entre`: `[pose, pose]`, com `dura`, `inclina` e `passo`: passagem construída (`ligarPoses`), para quando nenhuma gravação liga as duas. `fora_do_peito`, em metros: o mais perto que a mão chega da linha do quadril ao pescoço, para gravação de corpo mais fino que o nosso (a luta usa 0,17). `macio`, em quadros: mistura cada quadro com os vizinhos, para o golpe que a gravação faz em um quadro só. Um movimento com `null` tira o que veio do conjunto de baixo.
 
 **Movimento novo, passo a passo** (converter o arquivo; para ligá-lo ao jogo, seguir o `movimento_novo.md`):
 
 0. Para ver o movimento no nosso corpo, no próprio Mixamo: `node vila_modelos/ferramentas/para_o_mixamo.mjs homem_p12` faz `_Copias/para_o_mixamo/homem_p12.zip` (corpo e pintura, sem o nosso esqueleto), e o dono envia em "Upload Character". Em teste (tarefa 192).
    Pacote da Kalungis, do Fab: já vem em GLB, e quem lê é o `kalungis.mjs`. Ir direto ao passo 3, com `"kalungis"` no lugar de `"mixamo"`.
    Pacote do ACCAD: `.bvh`, e quem lê é o `accad.mjs`, com `"accad"` no lugar de `"mixamo"` e o nome `Homem 2/Male2_B3_Walk`. O `tabelas/accad.json` tem o giro entre cada osso de lá e o do Quaternius. No pescoço e na cabeça do homem, esse giro é menos certo (8 e 16 graus de variação). Gravação sem o osso `ToSpine`, como a C19, é completada pela coluna `falta` do `accad.json`; e a que não sai do lugar usa a frente do quadril, em vez da do caminho.
+   Pacote da Explosive, do npc_z08: quem lê é o `explosive.mjs`, com `"explosive"` e o nome dentro de `visitantes/explosive/Unarmed_RM.glb` (`AttackL1`). Ele troca os nomes dos ossos, vira o corpo para a frente e passa de centímetros para metros.
+   Movimento que atravessa o chão e que o jogo não acompanha: `"leva": true`, ou o corpo salta na volta.
 1. Baixar em FBX, 30 quadros, sem pele, e pôr em `_Arquivo/Biblioteca de animacoes/00 - Mixamo`, na pasta do assunto.
 2. `medir limites mixamo`. Com asterisco, conter com `bracos` ou escolher outro.
 3. Uma linha em `animacoes.json`: na camada certa, se serve a todos.
@@ -568,7 +595,7 @@ O passo 2 usa o `abrir_pessoa.mjs`, que descobre o que é cabelo, pele e tecido,
 6. Ver na ficha do Modo Editor, ou `node testes/rodar.mjs filmar npc26 rapido morrer`.
 7. Descrever em `assets.md`.
 
-**Movimento que leva o corpo.** Com `"leva": true`, a conversão tira o caminho de dentro do movimento, que passa a ser feito no lugar, com o corpo onde ele fica em pé, mesmo que o trecho comece no meio da corrida, e grava esse caminho no corpo, em `levam`. No jogo, quem anda é a pessoa de verdade, e a `Manobra` estica ou encolhe o caminho para o obstáculo real. Por isso um mesmo movimento serve para muros de alturas diferentes. O teste `32` confere o caminho, e o `36`, os obstáculos. Opções: `amostras`, quantos pontos do caminho se guardam (20, se nada disser; movimento de 3 s pede uns 30 por segundo, senão a mão escorrega); `pisa`, para o movimento gravado no lugar, em que a altura sai do pé apoiado; e `espelha`, que troca esquerda por direita.
+**Movimento que leva o corpo.** Com `"leva": true`, a conversão tira o caminho de dentro do movimento, que passa a ser feito no lugar, com o corpo onde ele fica em pé, mesmo que o trecho comece no meio da corrida, e grava esse caminho no corpo, em `levam`. No jogo, quem anda é a pessoa de verdade, e a `Manobra` estica ou encolhe o caminho para o obstáculo real. Por isso um mesmo movimento serve para muros de alturas diferentes. O teste `32` confere o caminho, e o `36`, os obstáculos. Opções: `amostras`, quantos pontos do caminho se guardam (20, se nada disser; movimento de 3 s pede uns 30 por segundo, senão a mão escorrega); `pisa`, para o movimento gravado no lugar, em que a altura sai do pé apoiado; `alisa`, em quadros, que espalha os trancos do caminho gravado (o rolar da Explosive andava 65 cm em dois quadros); e `espelha`, que troca esquerda por direita. **`amostras` menor que o número de quadros arredonda, e o corpo anda aos pulos:** em movimento curto e rápido, um ponto por quadro.
 
 **Um movimento que emenda em outro** usa `do_lugar` e `ao_lugar`, em metros, para o lado e para a frente: onde o quadril está no começo e no fim. Assim `levantar` começa onde `morrer` deixou a pessoa.
 
@@ -606,7 +633,7 @@ A receita para um corpo sem esqueleto, vindo do Tripo, do Meshy ou do Rodin. Seg
 | `pele` | A cor que a pele deve ter, para combinar com a de outra peça. Copiar do fim da resposta do `fazer_pecas.mjs` do corpo |
 | `base` e `topo` | Só para cabeça sozinha: em que altura da pessoa ela começa e acaba. Careca acaba em 0,989, e com cabelo, em 1. Olhos e queixo têm de cair em 0,908 e 0,842. Pede `so_cabeca` em `modelos.json`, e vai para `vila_modelos/cabecas/` |
 | `ombro` | `{comeca, acaba, grossura}`. A pele por fora do braço, de `comeca` a `acaba` depois da junta do ombro (partes da altura, ao longo do braço), passa do tronco ao braço; até `grossura[0]` vezes a grossura do braço, e só a que envolve o osso, não o lado do peito. Sem ela, o doador deixa meio peso no tronco e o ombro afunda no golpe. Valores testados: `0, 0.03, [1.3, 1.8]`; `-0.01, 0.07` ficou pior. Hoje só a `mulher_p3` |
-| `axila` | `{desde, largura: [na axila, em cima do ombro]}`, em partes da altura. **Substitui `ombro` em corpo novo.** `separarBraco`, no `dar_esqueleto.mjs`: mede o caminho andando pela pele, a partir do braço, e não em linha reta; assim as costas e o lado do peito, que ficam perto do braço mas longe pela axila, são do tronco. Testado: `0.02, [0.035, 0.08]`. Largura maior na axila vira aba; menor em cima, degrau. `alisa_em_cima`, opcional: quantas vezes a mais o peso é alisado só no alto do ombro, a até 10% da altura da junta. Tira o degrau sem mexer na axila. Testado na `mulher_p5`: `4` (pele 1174 → 1071, pior ombro 0,16 → 0,28); com `12`, o ombro volta a apertar. Hoje: `mulher_p5`, `homem_p4` e `homem_p8`; o `alisa_em_cima`, só na `mulher_p5` |
+| `axila` | `{desde, largura: [na axila, em cima do ombro]}`, em partes da altura. **Substitui `ombro` em corpo novo.** `separarBraco`, no `dar_esqueleto.mjs`: mede o caminho andando pela pele, a partir do braço, e não em linha reta; assim as costas e o lado do peito, que ficam perto do braço mas longe pela axila, são do tronco. Testado: `0.02, [0.035, 0.08]`. Largura maior na axila vira aba; menor em cima, degrau. `alisa_em_cima`, opcional: quantas vezes a mais o peso é alisado só no alto do ombro, a até 10% da altura da junta. Tira o degrau sem mexer na axila. Testado na `mulher_p5`: `4` (pele 1174 → 1071, pior ombro 0,16 → 0,28); com `12`, o ombro volta a apertar. Hoje: `mulher_p5`, `homem_p4` e `homem_p8`, e os corpos feitos dos arquivos deles; o `alisa_em_cima`, só na `mulher_p5` |
 | `saia` | Para saia comprida. Foi assim com a `guild_tailor` |
 | `homem` | Muda corpo, rosto e cores da `straw_hat_farmer`, com o `adaptar_homem.mjs`. As regiões são medidas daquele modelo |
 
@@ -694,14 +721,14 @@ Com a coluna `chao`, o quadrado usa uma cena feita à mão, e o script não gera
 ## Testes
 
 ```
-node testes/rodar.mjs tudo     confere tudo, vários ao mesmo tempo. É assim que se roda a suíte inteira: pouco mais de 2 minutos
+node testes/rodar.mjs tudo     confere tudo, vários ao mesmo tempo. É assim que se roda a suíte inteira: uns 3 minutos
 node testes/rodar.mjs          o mesmo, um depois do outro, e bem mais demorado. **Sem nada no fim ele roda tudo:** não serve de ajuda
 node testes/rodar.mjs 08       só o teste 08
 node testes/rodar.mjs 0        uma parte: os de 01 a 09
 node testes/rodar.mjs fotos    tira as fotos para o dono. Com números no fim, só essas
 node testes/rodar.mjs medir    mede o peso com 100 pessoas
 node testes/rodar.mjs medir regua    20, 50 e 100 do corpo atual, paradas, com objeto na mão, andando e andando fora da tela. Comparar com a tabela do pesquisa.md
-node testes/rodar.mjs medir pecas    100 pessoas iguais com 2 peças, 5 peças e 5 juntadas em uma malha (tarefa 64)
+node testes/rodar.mjs medir pecas    100 pessoas iguais com 2 peças, 5 peças e 5 juntadas em uma malha
 node testes/rodar.mjs medir corpos homem_p12 homem_p15    100 pessoas de cada corpo, andando, duas vezes
 node testes/rodar.mjs filmar npc49 rapido expressoes    cada expressão, de perto e na câmera normal
 node testes/rodar.mjs estudio npc31 npc33    a ronda: 12 poses, 4 ângulos, uma pessoa por linha. A aprovada primeiro. 8 segundos
@@ -734,13 +761,13 @@ Rodam em uma cópia, sem tocar no mapa nem no progresso do dono. Coisa nova ganh
 - **Erro ao acaso só aparece com o computador cheio:** rodar o mesmo teste dezenas de vezes, 12 ao mesmo tempo, cada um com a sua pasta em `APPDATA`.
 - **Defeito relatado vira teste antes de ser corrigido.** Assim há certeza da causa, e ele não volta.
 - **Toda ordem nova entra no `15`**, que confere se ela funciona com a pessoa sentada ou de mãos ocupadas.
-- **O `40` mede a pele, e não só os ossos,** dos corpos da lista `CORPOS` em todos os movimentos. Mostra os piores em linhas `MEDIDA`: triângulos que dobram, esmagam ou esticam, pele que chega perto demais do osso, a do ombro à parte, contra o osso do braço, pele abaixo do chão e as juntas que mais erram. As mãos contam à parte. Triângulo menor que 1 cm² (`MENOR_QUE_SE_VE`) não conta: não aparece na câmera, e as dobras de pano e os dedos davam milhares de erros falsos. A medida do ombro com o braço para cima (comemorar, acenar) acusa um defeito real: ver a tarefa 108. Os limites no começo do arquivo são os números de hoje: baixá-los a cada melhoria.
-- **O estúdio (`testes/estudio.gd`) é como se olha um corpo.** Câmera sem perspectiva, luz fixa e mundo à parte, com a régua de 10 cm de `cenas/objetos/estudio.tscn` (`shaders/grade.gdshader`), que também pode ser posta na vila pelo Modo Editor. As poses da ronda, as zonas, a `amplitude` e as cenas do `vivo` estão em `testes/estudio.json`: uma nova é uma linha.
+- **O `40` mede a pele, e não só os ossos,** dos corpos da lista `CORPOS` em todos os movimentos. Mostra os piores em linhas `MEDIDA`: triângulos que dobram, esmagam ou esticam, pele que chega perto demais do osso, a do ombro à parte, contra o osso do braço, pele abaixo do chão e as juntas que mais erram. As mãos contam à parte. Triângulo menor que 1 cm² (`MENOR_QUE_SE_VE`) não conta: não aparece na câmera, e as dobras de pano e os dedos davam milhares de erros falsos. A medida do ombro com o braço para cima (comemorar, acenar) acusa um defeito real nos corpos antigos: ver `erros_e_licoes.md`. Os limites no começo do arquivo são os números de hoje: baixá-los a cada melhoria.
+- **O estúdio (`testes/estudio.gd`) é como se olha um corpo.** Serve também a quem saiu do mapa. Câmera sem perspectiva, luz fixa e mundo à parte, com a régua de 10 cm de `cenas/objetos/estudio.tscn` (`shaders/grade.gdshader`), que também pode ser posta na vila pelo Modo Editor. As poses da ronda, as zonas, a `amplitude` e as cenas do `vivo` estão em `testes/estudio.json`: uma nova é uma linha.
   - Zonas: `corpo`, `cabeca`, `ombros`, `maos`, `quadril`, `pes`. `outros` troca os ângulos: o outro lado, três quartos do outro lado, do alto e de cima. `npc33+coque` prova um cabelo.
   - `defeitos` pinta a pele: vermelho estica (mais de 2,2 vezes a área), azul esmaga (menos de 0,4), amarelo vira do avesso.
   - **`amplitude`:** 10 poses com cada junta no limite, sem movimento nenhum (T, braços para cima, à frente, para trás, cruzados, cotovelo dobrado, agachar, chute, abertura, torção). Rodar em corpo novo antes de tudo: se falha aqui, o defeito é da pele; se passa aqui e falha no movimento, é do movimento. A lista vem do que rigadores usam ([pixune](https://pixune.com/blog/rigging-and-skinning-pipeline-for-characters/), [weightforge](https://github.com/chris-straka/weightforge)).
   - **`piores`:** mede todos os movimentos em 8 instantes e fotografa os 8 em que a última pessoa está pior que a primeira. Substitui escolher instante a olho.
-  - **`vivo`,** com ou sem o nome da cena (`defesa`, `guarda`, `cerca`, `muro_baixo`, `muro_alto`, `barra`, `escada`): a pessoa de verdade, com os comandos e os obstáculos. **É o único jeito de ver o que o jogo monta na hora:** defesa, punho, olhar e pista. Diz quantos centímetros da pele entram no obstáculo ou no chão; obstáculo que não é caixa não é medido.
+  - **`vivo`,** com ou sem o nome da cena (a lista é o `vivo` do `testes/estudio.json`): a pessoa de verdade, com os comandos e os obstáculos. **É o único jeito de ver o que o jogo monta na hora:** defesa, punho, olhar e pista. Diz quantos centímetros da pele entram no obstáculo ou no chão; obstáculo que não é caixa não é medido.
   - Uso: rodar a ronda, ler a tabela `MEDIDA`, abrir só as poses em que a nova está pior que a aprovada, e nessas usar zona e `defeitos`. Parada, tudo tem de dar zero.
   - A tabela diz em que peça está o defeito, mas não vê tudo, e às vezes sobe quando o corpo melhora: ao consertar a axila, os defeitos saíram das costas e se juntaram nela, onde são naturais. Decidir pela foto e pela medida juntas. Olhar sempre `cabeca`, `maos` e `ombros` de corpo novo, **com o corpo aprovado na linha de cima**: a mão em garra parecia defeito da npc33 e era de todos.
 - **O vigia (`testes/vigiar.gd`) acha o que ninguém procurou.** Os limites e os ossos medidos estão em `testes/vigia.json`. Não aprova nem reprova. Cada achado vira um relato em `_Docs/fotos/vigia/`, e a frase diz a última ação e os três últimos movimentos. Mede só a última pose de cada quadro: em uma troca de movimento, o esqueleto é atualizado duas vezes. A base de comparação é `testes/vigia_antes.json`.

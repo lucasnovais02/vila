@@ -2,7 +2,7 @@ extends "res://testes/base.gd"
 ## O golpe com o corpo todo, da npc41 em diante: o corpo que colide vai com o quadril, ninguém entra em ninguém, e o punho encosta em quem apanha, de qualquer altura. Achado pelo raio-x.
 
 const LUGAR := Vector3(-20, 0, 20)
-const CORPOS := {"npc88": ["homem", {}], "npc89": ["feminino", {"cabeca": "careca_mulher", "corpo": "mulher_p5"}]}
+const CORPOS := {"npc88": ["homem", {}], "npc87": ["homem", {"cabeca": "careca_homem_2", "corpo": "homem_p20"}], "npc89": ["feminino", {"cabeca": "careca_mulher", "corpo": "mulher_p5"}]}
 const ALTURAS := [0.85, 1.0, 1.12]
 const GOLPES := ["soco_curto", "direto", "gancho", "gancho_de_baixo", "soco_forte", "chute"]
 ## Do punho até a pele, no acerto, em metros. Sem o ajuste, até 0,4.
@@ -56,7 +56,7 @@ func testar() -> void:
 
 
 func _golpear(nome: String, golpe: String) -> void:
-	await por(_leva, LUGAR + Vector3(0, 0, Luta.golpes[golpe].distancia + 0.1), LUGAR)
+	await por(_leva, LUGAR + Vector3(0, 0, _bate.aparencia.no_corpo(Luta.golpes[golpe]).distancia + 0.1), LUGAR)
 	await por(_bate, LUGAR, _leva.global_position)
 	if not _bate.luta.em_guarda:
 		_bate.luta.alternar_guarda()

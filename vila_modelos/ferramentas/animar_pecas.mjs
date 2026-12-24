@@ -13,6 +13,7 @@ import { PONTAS } from './pontas_dos_dedos.mjs';
 import { dobrarMao } from './dobrar_maos.mjs';
 import { fileiraDo, SOLTOS } from './trocar_maos.mjs';
 import { accad } from './accad.mjs';
+import { explosive } from './explosive.mjs';
 import { kalungis } from './kalungis.mjs';
 import { mixamo } from './mixamo.mjs';
 import { MODELOS } from './abrir_pessoa.mjs';
@@ -330,7 +331,7 @@ function conter(a, ajuste) {
 }
 
 // os pacotes com um arquivo por movimento
-const LEITORES = { accad, kalungis };
+const LEITORES = { accad, explosive, kalungis };
 
 // Cada ator tem os ombros em uma altura, e copiar o ângulo deles derruba os nossos. Para o corpo com "nivela_ombro", em modelos.json:
 // a clavícula guarda só o quanto se mexeu desde o ator em pé e parado, e parte do nosso parado. O braço continua virado para onde estava.
@@ -358,7 +359,8 @@ function nivelarOmbro(a, orig) {
 }
 // "bracos_de": [conjunto, movimento, de, ate]. As pernas e o tronco ficam, e os braços passam a ser os daquele movimento, no compasso das pernas daqui.
 // De e ate são partes do movimento, de 0 a 1, em que os braços vão chegando. Ao contrário, [.7, .1], vão embora. Sem os dois, são sempre os de lá
-const lerMovimento = ([p, orig, repete, ajuste]) => p == 'mixamo' ? traduzir(mixamo(orig), 'mixamo_com', M, repete, ajuste) : traduzir(LEITORES[p]?.(orig) ?? pac[p], orig, M, repete, ajuste);
+const MIXAMO = ['mixamo', 'mixamo_2'];
+const lerMovimento = ([p, orig, repete, ajuste]) => MIXAMO.includes(p) ? traduzir(mixamo(orig, p), 'mixamo_com', M, repete, ajuste) : traduzir(LEITORES[p]?.(orig) ?? pac[p], orig, M, repete, ajuste);
 const passada = (a, i) => corpo(a, i)('Foot.L').P[2] - corpo(a, i)('Foot.R').P[2];
 const QUANDOS = 60; // em quantos pontos da passada se procura o que mais combina
 function trocarBracos(a, acao, [deOnde, qual, de, ate]) {
@@ -390,6 +392,29 @@ function fecharAMao(a, quanto) {
 	for (const l of ['L', 'R'])
 		a.giros['Fingers.' + l] = a.t.flatMap(() => mul(M.no['Fingers.' + l].n.rotation ?? PARADO, giro(['x', (de + (ate - de) * quanto) * Math.PI / 180])));
 }
+// "macio", em quadros: mistura cada quadro com os vizinhos. Para a gravação em que o membro atravessa o golpe em um quadro só. Só em movimento que não repete
+function amaciar(a, quadros) {
+	const u = a.t.length - 1;
+	const ate = Math.ceil(quadros * 3);
+	for (const [osso, v] of Object.entries(a.giros)) {
+		const n = osso == 'sobe' ? 3 : 4;
+		a.giros[osso] = a.t.flatMap((_, i) => {
+			const aqui = v.slice(i * n, i * n + n);
+			const soma = aqui.map(() => 0);
+			let pesos = 0;
+			const longe = Math.min(ate, i, u - i); // nas pontas, a pose fica: é a da guarda
+			for (let k = -longe; k <= longe; k++) {
+				const p = Math.exp(-(k * k) / (2 * quadros * quadros));
+				const x = v.slice((i + k) * n, (i + k) * n + n);
+				const s = n == 4 && x.reduce((t, y, j) => t + y * aqui[j], 0) < 0 ? -p : p;
+				x.forEach((y, j) => soma[j] += y * s);
+				pesos += p;
+			}
+			const tamanho = n == 4 ? Math.hypot(...soma) : pesos;
+			return soma.map(y => y / tamanho);
+		});
+	}
+}
 for (const [n, [p, orig, repete, ajuste]] of Object.entries(movimentos))
 	if (!nosso.no.rapaz.n.extras.gestos[n]) {
 		M.acao = n;
@@ -404,6 +429,8 @@ for (const [n, [p, orig, repete, ajuste]] of Object.entries(movimentos))
 			fecharAMao(anims[n], ajuste.fecha_a_mao);
 		if (ajuste?.abre_bracos)
 			abrirBracos(anims[n], ajuste.abre_bracos);
+		if (ajuste?.macio)
+			amaciar(anims[n], ajuste.macio);
 		if (ajuste?.em_pe)
 			porEmPe(anims[n], ajuste.em_pe);
 	}
@@ -684,6 +711,21 @@ function peloPe(a, trechos) {
 		return [x + (y - x) * s, n ? 1 : s];
 	});
 }
+// "alisa", em quadros: espalha os trancos do caminho pelos quadros vizinhos. O começo e o fim ficam onde estão
+function alisar(valores, quadros) {
+	const ate = Math.ceil(quadros * 3);
+	const u = valores.length - 1;
+	const macio = valores.map((_, i) => {
+		let [soma, peso] = [0, 0];
+		for (let k = -ate; k <= ate; k++) {
+			const p = Math.exp(-(k * k) / (2 * quadros * quadros));
+			soma += valores[Math.min(u, Math.max(0, i + k))] * p;
+			peso += p;
+		}
+		return soma / peso;
+	});
+	return macio.map((v, i) => v + (valores[0] - macio[0]) * (1 - i / u) + (valores[u] - macio[u]) * i / u);
+}
 for (const [n, [, , , ajuste]] of Object.entries(movimentos)) {
 	if (!ajuste?.leva)
 		continue;
@@ -703,6 +745,8 @@ for (const [n, [, , , ajuste]] of Object.entries(movimentos)) {
 		s[i * 3 + 1] -= (pisa ? pisa[i][0] : alto) / escala;
 		s[i * 3 + 2] -= frente / escala + z0 - zp;
 	});
+	if (ajuste.alisa) // só agora: a pose já largou o tranco, junto com o caminho gravado
+		alisar(caminho.map(p => p[0]), ajuste.alisa).forEach((v, i) => caminho[i][0] = v);
 	const amostras = ajuste.amostras ?? AMOSTRAS;
 	levam[n] = [0, 1].map(k => [...Array(amostras + 1)].map((_, q) => +caminho[Math.round(q * u / amostras)][k].toFixed(3)));
 }
@@ -744,6 +788,35 @@ if (MODELOS[nome].braco_cruza)
 		if (pior > MODELOS[nome].braco_cruza.ate)
 			console.log(`  ${n}: o braço cruzava ${pior.toFixed(0)} graus`);
 	}
+
+// O tronco de quem gravou, ou do boneco do pacote, é mais fino que o nosso, e o punho junto do peito entrava nele.
+// "fora_do_peito", em metros: o mais perto que a mão e os dedos ficam da linha do quadril ao pescoço. Sai para a frente do peito, e o cotovelo acompanha
+function tirarDoPeito(a, longe) {
+	const perto = longe / escala;
+	for (const l of ['L', 'R'])
+		for (let i = 0; i < a.t.length; i++) {
+			const g = corpo(a, i);
+			const [base, topo] = [g('Hips').P, g('Neck').P];
+			const eixo = sub(topo, base);
+			const frente = unir(rot(mul(g('Chest').Q, inv(M.no.Chest.Q)), [0, 0, 1]));
+			let falta = 0;
+			for (const osso of ['Hand.' + l, 'Fingers.' + l]) {
+				const v = sub(g(osso).P, base);
+				const q = Math.max(0, Math.min(1, v.reduce((x, y, k) => x + y * eixo[k], 0) / eixo.reduce((x, y) => x + y * y, 0)));
+				const fora = sub(v, esc(eixo, q));
+				// quanto andar para a frente até a distância ser a pedida
+				const b = fora.reduce((x, y, k) => x + y * frente[k], 0);
+				const c = fora.reduce((x, y) => x + y * y, 0) - perto * perto;
+				if (c < 0)
+					falta = Math.max(falta, Math.sqrt(b * b - c) - b);
+			}
+			if (falta > 0)
+				alcancar(a, i, osDoBraco(l), som(g('Hand.' + l).P, esc(frente, falta)));
+		}
+}
+for (const [n, [, , , ajuste]] of Object.entries(movimentos))
+	if (ajuste?.fora_do_peito)
+		tirarDoPeito(anims[n], ajuste.fora_do_peito);
 
 // O osso do braço de uma pessoa não gira mais que uns 90 graus em torno dele mesmo. Alguns movimentos de fora pedem 150, com o braço esticado, e a pele do ombro se torce toda.
 // torcao_do_braco: de modelos.json, em graus. O que passa disso vai para o antebraço, que continua apontando para o mesmo lugar, e a mão não muda
@@ -889,7 +962,7 @@ J.animations = Object.entries(anims).map(([n, a]) => {
 const K = proporcao(M, pac[1]) * escala;
 const vel = a => typeof movimentos[a][0] == 'string' ? +(anims[a].rapidez * escala).toFixed(2) : passo(PACOTES[movimentos[a][0]], movimentos[a][1], K);
 // de onde veio cada movimento, para a ficha do Modo Editor
-const nomeDoPacote = p => ({ accad: 'ACCAD', kalungis: 'Kalungis', mixamo: 'Mixamo' })[p] ?? 'Quaternius ' + p;
+const nomeDoPacote = p => ({ accad: 'ACCAD', explosive: 'Explosive', kalungis: 'Kalungis', mixamo: 'Mixamo', mixamo_2: 'Mixamo' })[p] ?? 'Quaternius ' + p;
 const origem = Object.fromEntries(Object.entries(movimentos).filter(([n]) => !gestos[n]).map(([n, [p, animacao]]) => [n, nomeDoPacote(p) + ': ' + animacao.split('/').at(-1)]));
 const passosPorRumo = Object.fromEntries(Object.keys(anims).filter(n => PASSOS_POR_RUMO.test(n)).map(n => [n, vel(n)]));
 const viram = Object.fromEntries(Object.entries(anims).filter(([, a]) => a.viradas).map(([n, a]) => [n, a.viradas]));

@@ -112,10 +112,11 @@ relogio = NodePath("../Relogio")
 camera = NodePath("../Camera")
 chao = NodePath("../Cenario/Chao")
 
-[node name="Observador" type="Node" parent="." node_paths=PackedStringArray("camera", "editor")]
+[node name="Observador" type="Node" parent="." node_paths=PackedStringArray("camera", "controle", "editor")]
 process_mode = 3
 script = ExtResource("observador")
 camera = NodePath("../Camera")
+controle = NodePath("../ControleJogador")
 editor = NodePath("../ModoEditor")
 
 [node name="Progresso" type="Node" parent="." node_paths=PackedStringArray("mundo", "relogio")]

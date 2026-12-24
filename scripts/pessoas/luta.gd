@@ -18,6 +18,10 @@ const ENCARA := 4.0
 ## Segundos depois do acerto até a pessoa poder largar o golpe para andar, defender ou esquivar. Golpe pesado tem o seu, em "solta" na tabela.
 const SOLTA := 0.08
 const ESQUIVA := "esquivar"
+## A defesa com o corpo todo, e o que ela faz quando segura um golpe e quando se abre. Quem não as sabe só ergue os antebraços.
+const DEFESA := "defender"
+const DEFESA_ATINGIDA := "defesa_atingida"
+const DEFESA_ABERTA := "defesa_aberta"
 ## Segundos depois de um golpe em que o próximo toque continua a sequência.
 const TEMPO_DA_SEQUENCIA := 0.5
 ## Hitstop: os dois param um instante quando o golpe acerta, e quem apanha treme. Sem ele, o golpe parece passar pelo ar.
@@ -160,8 +164,7 @@ func golpear(nome: String) -> void:
 	humano.manobra.cancelar()
 	defender(false)
 	_alvo = alvo()
-	# "do_corpo": o que muda no corpo que tem outra gravação deste golpe
-	_golpe = golpes[nome].merged(golpes[nome].get("do_corpo", {}).get(humano.aparencia.corpo, {}), true)
+	_golpe = humano.aparencia.no_corpo(golpes[nome])
 	if _alvo != null:
 		_encarado = _alvo
 		humano.olhar_para(_alvo.global_position)
@@ -252,8 +255,10 @@ func defender(sim: bool, insistindo := false) -> void:
 		if golpeando():
 			_acabar()
 	defendendo = sim
+	if humano.aparencia.sabe(DEFESA):
+		humano.animador.mudar_postura(DEFESA if sim else "guarda")
 	# os antebraços na frente do rosto. O corpo continua na guarda
-	if sim:
+	elif sim:
 		humano.aparencia.posar_maos("bloquear")
 	else:
 		humano.aparencia.largar_pose()
@@ -296,7 +301,9 @@ func _receber(golpe: Dictionary, para_longe: Vector3, onde: Vector3) -> float:
 	var abriu: bool = segurou and golpe.get("forte", false) and regras.forte_abre_a_guarda
 	Impacto.mostrar(humano.get_parent(), onde, para_longe, Impacto.DEFENDEU if segurou else Impacto.FERIU)
 	if abriu:
-		humano.tombo.balancar("levar_golpe", regras.guarda_aberta)
+		humano.tombo.balancar(DEFESA_ABERTA if humano.aparencia.sabe(DEFESA_ABERTA) else "levar_golpe", regras.guarda_aberta)
+	elif segurou and humano.aparencia.sabe(DEFESA_ATINGIDA):
+		humano.animador.comecar_passagem(DEFESA_ATINGIDA)
 	elif not segurou:
 		_ferir(golpe, para_longe, para_longe.dot(humano.global_basis.z) > 0.0)
 	var parada: float = PARADA_NA_DEFESA if segurou and not abriu else golpe.get("parada", PARADA)

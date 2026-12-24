@@ -16,7 +16,9 @@ Refazer: `node testes/rodar.mjs aprovar gosto`. A lista é `gosto`, em `testes/e
 
 - **Não:** chibi, realista, linha preta de desenho animado, low poly sem rosto pintado.
 - **Não:** pouso de super-herói em pulo comum; ombro pontudo ao empurrar.
-- **Não, de 23/12/2026, na npc53:** ombros caídos, braços colados ao corpo, mãos moles andando, boca com uma tira de dentes, punho com um dedo solto, coxa que afina com a perna alta, chute duro. A npc54 refaz tudo isso; falta ele aprovar.
+- **Não, de 23/12/2026, na npc53:** ombros caídos, braços colados ao corpo, mãos moles andando, boca com uma tira de dentes, punho com um dedo solto, coxa que afina com a perna alta, chute duro. A npc54 refaz tudo isso. Em 24/12/2026 ele andou com ela, e a travada sumiu; falta ele julgar o resto.
+- **Sim, de 24/12/2026, nos visitantes:** mãos e cavar do npc_z06; combate, bloqueio e pegar do chão pondo no bolso do npc_z08; olhos do npc_z05.
+- **Não, no mesmo dia:** andar calculado, liso demais (npc_z05); golpe feito de poucas poses; travada na volta do laço; animação acelerada para disfarçar.
 - **Regra do dono:** "se você olhar e parecer esquisito ou feio, precisa de conserto". Vale mesmo que a medida passe.
 
 Quando o dono disser "ficou bom" ou "feio", acrescentar a linha aqui e em `estudio.json` na mesma hora. "Ficou bom" também pede `node testes/rodar.mjs aprovar npcNN`.

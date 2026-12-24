@@ -159,6 +159,8 @@ func mover(rapidez: float, carregando: bool, para := Vector3.BACK) -> void:
 		_interromper_gesto() # as mãos estão ocupadas
 	if _no_ar or _corpo_todo:
 		return
+	if _postura == Luta.DEFESA:
+		rapidez = 0.0 # o golpe empurra quem se defende, mas ela não dá passos
 	if not carregando and not encarando and _postura == "" and arranque.seguir(rapidez):
 		return
 	if rapidez <= PARADA:

@@ -59,22 +59,26 @@ func cair_de(altura: float) -> void:
 
 ## "balanco" diz o "ritmo" e quando "solta". Sem ele, vale o de dados/combate.json.
 func balancar(reacao := "levar_golpe", balanco: Dictionary = Luta.regras.balanco) -> void:
-	_comecar([balanco.merged({"movimento": reacao})])
+	_comecar([balanco.merged({"movimento": reacao}).merged(humano.aparencia.no_corpo(Luta.regras.reacoes), true)])
 
 
 ## Larga tudo, cai e depois levanta sozinha. Empurrada pelas costas, cai de bruços.
 func derrubar(de_brucos := false) -> void:
-	humano.parar_tudo()
-	_queda = Luta.regras.tombo.de_brucos if de_brucos else Luta.regras.tombo.de_costas
+	_escolher(de_brucos)
 	_comecar([{"movimento": _queda.cair, "ritmo": _queda.ritmo, "ate": _queda.ate}, _ao_levantar()])
+	humano.velocity -= humano.global_basis.z * _queda.get("empurra", 0.0) # na gravação que cai no lugar, é o corpo que vai para trás
 	_no_chao = true
 
 
 func morrer(de_brucos := false) -> void:
-	humano.parar_tudo()
-	_queda = Luta.regras.tombo.de_brucos if de_brucos else Luta.regras.tombo.de_costas
+	_escolher(de_brucos)
 	_comecar([{"movimento": _queda.cair, "ritmo": _queda.ritmo, "ate": INF}])
 	_no_chao = true
+
+
+func _escolher(de_brucos: bool) -> void:
+	humano.parar_tudo()
+	_queda = humano.aparencia.no_corpo(Luta.regras.tombo.de_brucos if de_brucos else Luta.regras.tombo.de_costas)
 
 
 ## Para quem estava caído de vez. Com o jogo parado, levanta na hora.

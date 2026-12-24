@@ -1,14 +1,64 @@
 # Relatório da fila
 
-Um trecho por bloco pronto, do mais novo ao mais antigo. A cópia de antes de cada bloco fica em `_Copias/bloco_X/`, e a do mapa, em `_Copias/`, com o nome da pessoa que entrou.
+**É histórico:** cada trecho vale na data dele. O que vale hoje está no `estrutura.md`, no `regras_do_jogo.md` e no `pendencias.md`. Um trecho por bloco pronto, do mais novo ao mais antigo. A cópia de antes de cada bloco fica em `_Copias/bloco_X/`, e a do mapa, em `_Copias/`, com o nome da pessoa que entrou.
 
 ## Perguntas para o dono
 
-- **170:** "Arremesse... Em mim" machuca quem pediu. Deve continuar assim, cair aos pés ou ser apanhado no ar?
-- **143:** quem desiste de uma ordem diz o motivo onde está. Deve sempre voltar para contar a quem pediu? Hoje só volta quem precisa de ajuda com a caixa grande.
-- **158:** a ajuda da mira está boa? O corpo desce bastante depois de jogar: agrada, ou prefere mais contido?
-- **147:** quem se joga deve ser guardado em cada jogo salvo? Hoje vem do mapa, e é a mesma pessoa nos três.
-- **157, combate:** as três regras novas (defesa corta o soco comum; golpe forte abre a guarda; esquiva para os lados) ficam?
+Nenhuma em aberto que segure o trabalho.
+
+**Respondidas em 23/12/2026.** Para ele, tudo isto é avançado, e agora é hora da estrutura. Nada a fazer por enquanto:
+
+- **170, "Arremesse... Em mim":** as três coisas podem existir: machucar, cair aos pés e ser apanhado no ar. Ainda é muito cedo para fazer.
+- **143, voltar para contar por que desistiu:** a resposta veio incompleta ("Normalmente, a lógica..."). Fica como está. Perguntar de novo só quando o assunto voltar.
+- **158, ajuda da mira:** é ferramenta de desenvolvimento, e para isso ajuda. Fica.
+- **147, guardar em cada jogo salvo com quem se joga:** sem necessidade agora, atrapalharia o desenvolvimento da estrutura.
+- **157, as três regras do combate:** não são regras do jogo ainda. Os movimentos existem para calibrar. Antes de decidir, pesquisar na internet como os jogos fazem e qual é o melhor padrão de mercado.
+
+## 225 e 226: a luta do npc_z08 no nosso corpo, e cavar e empurrar (24/12/2026)
+
+- **npc55,** cabelo prateado, corpo `homem_p20`, id 203 no mapa, ao lado da npc54, atrás da caixa. No resto, é igual à npc54.
+- **225:** guarda e passos da guarda, cinco socos, chute, defesa do corpo todo (sente o golpe, e se abre com o forte), apanhar, cair, levantar, rolar e esquivar vêm da Explosive. Guardar no bolso só toca pela ficha (F1).
+- **226:** cavar, começar a empurrar, empurrar e parar, do arquivo do npc_z06, sem o quadro repetido. Também só pela ficha: falta a pá, e as mãos na alça (193, 214).
+- **A gravação da Explosive tem trancos,** e é provavelmente o "acelerado para disfarçar" que o dono sentiu: no direto a mão andava a 41 m/s em um quadro, e no rolar o corpo andava 65 cm em dois. Foram alisados.
+- **Dois defeitos só apareceram de perto,** com os testes passando: o punho meio aberto, e a mão direita dentro do peito no fim do soco curto.
+- **Muda também a npc54 e as que têm `golpe_no_alvo`:** ao emendar um golpe no outro, a mão não dá mais um pulinho (de até 14 m/s para 5). **Fica:** sair correndo no meio do chute ainda dá um salto de 1 ou 2 quadros, a uns 20 m/s.
+- **Escolhas minhas:** quem cai é jogado para longe de quem bateu; em guarda ela anda a 1,9 m/s, a velocidade da gravação; o soco forte é o gancho para cima.
+- **Alarme falso conhecido do vigia:** "joelho para trás" no chute. É um chute de lado, e a perna está certa.
+- **Testes:** `56` (novo), `53`, `40` e `32` com o corpo novo. A prova de que o `97` acusa falhava às vezes, por calcular o estrago com os ossos sem os ajustes: consertada. Cópias de antes: `_Copias/bloco_npc55/` e `mundo_antes_npc55`, em `_Copias/`.
+
+## O que o dono achou dos visitantes novos (24/12/2026)
+
+| Quem | Bom | Ruim |
+|---|---|---|
+| **z07, moça do Manneko** | A boca abre de verdade e o cabelo mexe, parada. Aponta com o dedo (E) | Os movimentos em geral são horríveis, e a mão nas outras animações |
+| **z05, Scarlet** | Andar e corrida fluidos, sem deformar. Corpo bem feito, rabo que se move sozinho. **Os olhos: pisca, e as 6 caras (G). "Precisamos aprender como fizeram isto"** | Andar e corrida têm algo que não é natural. Combate truncado. Mão feia, que deforma. A boca |
+| **z06, kirbycope** | **As melhores mãos até agora, e o cavar (F) muito bom.** Um dos melhores materiais de pesquisa | Uma travada no andar, que estraga tudo |
+| **z08, Explosive** | **A melhor referência de combate até agora.** Casa com a câmera isométrica. Bloqueio, mãos e dedos bons. Pegar do chão e pôr no bolso (E) "ficou muito legal" | Algumas animações pouco fluidas, aceleradas para disfarçar |
+
+**Investigado pelo Claude no mesmo dia:**
+
+- **A travada do z06:** o corpo para de verdade, de 1,2 a 0 m/s, a cada volta do andar (1,2 s). No arquivo do autor o primeiro quadro está repetido, em 97 dos 117 movimentos em laço. O autor consertou à mão uns 30, e o andar não está entre eles. O arquivo congela por 0,03 s, e a aceleração limitada do `visitante.gd` estica para uns 0,1 s. A npc54 não tem o defeito: medida nos 22 laços dela.
+- **O estranho no andar da Scarlet:** é tudo calculado. O corpo avança em velocidade quase igual (1,39 a 1,45 m/s), e uma pessoa gravada acelera e freia a cada passo (z06: 1,2 a 1,9). Andando, o pé apoiado escorrega a uns 0,28 m/s, contra 0,05 no z06. Os dois lados e todos os passos são iguais. Que seja isso o que o dono sentiu é a leitura do Claude.
+- **O combate dela** são de 5 a 7 poses por golpe, com o código preenchendo o meio, e os dedos fecham por uma conta só.
+- **Os olhos dela** e **a boca da moça:** `mao_e_rosto.md`, "O que se aprendeu com os visitantes".
+
+## 224: mais quatro visitantes (23/12/2026)
+
+- **O dono jogou com os quatro primeiros:** a opinião dele está no `regras_do_jogo.md`. O que mais importa: **nenhum deformou.** Aponta para o nosso corpo ou o nosso encaixe, e não para o mundo ou a câmera.
+- **npc_z05** (Scarlet), **npc_z06** (kirbycope), **npc_z07** (Manneko) e **npc_z08** (Explosive), ids 199 a 202, atrás dos outros (z -15). Como funcionam: `estrutura.md`, "Visitantes".
+- **Medido, andar e correr em m/s:** z05 1,4 e 4,7; z06 1,2 e 4,7; z07 0,9 e 3,9; z08 2,2 e 4,2.
+- **Dois defeitos achados nas fotos, com o teste passando:** a Scarlet não andaria no jogo, porque ele recarrega as teclas depois que ela nasce; e a moça do Manneko deslizava parada. Os dois viraram conferência no teste `55`.
+- **O pulo** de todos, menos o da Scarlet, usa o impulso do catprisbrey.
+- Cópias de antes: `_Copias/bloco_visitantes_2/` e `mundo_antes_visitantes_2`, em `_Copias/`.
+
+## 223: os visitantes (23/12/2026)
+
+- **npc_z01 e npc_z02** (Quaternius) e **npc_z03 e npc_z04** (catprisbrey), ids 195 a 198, em fila própria (z -13). Como funcionam: `estrutura.md`, "Visitantes".
+- **Medido:** andam a 0,97 a 1,14 m/s e correm a 5,1 a 5,4 m/s, a velocidade gravada pelo autor. Os nossos: 1,5 e 3,4.
+- **Do jeito que vieram:** as sobrancelhas do Quaternius são brancas, porque o autor espera que se pinte, e ele não traz cabelo no corpo. O elmo do catprisbrey fica escondido, como na jogadora dele.
+- **O golpe do catprisbrey é de espada,** e ele está de mão vazia.
+- **Um achado:** com o mapa de ossos da Godot, corpo e animações do Quaternius casam sem nenhuma correção nossa.
+- Cópias de antes: `_Copias/bloco_visitantes/` e `mundo_antes_visitantes`, em `_Copias/`.
 
 ## 215 a 222: o que o dono não aprovou na npc53, refeito na npc54 (23/12/2026)
 

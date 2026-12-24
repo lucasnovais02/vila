@@ -7,9 +7,9 @@ const lado = (m, q) => ({ [m + 'Shoulder']: 'clavicle_' + q, [m + 'Arm']: 'upper
 const NOMES = { Hips: 'pelvis', Spine: 'spine_01', Spine1: 'spine_02', Spine2: 'spine_03', Neck: 'neck_01', Head: 'Head', ...lado('Left', 'l'), ...lado('Right', 'r') };
 const trocar = n => NOMES[(n ?? '').replace('mixamorig_', '')] ?? n;
 
-// nome: o do arquivo, sem .fbx, com a subpasta se houver
-export function mixamo(nome) {
-	const glb = converter(path.join(PACOTES.mixamo, nome + '.fbx'), 'mixamo - ' + nome.replaceAll('/', ' - ') + '.glb');
+// nome: o do arquivo, sem .fbx, com a subpasta se houver. pacote: a pasta, em animacoes.json. O "mixamo_2" veio junto de outro projeto
+export function mixamo(nome, pacote = 'mixamo') {
+	const glb = converter(path.join(PACOTES[pacote], nome + '.fbx'), pacote + ' - ' + nome.replaceAll('/', ' - ') + '.glb');
 	const m = ler(glb);
 	m.no = Object.fromEntries(Object.entries(m.no).map(([n, x]) => [trocar(n), x]));
 	for (const n of m.j.nodes)

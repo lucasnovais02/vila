@@ -1,0 +1,53 @@
+{
+	"como_funciona": "Personagens prontos de outros autores, para comparar com os nossos. Cada visitante é uma cena com o mesmo nome, nesta pasta, e uma linha aqui. 'acoes' liga a ação do jogo à animação do autor; 'teclas' são as que tocam uma vez até o fim; 'modos', as que se segura; 'vitrine', as que o G passa uma a uma. Sem 'animacoes', elas vêm dentro do modelo. 'velocidades', em m/s, é de quem anda sem sair do lugar, e foi medida no pé apoiado. O npc_z05 usa o código do próprio autor: as teclas dele estão no visitante_snayneo.gd.",
+	"visitantes": {
+		"npc_z01": {"autor": "quaternius", "nome": "Quaternius, homem"},
+		"npc_z02": {"autor": "quaternius", "nome": "Quaternius, mulher"},
+		"npc_z03": {"autor": "catprisbrey", "nome": "catprisbrey, homem", "esconder": ["Helm"]},
+		"npc_z04": {"autor": "catprisbrey", "nome": "catprisbrey, mulher", "esconder": ["Helm"]},
+		"npc_z05": {"autor": "snayneo", "nome": "Scarlet, do Snayneo"},
+		"npc_z06": {"autor": "kirbycope", "nome": "kirbycope, com Mixamo"},
+		"npc_z07": {"autor": "manneko", "nome": "Low Poly Girl, do Manneko"},
+		"npc_z08": {"autor": "explosive", "nome": "RPG, da Explosive"}
+	},
+	"autores": {
+		"catprisbrey": {
+			"animacoes": "res://visitantes/catprisbrey/MeleeLib.res",
+			"preparo_do_pulo": 0.2,
+			"acoes": {"parado": "LightIdle", "andar": "root-LightWalking", "correr": "root-LightRunning", "no_ar": "LightFalling",
+				"teclas": {"agachar": "root-Roll", "golpe": "root-Slash1", "pular": "Jump"}}
+		},
+		"explosive": {
+			"raiz": "Armature/Skeleton3D:Motion",
+			"preparo_do_pulo": 0.1,
+			"acoes": {"parado": "UnarmedIdle", "andar": "UnarmedStrafeForward", "correr": "UnarmedRunForward", "no_ar": "UnarmedFall", "pousar": "UnarmedLand",
+				"teclas": {"agachar": "UnarmedRollForward", "golpe": "UnarmedAttackR1", "guarda": "UnarmedBlock", "pegar": "UnarmedPickup", "pular": "UnarmedJump", "usar": "UnarmedActivate"},
+				"vitrine": ["UnarmedAttackKickL1", "UnarmedAttackL1", "UnarmedBlockGetHit1", "UnarmedBoost1", "UnarmedDeath1", "UnarmedDiveRollForward1", "UnarmedDodgeBackward", "UnarmedDodgeLeft", "UnarmedDodgeRight", "UnarmedGetHitB1", "UnarmedGetHitF1", "UnarmedGetup1", "UnarmedIdleAlert1", "UnarmedIdleInjured", "UnarmedKnockbackBack1", "UnarmedKnockdown1", "UnarmedRevive1", "UnarmedRollBackward", "UnarmedRollLeft", "UnarmedRollRight", "UnarmedRunBackward", "UnarmedRunLeft", "UnarmedRunRight", "UnarmedSprint", "UnarmedStrafeBackward", "UnarmedStrafeLeft", "UnarmedStrafeRight", "UnarmedStunned", "UnarmedTurn180Left", "UnarmedTurnLeft90", "UnarmedTurnRight90", "UnarmedWalkInjured"]}
+		},
+		"kirbycope": {
+			"animacoes": "res://visitantes/kirbycope/Mixamo.res",
+			"preparo_do_pulo": 0.4,
+			"acoes": {"parado": "Idle", "andar": "Standard Walk", "correr": "Running", "no_ar": "Falling Idle",
+				"teclas": {"arremessar": "Throw", "golpe": "Boxing Short Head Jab", "guarda": "Shove Reaction", "pegar": "Button Pushing", "pular": "Jumping Up", "usar": "Digging"},
+				"pular_andando": {"animacao": "Running Jump", "preparo": 0.1},
+				"modos": {
+					"agachar": {"parado": "Crouching Idle", "andar": "Crouched Walking", "correr": "Crouched Walking"},
+					"encarar": {"parado": "Idle", "andar": "Pushing", "correr": "Pushing"}
+				},
+				"vitrine": ["Backflip", "Boxing Idle", "Braced Hang Climbing On", "Braced Hang Hop Up", "Braced Hang Idle", "Braced Hang Shimmy Left", "Climbing Down Wall", "Climbing Up Wall", "Crouched Sneaking Left", "Falling To Dive Forward", "Fishing Cast", "Fishing Idle", "Flying", "Free Hanging Climbing On", "Free Hanging Idle", "Getting Hit", "Left Strafe", "Left Strafe Walk", "Male Reaction Hit On The Left Side", "Mutant Breathing Idle", "Petting Animal", "Pushing Start", "Pushing", "Pushing Stop", "Right Strafe", "Right Strafe Walking", "Running Backward", "Running Foward Flip", "Running Slide", "Shove Reaction", "Sitting Down Idle", "Sitting On Idle", "Sitting Typing", "Sitting Victory", "Skateboarding Idle", "Sprint", "Standing Dive Forward", "Standing Throw", "Stomping", "Swimming", "Swimming At Edge", "Sword And Shield Block Idle", "Sword And Shield Cross Slash", "Sword And Shield Walk", "Treading Water", "Walking Backwards", "Waving"]}
+		},
+		"manneko": {
+			"velocidades": {"run": 3.89, "walk": 0.89, "walk_fast": 1.03, "walk_stairway_root": 0.5, "walk_stairway_down_root": 0.5},
+			"preparo_do_pulo": 0.25,
+			"acoes": {"parado": "idle", "andar": "walk", "correr": "run", "no_ar": "jump_falling", "pousar": "jump_end",
+				"teclas": {"agachar": "inspect_ground_start", "pegar": "action_button_click", "pular": "jump_start", "usar": "action_button_open_door"},
+				"vitrine": ["climb_high", "climb_low", "cycle_talking", "expressions_angry", "expressions_blinking", "Idle 2", "Idle 3", "idle_to_sit", "sit_idle", "sit_to idle", "inspect_ground", "inspect_ground_end", "jump_fwd", "walk_fast", "walk_stairway_root", "walk_stairway_down_root"]}
+		},
+		"quaternius": {
+			"animacoes": "res://visitantes/quaternius/UAL1_Standard_RM.glb",
+			"preparo_do_pulo": 0.0,
+			"acoes": {"parado": "Idle", "andar": "Walk", "correr": "Jog_Fwd", "no_ar": "Jump", "pousar": "Jump_Land",
+				"teclas": {"agachar": "Roll", "golpe": "Punch_Jab", "pular": "Jump_Start"}}
+		}
+	}
+}

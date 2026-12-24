@@ -376,6 +376,19 @@ func _passagem(nome: String, c: Dictionary, vista: int, folha: Image, y: int, ce
 			await esperar(0.5)
 			if c.faz == "defender":
 				quem.luta.defender(true)
+			elif c.has("rumo"): # para que lado anda, visto por ela
+				quem.direcao = Vector3(c.rumo[0], 0, c.rumo[1])
+		"esquivar":
+			quem.luta.alternar_guarda()
+			await esperar(0.5)
+			quem.luta.esquivar()
+		"apanhar": # quem está na frente bate com "golpe". "defende": ela se defende
+			for luta: Luta in [quem.luta, rival.luta]:
+				luta.alternar_guarda()
+			await esperar(0.5)
+			quem.luta.defender(c.get("defende", false))
+			await esperar(0.2)
+			rival.luta.golpear(c.golpe)
 		"pegar":
 			quem.pegar_ou_soltar()
 		"pular":

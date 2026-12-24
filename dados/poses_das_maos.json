@@ -31,5 +31,6 @@
 	"homem_p17": {"como":"homem_p12"},
 	"homem_p18": {"como":"homem_p12"},
 	"homem_p19": {"como":"homem_p12"},
+	"homem_p20": {"como":"homem_p12"},
 	"no_ombro": {"direita": {"ponto": [-0.24, -0.32, 0.22], "palma": [1, 0, 0], "dedos": [0, 0.75, 0.6], "cotovelo": [-0.5, -1, -0.2]}}
 }

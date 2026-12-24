@@ -16,7 +16,8 @@ Decisão do dono em 23/12/2026. **A tabela pai, com todos os nomes, as reservas 
 | 4 | `acoes` | Luta, arremesso, trabalho | 2 e 3 |
 
 - **Uma camada só avança com a de baixo aprovada pelo dono.** A capina (193) falhou por isso: é da 4, e as duas mãos na ferramenta, da 3, não existiam. Hoje existem, na npc51 (203).
-- **Exceção já cumprida,** aprovada pelo dono em 23/12/2026 por não poder testar: 202 a 206 e 213 avançaram antes de ele aprovar a camada 1. Ele julga tudo junto, na npc54. Não vale para o que vem depois.
+- **Exceção já cumprida,** aprovada pelo dono em 23/12/2026 por não poder testar: 202 a 206 e 213 avançaram antes de ele aprovar a camada 1. Ele julga tudo junto, na npc54.
+- **A segunda exceção,** dele, em 24/12/2026: a npc55 (225, 226) e a 227 a 230 não esperam a npc54. O resto espera.
 - **O que o conjunto de um corpo troca** (parado, andar e correr do `homem` e da `mulher`) continua na linha dele. Os conjuntos `homem_*` antigos ficam como estão, porque são de pessoas aprovadas.
 - **O que a herança não faz:** melhorar a base não muda uma gravação de corpo inteiro, como a capina. Melhora a entrada e a saída dela.
 - **A passagem de um movimento a outro** é tabela: `dados/arranques.json`, para começar a andar ou a correr, e parar; e as linhas `passagem` do `movimentos.json`, para virar no lugar, sentar, levantar e agachar. Só a curva e a meia-volta andando continuam no código (`Passo`, `Pisada`).
@@ -54,9 +55,9 @@ Cada tipo já tem quem cuide dele. Achar a linha antes de escrever código: quas
 
 | Tipo | O que preencher | Quem cuida sozinho | Conferir com |
 |---|---|---|---|
-| **Passo:** andar, correr, novo jeito de andar | Nome em `PASSOS`, no `animador_humano.gd`. A velocidade em que o pé não desliza é medida na conversão | `Pisada` nas trocas | Teste `51`, com a troca nova na lista |
-| **Postura parada:** guarda, agachado, outro parado | Nome em `EM_PE` | `Pisada` | Teste `51` |
-| **Golpe com a mão ou o pé** | Linha em `golpes.json`: `acerta_em`, `com` e `distancia` saem do raio-x; `mira` e `solta` | `Investida`, em quem tem `golpe_no_alvo` | Teste `53`, com o golpe na lista; cena `..._no_rival`; `percurso npc41` |
+| **Passo:** andar, correr, novo jeito de andar | `"tipo": "passo"` na linha dele, em `movimentos.json`. A velocidade em que o pé não desliza é medida na conversão | `Pisada` nas trocas | Teste `51`, com a troca nova na lista |
+| **Postura parada:** guarda, agachado, outro parado | `"tipo": "em_pe"`, em `movimentos.json` | `Pisada` | Teste `51` |
+| **Golpe com a mão ou o pé** | Linha em `golpes.json`: `acerta_em`, `com` e `distancia` saem do raio-x; `mira` e `solta` | `Investida`, em quem tem `golpe_no_alvo` | Teste `53`, com o golpe na lista; cena `..._no_rival`; `percurso npcNN` |
 | **Golpe com arma** | Linha em `golpes.json` e `golpes` do objeto. Sem `com`: a arma **ainda não mira** | `Empunhadura` segura | `34` e `45` |
 | **Arremesso** | Linha em `movimentos`, no `arremesso.json`: `mira_em` e `solta_em` saem do raio-x, que diz quando a mão está mais atrás e quando vai mais rápida. `sai_de` sai do teste `74`, "saiu a ... do previsto" | `Arremesso` para o corpo na mira e solta. A rapidez se corrige sozinha para cair onde a curva mostrava | Teste `74` |
 | **Atravessar algo:** cerca, muro, escada | Muro e escada: `escalada.json`. O resto: linha em `manobras.json`, e `"leva": true` no `animacoes.json` | `Manobra` e `Maos` | Testes `36`, `37`, `49`, `82`; `percurso` |
@@ -80,6 +81,7 @@ Cada tipo já tem quem cuide dele. Achar a linha antes de escrever código: quas
 | Tranco ao começar | `frear()` zera a velocidade ao começar a manobra | Velocidade a cada 0,07 s: 3,4 → 1,7 | Entrar no ritmo de quem vinha: `embalo` |
 | Tranco ao acabar | `terminar()` volta para o parado, e ela arranca de novo do zero | 4,5 → 0,5 → 3,4 | `terminar_andando`, com a velocidade e a fase do passo |
 | Corpo que anda aos soquinhos | O caminho gravado tem quadros repetidos | Oito partes do raio-x muito desiguais | Velocidade única, e a mão presa no lugar |
+| Travada a cada volta do andar (npc_z06) | O primeiro quadro do laço vem repetido no arquivo. Comum em movimento do Mixamo convertido por outros | Quanto os ossos giram entre 0 e 0,03 s, contra a média do movimento: perto de zero acusa. E a velocidade do corpo, quadro a quadro | Cortar o quadro repetido ao converter |
 | Escalada que parece um boneco puxado para cima | O corpo flutua: começa pendurado, sem o pé ter empurrado; acaba de cócoras e levanta de um salto; e o tempo é o mesmo em qualquer altura | Tempo sem mão nem pé parado (0,5 s); velocidade do quadril para cima (5 m/s) | `Escalada`: anda até lá, apoia, empurra; emenda com `ClimbUp_1m` para levantar; teste `82` |
 | Mão ou corpo que dá um pulo na escada | O apoio seguinte começava antes de o anterior acabar; ou a mão ficava presa mais longe do que o braço alcança, e o corpo ia junto | Altura da mão e do quadril, quadro a quadro | Meio vão para cada apoio, em `_janela`; encurtar a janela no `escalada.json` |
 | Mão que escorrega no apoio | O gravado também escorrega (16 cm na cerca) | Raio-x: "escorrega" | Prender no ponto em que pousou: `maos` |
@@ -90,7 +92,7 @@ Cada tipo já tem quem cuide dele. Achar a linha antes de escrever código: quas
 | Joelho que dobra para trás em golpe perto de parede | O desvio empurrava o joelho para fora da parede, sem limite de lado | `vigiar`: "dobra o joelho para trás"; `cena` com e sem o muro; teste `50` | `JOELHO_NA_FRENTE`, em `desvio.gd`: o cotovelo pode ir para trás, o joelho não. Em troca, a canela pode entrar na parede por instantes |
 | Corpo puxado para trás de uma vez, no fim de um golpe | O movimento acaba um quadro antes, a Godot passa a dizer que ele está no segundo zero, e quem anda por ele volta tudo | `percurso npc41`: "maior rapidez" (era 8,6 m/s). **O teste `53` não reproduz** | `AnimadorHumano.instante()`, nunca `current_animation_position` direto |
 | Mão que atravessa ou não toca o objeto | Um número só para mãos de tamanhos diferentes | `estudio ... vivo mao_graveto`, em milímetros | `rodar.mjs encaixar npcNN` |
-| Pé que arrasta ao trocar de passo, ao parar e ao virar parado | A mistura: em 0,2 s as pernas atravessam de uma pose à outra com o pé no chão, a até 5 m/s. **Não é** a fase do passo: acertar "o mesmo pé" por corpo foi medido e piorou | Teste `51`: centímetros que o pé apoiado desliza, com e sem a peça | `pisada.gd` prende o pé. Ação nova de quem está de pé entra em `EM_PE` ou `PASSOS`, no `animador_humano.gd` |
+| Pé que arrasta ao trocar de passo, ao parar e ao virar parado | A mistura: em 0,2 s as pernas atravessam de uma pose à outra com o pé no chão, a até 5 m/s. **Não é** a fase do passo: acertar "o mesmo pé" por corpo foi medido e piorou | Teste `51`: centímetros que o pé apoiado desliza, com e sem a peça | `pisada.gd` prende o pé. Ação nova de quem está de pé precisa do `tipo` certo (`em_pe` ou `passo`), em `movimentos.json` |
 | Braço que vira uma bola no ombro, ou parece cortado | O movimento cruza o peito além do que um ombro de gente vai, e a clavícula não ia para a frente | Teste `40`, linha "ombro"; `fazer_pecas.mjs` lista "o braço cruzava" | `braco_cruza`, em `modelos.json`. Não era a pele: conter o braço todo não resolvia |
 | Joelho que dobra para trás quando se move o pé | Perna quase reta: a direção do joelho tirada do quadril até ele aponta para qualquer lado | Teste `51`, e `filmar` | `Braco.para_o_joelho`, sempre que uma conta mover um pé |
 | Duas pessoas que se tocam e não se encontram | Cada uma faz o seu movimento, e cada corpo se atualiza em um momento do quadro | Teste `52`: distância entre as palmas, com os dois já atualizados no mesmo quadro | Um ponto comum, calculado uma vez por quadro: `aperto.gd`. Serve de molde para golpe que acerta, abraço e ajuda para levantar |
@@ -103,6 +105,12 @@ Cada tipo já tem quem cuide dele. Achar a linha antes de escrever código: quas
 | Ombros caídos e braços colados | O ator tem os ombros em outra altura, e o ângulo é copiado | Teste `54` | `nivela_ombro` e, para os braços, `bracos_de` |
 | Mão que salta ao largar algo | Duas poses quase opostas se misturam, e o meio passa longe | `82`: rapidez da mão | O ponto acompanha a mão ao largar (`escalada.gd`, "larga") |
 | Pula em vez de subir | O raio que mede o espaço bateu em uma pessoa | `82`, com alguém em cima | Raio que ignora gente |
+| Mão ou corpo que dispara por um ou dois quadros | A gravação de fora já tem o tranco: a da Explosive leva a mão a 41 m/s no direto, e o corpo 65 cm em dois quadros no rolar | Rapidez da mão e do corpo, quadro a quadro: teste `56` | `macio` para a pose e `alisa` para o caminho, no `animacoes.json` |
+| Corpo que anda aos pulos em movimento curto | `amostras` menor que o número de quadros arredonda o caminho | Teste `56`, "caminho sem tranco" | Um ponto por quadro |
+| Mão que entra no peito | A gravação é de um corpo mais fino | Distância da mão à linha do quadril ao pescoço; de perto | `fora_do_peito` |
+| Punho meio aberto no golpe | A gravação não fecha os dedos | Só de perto: `mao npcNN punho` e `estudio ... maos` | `fecha_a_mao` |
+| Mão que salta ao emendar um golpe no outro | O ajuste do punho no alvo sumia de uma vez | `vigiar`; teste `56` | `Investida._largar_o_membro`: sai aos poucos |
+| Medida que falha só às vezes | O osso foi lido fora do `skeleton_updated`, sem os ajustes | Ler dentro do sinal, e comparar | Teste mede dentro dele, como o `97` |
 | De pernas abertas no meio de uma passagem | A gravação liga duas poses que não são as nossas | Quadros do `estudio` | `entre`, no `animacoes.json` |
 
 ## Parar, virar e mudar de movimento com peso
@@ -129,14 +137,16 @@ Tecla nova interrompe tudo no mesmo instante: o peso não pode atrasar o control
 7. **Todas as medidas passavam, e o joelho estava ao contrário.** Só o filme mostrou. Conta nova que mexe em osso: filmar sempre, comparar com ela desligada, e pôr no teste o que o filme mostrou.
 8. **Ajustei distância de olho, três vezes, e piorou.** O punho não faltava, sobrava: ela estava perto demais. A conta com a medida que eu já tinha resolveu de primeira.
 9. **O vigia mostrava, e ficou na lista:** 42 vezes um membro dentro de parede.
-10. **A suíte inteira passava, e ainda havia dois defeitos** na npc41: o `vigiar` achou o pé que pulava, e o `percurso`, o tranco. Os dois e a prova da base (`97`) são obrigatórios em movimento novo.
+10. **A suíte inteira passava, e ainda havia dois defeitos** na npc41, em 22/12/2026: o `vigiar` achou o pé que pulava, e o `percurso`, o tranco. Os dois e a prova da base (`97`) são obrigatórios em movimento novo.
 
 ## O que ainda não está resolvido
 
 - Carregando algo de raspão em uma parede, o pé ainda escorrega: virar o corpo levaria junto o que está nas mãos.
 - Agachada e colada em parede, o joelho ainda entra nela.
 - npc06, ao subir parede: joelho para trás por 4 quadros. Pessoa antiga; não investigado.
-- As armas não procuram o alvo.
+- As armas não procuram o alvo: `espada_*` e `graveto` não têm `com`, em `golpes.json`.
+- npc55: sobram 5 saltos de um ou dois quadros, de 18 a 23 m/s, no chute, no direto, ao sair correndo no meio do chute e no pulo andando de lado (231).
+- npc54: um micro defeito no andar, que o dono sentiu e ainda não tem causa (230).
 - O gosto do dono: nenhuma medida diz se ficou bonito. Só ele jogando.
 
 ## Ferramenta nova precisa acusar o que já se sabe

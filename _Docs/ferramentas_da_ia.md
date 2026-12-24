@@ -1,6 +1,6 @@
 # Ferramentas que ajudam a IA
 
-O que a IA usa para ver, medir e achar defeito sem depender do olho do dono, e o que ainda vale fazer. Pesquisado em 21/12/2026. Os detalhes de uso estão no começo de cada arquivo.
+O que a IA usa para ver, medir e achar defeito sem depender do olho do dono, e o que ainda vale fazer. Os detalhes de uso estão no começo de cada arquivo.
 
 ## Qual usar
 
@@ -14,11 +14,13 @@ O que a IA usa para ver, medir e achar defeito sem depender do olho do dono, e o
 | A mão encosta no objeto sem entrar? | `estudio ... vivo mao_graveto` (e `mao_caneca`, `mao_enxada`, `mao_enxada_outra`, `mao_espada`, `mao_balde`, `mao_caixa`; de duas pessoas, sem medida: `mao_dada`, `mao_puxando`; de golpe em alguém: `direto_no_rival`, `gancho_no_rival`, `soco_forte_no_rival`): oito ângulos de perto e, em milímetros, quanto cada parte da mão falta ou entra. Para consertar um objeto de mão, `encaixar npcNN` |
 | A mão, a defesa ou a pista estão certas? | `estudio ... vivo` (também com a caixa, e com graveto, caneca, enxada e espada, na coluna `na_mao`) |
 | O punho e os dedos estão certos? | `mao npcNN punho espada`: 8 ângulos, a direita em cima e a esquerda embaixo. Aceita um arquivo com graus, para comparar antes de escolher |
-| Os ombros, os pés e os joelhos ficam no lugar ao andar, correr, chutar e agachar? | Teste `54`, contra o `homem_p13` |
+| Os ombros, os pés e os joelhos ficam no lugar ao andar, correr, chutar e agachar? | Teste `54`: compara o `homem_p19` com o `homem_p13`. Corpo novo: trocar o `CORPO`, no começo do arquivo |
+| A luta do corpo todo tem tranco, mão no peito ou defesa mole? | Teste `56`, para quem tem o conjunto `homem_luta` |
+| A luta, contra alguém? | `estudio npcA npcB vivo` e `soco_curto_no_rival`, `direto_no_rival`, `gancho_de_baixo_no_rival`, `soco_forte_no_rival`, `chute_no_rival`, `leva_soco`, `defende_soco`, `defesa_abre`, `cai`, `levanta`, `esquiva`, `rola`, `guarda_andando`, `guarda_de_lado`. Uns 20 s por cena |
 | Subir na mesa, livre ou com alguém em cima? | `estudio npcA npcB vivo mesa` e `mesa_ocupada` |
 | Este movimento novo vai ficar natural? | `movimento npcNN NOME`: velocidade, apoios, emendas e avisos. Roteiro: `movimento_novo.md` |
 | O que está errado que ninguém viu? | `vigiar`: joga sozinho e mede. Cada achado se refaz com `relato` |
-| A entrega grande piorou alguém? | `vigiar todas sementes=1,2 minutos=1`: compara com `testes/vigia_antes.json`. Aceita a mudança, repetir com `guardar`. 4 minutos |
+| A entrega grande piorou alguém? | `vigiar todas sementes=1,2 minutos=1`: compara com `testes/vigia_antes.json`. Aceita a mudança, repetir com `guardar`. Só joga quem está no mapa. Leva alguns minutos |
 | Esta pessoa ainda passa por tudo: cerca, muros, escada, quedas, golpes? | `percurso npcNN`: tiras e o que falhou |
 | Estraguei algo já aprovado? | `aprovar comparar` |
 | O dono gosta disto? | `gosto.png` e `gosto.md` |
@@ -28,14 +30,14 @@ O que a IA usa para ver, medir e achar defeito sem depender do olho do dono, e o
 
 ## O que cada uma já pagou
 
-- **Vigia (21/12/2026), no primeiro uso:** mãos saltando 38 cm em um quadro ao soltar a defesa; gesto cortado de repente; pernas em disparada ao entrar em guarda correndo (40 m/s, hoje 15); mão e canela dentro de casa e pedra (tarefa 112).
+- **Vigia (21/12/2026), no primeiro uso:** mãos saltando 38 cm em um quadro ao soltar a defesa; gesto cortado de repente; pernas em disparada ao entrar em guarda correndo (40 m/s, hoje 15); mão e canela dentro de casa e pedra. Daí veio o `Desvio`.
 - **Comparar aprovadas:** sem mudar nada, acusou diferença. Era o estúdio: a câmera ainda estava chegando na hora da foto, e os olhos piscavam. Fotos de lado do estúdio, antes desta data, saíram deslocadas até 3 cm.
 - **Cena da caixa no estúdio:** a mão segurava a caixa de punho fechado. A foto da pose, sem a caixa, não mostrava.
 - **Vigia com a medida do joelho, e a `cena` (22/12/2026):** joelho dobrado ao contrário, até 17 cm, em golpe perto de parede. O vigia achou, a `cena` com e sem o muro provou a causa em segundos, e o teste `50` ficou com a medida.
 
 **Lição:** ferramenta que nunca acusa nada precisa de prova. Estragar algo de propósito e ver se ela aponta.
 
-## O que a pesquisa diz
+## O que a pesquisa diz (21/12/2026)
 
 - **[GameDevBench](https://arxiv.org/html/2602.11103):** 333 tarefas de Godot feitas por IA. **[medido]**
   - Dar imagem ajuda: o melhor ganho foi de 41% para 52% das tarefas certas.

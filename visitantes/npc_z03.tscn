@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://visitantes/visitante.gd" id="visitante"]
+[ext_resource type="PackedScene" path="res://visitantes/catprisbrey/mannyquin.glb" id="modelo"]
+
+[sub_resource type="CapsuleShape3D" id="corpo"]
+radius = 0.22
+height = 1.76
+
+[node name="npc_z03" type="CharacterBody3D"]
+script = ExtResource("visitante")
+
+[node name="Corpo" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.88, 0)
+shape = SubResource("corpo")
+
+[node name="Modelo" parent="." instance=ExtResource("modelo")]

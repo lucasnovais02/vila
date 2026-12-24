@@ -1,6 +1,7 @@
 # Pesquisa de campo
 
 Para nós e para as próximas sessões. Feita em dezembro de 2026. Pesquisar de novo só o que não estiver aqui. É longo: ler só a seção do assunto, pelo título.
+**"Hoje", "nosso", "temos" e "falta" valem na data da seção,** e o jogo mudou muito desde então. Antes de usar uma frase dessas, conferir no código. O que falta fazer está só no `pendencias.md`.
 O código de outros jogos, lido por dentro, está em `pesquisa2.md`.
 Marcas: **[F]** é relato de fórum ou lista de terceiros. **[R]** é lido em resumo, não no original. Sem marca, foi lido na fonte.
 
@@ -510,12 +511,12 @@ O dono jogou e gostou da fluidez. O [código é público](https://github.com/Wol
 |---|---|---|
 | O passo segue a **distância andada**, e não o relógio. Pessoa menor dá passos mais rápidos ([Veloren](https://github.com/veloren/veloren/blob/master/voxygen/anim/src/character/run.rs)) | | Temos |
 | Andar e correr na mesma fase do passo ([Habr](https://habr.com/ru/articles/304042/), [GDQuest](https://github.com/gdquest-demos/godot-4-3d-third-person-controller)) | | Temos |
-| **Inclinar na curva**: cabeça, peito e quadril, cada um um pouco (Veloren) | No máximo 0,2 rad, uns 11 graus | Falta |
-| **Olhar em volta, parado**: a cabeça muda de direção de tempos em tempos, e o peito acompanha (Veloren) | A cada 10 s, até 0,15 rad de lado e 0,07 para cima. Sentado, a cada 15 s. O peito gira 60% da cabeça | Falta |
+| **Inclinar na curva**: cabeça, peito e quadril, cada um um pouco (Veloren) | No máximo 0,2 rad, uns 11 graus | Temos (`Passo`) |
+| **Olhar em volta, parado**: a cabeça muda de direção de tempos em tempos, e o peito acompanha (Veloren) | A cada 10 s, até 0,15 rad de lado e 0,07 para cima. Sentado, a cada 15 s. O peito gira 60% da cabeça | Temos (`Atencao`, `Olhar`) |
 | **Antes de agir, uma pose diferente da de parado**: quadril mais baixo, peso em uma perna ([entrevista](https://www.animotionx.com/en/post/interview-jonathan-colin-readability-silhouette-and-gameplay-animation-secrets)) | Uns 0,1 s | Falta |
 | **Segurar a pose, passar rápido** entre uma e outra (mesma entrevista) | | Vale ao escolher os movimentos |
-| Começar cada pessoa em um ponto diferente da animação ([fórum](https://forum.godotengine.org/t/randomize-speed-and-starting-frame-of-animated-sprites/22081)) **[F]** | | Falta |
-| Olhar para quem fala: `LookAtModifier3D` | Definir limite de ângulo. Longe da câmera nem se nota | Falta |
+| Começar cada pessoa em um ponto diferente da animação ([fórum](https://forum.godotengine.org/t/randomize-speed-and-starting-frame-of-animated-sprites/22081)) **[F]** | | Falta (57) |
+| Olhar para quem fala: `LookAtModifier3D` | Definir limite de ângulo. Longe da câmera nem se nota | Temos (`Atencao`, `Olhar`) |
 | Mão no objeto, na hora: `TwoBoneIK3D` com `LimitAngularVelocityModifier3D` ([Godot](https://godotengine.org/article/inverse-kinematics-returns-to-godot-4-6/)) | | Para a tarefa 40 |
 | Pé certo em rampa e degrau: medir o passo de cada animação e mirar a próxima pegada ([tese, 2009](https://runevision.com/thesis/rune_skovbo_johansen_thesis.pdf)) | O quadril desce até nenhuma perna esticar demais | Só se o terreno deixar de ser plano |
 
@@ -552,7 +553,7 @@ O dono baixou o repositório para `_Arquivo/Pasta temporaria do OverGrowth`. O p
 - Os olhos se mexem por deformação do rosto: olhar para a direita, a esquerda, para cima e para baixo.
 
 **A luta** (`UpdateAttacking`, `UpdateHitReaction`):
-- **O golpe tem três versões,** alta, média e baixa, e o jogo mistura as três pela altura do alvo. É a resposta para a nossa tarefa 98.
+- **O golpe tem três versões,** alta, média e baixa, e o jogo mistura as três pela altura do alvo. Aqui, quem leva o punho à altura do alvo é a `Investida`.
 - **Ímã:** até o golpe acertar, quem ataca é puxado aos poucos para perto do alvo, 10% por quadro, se estiver a menos de um metro. E não fica em cima de quem caiu.
 - **Reação:** a defesa escolhe o movimento pela altura do golpe e pelo lado de onde vem. Quem apanha tem reação leve ou forte conforme a defesa que ainda tem. A reação dura no máximo 0,6 s, e dá para sair dela depois de 0,1 s.
 - **Câmera lenta no golpe final:** quando o último inimigo cai, o jogo fica a 10% da velocidade por 0,7 s.
@@ -608,7 +609,7 @@ Jogos de ação correm mais rápido que gente; jogos lentos e de terror ficam pe
 
 **Para o Vila (números medidos em `mulher_p2`, dezembro de 2026):**
 
-| Movimento | Gravado | Jogo hoje | Gente de verdade |
+| Movimento | Gravado | No jogo, na época | Gente de verdade |
 |---|---|---|---|
 | Andar | 1,13 | 1,5 | 1,3 a 1,5 |
 | Correr | 2,7 | 3,4 | trote 2,7; corrida 4,5 |
@@ -645,9 +646,9 @@ A lista, com o que é cada um, está em `assets.md`. No site há também o **Far
 
 | Movimento | Cotovelo abre até | A mão chega a |
 |---|---|---|
-| `Walk_Loop`, do Quaternius, o andar de hoje | 156% | 156% |
+| `Walk_Loop`, do Quaternius, o andar da época | 156% | 156% |
 | `Female Walk` | 186% | 177% |
-| `Treadmill Running`, o correr de hoje | 238% | 51% |
+| `Treadmill Running`, o correr da época | 238% | 51% |
 | `Slow Run` | 222% | 116% |
 | `Run Forward`, que passa do limite do corpo | 218% | 126% |
 | `Standard Run` | 236% | 114% |
@@ -754,7 +755,9 @@ A curva da mira se desenha simulando a queda passo a passo, com a mesma gravidad
 
 ## Combate: a pesquisa funda (tarefa 156, 22/12/2026)
 
-Para a 157. Não repete os achados A1 a A16 do `pesquisa2.md`, a luta do Overgrowth nem o hitstop, que estão mais acima. **[S]** é sugestão do Claude: não veio de fonte. "Nosso" é medido por conta, pela duração dos movimentos e por `golpes.json`, sem rodar o jogo: confirmar nos bonecos da 125.
+**Já aplicada, na 157 e na 178:** os itens 1 a 9 da ordem abaixo estão no jogo, e as três perguntas viraram regras provisórias, que se ligam e desligam. O que vale hoje está no `regras_do_jogo.md`, "Combate", e em `dados/combate.json`. Falta o som. O "nosso" daqui é o de antes.
+
+Não repete os achados A1 a A16 do `pesquisa2.md`, a luta do Overgrowth nem o hitstop, que estão mais acima. **[S]** é sugestão do Claude: não veio de fonte. "Nosso" é medido por conta, pela duração dos movimentos e por `golpes.json`, sem rodar o jogo: confirmar nos bonecos da 125.
 
 ### O que mais importa
 
@@ -1156,3 +1159,27 @@ Nenhum grátis de "carregar caixa" apareceu na busca do Fab. O nosso é melhor.
 | | Pilha de folhas com pessoas de várias peças, na Godot | Só as regras do manual, e nenhum exemplo | Testar com 2 modelos |
 | | Como Stardew e RimWorld convertem progresso antigo | Páginas bloqueadas | Factorio, Cataclysm e Thrive bastam |
 | **Programas** | Que placa de vídeo o Hunyuan3D-Part pede | Não está escrito | Só se formos usar |
+
+## Personagens prontos com movimento (23/12/2026)
+
+Pedido do dono: mais referências para os visitantes, quanto mais completo o movimento, melhor. Vistos: Fab (311 anúncios grátis lidos por dentro), Sketchfab (667 modelos animados, pelo número de movimentos), itch.io, loja da Godot, Unity, Tripo e GitHub. **Baixados e abertos:** pastas 07 a 13 do `assets.md`. Quadros: `_Docs/candidatos_movimento.png`.
+
+**No mapa, por decisão do dono:** Scarlet (npc_z05), 3D Player Controller (npc_z06), Low Poly Girl (npc_z07) e RPG Animations (npc_z08). **O que cada um ensina:**
+
+1. **Scarlet Demon:** o estilo mais perto do nosso, e começo e parada da corrida feitos pelo autor. Não agacha nem empurra.
+2. **3D Player Controller:** o movimento mais completo. O corpo é um manequim. [Demonstração no navegador](https://timothycope.com/godot-3d-player-controller-addon/).
+3. **Motion Matching Demo:** pessoa gravada, sem laço. É a referência de "natural". Usar como visitante pede cortar as gravações ou rodar o programa do autor.
+4. **KayKit:** cabeçudo, mas completo no dia a dia: senta, deita, pega.
+5. **Rosalie:** só para ver andar e parar.
+
+**Achados e não baixados:**
+
+| O que | Por quê |
+|---|---|
+| Unity-chan (31), PicoChan e RPG Tiny Hero Duo | Só pela loja da Unity, com conta e termos |
+| [Magnum Motion Lite](https://posthuman-interactive.itch.io/magnum-motion-lite), 85 | São os movimentos do Quaternius, que já temos |
+| [Medieval Assassin Girl](https://www.fab.com/listings/2986b290-90ed-4a0e-a891-cacf442033f9), 49 | O `.fbx` oferecido é `base_mesh`, de 8 MB: pelo nome e pelo tamanho, só o corpo. Os movimentos devem vir na versão da Unreal. Não foi aberto |
+| [GASP na Godot](https://github.com/yunikeil/Godot-Motion-Matching-GASP), 1.374 | Precisa da Unreal para montar. A versão pronta é um `.exe` de autor pouco conhecido: não rodar |
+| [Biblioteca da Ready Player Me](https://github.com/readyplayerme/animation-library), uns 120, homem e mulher | Só movimento, sem personagem. Reserva |
+| Link do Ocarina of Time (573) e treinadores do Pokémon Masters (39), no Sketchfab | Tirados de jogos comerciais |
+| Tripo | A galeria tem corpos com ossos, mas nenhum filtro de movimento |

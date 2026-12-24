@@ -4,7 +4,9 @@
 		"2": "_Arquivo/Biblioteca de animacoes/03 - Universal Animation Library 2[Standard]/Unreal-Godot/UAL2_Standard.glb",
 		"mixamo": "_Arquivo/Biblioteca de animacoes/00 - Mixamo",
 		"kalungis": "_Arquivo/Biblioteca de animacoes/06 - Fab - Fantasy Professions and Locomotion (Kalungis)/glb",
-		"accad": "_Arquivo/Biblioteca de animacoes/07 - ACCAD Open Motion Project (Ohio State)"
+		"accad": "_Arquivo/Biblioteca de animacoes/07 - ACCAD Open Motion Project (Ohio State)",
+		"explosive": "visitantes/explosive/Unarmed_RM.glb",
+		"mixamo_2": "_Arquivo/Biblioteca de animacoes/08 - Mixamo (do 3D Player Controller)"
 	},
 	"quaternius": {
 		"parado": [1,"Idle_Loop",true],
@@ -130,6 +132,35 @@
 		"comecar_a_correr": {"bracos_de":["homem","correr",0.2,0.7],"fecha_a_mao":0.6},
 		"parar_de_correr": {"bracos_de":["homem","correr",0.7,0.2],"fecha_a_mao":0.4},
 		"parar_de_correr_espelhado": {"bracos_de":["homem","correr",0.7,0.2],"fecha_a_mao":0.4}
+	},
+	"homem_luta": {
+		"com": "homem_solto",
+		"guarda": ["explosive","UnarmedIdle",true,{"fecha_a_mao":1,"fora_do_peito":0.17}],
+		"guarda_frente": ["explosive","UnarmedStrafeForward",true,{"fecha_a_mao":1,"fora_do_peito":0.17}],
+		"guarda_tras": ["explosive","UnarmedStrafeBackward",true,{"fecha_a_mao":1,"fora_do_peito":0.17}],
+		"guarda_esquerda": ["explosive","UnarmedStrafeLeft",true,{"fecha_a_mao":1,"fora_do_peito":0.17}],
+		"guarda_direita": ["explosive","UnarmedStrafeRight",true,{"fecha_a_mao":1,"fora_do_peito":0.17}],
+		"soco_curto": ["explosive","UnarmedAttackL1",false,{"fecha_a_mao":1,"fora_do_peito":0.17}],
+		"direto": ["explosive","UnarmedAttackR1",false,{"fecha_a_mao":1,"fora_do_peito":0.17,"macio":1.4}],
+		"gancho": ["explosive","UnarmedAttackL3",false,{"fecha_a_mao":1,"fora_do_peito":0.17,"macio":1}],
+		"gancho_de_baixo": ["explosive","UnarmedAttackR3",false,{"fecha_a_mao":1,"fora_do_peito":0.17,"macio":1}],
+		"soco_forte": ["explosive","UnarmedAttackL2",false,{"fecha_a_mao":1,"fora_do_peito":0.17,"macio":1}],
+		"chute": ["explosive","UnarmedAttackKickL1",false,{"fecha_a_mao":1,"fora_do_peito":0.17}],
+		"defender": ["explosive","UnarmedBlock",true,{"fecha_a_mao":1,"fora_do_peito":0.17}],
+		"defesa_atingida": ["explosive","UnarmedBlockGetHit1",false,{"fecha_a_mao":1,"fora_do_peito":0.17}],
+		"defesa_aberta": ["explosive","UnarmedBlockBreak1",false,{"leva":true,"amostras":30}],
+		"levar_golpe": ["explosive","UnarmedGetHitF1",false],
+		"cabeca_esquerda": ["explosive","UnarmedGetHitL1",false],
+		"cabeca_direita": ["explosive","UnarmedGetHitR1",false],
+		"morrer": ["explosive","UnarmedKnockdown1",false],
+		"levantar": ["explosive","UnarmedGetup1",false,{"ate":2.8}],
+		"rolar": ["explosive","UnarmedRollForward",false,{"leva":true,"amostras":27,"alisa":2.5}],
+		"esquivar": ["explosive","UnarmedDodgeBackward",false,{"leva":true,"amostras":21,"alisa":1.5,"fecha_a_mao":1,"fora_do_peito":0.17}],
+		"guardar_no_bolso": ["explosive","UnarmedPickup",false],
+		"cavar": ["mixamo_2","Digging",true,{"de":0.0333}],
+		"empurrar": ["mixamo_2","Pushing",true,{"de":0.0333}],
+		"comecar_a_empurrar": ["mixamo_2","Pushing Start",false,{"de":0.0333,"leva":true}],
+		"parar_de_empurrar": ["mixamo_2","Pushing Stop",false,{"de":0.0333,"leva":true}]
 	},
 	"homem_trabalha": {"com":"homem_assenta","capinar":["kalungis","A_Farm_Hoe",false],"virar_90":["kalungis","A_IdleLt_90_Turn",false]},
 	"homem_base": {

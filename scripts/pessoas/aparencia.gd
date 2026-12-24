@@ -467,6 +467,11 @@ func sabe(acao: String) -> bool:
 	return animacoes.has_animation(_nome(acao))
 
 
+## A linha de uma tabela com o que ela muda neste corpo, em "do_corpo": outra gravação do mesmo movimento tem outros tempos.
+func no_corpo(linha: Dictionary) -> Dictionary:
+	return linha.merged(linha.get("do_corpo", {}).get(corpo, {}), true)
+
+
 func _achar(nome: String, tipo: String) -> Node:
 	var achados := find_children(nome, tipo, true, false)
 	return null if achados.is_empty() else achados[0]

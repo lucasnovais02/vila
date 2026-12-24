@@ -5,8 +5,11 @@ extends Node
 ## Como o Modo Editor, só existe ao rodar pela Godot.
 
 const LENTIDAO := 0.25
+## Os personagens de outros autores, em visitantes/. A base não depende deles: sem a pasta, o grupo fica vazio.
+const VISITANTES := "visitantes"
 
 @export var camera: CameraIsometrica
+@export var controle: ControleJogador
 @export var editor: ModoEditor
 
 var lento := false
@@ -16,10 +19,13 @@ var congelado := false
 
 ## Os textos e telas que estavam à vista ao congelar.
 var _escondidos: Array[Node] = []
+## O visitante com quem se joga. Null quando é uma das nossas pessoas, que é sempre o jogador do mapa.
+var _visitante: Node3D
 
 
 func _ready() -> void:
 	set_process_input(OS.has_feature("editor"))
+	editor.mundo.jogador_definido.connect(_largar_visitante.unbind(1))
 
 
 func _exit_tree() -> void:
@@ -68,14 +74,37 @@ func _congelar(sim: bool) -> void:
 	_acertar_o_tempo()
 
 
-## Jogando, vai para a próxima pessoa do mapa, sem mudar o mapa salvo.
+## Jogando, vai para a próxima pessoa do mapa, sem mudar o mapa salvo. Depois da última vêm os visitantes, e depois deles a primeira.
 func _trocar_de_pessoa() -> void:
+	var visitantes := get_tree().get_nodes_in_group(VISITANTES)
 	if editor.ativo:
-		editor.trocar_jogador()
+		if editor.selecionado() in visitantes:
+			_jogar_com_visitante(editor.selecionado())
+			editor.atualizar_titulo(Textos.de("editor.e_o_jogador"))
+		else:
+			editor.trocar_jogador()
 		return
 	var nova := editor.proxima_pessoa()
-	if nova != null:
+	var itens := editor.mundo.itens
+	var seguinte := visitantes.find(_visitante) + 1
+	if seguinte < visitantes.size() and (_visitante != null or itens.find(nova) <= itens.find(editor.mundo.jogador)):
+		_jogar_com_visitante(visitantes[seguinte])
+	elif nova != null:
 		editor.mundo.definir_jogador(nova)
+
+
+func _jogar_com_visitante(novo: Node3D) -> void:
+	_largar_visitante()
+	controle.largar()
+	_visitante = novo
+	_visitante.call("assumir", camera)
+	camera.seguir(_visitante)
+
+
+func _largar_visitante() -> void:
+	if is_instance_valid(_visitante):
+		_visitante.call("largar")
+	_visitante = null
 
 
 func _alternar_desenhos() -> void:

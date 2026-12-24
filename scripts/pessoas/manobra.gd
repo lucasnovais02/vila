@@ -163,7 +163,12 @@ func _plano(acao: String, ponto: Vector3, rumo: Vector3, altura: float, fundura 
 
 ## O nome do movimento desta linha da tabela.
 func _movimento(acao: String) -> String:
-	return tabela[acao].get("movimento", acao)
+	return _linha(acao).get("movimento", acao)
+
+
+## O que a tabela diz desta manobra, com o que muda neste corpo. Vazio para os passos da Escalada, que não têm linha nela.
+func _linha(acao: String) -> Dictionary:
+	return humano.aparencia.no_corpo(tabela.get(acao, {}))
 
 
 ## Passa a uma velocidade só, a que trazia. O movimento começa no ponto em que falta, até o obstáculo, a distância de verdade. Quem pula de mais perto perde só o começo, até "entra_ate".
@@ -220,9 +225,9 @@ func falta_para_sair() -> float:
 	return _regra("defende_em") - _tempo
 
 
-## O que a tabela diz desta manobra, ou INF. Os passos da Escalada não têm linha nela.
+## Um número da linha desta manobra, ou INF.
 func _regra(qual: String) -> float:
-	return tabela.get(_passo.get("acao", ""), {}).get(qual, INF)
+	return _linha(_passo.get("acao", "")).get(qual, INF)
 
 
 ## Devolve quanto demora até as mãos chegarem ao chão.
@@ -329,8 +334,9 @@ func _na_escada(pe: Transform3D, altura: float, meia_largura: float, descendo: b
 
 
 func _pelo_chao(acao: String, rumo := humano.global_basis.z) -> void:
+	var linha := _linha(acao)
 	if humano.aparencia.levam.has(_movimento(acao)):
-		_comecar([{"acao": acao, "pelo_chao": rumo * tabela[acao].get("estica", 1.0), "ate": tabela[acao].get("ate", 1.0)}])
+		_comecar([{"acao": acao, "pelo_chao": rumo * linha.get("estica", 1.0), "ate": linha.get("ate", 1.0)}])
 		humano.estatura.encolher(true)
 
 
@@ -354,7 +360,7 @@ func _proximo() -> void:
 	if _passo.has("ritmos"):
 		_comecar_a_guiar()
 		return
-	var feito := humano.animador.fazer(_movimento(_passo.acao), _passo.get("ritmo", tabela[_passo.acao].ritmo), _passo.get("ao_contrario", false), _passo.get("desde", _passo.get("de", 0.0)))
+	var feito := humano.animador.fazer(_movimento(_passo.acao), _passo.get("ritmo", _linha(_passo.acao).ritmo), _passo.get("ao_contrario", false), _passo.get("desde", _passo.get("de", 0.0)))
 	humano.aparencia.apoiar_maos(_passo.get("apoio", Callable()), _passo.get("parede"))
 	_dura = _passo.get("dura", feito * (_passo.get("ate", 1.0) - _passo.get("de", 0.0)))
 
@@ -513,7 +519,7 @@ func _acabar() -> void:
 	humano.aparencia.apoiar_maos(Callable())
 	if embalo != Vector3.ZERO and not humano.agachado:
 		humano.velocity = embalo
-		humano.animador.terminar_andando(humano.velocity.length(), tabela[_passo.acao].sai)
+		humano.animador.terminar_andando(humano.velocity.length(), _linha(_passo.acao).sai)
 	else:
 		humano.animador.terminar()
 

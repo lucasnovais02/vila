@@ -1,6 +1,6 @@
 # Pesquisa 2: código de outros jogos, lido por dentro
 
-Leitura do código-fonte de projetos que o dono baixou. Feita em dezembro de 2026, sem copiar código. A pesquisa na internet está em `pesquisa.md`. O Overgrowth também está lá, na seção "O código do Overgrowth".
+Leitura do código-fonte de projetos que o dono baixou. Feita em dezembro de 2026, sem copiar código. **"Nosso", "hoje" e "falta" valem naquela data:** conferir no código antes de usar. As tarefas 84, 88 e 98 já saíram da lista. A pesquisa na internet está em `pesquisa.md`. O Overgrowth também está lá, na seção "O código do Overgrowth".
 
 **Para quem lê (o Claude):** cada repositório tem as mesmas partes: ficha, mapa dos arquivos, achados e "Para o Vila". Os achados trazem o mecanismo, os números e o caminho do arquivo. "Para o Vila" liga o achado a uma tarefa do `pendencias.md` e diz o que vale trazer. Nada disso foi aprovado pelo dono: é material para propor.
 
@@ -403,7 +403,7 @@ Comparação com o que já temos: rotinas em `scripts/rotinas/` (passear, ajudar
 
 | Achado | Tarefa | Proposta |
 |---|---|---|
-| M4 (painel) | depuração | Nosso F6 já mostra desenhos. Um painel de números (velocidade, estado, rotina, sentimento) seria um complemento barato, se o dono quiser |
+| M4 (painel) | depuração | O nosso 6 já mostra desenhos. Um painel de números (velocidade, estado, rotina, sentimento) seria um complemento barato, se o dono quiser |
 | M1 | — | Nada a trazer: nossas peças (`Pernas`, `Luta`, `Manobra`) já separam os estados |
 
 **Não trazer:** o resto. É mais simples que o que já temos, e é Godot 3.

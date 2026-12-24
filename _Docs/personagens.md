@@ -7,9 +7,9 @@ Como um personagem do jogo deve ser e como fazer um novo.
 
 ## Regra nº 1: um estilo só
 
-**Todo NPC segue o estilo descrito aqui. No futuro não haverá NPC com outro estilo de arte.** Por enquanto, o npc01, o npc02 e o npc03, que são voxel, ficam na vila para teste.
+**Todo NPC segue o estilo descrito aqui. No futuro não haverá NPC com outro estilo de arte.** Por enquanto, o npc01, o npc02 e o npc03, que são voxel, ficam na vila para teste, e os visitantes (npc_z01 a npc_z08), para comparar.
 
-A referência é a npc04, a `cargo_pants_girl`, na pasta `02` da biblioteca de personagens, em `_Arquivo/`.
+A referência do estilo é a npc04, a `cargo_pants_girl`, na pasta `02` da biblioteca de personagens, em `_Arquivo/`. Os corpos padrão, já feitos nele, são a npc34 (mulher) e a npc39 (homem).
 
 ## O estilo
 
@@ -137,7 +137,7 @@ Dano, proteção e características são exemplos do dono para o futuro. Nada di
 ### O que evita a bola de neve
 
 1. **Tomada padrão.** Cada modelo é preparado uma vez, para a mesma medida. O décimo modelo dá o mesmo trabalho que o primeiro, e combina com os nove anteriores.
-2. **Nada é gravado já misturado.** Cada corpo tem um arquivo só dele, já com os movimentos, e o jogo junta as peças na hora. Os 39 de hoje somam 167 MB, porque os antigos ficam para comparar.
+2. **Nada é gravado já misturado.** Cada corpo tem um arquivo só dele, já com os movimentos, e o jogo junta as peças na hora. São uns 4 MB por corpo, e 40 corpos, porque os antigos ficam para comparar.
 3. **Imagem do tamanho que a tela mostra.** A imagem era 70% do peso, com o triplo do detalhe visível no zoom mais perto.
 4. **Cor é número, e não imagem nova.** Vale para a pele, o cabelo e dois tecidos de cada corpo.
 5. **Os movimentos são do corpo.** Foi testado um conjunto só para todos, e a mão de quem tem braço curto não chegava na caixa.
@@ -150,7 +150,7 @@ Foi a pergunta do dono: há jogos de poucos megas com ótima montagem de persona
 |---|---|
 | Peças que se encaixam, em vez de pessoas prontas | Sim: cabeça, corpo, cabelo, calça e pés |
 | Cor aplicada na hora | Sim, na pele, no cabelo e em dois tecidos |
-| Um esqueleto igual para todos | Sim |
+| Um esqueleto igual para todos | Quase: do `homem_p13` em diante, há ossos a mais em cada dedo |
 | Imagem pequena | Sim |
 | Uma roupa só, que se ajusta ao corpo | A calça (`calca_larga`), nos dois corpos padrão. Faltam as outras (66) |
 | Medidas que esticam e encolhem, como altura e peso | Sim, no corpo. Falta no rosto |

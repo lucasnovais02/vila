@@ -14,6 +14,8 @@ const VERSAO := 2
 ## Onde ficam as cenas dos objetos. O tipo é o nome do arquivo: salvar "cadeira.tscn"
 ## nesta pasta já basta para "cadeira" existir no mapa. As pessoas vêm de Pessoas.
 const OBJETOS := "res://cenas/objetos/"
+## Personagens prontos de outros autores, se a pasta existir. Entram no mapa como um objeto.
+const VISITANTES := "res://visitantes/"
 
 var itens: Array[Node3D] = []
 ## A pessoa marcada com "jogador" no mapa. Pode ser qualquer uma.
@@ -165,6 +167,8 @@ func _carregar() -> void:
 func _montar(dados: Dictionary, planta: Transform3D) -> Node3D:
 	dados.id = int(dados.id) # no arquivo todo número vem com vírgula
 	var cena: String = OBJETOS + dados.tipo + ".tscn"
+	if not ResourceLoader.exists(cena):
+		cena = VISITANTES + dados.tipo + ".tscn"
 	var item: Node3D
 	if Pessoas.existe(dados.tipo):
 		item = Pessoas.criar(dados.tipo)

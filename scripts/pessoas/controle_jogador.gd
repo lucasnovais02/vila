@@ -44,6 +44,13 @@ func _ready() -> void:
 ## Quem troca de corpo larga a mão de quem levava.
 func assumir(novo: Humano) -> void:
 	novo.carregador.soltar_mao()
+	largar()
+	humano = novo
+	humano.cabeca.ligada = false
+
+
+## Ninguém fica com o teclado, e quem estava com ele volta a decidir sozinho.
+func largar() -> void:
 	if humano != null:
 		humano.carregador.soltar_mao()
 		humano.direcao = Vector3.ZERO
@@ -52,18 +59,22 @@ func assumir(novo: Humano) -> void:
 		humano.arremesso.desistir()
 		humano.parar_de_encarar()
 		humano.cabeca.ligada = true
+	humano = null
 	_encarando = false
-	humano = novo
-	humano.cabeca.ligada = false
 	_segurando = ""
+	_golpe_ha = -1.0
+	_esconder_avisos()
 
 
 func _notification(aviso: int) -> void:
-	if aviso == NOTIFICATION_PAUSED and is_node_ready():
-		_dica_pegar.hide()
-		_dica_usar.hide()
-		_curva.hide()
-		_anel.hide()
+	if aviso == NOTIFICATION_PAUSED:
+		_esconder_avisos()
+
+
+func _esconder_avisos() -> void:
+	if is_node_ready(): # o mapa escolhe o jogador antes disso
+		for aviso: Node3D in [_dica_pegar, _dica_usar, _curva, _anel]:
+			aviso.hide()
 
 
 func _physics_process(delta: float) -> void:

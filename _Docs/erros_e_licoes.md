@@ -97,6 +97,18 @@ O degrau no alto do ombro, em guarda, vem da largura da troca em cima, na coluna
 - **Olhar também o que não mudou.** O dente no ombro ao comemorar estava ali desde a npc45, e só apareceu ao olhar cada quadro do filme.
 - **Medida que piora pode ter trocado de referência.** No `40`, o "volume" caiu a 0 quando a pele do ombro passou do peito para a clavícula. Provar medindo os mesmos pontos nos dois corpos, e só depois mudar o limite.
 
+## Texto vencido lido como se fosse de hoje (24/12/2026)
+
+O dono notou: parte dos erros da sessão veio de documento desatualizado. A revisão achou estes tipos, e o conferidor de nomes não via nenhum, porque todo nome citado existia:
+
+- **O estado mudou, e a frase ficou:** "o F5 abre a tela inicial", "a esquiva só vai para trás", "nome em `PASSOS`".
+- **"Hoje", "falta" e "nosso" em pesquisa** falam do dia em que ela foi escrita.
+- **Lista copiada do código** envelhece sozinha. Melhor apontar para a tabela.
+- **"O mais novo" e "hoje: `homem_p19`"** vencem no corpo seguinte. Escrever "do `homem_p19` em diante".
+- **Pergunta já respondida** deixada mais abaixo no mesmo arquivo.
+
+**Antes de agir por uma frase dessas, conferir na tabela ou no código.** Ao terminar um bloco, procurar em `_Docs/` o nome do que mudou, e não só abrir o arquivo do assunto.
+
 ## Ainda sem prova
 
 - **A cara brava vem do desenho.** A sobrancelha inclinada está mesmo na folha, mas não se comparou quanto o Tripo acentuou.

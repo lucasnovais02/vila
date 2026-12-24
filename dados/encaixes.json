@@ -46,6 +46,9 @@
 		"como": "homem_p10",
 		"punho": {"dedos":85,"face":0.021,"polegar":[28,43,5],"ponta_do_polegar":[75,12,-60],"pontas":105,"por_dedo":{"Minimo":{"abre":-10,"dedos":6},"Anelar":{"abre":-4,"dedos":2}},"unhas":60}
 	},
+	"homem_p20": {
+		"como": "homem_p19"
+	},
 	"homem_p5": {
 		"aberta": {"dedos":0,"palma":0.027,"polegar":-10,"pontas":-10},
 		"caneca": {"dedos":112,"meio":0.066,"palma":0.012,"polegar":40,"pontas":100},

@@ -43,6 +43,12 @@ var _rumo := Vector3.ZERO
 var encosta := Vector3.INF
 ## Quantos segundos faltam para o acerto.
 var _falta := 0.0
+## Quanto o membro saiu do movimento no último quadro, no mundo.
+var _saiu := Vector3.ZERO
+## O golpe de antes, que foi emendado ou acabou com o punho ainda fora do movimento: o osso, quanto ele saía, visto pela pessoa, e os segundos para voltar. Sem isto, a mão saltava.
+var _larga := ""
+var _larga_de := Vector3.ZERO
+var _larga_em := 0.0
 
 
 func _init(de_quem: Aparencia = null) -> void:
@@ -52,6 +58,7 @@ func _init(de_quem: Aparencia = null) -> void:
 
 
 func comecar(parado: Vector3, com: String) -> void:
+	_largar_o_membro()
 	_parado = parado
 	_com = com
 	_golpeando = true
@@ -77,8 +84,18 @@ func contar(falta: float) -> void:
 
 func acabar() -> void:
 	if _golpeando:
+		_largar_o_membro()
 		_golpeando = false
 		_solta_em = TEMPO_PARA_SOLTAR
+
+
+func _largar_o_membro() -> void:
+	if _saiu == Vector3.ZERO:
+		return
+	_larga = _com
+	_larga_de = _pessoa.global_basis.inverse() * _saiu
+	_larga_em = ANTES
+	_saiu = Vector3.ZERO
 
 
 func _process_modification_with_delta(delta: float) -> void:
@@ -90,6 +107,10 @@ func _process_modification_with_delta(delta: float) -> void:
 			return
 	deslocou = Vector3.ZERO
 	_por_o_quadril(esqueleto, 1.0 if _golpeando else _solta_em / TEMPO_PARA_SOLTAR)
+	if _larga_em > 0.0:
+		_larga_em -= delta
+		_mover_o_membro(esqueleto, _larga, _pessoa.global_basis * _larga_de * smoothstep(0.0, ANTES, _larga_em))
+	_saiu = Vector3.ZERO
 	var peso := smoothstep(0.0, 1.0, 1.0 - _falta / ANTES) if _falta > 0.0 else 1.0 - smoothstep(0.0, 1.0, -_falta / DEPOIS)
 	if _golpeando and _rumo != Vector3.ZERO and peso > 0.0:
 		_levar_ao_alvo(esqueleto, peso)
@@ -133,9 +154,8 @@ func _levar_ao_alvo(esqueleto: Skeleton3D, peso: float) -> void:
 		var vai := _rumo * minf(longe * 1.1, QUADRIL_VAI)
 		_mover_o_quadril(esqueleto, vai)
 		anda -= vai
-	var antes := esqueleto.get_bone_global_pose(ponta)
-	Braco.alcancar(esqueleto, raiz, dobra, ponta, antes.origin + esqueleto.global_basis.inverse() * anda)
-	Braco.por_giro(esqueleto, ponta, antes.basis.get_rotation_quaternion())
+	_saiu = anda
+	_mover_o_membro(esqueleto, _com, anda)
 	if _punho.has("pulso"): # endireitar o pulso tira o punho do lugar, e o braço o leva de volta
 		var quer := esqueleto.get_bone_global_pose(esqueleto.find_bone(_com)).origin
 		for vez in VEZES_DO_PULSO:
@@ -144,3 +164,12 @@ func _levar_ao_alvo(esqueleto: Skeleton3D, peso: float) -> void:
 			Braco.alcancar(esqueleto, raiz, dobra, ponta, esqueleto.get_bone_global_pose(ponta).origin + saiu)
 		Braco.endireitar_o_pulso(esqueleto, lado, _punho.pulso)
 	Braco.meio_dobrar(esqueleto, lado, Braco.MEIAS_DOBRAS if membro[0] == "UpperArm" else Braco.MEIAS_DA_PERNA)
+
+
+## Leva a ponta do membro, no mundo, sem virar a mão ou o pé.
+func _mover_o_membro(esqueleto: Skeleton3D, com: String, anda: Vector3) -> void:
+	var lado := com.right(2)
+	var ossos: Array = MEMBROS[com.trim_suffix(lado)].map(func(osso: String) -> int: return esqueleto.find_bone(osso + lado))
+	var antes := esqueleto.get_bone_global_pose(ossos[2])
+	Braco.alcancar(esqueleto, ossos[0], ossos[1], ossos[2], antes.origin + esqueleto.global_basis.inverse() * anda)
+	Braco.por_giro(esqueleto, ossos[2], antes.basis.get_rotation_quaternion())
