@@ -1,6 +1,6 @@
 {
 	"alca": {"dedos": 80, "pontas": 95, "polegar": 40, "meia_grossura": 0.007, "inclina": 0, "exemplo": "lampiao", "pende": true, "braco": "pendurado", "encolhido": "pendurado_encolhido"},
-	"cabo": {"dedos": 80, "pontas": 90, "polegar": 50, "meia_grossura": 0.016, "inclina": 20, "exemplo": "graveto", "correndo": "arma_correndo", "em_guarda": "arma_em_guarda", "firme": {"braco": "arma_baixa", "encolhido": "arma_encolhida"}},
+	"cabo": {"dedos": 80, "pontas": 90, "polegar": 50, "meia_grossura": 0.016, "inclina": 20, "exemplo": "graveto", "correndo": "arma_correndo", "em_guarda": "arma_em_guarda", "defendendo": "arma_bloqueando", "trocas": {"guarda": "armado", "guarda_frente": "armado_frente", "guarda_tras": "armado_tras", "guarda_esquerda": "armado_esquerda", "guarda_direita": "armado_direita", "defender": "armado_defender", "defesa_atingida": "armado_atingido"}, "firme": {"braco": "arma_baixa", "encolhido": "arma_encolhida"}},
 	"cabo_de_duas": {"dedos": 80, "pontas": 90, "polegar": 50, "meia_grossura": 0.016, "inclina": 0, "exemplo": "enxada", "braco": "no_ombro", "firme": {"braco": "atravessada", "correndo": "atravessada_correndo", "encolhido": "atravessada_encolhido", "pulando": "atravessada_encolhido"}},
 	"copo": {"dedos": 80, "pontas": 95, "polegar": 35, "meia_grossura": 0.01, "inclina": 0, "exemplo": "caneca", "braco": "caneca"},
 	"outra_mao": {"dedos": 45, "pontas": 40, "polegar": 25},

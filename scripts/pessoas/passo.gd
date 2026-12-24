@@ -184,7 +184,7 @@ func _no_ritmo_do_passo(velocidade: float) -> float:
 		return velocidade
 	var para := humano.global_basis.inverse() * humano.rumo()
 	var passo := humano.animador.passo_em_guarda(para) if humano.luta.em_guarda else humano.animador.passo_por_rumo(para)
-	return minf(velocidade, humano.aparencia.passos_por_rumo.get(passo, humano.aparencia.passo_andando) * humano.ritmo_maximo)
+	return minf(velocidade, humano.aparencia.passo_medido(passo) * humano.ritmo_maximo)
 
 
 func acelerar(delta: float) -> void:

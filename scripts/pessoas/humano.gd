@@ -59,6 +59,9 @@ const PASSOS_DE_DESCANSO := 15
 ## Segura como diz a coluna "firme" de dados/pegadas.json: a ferramenta de cabo comprido sempre com as duas mãos, e a espada longe das pernas. E leva o balde pela alça, e não nos braços.
 @export var pega_firme := false
 
+## Pegando e pondo, a mão chega deitada ao cabo, e cada dedo para no chão ou na mesa: ver DedosNoChao.
+@export var dedos_no_chao := false
+
 ## Para onde quer ir, no plano do chão. Zero para ficar parado.
 var direcao := Vector3.ZERO
 var correndo := false

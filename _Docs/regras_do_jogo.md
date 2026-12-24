@@ -40,12 +40,13 @@ O que já funciona, com regras provisórias, escolhidas pelo Claude Code:
 - Em guarda, a pessoa anda para todo lado sem tirar os olhos do outro. Quem rola não é acertado. A esquiva vai para onde a pessoa anda, ou para trás, e só livra no começo. Quem levanta tem 0,5 s sem apanhar.
 - **Hitstop, pedido do dono, no lugar do tremor de câmera:** no acerto, os dois param um instante, e quem apanha treme. Golpe forte para mais. Voam lascas vermelhas quando o golpe fere, e claras quando a defesa segura.
 - **Em guarda, as mãos fecham em punho.**
-- **A defesa** põe os punhos na altura da têmpora, com os cotovelos fechados, como um boxeador. Na npc55 é uma postura do corpo todo, gravada, que sente o golpe e se abre com o forte. Segura qualquer golpe que venha da frente. Pelas costas, não. Golpe forte não fere quem defende, mas abre a guarda por um instante.
+- **A defesa** põe os punhos na altura da têmpora, com os cotovelos fechados, como um boxeador. Da npc55 em diante é uma postura do corpo todo, gravada, que sente o golpe e se abre com o forte. Segura qualquer golpe que venha da frente. Pelas costas, não. Golpe forte não fere quem defende, mas abre a guarda por um instante.
 - **Vida de teste, pedida pelo dono:** dez golpes, de qualquer tipo, matam. O número aparece em cima de quem se feriu. O morto fica no chão, larga tudo e não responde.
 - **F5 a F8 não servem para o jogo,** por decisão do dono: com o jogo aberto dentro da Godot, elas são da Godot. As ferramentas de teste usam os números: 5 revive, 6 desenhos, 8 troca de pessoa, 9 guarda o que está estranho. O 7 e o 0 estão livres.
 - **O 5 cura e revive todo mundo,** jogando ou no Modo Editor. É ferramenta de teste.
 - Quem golpeia dá um passo até o alvo, e quem apanha é empurrado. **Nada de fila de movimentos, por decisão do dono em 22/12/2026:** cada golpe no seu tempo e no seu clique. Clique dado cedo demais não conta; só vale o do fim do golpe. Chute e soco forte não se repetem sozinhos. A sequência de socos continua, para quem clica no ritmo. O mesmo vale para os outros movimentos. Depois do acerto, andar, defender ou esquivar interrompe a volta do golpe. Antes, defender ou esquivar corta só o golpe comum: o forte não tem volta.
 - **O golpe vai para onde o jogador aponta;** sem apontar, em quem ele já encara. Um anel no chão mostra quem é.
+- **O chute é com o outro pé no chão,** aprovado pelo dono em 24/12/2026. A voadora pode voltar um dia, como combate avançado.
 - Os NPCs apanham e não revidam. **Inimigos, aliados e neutros ficam para depois, por decisão do dono:** primeiro o combate básico tem de estar bom.
 - **Combate avançado, para depois do básico, por decisão do dono:** barra de desequilíbrio e tontura, aparar no tempo certo e golpe pelas costas que mata de uma vez. Como funcionam em outro jogo: `pesquisa2.md`, achados A6 a A10.
 - Cair de mais de 1 m amortece, e de mais de 3 m derruba.
@@ -84,7 +85,9 @@ O que já funciona, com regras provisórias, escolhidas pelo Claude Code:
 | npc52 | `homem_p17`, verde | Pula andando e correndo por movimento gravado |
 | npc53 | `homem_p18`, roxo | Pega e põe conforme a altura. **O dono não aprovou** ombros, braços, mãos e rosto (23/12/2026) |
 | npc54 | `homem_p19`, loiro-escuro | Refaz o que ele não aprovou. Ele andou com ela em 24/12/2026: a travada sumiu, e sobrou um micro defeito (230). **Falta ele jogar o resto** |
-| npc55 | `homem_p20`, prateado | **A mais nova.** Igual à npc54, com a luta inteira do npc_z08 no nosso corpo. Cavar, empurrar e guardar no bolso só para ver, na ficha. **Falta o dono jogar** |
+| npc55 | `homem_p20`, prateado | Igual à npc54, com a luta inteira do npc_z08 no nosso corpo. **O dono aprovou a luta** em 24/12/2026, com a mão, o rosto e a posição; não o rolar nem o pescoço, refeitos na npc56. Cavar, empurrar e guardar no bolso só para ver, na ficha |
+| npc56 | `homem_p21`, azul | Igual à npc55, com o rolar da npc53, o pescoço erguido, a coxa sem dente, o agachar na mesma altura parada e andando, e a mão com cada dedo por si. O dono jogou em 24/12/2026: "está muito bom" |
+| npc57 | `homem_p22`, ruivo | **A mais nova.** Igual à npc56, com a interação com objetos refeita: apoia a mão no banco e na cerca sem quebrar o pulso; luta com graveto e espada em um conjunto só, com guarda, passos, defesa e três golpes seguidos; pega do chão sem o dedo entrar nele; e leva o balde longe da perna. **Falta o dono jogar** |
 
 - **A npc31 e a npc34 sobem em mesa, muro e escada como o homem,** a pedido do dono em 23/12/2026.
 - **Os movimentos crescem em camadas,** ideia do dono, aprovada em 23/12/2026: uma "tabela pai" com os básicos (parado, começar, andar, correr, parar, virar), e os mais avançados em outras, por cima. Uma camada só avança quando a de baixo está aprovada por ele. As camadas estão no `movimento_novo.md`.
@@ -101,7 +104,7 @@ O que já funciona, com regras provisórias, escolhidas pelo Claude Code:
 - **Velocidade de andar e correr:** ainda não decidida. O dono notou que os nossos (1,5 e 3,4 m/s) são lentos perto dos visitantes (correm a 3,9 a 5,3).
 - O npc10, do 12 ao 25, do 27 ao 30, o 32, o 33, do 35 ao 44 e do 46 ao 50 saíram do mapa a pedido do dono (do 38 em diante, em 23/12/2026). Ele manteve a npc45 e da npc51 em diante, as de grande mudança. As tabelas e os modelos ficam: os corpos novos são feitos a partir dos antigos, e a npc39 é o homem padrão. Continuam na lista "FORA DO MAPA" do Modo Editor.
 - O npc04 e o npc05 são testes de visual com modelos de fora.
-- Todas têm o mesmo tamanho de corpo que colide e as mesmas velocidades. Só a npc55 anda mais depressa em guarda (1,9 m/s, contra 1,3), para o pé não patinar.
+- Todas têm o mesmo tamanho de corpo que colide e as mesmas velocidades. Só a npc55, a npc56 e a npc57 andam mais depressa em guarda (1,9 m/s, contra 1,3), para o pé não patinar.
 - No futuro, os NPCs serão gerados por código, e alguns terão nome e missões importantes.
 - Personalidade e características físicas ficam bem mais para a frente.
 

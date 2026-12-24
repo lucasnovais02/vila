@@ -17,7 +17,7 @@ Decisão do dono em 23/12/2026. **A tabela pai, com todos os nomes, as reservas 
 
 - **Uma camada só avança com a de baixo aprovada pelo dono.** A capina (193) falhou por isso: é da 4, e as duas mãos na ferramenta, da 3, não existiam. Hoje existem, na npc51 (203).
 - **Exceção já cumprida,** aprovada pelo dono em 23/12/2026 por não poder testar: 202 a 206 e 213 avançaram antes de ele aprovar a camada 1. Ele julga tudo junto, na npc54.
-- **A segunda exceção,** dele, em 24/12/2026: a npc55 (225, 226) e a 227 a 230 não esperam a npc54. O resto espera.
+- **A segunda exceção,** dele, em 24/12/2026: a npc55 (225, 226), a npc56 (227, 232 a 235), a npc57 (236 a 238) e a 228 a 230 não esperam a npc54. O resto espera.
 - **O que o conjunto de um corpo troca** (parado, andar e correr do `homem` e da `mulher`) continua na linha dele. Os conjuntos `homem_*` antigos ficam como estão, porque são de pessoas aprovadas.
 - **O que a herança não faz:** melhorar a base não muda uma gravação de corpo inteiro, como a capina. Melhora a entrada e a saída dela.
 - **A passagem de um movimento a outro** é tabela: `dados/arranques.json`, para começar a andar ou a correr, e parar; e as linhas `passagem` do `movimentos.json`, para virar no lugar, sentar, levantar e agachar. Só a curva e a meia-volta andando continuam no código (`Passo`, `Pisada`).
@@ -109,6 +109,7 @@ Cada tipo já tem quem cuide dele. Achar a linha antes de escrever código: quas
 | Corpo que anda aos pulos em movimento curto | `amostras` menor que o número de quadros arredonda o caminho | Teste `56`, "caminho sem tranco" | Um ponto por quadro |
 | Mão que entra no peito | A gravação é de um corpo mais fino | Distância da mão à linha do quadril ao pescoço; de perto | `fora_do_peito` |
 | Punho meio aberto no golpe | A gravação não fecha os dedos | Só de perto: `mao npcNN punho` e `estudio ... maos` | `fecha_a_mao` |
+| Altura que muda entre parado e andando, na mesma postura | As duas gravações são de posturas diferentes: cócoras paradas, meio abaixada andando | Altura da cabeça em todas as poses da postura, contra o corpo que colide: teste `57` | Gravação parada do mesmo tipo da que anda, e `abaixa` para igualar |
 | Mão que salta ao emendar um golpe no outro | O ajuste do punho no alvo sumia de uma vez | `vigiar`; teste `56` | `Investida._largar_o_membro`: sai aos poucos |
 | Medida que falha só às vezes | O osso foi lido fora do `skeleton_updated`, sem os ajustes | Ler dentro do sinal, e comparar | Teste mede dentro dele, como o `97` |
 | De pernas abertas no meio de uma passagem | A gravação liga duas poses que não são as nossas | Quadros do `estudio` | `entre`, no `animacoes.json` |
@@ -125,6 +126,25 @@ Descoberto na 184, e aprovado pelo dono em 23/12/2026 ("bem melhor que antes", n
 Tecla nova interrompe tudo no mesmo instante: o peso não pode atrasar o controle.
 
 **Onde tentar a seguir** (ideia, não aprovada): pouso de pulo, saída da cambalhota, começo da corrida, fim do golpe forte e parada com objeto nas mãos. Para chegar ao perfeito, provavelmente só um movimento gravado de parada e de meia-volta.
+
+## Por que a luta da npc55 é gostosa
+
+Pergunta do dono em 24/12/2026. Comparação medida com a npc54, que tem os mesmos danos, paradas e empurrões. **A conclusão é do Claude:** as medidas são certas; que são elas a causa, é a explicação mais provável.
+
+| | npc54 | npc55 |
+|---|---|---|
+| Diferença das pernas entre a guarda e o começo e o fim de cada soco | 0,2 a 0,7 | 0,0 nos dois lados |
+| Do clique ao acerto, os quatro socos | 0,28, 0,27, 0,31, 0,34 s | 0,40, 0,30, 0,33, 0,30 s |
+| Soco forte e chute, até o acerto | 0,76 e 0,71 s | 0,33 e 0,50 s |
+| Quanto o quadril sai do lugar no soco forte e no chute | 0,76 e 0,71 m | menos de 0,25 e 0,30 m |
+| Andar em guarda | 1,3 m/s | 1,9 m/s |
+
+1. **Tudo sai da guarda e volta para ela.** São da mesma pessoa, gravados para se encaixar. Na npc54, cada golpe veio de um lugar, e o corpo se ajeitava entre um e outro.
+2. **O golpe pesado responde.** Caiu para a metade do tempo.
+3. **O corpo não viaja.** Ele fica onde o jogador o pôs.
+4. **Não é soco mais rápido:** o primeiro ficou até mais lento.
+
+**Regra para o próximo conjunto:** um conjunto só, da mesma pessoa; começo e fim na mesma pose de base (raio-x perto de 0); golpe pesado até uns 0,5 s.
 
 ## Por que eu não tinha visto antes
 
@@ -144,8 +164,9 @@ Tecla nova interrompe tudo no mesmo instante: o peso não pode atrasar o control
 - Carregando algo de raspão em uma parede, o pé ainda escorrega: virar o corpo levaria junto o que está nas mãos.
 - Agachada e colada em parede, o joelho ainda entra nela.
 - npc06, ao subir parede: joelho para trás por 4 quadros. Pessoa antiga; não investigado.
+- **Lição da npc57:** o golpe com arma era de um autor, e a guarda, de outro. Antes de trazer um golpe, medir se ele começa e acaba na guarda do mesmo conjunto (teste `59`). E passo não precisa ser do conjunto: a guarda armada anda com as pernas do `andar`, porque as de lá andam a 0,78 m/s, e as de lado abaixam a cabeça 20 cm. Olhar todos os rumos, e não só o da frente.
 - As armas não procuram o alvo: `espada_*` e `graveto` não têm `com`, em `golpes.json`.
-- npc55: sobram 5 saltos de um ou dois quadros, de 18 a 23 m/s, no chute, no direto, ao sair correndo no meio do chute e no pulo andando de lado (231).
+- npc55 e npc56, que têm a mesma luta: sobram 5 saltos de um ou dois quadros, de 18 a 23 m/s, no chute, no direto, ao sair correndo no meio do chute e no pulo andando de lado (231).
 - npc54: um micro defeito no andar, que o dono sentiu e ainda não tem causa (230).
 - O gosto do dono: nenhuma medida diz se ficou bonito. Só ele jogando.
 

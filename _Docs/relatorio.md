@@ -14,6 +14,27 @@ Nenhuma em aberto que segure o trabalho.
 - **147, guardar em cada jogo salvo com quem se joga:** sem necessidade agora, atrapalharia o desenvolvimento da estrutura.
 - **157, as três regras do combate:** não são regras do jogo ainda. Os movimentos existem para calibrar. Antes de decidir, pesquisar na internet como os jogos fazem e qual é o melhor padrão de mercado.
 
+## 236 a 238: a npc57, a interação com objetos (24/12/2026)
+
+- **npc57,** cabelo ruivo, corpo `homem_p22`, id 205 no mapa, à direita da npc56. A npc56 não mudou.
+- **236, mão no banco e na cerca:** o pulso ia a uns 150° e 134°; agora fica abaixo de 100° com a mão apoiada. A causa maior era o cotovelo, que caía abaixo da mão. Ele agora fica acima e atrás, os dedos vão 25° para fora, e a mão larga quando o corpo passa dela, subindo. Girar os dedos junto com o braço foi tentado e saiu pior: a mão rodopiava.
+- **237, luta com arma:** guarda, defesa e golpes do catprisbrey (npc_z03 e z04). Cada golpe sai da guarda e volta a ela, e os três emendam sem voltar. A defesa dele é de escudo: ficaram as pernas, e a arma sobe atravessada. Andando, em todos os rumos, as pernas são as do nosso andar: as de lá são lentas ou rápidas demais, e as de lado abaixavam a cabeça 20 cm.
+- **238, pegar e pôr:** a ponta dos dedos entrava até 5 cm no chão, na espada (os 7 cm anotados antes contavam de um chão errado). O balde ficava 6 cm dentro da perna, parado.
+- **Conferido:** testes `58`, `59` e `60`, novos; o `60` reprova a npc56. `percurso`, `97` e a suíte passam, 14 aprovadas sem mudança nas fotos, e a pele dos movimentos antigos é a mesma da npc56. O `vigiar` acha sete coisas, iguais na npc56 (231 e 240).
+- **Relatos lidos:** os cubos vermelhos do chute são as lascas de acerto, `impacto.gd`, desde 21/12/2026. O "dente" do ombro virou a 239.
+- Cópias de antes: `_Copias/bloco_npc57/` e `mundo_antes_npc57`, em `_Copias/`.
+
+## 227 e 232 a 235: a npc56, os consertos da npc55 (24/12/2026)
+
+- **npc56,** cabelo azul, corpo `homem_p21`, id 204 no mapa, à esquerda da npc55. A npc55 não mudou.
+- **232, rolar:** o `Stand To Roll` da npc53 voltou, com os tempos dela, correndo e na esquiva em guarda. Quadro a quadro, igual.
+- **233, pescoço:** `pescoco_deita`. Na guarda, de 36° para 20°; na defesa, de 49° para 35°. A cabeça olha para o mesmo lado, e o corpo do golpe não mudou.
+- **234, dente na coxa:** a causa era a `coxa_solta`, provada tirando-a. Com 0,55 da força, o dente some, e a coxa continua cheia no chute.
+- **235, agachar:** parada, a `Crouch Idle`, com um joelho à frente; andando, os mesmos passos, mais baixos. O alto da cabeça fica em 1,20 m em todos, contra 1,0 m e 1,42 m antes. Os braços balançam com o passo.
+- **227, mão:** `mao_e_rosto.md`.
+- **Muda para todas, sem efeito nas antigas:** o `do_corpo` das tabelas passa de um corpo para os que vêm dele.
+- **Conferido:** teste `57` (novo, que reprova a npc55 em tudo isto), `vigiar` sem achado na npc56, `percurso` e `97` passam, 14 aprovadas sem mudança nas fotos, e a pele com 14% menos pontos ruins (`40`: de 4935 para 4244). Cópias de antes: `_Copias/bloco_npc56/` e `mundo_antes_npc56`, em `_Copias/`.
+
 ## 225 e 226: a luta do npc_z08 no nosso corpo, e cavar e empurrar (24/12/2026)
 
 - **npc55,** cabelo prateado, corpo `homem_p20`, id 203 no mapa, ao lado da npc54, atrás da caixa. No resto, é igual à npc54.

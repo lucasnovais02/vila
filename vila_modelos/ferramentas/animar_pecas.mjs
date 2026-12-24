@@ -4,7 +4,8 @@
 // Para experimentar outro conjunto: node vila_modelos/ferramentas/animar_pecas.mjs nome quaternius. Depois, refazer a peça com fazer_pecas.mjs, porque o arquivo só cresce
 import fs from 'node:fs';
 import path from 'node:path';
-import { RAIZ, tabela } from './tabelas.mjs';
+import { dobras, nosDosDedos, paraANossa } from './dedos_gravados.mjs';
+import { RAIZ, linhagem, tabela } from './tabelas.mjs';
 import { PACOTES, conjuntoDeMovimentos, arco, unir, mul, inv, rot, som, sub, esc, ler, passo } from './animacoes_prontas.mjs';
 import { gravar } from './glb.mjs';
 import { assentar } from './assentar.mjs';
@@ -13,6 +14,7 @@ import { PONTAS } from './pontas_dos_dedos.mjs';
 import { dobrarMao } from './dobrar_maos.mjs';
 import { fileiraDo, SOLTOS } from './trocar_maos.mjs';
 import { accad } from './accad.mjs';
+import { catprisbrey } from './catprisbrey.mjs';
 import { explosive } from './explosive.mjs';
 import { kalungis } from './kalungis.mjs';
 import { mixamo } from './mixamo.mjs';
@@ -24,7 +26,7 @@ const POSTURAS = tabela('posturas');
 const OLHAR = tabela('olhar');
 
 // passos para um rumo que não é a frente: a rapidez conta o pé indo para qualquer lado
-const PASSOS_POR_RUMO = /^(guarda_|andar_(agachado_)?(tras|esquerda|direita)$)/;
+const PASSOS_POR_RUMO = /^(guarda_|armado_(frente|tras|esquerda|direita)$|andar_(agachado_)?(tras|esquerda|direita)$)/;
 // Onde o corpo encontra os objetos, em metros, para ninguém atravessar nada
 const CONTATO = tabela('contatos');
 
@@ -109,6 +111,8 @@ function traduzir(pac, nome, M, repete, { de = 0, ate, virar, gira = 0, vira, vi
 	const t = [...Array(n)].map((_, i) => dura * i / (n - 1));
 	const r = {};
 	const pes = { ball_l: [], ball_r: [] };
+	const dosDedos = { L: nosDosDedos(pac, 'l'), R: nosDosDedos(pac, 'r') };
+	const dedos = { L: [], R: [] };
 	for (const q of t.map(x => de + (ao_contrario ? dura - x : x))) {
 		const G = {};
 		const onde = o => G[o] ??= (() => {
@@ -154,6 +158,9 @@ function traduzir(pac, nome, M, repete, { de = 0, ate, virar, gira = 0, vira, vi
 			espelhar(T, M);
 		for (const [osso] of M.lista)
 			(r[osso] ??= []).push(...mul(inv(T[M.pai[osso]] ?? M.no[M.pai[osso]].Q), T[osso]));
+		for (const [l, nos] of Object.entries(dosDedos))
+			if (nos)
+				dedos[espelha ? { L: 'R', R: 'L' }[l] : l].push(dobras(onde('hand_' + l.toLowerCase()).P, nos, o => onde(o).P, l.toLowerCase()));
 		const q0 = M.e.quadril;
 		const andou = esc(sub(onde('pelvis').P, pac.no.pelvis.P), k);
 		(r.sobe ??= []).push(...som(M.no[q0].local, espelha ? [-andou[0], andou[1], andou[2]] : andou));
@@ -182,7 +189,7 @@ function traduzir(pac, nome, M, repete, { de = 0, ate, virar, gira = 0, vira, vi
 	// rapidez em que o pé não desliza: a de um pé para trás enquanto está no chão
 	const chao = Math.min(...Object.values(pes).flat().map(p => p[1]));
 	const anda = Object.values(pes).flatMap(v => v.slice(1).map((p, i) => [p, v[i]]).filter(([a, b]) => a[1] < chao + .03 && b[1] < chao + .03).map(([a, b]) => (PASSOS_POR_RUMO.test(M.acao) ? Math.hypot(b[0] - a[0], b[2] - a[2]) : b[2] - a[2]) / (dura / (n - 1)))).sort((a, b) => a - b);
-	return { t, giros: r, rapidez: (anda[anda.length >> 1] ?? 0) * k + avanco, viradas: vira && giroDaRaiz(t.map(x => an.em('root', 'rotation', x + de))) };
+	return { t, dedos, giros: r, rapidez: (anda[anda.length >> 1] ?? 0) * k + avanco, viradas: vira && giroDaRaiz(t.map(x => an.em('root', 'rotation', x + de))) };
 }
 
 // "vira": o giro da raiz não entra no movimento, porque quem vira a pessoa é o jogo. Aqui fica quanto dele já foi, quadro a quadro, de 0 a 1
@@ -331,7 +338,7 @@ function conter(a, ajuste) {
 }
 
 // os pacotes com um arquivo por movimento
-const LEITORES = { accad, explosive, kalungis };
+const LEITORES = { accad, catprisbrey, explosive, kalungis };
 
 // Cada ator tem os ombros em uma altura, e copiar o ângulo deles derruba os nossos. Para o corpo com "nivela_ombro", em modelos.json:
 // a clavícula guarda só o quanto se mexeu desde o ator em pé e parado, e parte do nosso parado. O braço continua virado para onde estava.
@@ -368,7 +375,7 @@ function trocarBracos(a, acao, [deOnde, qual, de, ate]) {
 	const outro = lerMovimento(m);
 	if (m[3]?.abre_bracos)
 		abrirBracos(outro, m[3].abre_bracos);
-	const volta = (acao == qual ? a : anims[qual]).t.at(-1);
+	const volta = (acao == qual || a.repete ? a : anims[qual]).t.at(-1);
 	const u = outro.t.length - 1;
 	const quadro = parte => (parte - Math.floor(parte)) * u;
 	const peso = a.t.map(t => {
@@ -415,6 +422,25 @@ function amaciar(a, quadros) {
 		});
 	}
 }
+// "abaixa", em metros: o quadril desce, os joelhos dobram o que falta, e os pés ficam onde estavam. Para o passo gravado mais alto que a pose de parado da mesma postura.
+// "assenta_os_pes": e cada pé encosta no chão. Só para quem está parado, com os pés deitados
+function abaixar(a, metros, assenta) {
+	const pes = a.t.map((_, i) => ['L', 'R'].map(l => {
+		const g = corpo(a, i);
+		return sub(g('Foot.' + l).P, [0, assenta ? g('Toe.' + l).P[1] - M.no['Toe.' + l].P[1] : 0, 0]);
+	}));
+	a.giros.sobe = a.giros.sobe.map((v, i) => i % 3 == 1 ? v - metros / escala : v);
+	pes.forEach((alvos, i) => ['L', 'R'].forEach((l, k) => alcancar(a, i, ['Thigh.' + l, 'Shin.' + l, 'Foot.' + l], alvos[k])));
+}
+// "balanca", em graus: cada braço vai à frente com a perna do outro lado. Para a gravação em que os braços ficam congelados
+function balancarBracos(a, graus) {
+	const passos = a.t.map((_, i) => passada(a, i));
+	const maior = Math.max(...passos.map(Math.abs));
+	a.t.forEach((_, i) => ['L', 'R'].forEach(l => {
+		const braco = corpo(a, i)('UpperArm.' + l).Q;
+		virarPara(a, i, 'UpperArm.' + l, mul(giro(['x', (l == 'L' ? 1 : -1) * graus * passos[i] / maior * Math.PI / 180]), braco));
+	}));
+}
 for (const [n, [p, orig, repete, ajuste]] of Object.entries(movimentos))
 	if (!nosso.no.rapaz.n.extras.gestos[n]) {
 		M.acao = n;
@@ -431,6 +457,10 @@ for (const [n, [p, orig, repete, ajuste]] of Object.entries(movimentos))
 			abrirBracos(anims[n], ajuste.abre_bracos);
 		if (ajuste?.macio)
 			amaciar(anims[n], ajuste.macio);
+		if (ajuste?.abaixa)
+			abaixar(anims[n], ajuste.abaixa, ajuste.assenta_os_pes);
+		if (ajuste?.balanca)
+			balancarBracos(anims[n], ajuste.balanca);
 		if (ajuste?.em_pe)
 			porEmPe(anims[n], ajuste.em_pe);
 	}
@@ -789,6 +819,28 @@ if (MODELOS[nome].braco_cruza)
 			console.log(`  ${n}: o braço cruzava ${pior.toFixed(0)} graus`);
 	}
 
+// O pescoço de quem luta se deita para a frente, e no nosso, comprido e com a cabeça reta em cima, parece o de uma tartaruga.
+// pescoco_deita: de modelos.json, em graus além do pescoço em repouso, contados do peito. A cabeça continua virada para o mesmo lado
+function erguerPescoco(a, graus) {
+	const solto = sub(M.no.Head.P, M.no.Neck.P);
+	const deita = v => Math.atan2(v[2], v[1]);
+	const limite = deita(solto) + graus * Math.PI / 180;
+	for (let i = 0; i < a.t.length; i++) {
+		const g = corpo(a, i);
+		const peito = mul(g('Chest').Q, inv(M.no.Chest.Q));
+		const sobra = deita(rot(inv(peito), sub(g('Head').P, g('Neck').P))) - limite;
+		if (sobra <= 0)
+			continue;
+		const cabeca = g('Head').Q;
+		virarPara(a, i, 'Neck', mul(mul(mul(peito, giro(['x', -sobra])), inv(peito)), g('Neck').Q));
+		virarPara(a, i, 'Head', cabeca);
+	}
+}
+if (MODELOS[nome].pescoco_deita)
+	for (const a of Object.values(anims))
+		if (a.giros.sobe && a.giros.Neck)
+			erguerPescoco(a, MODELOS[nome].pescoco_deita);
+
 // O tronco de quem gravou, ou do boneco do pacote, é mais fino que o nosso, e o punho junto do peito entrava nele.
 // "fora_do_peito", em metros: o mais perto que a mão e os dedos ficam da linha do quadril ao pescoço. Sai para a frente do peito, e o cotovelo acompanha
 function tirarDoPeito(a, longe) {
@@ -898,23 +950,27 @@ const ate = (q, graus) => {
 // A ponta dos dedos dobra junto com o dedo, um pouco mais, e o punho fecha
 const PONTA_ACOMPANHA = tabela('dedos').ponta_acompanha;
 const MAO = MODELOS[nome].mao && tabela('maos')[MODELOS[nome].mao];
-for (const a of Object.values(anims))
+// "dedos_da_gravacao", em maos.json: cada dedo dobra como na gravação, se ela os tem e se ninguém pediu a mão fechada
+const REPOUSO = MAO?.dedos_da_gravacao && Object.fromEntries(['L', 'R'].map(l => [l, dobras(M.no['Hand.' + l].P, Object.keys(MAO.leque).map(d => [1, 2, 3].map(k => d + k + '.' + l)), o => M.no[o].P, l.toLowerCase())]));
+for (const [n, a] of Object.entries(anims))
 	for (const [ponta, dedo] of Object.entries(PONTAS))
 		if (a.giros[dedo] && M.no[ponta]) {
 			const solta = M.no[dedo].n.rotation ?? PARADO;
-			const dobras = a.t.map((_, i) => mul(inv(solta), a.giros[dedo].slice(i * 4, i * 4 + 4)));
+			const dobrasDaMao = a.t.map((_, i) => mul(inv(solta), a.giros[dedo].slice(i * 4, i * 4 + 4)));
 			if (MAO) {
 				const [de, ate] = MAO.fecha_entre;
-				const quadros = dobras.map(q => dobrarMao(M.no, dedo.slice(-2), MAO, Math.min(1, Math.max(0, (2 * Math.acos(Math.min(1, Math.abs(q[3]))) * 180 / Math.PI - de) / (ate - de)))));
+				const lado = dedo.slice(-2);
+				const dela = MAO.dedos_da_gravacao && !movimentos[n]?.[3]?.fecha_a_mao && a.dedos?.[lado[1]].length && paraANossa(a.dedos[lado[1]], REPOUSO[lado[1]]);
+				const quadros = dobrasDaMao.map((q, i) => dobrarMao(M.no, lado, MAO, Math.min(1, Math.max(0, (2 * Math.acos(Math.min(1, Math.abs(q[3]))) * 180 / Math.PI - de) / (ate - de))), dela?.[i]));
 				for (const o of Object.keys(quadros[0]))
 					a.giros[o] = quadros.flatMap(q => q[o]);
 				continue;
 			}
 			if (MAX_DO_PUNHO) {
-				a.giros[ponta] = dobras.flatMap(q => ate(meio(PARADO, ate(q, MAX_DO_PUNHO.ponta / PONTA_ACOMPANHA), PONTA_ACOMPANHA), MAX_DO_PUNHO.ponta));
-				a.giros[dedo] = dobras.flatMap(q => mul(solta, ate(q, MAX_DO_PUNHO.dedo)));
+				a.giros[ponta] = dobrasDaMao.flatMap(q => ate(meio(PARADO, ate(q, MAX_DO_PUNHO.ponta / PONTA_ACOMPANHA), PONTA_ACOMPANHA), MAX_DO_PUNHO.ponta));
+				a.giros[dedo] = dobrasDaMao.flatMap(q => mul(solta, ate(q, MAX_DO_PUNHO.dedo)));
 			} else
-				a.giros[ponta] = dobras.flatMap(q => meio(PARADO, q, PONTA_ACOMPANHA));
+				a.giros[ponta] = dobrasDaMao.flatMap(q => meio(PARADO, q, PONTA_ACOMPANHA));
 		}
 
 // Por último, porque acompanham o resultado dos outros
@@ -962,11 +1018,12 @@ J.animations = Object.entries(anims).map(([n, a]) => {
 const K = proporcao(M, pac[1]) * escala;
 const vel = a => typeof movimentos[a][0] == 'string' ? +(anims[a].rapidez * escala).toFixed(2) : passo(PACOTES[movimentos[a][0]], movimentos[a][1], K);
 // de onde veio cada movimento, para a ficha do Modo Editor
-const nomeDoPacote = p => ({ accad: 'ACCAD', explosive: 'Explosive', kalungis: 'Kalungis', mixamo: 'Mixamo', mixamo_2: 'Mixamo' })[p] ?? 'Quaternius ' + p;
+const nomeDoPacote = p => ({ accad: 'ACCAD', catprisbrey: 'catprisbrey', explosive: 'Explosive', kalungis: 'Kalungis', mixamo: 'Mixamo', mixamo_2: 'Mixamo' })[p] ?? 'Quaternius ' + p;
 const origem = Object.fromEntries(Object.entries(movimentos).filter(([n]) => !gestos[n]).map(([n, [p, animacao]]) => [n, nomeDoPacote(p) + ': ' + animacao.split('/').at(-1)]));
 const passosPorRumo = Object.fromEntries(Object.keys(anims).filter(n => PASSOS_POR_RUMO.test(n)).map(n => [n, vel(n)]));
 const viram = Object.fromEntries(Object.entries(anims).filter(([, a]) => a.viradas).map(([n, a]) => [n, a.viradas]));
-const extras = { movimentos: { conjunto, ...origem }, gestos, levam, ...(Object.keys(viram).length && { viram }), passos_por_rumo: passosPorRumo, ...(anims.andar_agachado && { passo_agachado: vel('andar_agachado') }), passo_andando: vel('andar'), passo_correndo: vel('correr'), passo_carregando: vel('carregar_andar') };
+// o corpo e os de quem ele é feito, do mais antigo ao mais novo: o que as tabelas do jogo dizem de um vale para os que vieram dele
+const extras = { linhagem: linhagem('modelos', nome), movimentos: { conjunto, ...origem }, gestos, levam, ...(Object.keys(viram).length && { viram }), passos_por_rumo: passosPorRumo, ...(anims.andar_agachado && { passo_agachado: vel('andar_agachado') }), passo_andando: vel('andar'), passo_correndo: vel('correr'), passo_carregando: vel('carregar_andar') };
 const raizes = J.scenes[0].nodes;
 for (const r of raizes) {
 	J.nodes[r].scale = [escala, escala, escala];

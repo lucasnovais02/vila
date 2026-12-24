@@ -371,6 +371,10 @@ func _passagem(nome: String, c: Dictionary, vista: int, folha: Image, y: int, ce
 			quem.luta.alternar_guarda()
 			await esperar(0.5)
 			quem.luta.golpear(c.golpe) if c.has("golpe") else quem.luta.golpear_em_sequencia()
+		"sequencia": # o botão apertado de novo a cada "aperta" segundos, enquanto se fotografa
+			quem.luta.alternar_guarda()
+			await esperar(0.5)
+			_apertar(quem, c.aperta, c.dura)
 		"defender", "guarda":
 			quem.luta.alternar_guarda()
 			await esperar(0.5)
@@ -490,3 +494,11 @@ func _dono(malha: MeshInstance3D, dados: Array, p: int) -> String:
 		if pesos[p * n + i] > pesos[p * n + melhor]:
 			melhor = i
 	return malha.skin.get_bind_name(ossos[p * n + melhor])
+
+
+func _apertar(quem: Humano, cada: float, dura: float) -> void:
+	var foi := 0.0
+	while foi < dura:
+		quem.luta.golpear_em_sequencia()
+		await esperar(cada)
+		foi += cada

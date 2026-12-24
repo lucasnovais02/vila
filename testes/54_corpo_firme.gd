@@ -4,6 +4,8 @@ extends "res://testes/base.gd"
 ## O corpo que vale de medida para os ombros, já aprovado, e o que se confere.
 const PADRAO := "homem_p13"
 const CORPO := "homem_p19"
+## Se agacha por outra gravação: nele só isso se confere.
+const AGACHA := "homem_p21"
 const AMOSTRAS := 24
 ## Metros que os ombros podem ficar mais baixos ou mais estreitos que os do padrão, na média do movimento.
 const CAI := 0.02
@@ -22,6 +24,11 @@ var _esqueleto: Skeleton3D
 func testar() -> void:
 	Pessoas.moldes.merge(Tabela.ler("res://dados_do_jogo/moldes.json"))
 	var ombros := {}
+	_nova(AGACHA)
+	for acao: String in ["agachar", "desagachar"]:
+		_pes(acao)
+	mundo.retirar(_quem)
+	_quem.free()
 	for corpo: String in [PADRAO, CORPO]:
 		_nova(corpo)
 		ombros[corpo] = {}

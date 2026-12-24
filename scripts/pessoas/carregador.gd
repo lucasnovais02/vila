@@ -84,6 +84,7 @@ func acertar() -> void:
 	var dados := objeto.dados() if objeto != null else {}
 	if dono.pega_firme:
 		dados = dados.get("firme", {}).merged(dados)
+	dono.aparencia.trocas = dados.get("trocas", {})
 	var punho: Dictionary = Pegadas.da_mao("punho", dono.aparencia.corpo) if dono.luta.em_guarda else {}
 	var pegada := objeto.pegada(dono.aparencia) if objeto != null else punho
 	var da_mao: Dictionary = {Empunhadura.DIREITA: pegada, Empunhadura.ESQUERDA: pegada if com_as_duas else punho}
@@ -92,7 +93,7 @@ func acertar() -> void:
 	for lado: String in da_mao:
 		dono.aparencia.fechar_a_mao(lado, da_mao[lado])
 	dono.aparencia.usar_a_esquerda(objeto if com_as_duas else null)
-	if dono.uso.do_corpo_todo() or dono.luta.golpeando() or dono.arremesso.do_corpo_todo():
+	if dono.uso.do_corpo_todo() or dono.luta.golpeando() or dono.luta.armada() and not dono.luta.defendendo or dono.arremesso.do_corpo_todo():
 		dono.aparencia.por_o_braco("") # o movimento leva o braço
 	elif not dono.uso.ativo():
 		var quando := _quando()
@@ -106,7 +107,7 @@ func acertar() -> void:
 ## A coluna da pegada que vale agora. "encolhido" é agachado ou sentado, com as coxas na frente.
 func _quando() -> String:
 	if dono.luta.em_guarda:
-		return "em_guarda"
+		return "defendendo" if dono.luta.armada() else "em_guarda"
 	if dono.animador.no_ar():
 		return "pulando"
 	if dono.agachado or dono.ocupacao.ativa():

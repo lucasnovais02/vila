@@ -49,6 +49,12 @@
 	"homem_p20": {
 		"como": "homem_p19"
 	},
+	"homem_p21": {
+		"como": "homem_p20"
+	},
+	"homem_p22": {
+		"como": "homem_p21"
+	},
 	"homem_p5": {
 		"aberta": {"dedos":0,"palma":0.027,"polegar":-10,"pontas":-10},
 		"caneca": {"dedos":112,"meio":0.066,"palma":0.012,"polegar":40,"pontas":100},

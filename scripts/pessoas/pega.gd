@@ -17,6 +17,11 @@ const PESO_DA_PALMA := 0.6
 const PESO_DO_MEIO := 0.5
 const PESO_DO_POLEGAR := 1.0
 const PESO_DA_VOLTA := 0.3
+## Por metro que a ponta dos dedos esticados passaria do chão ou da mesa, para quem "dedos_no_chao", e quanto ela fica à frente do meio da palma.
+const PESO_DO_CHAO := 40.0
+## Com a mão deitada, os dedos quase não seguem o braço, e dar a volta parecia valer a pena: ela pisava no objeto.
+const PESO_DA_VOLTA_NO_CHAO := 1.5
+const ATE_AS_PONTAS := 0.1
 ## Por metro além do alcance, que está na tabela.
 const PESO_DO_LONGE := 6.0
 ## De onde o braço sai, para essa conta, em metros acima dos pés: com o tronco curvado para o chão, e em pé.
@@ -178,7 +183,7 @@ func _planejar(item: Carregavel, alvo: Transform3D, rumos: Array[float]) -> Dict
 		if desvio != 0.0 and not chega.is_finite():
 			continue
 		var contato := {} if duas else melhor_contato(item as ObjetoDeMao, alvo, chega if chega.is_finite() else humano.global_position, rumo)
-		var nota: float = contato.get("nota", 0.0) - absf(desvio) * PESO_DA_VOLTA
+		var nota: float = contato.get("nota", 0.0) - absf(desvio) * (PESO_DA_VOLTA_NO_CHAO if humano.dedos_no_chao else PESO_DA_VOLTA)
 		if nota > melhor:
 			melhor = nota
 			plano.merge({"rumo": rumo, "chega": chega, "contato": contato, "alvo": alvo}, true)
@@ -239,6 +244,7 @@ func melhor_contato(item: ObjetoDeMao, alvo: Transform3D, de_onde: Vector3, rumo
 	var ombro := clampf(cabo.origin.y - de_onde.y, OMBRO.x, OMBRO.y)
 	var para_baixo := 1.0 - inverse_lerp(OMBRO.x, OMBRO.y, ombro) # o que está no alto não se pega por cima
 	braco = (braco + Vector3.DOWN * ombro).normalized()
+	var chao := _debaixo(cabo.origin, item) if humano.dedos_no_chao else -INF
 	var ao_meio := (alvo * Formas.caixa(item).get_center() - cabo.origin).slide(eixo).limit_length(0.1) * 10.0
 	var melhor := {"nota": -INF}
 	for lado: float in [1.0, -1.0]:
@@ -247,9 +253,17 @@ func melhor_contato(item: ObjetoDeMao, alvo: Transform3D, de_onde: Vector3, rumo
 			var polegar := eixo * lado
 			var dedos := palma.cross(polegar)
 			var nota := dedos.dot(braco) * PESO_DOS_DEDOS + palma.dot(Vector3.DOWN) * PESO_DA_PALMA * para_baixo + palma.dot(ao_meio) * PESO_DO_MEIO - (PESO_DO_POLEGAR if lado < 0.0 else 0.0) - longe * PESO_DO_LONGE
+			var ponto := cabo.origin - palma * ate_o_cabo.x - dedos * ate_o_cabo.z
+			nota -= maxf(0.0, chao - (ponto + dedos * ATE_AS_PONTAS).y) * PESO_DO_CHAO
 			if nota > melhor.nota:
-				melhor = {"ponto": cabo.origin - palma * ate_o_cabo.x - dedos * ate_o_cabo.z, "palma": palma, "dedos": dedos, "polegar": polegar, "nota": nota}
+				melhor = {"ponto": ponto, "palma": palma, "dedos": dedos, "polegar": polegar, "nota": nota, "chao": chao}
 	return melhor
+
+
+## A altura do que segura o objeto debaixo deste ponto, no mundo, ou -INF.
+func _debaixo(ponto: Vector3, item: Carregavel) -> float:
+	var consulta := PhysicsRayQueryParameters3D.create(ponto + Vector3.UP * FOLGA, ponto + Vector3.DOWN * tabela.mesa, humano.collision_mask, [humano.get_rid(), item.get_rid()])
+	return humano.get_world_3d().direct_space_state.intersect_ray(consulta).get("position", Vector3.DOWN * INF).y
 
 
 # ---------- onde pôr
@@ -393,9 +407,12 @@ func _andou() -> float:
 func _proxima() -> bool:
 	_fases.pop_front()
 	_tempo = 0.0
+	var aparencia := humano.aparencia
+	if humano.dedos_no_chao and not _contato.is_empty():
+		var perto := not _fases.is_empty() and _fase() in [Fase.DESCE, Fase.SOBE]
+		aparencia.parar_os_dedos(Empunhadura.DIREITA, _contato.chao if perto else -INF)
 	if _fases.is_empty():
 		return true
-	var aparencia := humano.aparencia
 	if _fase() == Fase.DESCE and not _no_movimento or _fase() == Fase.ERGUE and not _no_alto:
 		_por_no_movimento()
 	elif _fase() in [Fase.RECUA, Fase.GUARDA] and _no_movimento:
@@ -571,6 +588,7 @@ func _acabar() -> void:
 	var aparencia := humano.aparencia
 	aparencia.levar(Callable())
 	aparencia.apoiar_maos(Callable())
+	aparencia.parar_os_dedos(Empunhadura.DIREITA, -INF)
 	if _se_ajeita != null and _se_ajeita.is_valid() and not (_tocou and not _pondo):
 		_se_ajeita.kill()
 	if not is_instance_valid(item):

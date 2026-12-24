@@ -39,6 +39,8 @@ var levam: Dictionary = {}
 var viram: Dictionary = {}
 ## Passos para um rumo (os da guarda, de lado e de costas) → velocidade em que o pé não desliza, em m/s.
 var passos_por_rumo: Dictionary = {}
+## Com arma na mão, a guarda, os passos e a defesa são outros: ação → a que toma o lugar dela, se este corpo a sabe. Vem da pegada, em dados/pegadas.json.
+var trocas: Dictionary = {}
 var animacoes: AnimationPlayer
 ## Onde fica o que a pessoa carrega.
 var ponto_carga: Node3D
@@ -47,6 +49,8 @@ var ponto_cabeca: Node3D
 
 ## O modelo da peça "corpo", de quem é a mão. Vazio nos bonecos inteiros. Quem escreve é a Montagem.
 var corpo := ""
+## Ele e os corpos de quem ele vem, do mais antigo ao mais novo. O que uma tabela diz de um vale para os que vieram dele. Vazio nos modelos de antes disso.
+var linhagem: Array = []
 ## Se a cabeça sabe mostrar expressões. Quem escreve é a Montagem.
 var com_expressoes := false
 ## Quem a põe é o Humano: ver a coluna dele.
@@ -62,6 +66,7 @@ var _rosto: MeshInstance3D
 var _olhar: Olhar
 ## Fecha as mãos na luta e em volta do que se segura.
 var _dedos: Dedos
+var _no_chao: DedosNoChao
 ## O braço de quem tem um objeto na mão, e onde o objeto se prende.
 var _empunhadura: Empunhadura
 var _ponto_da_mao: Node3D
@@ -106,11 +111,22 @@ func _ready() -> void:
 
 ## Nome da animação que mostra esta ação, ou vazio se não há nenhuma que sirva.
 func animacao(acao: String) -> String:
+	acao = trocada(acao)
 	while not sabe(acao):
 		acao = Movimentos.reserva(acao)
 		if acao == "":
 			return ""
 	return _nome(acao)
+
+
+func trocada(acao: String) -> String:
+	var outra: String = trocas.get(acao, acao)
+	return outra if sabe(outra) else acao
+
+
+## A rapidez, em m/s, em que o pé deste passo não desliza.
+func passo_medido(passo: String, sem_ele := passo_andando) -> float:
+	return passos_por_rumo.get(trocada(passo), sem_ele)
 
 
 ## O passo acompanha a perna. O que está nas mãos não muda de tamanho.
@@ -191,10 +207,23 @@ func tem_dedos() -> bool:
 func fechar_a_mao(lado: String, pegada: Dictionary) -> void:
 	if not tem_dedos():
 		return
+	_com_os_dedos().fechar(lado, pegada)
+
+
+## Os dedos desta mão param nesta altura, no mundo: ver DedosNoChao.
+func parar_os_dedos(lado: String, altura: float) -> void:
+	if _no_chao == null and is_finite(altura) and tem_dedos():
+		_no_chao = DedosNoChao.new(_com_os_dedos())
+		_por_no_esqueleto(_no_chao)
+	if _no_chao != null:
+		_no_chao.parar_em(lado, altura)
+
+
+func _com_os_dedos() -> Dedos:
 	if _dedos == null:
 		_dedos = Dedos.new()
 		_por_no_esqueleto(_dedos)
-	_dedos.fechar(lado, pegada)
+	return _dedos
 
 
 ## Onde se prende o que está na mão direita: no meio da palma, com +X para longe dela, +Y para o polegar e +Z para os dedos.
@@ -233,10 +262,10 @@ func _tem_empunhadura() -> bool:
 	return _empunhadura != null
 
 
-## A Pisada vem depois de quem mexe no quadril. Depois as Maos: a defesa e a pista mandam mais que o resto. E por fim o Desvio.
+## A Pisada vem depois de quem mexe no quadril. Depois as Maos: a defesa e a pista mandam mais que o resto. Depois o Desvio, e por fim os DedosNoChao.
 func _por_no_esqueleto(peca: SkeletonModifier3D) -> void:
 	_esqueleto.add_child(peca)
-	for ultima: SkeletonModifier3D in [_pisada, _maos, _desvio]:
+	for ultima: SkeletonModifier3D in [_pisada, _maos, _desvio, _no_chao]:
 		if ultima != null:
 			_esqueleto.move_child(ultima, -1)
 
@@ -469,7 +498,11 @@ func sabe(acao: String) -> bool:
 
 ## A linha de uma tabela com o que ela muda neste corpo, em "do_corpo": outra gravação do mesmo movimento tem outros tempos.
 func no_corpo(linha: Dictionary) -> Dictionary:
-	return linha.merged(linha.get("do_corpo", {}).get(corpo, {}), true)
+	var dele: Dictionary = linha.get("do_corpo", {})
+	var minha := linha.duplicate()
+	for nome: String in linhagem if not linhagem.is_empty() else [corpo]:
+		minha.merge(dele.get(nome, {}), true)
+	return minha
 
 
 func _achar(nome: String, tipo: String) -> Node:
@@ -482,5 +515,5 @@ func _ler_medidas() -> void:
 	for no in find_children("*", "Node3D", true, false):
 		var medidas: Dictionary = no.get_meta("extras", {})
 		for nome: String in medidas:
-			if nome in ["gestos", "levam", "movimentos", "passos_por_rumo", "viram"] or nome.begins_with("passo_"):
+			if nome in ["gestos", "levam", "linhagem", "movimentos", "passos_por_rumo", "viram"] or nome.begins_with("passo_"):
 				set(nome, medidas[nome])

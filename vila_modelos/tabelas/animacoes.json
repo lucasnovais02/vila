@@ -5,6 +5,7 @@
 		"mixamo": "_Arquivo/Biblioteca de animacoes/00 - Mixamo",
 		"kalungis": "_Arquivo/Biblioteca de animacoes/06 - Fab - Fantasy Professions and Locomotion (Kalungis)/glb",
 		"accad": "_Arquivo/Biblioteca de animacoes/07 - ACCAD Open Motion Project (Ohio State)",
+		"catprisbrey": "vila_modelos/gravacoes/catprisbrey_armado.glb",
 		"explosive": "visitantes/explosive/Unarmed_RM.glb",
 		"mixamo_2": "_Arquivo/Biblioteca de animacoes/08 - Mixamo (do 3D Player Controller)"
 	},
@@ -161,6 +162,30 @@
 		"empurrar": ["mixamo_2","Pushing",true,{"de":0.0333}],
 		"comecar_a_empurrar": ["mixamo_2","Pushing Start",false,{"de":0.0333,"leva":true}],
 		"parar_de_empurrar": ["mixamo_2","Pushing Stop",false,{"de":0.0333,"leva":true}]
+	},
+	"homem_furtivo": {
+		"com": "homem_luta",
+		"rolar": ["mixamo","Parkour/Stand To Roll",false,{"leva":true,"ate":2,"de":0.25}],
+		"agachado": ["mixamo","Agachar/Crouch Idle",true,{"abaixa":0.1,"assenta_os_pes":true,"bracos":0.55}],
+		"andar_agachado": ["mixamo","Agachar/Crouched Walking",true,{"abaixa":0.13,"bracos":0.45,"balanca":14}],
+		"andar_agachado_tras": ["mixamo","Agachar/Crouch Walk Back",true,{"abaixa":0.21,"bracos":0.3,"balanca":10}],
+		"andar_agachado_esquerda": ["mixamo","Agachar/Crouch Walk Left",true,{"abaixa":0.21,"bracos":0.3,"balanca":8}],
+		"andar_agachado_direita": ["mixamo","Agachar/Crouch Walk Right",true,{"abaixa":0.2,"bracos":0.3,"balanca":8}]
+	},
+	"homem_armado": {
+		"com": "homem_furtivo",
+		"armado": ["catprisbrey","LightIdle",true],
+		"armado_frente": ["accad","Homem 2/Male2_B3_Walk",true,{"de":2.42,"ate":3.42,"do_lugar":[0,0],"ao_lugar":[0,0],"bracos_de":["homem_armado","armado"]}],
+		"armado_tras": ["mixamo","Andar de lado e de costas/Walking Backwards - andar de costas",true,{"bracos_de":["homem_armado","armado"]}],
+		"armado_esquerda": ["mixamo","Andar de lado e de costas/Walk Strafe Left - passo para a esquerda",true,{"bracos_de":["homem_armado","armado"]}],
+		"armado_direita": ["mixamo","Andar de lado e de costas/Walk Strafe Right - passo para a direita",true,{"bracos_de":["homem_armado","armado"]}],
+		"armado_defender": ["catprisbrey","Guarding",true],
+		"armado_atingido": ["catprisbrey","GuardBlocked",false],
+		"espada_direita": ["catprisbrey","Slash1",false],
+		"espada_esquerda": ["catprisbrey","Slash2",false],
+		"espada_de_cima": ["catprisbrey","Slash3",false],
+		"balancar": ["catprisbrey","SlashL1",false],
+		"estocada": ["catprisbrey","Stab1",false]
 	},
 	"homem_trabalha": {"com":"homem_assenta","capinar":["kalungis","A_Farm_Hoe",false],"virar_90":["kalungis","A_IdleLt_90_Turn",false]},
 	"homem_base": {

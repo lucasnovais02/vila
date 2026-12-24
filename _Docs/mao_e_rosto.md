@@ -1,18 +1,18 @@
 # Mão com ferramentas, e rosto
 
-Pedido do dono em 21/12/2026: vem **antes das roupas**. Como a mão segura graveto, espada, enxada e caneca; e como fica o rosto lutando, apanhando e conversando. **Os dois estão feitos;** a mão mais nova é a da npc54, e a npc55 usa a mesma. **O que vem agora,** no `pendencias.md`: refazer a mão (227), olhos vivos (228), a boca (229) e trabalhar com a ferramenta (193).
+Pedido do dono em 21/12/2026: vem **antes das roupas**. Como a mão segura graveto, espada, enxada e caneca; e como fica o rosto lutando, apanhando e conversando. **Os dois estão feitos;** a mão mais nova é a da npc56, que a npc57 também usa. **O que vem agora,** no `pendencias.md`: olhos vivos (228), a boca (229) e trabalhar com a ferramenta (193).
 
 # Parte 1: a mão
 
 ## O que já temos
 
-- **Do `homem_p13` em diante, cada dedo tem três ossos** e dobra por conta própria. As linhas estão em `maos.json`: `universal_solta` (dedos soltos) e `universal_firme` (o mesmo, com o punho bem fechado; a mais nova).
+- **Do `homem_p13` em diante, cada dedo tem três ossos** e dobra por conta própria. As linhas estão em `maos.json`: `universal_solta` (dedos soltos) `universal_firme` (o mesmo, com o punho bem fechado) e `universal_viva` (o punho da firme, os dedos quase sem leque, e cada um dobrando como na gravação; a mais nova).
 - As mulheres e os corpos antigos têm quatro ossos por mão: `Hand`, `Fingers` (os quatro dedos juntos), `Pontas` e `Thumb`.
 - **A mão nova (22/12/2026), no `homem_p10` e do `homem_p12` em diante:** a do Universal Base Characters (Quaternius, biblioteca de animações `04`), soldada no pulso, com a cor da pele do corpo. São 900 triângulos por mão, contra uns 590 da antiga.
 - **Por que a antiga não fechava:** duas juntas não enrolam um dedo, e o polegar tinha um eixo só. O punho fechado precisa de três fileiras (85, 105 e 55 graus) e de um polegar que gire em três eixos para deitar sobre os dedos.
 - **O bloqueio (23/12/2026), da npc45 em diante:** os punhos ficam na têmpora, a 16 cm do meio, e giram com a cabeça (`com_a_cabeca`). Contados do pescoço, sem a inclinação da cabeça, um deles tapava um olho. O teste `84` olha de frente e conta os pontos dos olhos com pele na frente.
 - **O pulso reto:** `Dedos`, a `Investida` e as poses endireitam a mão até o limite da tabela. O teste `81` mede em cada quadro dos socos, da defesa e da guarda com arma.
-- **Para levar a outro corpo:** pôr `"mao":"universal_firme"` na linha dele em `modelos.json`, refazer com `fazer_pecas.mjs`, e pôr `{"como": "homem_p19"}` na linha dele no `encaixes.json` e no `poses_das_maos.json`. Se a mão tiver outro tamanho, rodar `encaixar`. O tamanho (`escala`) e o corte são da linha de `maos.json`: um corpo mais fino precisa de uma linha própria.
+- **Para levar a outro corpo:** pôr `"mao":"universal_viva"` na linha dele em `modelos.json`, refazer com `fazer_pecas.mjs`, e pôr `{"como": "homem_p21"}` na linha dele no `encaixes.json` e no `poses_das_maos.json`. Se a mão tiver outro tamanho, rodar `encaixar`. O tamanho (`escala`) e o corte são da linha de `maos.json`: um corpo mais fino precisa de uma linha própria.
 - `maos.gd`: leva a palma a um ponto, com o cotovelo certo. Serve à segunda mão. As contas estão no `braco.gd`. Mão aberta em caixa (21/12/2026). `dedos.gd`: fecha cada mão em uma pegada de `dados/pegadas.json`.
 - **Objeto em uma mão (21/12/2026):** graveto, caneca, enxada e espada. As peças, as tabelas e a receita de objeto novo estão no `estrutura.md`.
 - **Movimentos, já baixados** (`_Arquivo/Biblioteca de animacoes/`), sem precisar de nada novo:
@@ -52,7 +52,7 @@ As duas no mesmo movimento, sem pintura, com a câmera presa à mão:
 
 - **Dobra:** os dedos dele vêm da gravação, cada um por si. Os nossos seguem um número só, de solta a fechada (`dobrar_maos.mjs`), em toda gravação, mesmo na que traz os dedos.
 - **Forma:** o nosso `leque` (`universal_solta`, em `maos.json`) abre o mindinho demais, e as juntas dele são bolas separadas, que não derretem a pele entre os dedos.
-- **Proposta do Claude, na próxima pessoa:** fechar o leque para uns 5°, e copiar da gravação a dobra de cada dedo, quando ela os tiver (Mixamo, Explosive, Kalungis). A mão continua a nossa: a dele é de boneco articulado.
+- **Feito na npc56:** o leque caiu para uns 7°, e a dobra de cada dedo vem da gravação, medida pelos lugares dos nós (`dedos_gravados.mjs`). Cavando: 53, 51, 50, 51°, contra 52, 50, 50, 50 dele. Andando, em que o braço vem do ACCAD, sem dedos, vale o `leque` da tabela: 30, 34, 38, 45°. O punho dos golpes continua o da npc55, que o dono aprovou. A forma da mão continua a nossa: a dele é de boneco articulado.
 
 ## O que se aprendeu fazendo
 

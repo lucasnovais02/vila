@@ -3,7 +3,7 @@ extends "res://testes/base.gd"
 ## E o que veio do Mixamo do outro projeto: o laço do cavar e o do empurrar não param a cada volta.
 
 const LUGAR := Vector3(-20, 0, 20)
-const CORPO := {"cabeca": "careca_homem_2", "corpo": "homem_p20"}
+const CORPO := {"cabeca": "careca_homem_2", "corpo": "homem_p21"}
 ## Metros que o corpo se afasta ao cair.
 const PARA_TRAS := 0.6
 ## Que parte do giro médio dos ossos o primeiro quadro do laço precisa ter. Repetido, é zero.

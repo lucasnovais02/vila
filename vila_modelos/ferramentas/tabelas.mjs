@@ -11,7 +11,16 @@ const herdar = (linhas, linha) => {
 	const { como, ...muda } = linha;
 	return { ...herdar(linhas, linhas[como]), ...muda };
 };
+const ler = nome => JSON.parse(fs.readFileSync(path.join(RAIZ, 'vila_modelos/tabelas', nome + '.json'), 'utf8'));
+// a linha e aquelas de quem ela vem pelo "como", da mais antiga à mais nova
+export const linhagem = (nome, linha) => {
+	const linhas = ler(nome);
+	const de = [linha];
+	while (linhas[de[0]].como)
+		de.unshift(linhas[de[0]].como);
+	return de;
+};
 export const tabela = nome => {
-	const linhas = JSON.parse(fs.readFileSync(path.join(RAIZ, 'vila_modelos/tabelas', nome + '.json'), 'utf8'));
+	const linhas = ler(nome);
 	return Object.fromEntries(Object.entries(linhas).map(([n, linha]) => [n, herdar(linhas, linha)]));
 };

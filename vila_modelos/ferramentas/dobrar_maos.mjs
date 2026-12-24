@@ -12,20 +12,22 @@ const girar = (eixo, graus) => {
 };
 
 // Os ossos desta mão, ".L" ou ".R", e o giro de cada um quando ela fecha isto, de 0 a 1. no: os ossos do modelo, em repouso
-export function dobrarMao(no, lado, { solta, fechada, leque = {} }, quanto) {
+// gravados: em graus, o que cada junta de cada dedo dobra nesta gravação, na ordem do leque. Sem eles, os dedos seguem o "quanto"
+export function dobrarMao(no, lado, { solta, fechada, leque = {} }, quanto, gravados) {
 	const dedos = unir(sub(no['Fingers' + lado].P, no['Hand' + lado].P));
 	const polegar = rot(no['Unhas' + lado].Q, [0, 0, 1]);
 	const palma = cruz(dedos, polegar).map(v => lado == '.L' ? v : -v);
 	const deLado = lado == '.L' ? palma : palma.map(v => -v);
 	const eixos = o => o.endsWith('Thumb') ? [cruz(polegar, palma), lado == '.L' ? polegar.map(v => -v) : polegar, deLado] : [cruz(dedos, palma)];
 	// "leque": o que cada dedo dobra a mais que a fileira com a mão solta, e quanto ele se abre para o lado do polegar. Fechando, isso some
-	const soltos = Object.entries(leque).flatMap(([dedo, mais]) => FILEIRAS.map((fileira, k) => {
+	const soltos = Object.entries(leque).flatMap(([dedo, mais], d) => FILEIRAS.map((fileira, k) => {
 		const nome = JUNTAS[fileira];
 		const osso = dedo + (k + 1) + lado;
 		const { Q, n } = no[osso];
 		const graus = solta[nome] + (mais[nome] ?? 0);
 		const nele = fechada.por_dedo?.[dedo] ?? {};
-		const dobra = girar(rot(inv(Q), cruz(dedos, palma)), graus + (fechada[nome] + (nele[nome] ?? 0) - graus) * quanto);
+		const punho = fechada[nome] + (nele[nome] ?? 0);
+		const dobra = girar(rot(inv(Q), cruz(dedos, palma)), gravados ? Math.min(punho, Math.max(0, gravados[d][k])) : graus + (punho - graus) * quanto);
 		const abre = girar(rot(inv(Q), cruz(dedos, polegar)), k ? 0 : (mais.abre ?? 0) * (1 - quanto) + (nele.abre ?? 0) * quanto);
 		return [osso, mul(n.rotation ?? [0, 0, 0, 1], mul(abre, dobra))];
 	}));

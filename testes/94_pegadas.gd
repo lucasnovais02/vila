@@ -1,7 +1,7 @@
 extends "res://testes/base.gd"
 ## A tabela pai das mãos: nenhum nome solto entre pegada, classe e objeto, e um objeto novo de uma classe que já existe funciona só com a linha dele.
 
-const DA_PEGADA := ["braco", "correndo", "dedos", "em_guarda", "encolhido", "exemplo", "firme", "inclina", "meia_grossura", "pende", "polegar", "pontas", "pulando", "so_as_pontas"]
+const DA_PEGADA := ["braco", "correndo", "dedos", "defendendo", "em_guarda", "encolhido", "exemplo", "firme", "inclina", "meia_grossura", "pende", "polegar", "pontas", "pulando", "so_as_pontas", "trocas"]
 const DA_CLASSE := ["golpes", "pegada", "usar"]
 const DO_OBJETO := ["classe", "nome"]
 const LUGAR := Vector3(-12, 0, -20)
@@ -47,7 +47,7 @@ func _colunas(nome: String, linha: Dictionary, quais: Array) -> void:
 
 
 func _poses(nome: String, linha: Dictionary) -> void:
-	for quando: String in ["braco", "correndo", "em_guarda", "encolhido", "pulando"]:
+	for quando: String in ["braco", "correndo", "defendendo", "em_guarda", "encolhido", "pulando"]:
 		if linha.has(quando):
 			conferir("%s: a pose %s existe" % [nome, linha[quando]], Aparencia.POSES_DAS_MAOS.has(linha[quando]))
 	if linha.has("firme"):

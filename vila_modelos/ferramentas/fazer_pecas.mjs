@@ -48,7 +48,8 @@ function pertoDoOmbro(p, G, faixa, meio) {
 const suave = (x, y, v) => { const u = Math.min(1, Math.max(0, (v - x) / (y - x))); return u * u * (3 - 2 * u); };
 // "coxa_solta", em modelos.json: [de, ate], em metros ao longo da coxa, contados da junta dela. Ali a pele passa do quadril para a coxa.
 // Com a passagem comprida demais, a raiz da coxa ficava no meio do caminho entre os dois ossos, e afinava pela metade com a perna alta
-function soltarCoxa(q, G, [de, ate]) {
+// O terceiro, se houver, é quanto disso vale, de 0 a 1. Inteiro, com a perna aberta para o lado, a pele de fora subia mais que o pano da cueca e fazia um dente
+function soltarCoxa(q, G, [de, ate, quanto = 1]) {
 	const w = [...q.w];
 	for (const l of ['.L', '.R']) {
 		const k = ['Hips', 'Thigh' + l].map(o => q.j.findIndex((i, n) => q.w[n] && OSSOS[i] == o));
@@ -64,7 +65,7 @@ function soltarCoxa(q, G, [de, ate]) {
 		const rumo = sub(G['Toe' + l].P, G['Foot' + l].P);
 		const frente = ((q.p[0] - a[0]) * rumo[0] + (q.p[2] - a[2]) * rumo[2]) / Math.hypot(rumo[0], rumo[2]);
 		const fora = (q.p[0] - a[0]) * Math.sign(a[0]);
-		const dela = suave(.15, .4, parte) * suave(-.03, .05, frente) * suave(-.08, -.03, fora);
+		const dela = suave(.15, .4, parte) * suave(-.03, .05, frente) * suave(-.08, -.03, fora) * quanto;
 		const nova = parte + (Math.max(parte, t * t * (3 - 2 * t)) - parte) * dela;
 		[w[k[0]], w[k[1]]] = [juntos * (1 - nova), juntos * nova];
 	}

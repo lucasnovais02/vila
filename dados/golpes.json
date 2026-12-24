@@ -11,8 +11,14 @@
 		"do_corpo": {"homem_p20": {"ritmo": 1.0, "acerta_em": 0.4, "distancia": 0.92, "alcance": 1.17, "mira": "cabeca", "mais_perto": 0}}},
 	"chute": {"ritmo": 1.2, "acerta_em": 0.64, "distancia": 0.9, "alcance": 1.15, "com": "Toe.L", "mira": "peito", "dano": 1, "empurra": 2.0, "derruba": true, "forte": true, "parada": 0.13, "solta": 0.25,
 		"do_corpo": {"homem_p19": {"ritmo": 1.1, "acerta_em": 0.52}, "homem_p20": {"ritmo": 1.0, "acerta_em": 0.49, "distancia": 0.9, "alcance": 1.15}}},
-	"espada_direita": {"ritmo": 1.0, "acerta_em": 0.6, "distancia": 1.3, "alcance": 1.7, "dano": 2, "empurra": 1.6, "reacao": "levar_golpe", "balanco": {"solta": 0.35, "ritmo": 1.5}, "depois": "espada_esquerda", "parada": 0.1, "solta": 0.15},
-	"espada_esquerda": {"ritmo": 1.0, "acerta_em": 0.6, "distancia": 1.3, "alcance": 1.7, "dano": 2, "empurra": 1.6, "reacao": "cabeca_esquerda", "balanco": {"solta": 0.5, "ritmo": 1.2}, "depois": "espada_de_cima", "parada": 0.1, "solta": 0.15},
-	"espada_de_cima": {"ritmo": 1.2, "acerta_em": 0.4, "distancia": 1.3, "alcance": 1.7, "dano": 3, "empurra": 2.0, "derruba": true, "forte": true, "parada": 0.14, "solta": 0.25},
-	"graveto": {"movimento": "espada_direita", "ritmo": 1.0, "acerta_em": 0.6, "distancia": 1.2, "alcance": 1.5, "dano": 1, "empurra": 1.2, "reacao": "levar_golpe", "balanco": {"solta": 0.35, "ritmo": 1.5}, "parada": 0.06}
+	"espada_direita": {"ritmo": 1.0, "acerta_em": 0.6, "distancia": 1.3, "alcance": 1.7, "dano": 2, "empurra": 1.6, "reacao": "levar_golpe", "balanco": {"solta": 0.35, "ritmo": 1.5}, "depois": "espada_esquerda", "parada": 0.1, "solta": 0.15,
+		"do_corpo": {"homem_p22": {"ritmo": 1.3, "acerta_em": 0.53}}},
+	"espada_esquerda": {"ritmo": 1.0, "acerta_em": 0.6, "distancia": 1.3, "alcance": 1.7, "dano": 2, "empurra": 1.6, "reacao": "cabeca_esquerda", "balanco": {"solta": 0.5, "ritmo": 1.2}, "depois": "espada_de_cima", "parada": 0.1, "solta": 0.15,
+		"do_corpo": {"homem_p22": {"ritmo": 1.1, "acerta_em": 0.37, "emenda_em": 0.2, "solta": 0.3}}},
+	"espada_de_cima": {"ritmo": 1.2, "acerta_em": 0.4, "distancia": 1.3, "alcance": 1.7, "dano": 3, "empurra": 2.0, "derruba": true, "forte": true, "parada": 0.14, "solta": 0.25,
+		"do_corpo": {"homem_p22": {"ritmo": 1.3, "acerta_em": 0.54, "emenda_em": 0.36}}},
+	"graveto": {"movimento": "espada_direita", "ritmo": 1.0, "acerta_em": 0.6, "distancia": 1.2, "alcance": 1.5, "dano": 1, "empurra": 1.2, "reacao": "levar_golpe", "balanco": {"solta": 0.35, "ritmo": 1.5}, "parada": 0.06,
+		"do_corpo": {"homem_p22": {"ritmo": 1.4, "acerta_em": 0.53, "depois": "graveto_de_volta"}}},
+	"graveto_de_volta": {"movimento": "espada_esquerda", "ritmo": 1.2, "acerta_em": 0.37, "emenda_em": 0.2, "distancia": 1.2, "alcance": 1.5, "dano": 1, "empurra": 1.2, "reacao": "cabeca_esquerda", "balanco": {"solta": 0.5, "ritmo": 1.2}, "depois": "graveto_de_ponta", "parada": 0.06},
+	"graveto_de_ponta": {"movimento": "estocada", "ritmo": 1.4, "acerta_em": 0.48, "emenda_em": 0.25, "distancia": 1.2, "alcance": 1.5, "dano": 1, "empurra": 2.0, "reacao": "levar_golpe", "parada": 0.09}
 }

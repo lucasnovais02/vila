@@ -171,12 +171,12 @@ func mover(rapidez: float, carregando: bool, para := Vector3.BACK) -> void:
 		_dar_passos("carregar_andar", rapidez / aparencia.passo_carregando)
 	elif _postura == "guarda":
 		var passo := passo_em_guarda(para)
-		_dar_passos(passo, rapidez / aparencia.passos_por_rumo.get(passo, aparencia.passo_andando))
+		_dar_passos(passo, rapidez / aparencia.passo_medido(passo))
 	elif encarando:
 		var passo := passo_por_rumo(para)
 		if _postura == "agachado" and aparencia.sabe("andar_agachado_tras"):
 			passo = passo.replace("andar", "andar_agachado")
-		_dar_passos(passo, rapidez / aparencia.passos_por_rumo.get(passo, aparencia.passo_agachado if passo == "andar_agachado" else aparencia.passo_andando))
+		_dar_passos(passo, rapidez / aparencia.passo_medido(passo, aparencia.passo_agachado if passo == "andar_agachado" else aparencia.passo_andando))
 	elif _postura == "agachado":
 		_dar_passos("andar_agachado", rapidez / aparencia.passo_agachado)
 	elif rapidez > _limite_para_correr():

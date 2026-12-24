@@ -13,6 +13,8 @@ const FATIAS := 3
 ## homem_p7 e homem_p8, a npc38 e a npc39, com o parado próprio (em_pe) e, a segunda, o andar próprio.
 ## homem_p19, a npc54, com a coxa_solta do fazer_pecas.mjs. É a que vale para a pele daqui em diante.
 ## homem_p20, a npc55, é o mesmo corpo com mais movimentos e poses mais fundas: o ombro mais baixo é o do direto, olhado de perto e bom.
+## homem_p21, a npc56: a coxa_solta com 0,55 da força, e o agachar mais aberto, que dobra menos a virilha.
+## homem_p22, a npc57: o mesmo corpo, com o conjunto armado. Os outros movimentos somam o mesmo; o que sobe são os oito novos.
 ## O "volume" dela é 0 porque o alto do ombro passou do peito para a clavícula (ombro_ligado), que fica rente à pele: com o braço na vertical, encosta. Medidos do mesmo jeito, os pontos do homem_p18 já davam 0,04.
 ## homem_p2, a npc32: o homem padrão, com as mesmas regras da mulher_p4. O "ombro" baixo com o braço para cima é defeito real: tarefa 108.
 ## Limites: os números de hoje, para nada piorar. Baixar "ruins" e subir "volume" e "ombro" a cada melhoria.
@@ -32,6 +34,8 @@ const CORPOS := {
 	"homem_p12": {"cabeca": "careca_homem_2", "ruins": 2624, "volume": 0.03, "ombro": 0.35, "chao": 8, "cruza": true},
 	"homem_p19": {"cabeca": "careca_homem_2", "ruins": 4050, "volume": 0.0, "ombro": 0.35, "chao": 12, "cruza": true},
 	"homem_p20": {"cabeca": "careca_homem_2", "ruins": 4940, "volume": 0.0, "ombro": 0.31, "chao": 12, "cruza": true},
+	"homem_p21": {"cabeca": "careca_homem_2", "ruins": 4244, "volume": 0.0, "ombro": 0.31, "chao": 12, "cruza": true},
+	"homem_p22": {"cabeca": "careca_homem_2", "ruins": 4363, "volume": 0.0, "ombro": 0.31, "chao": 12, "cruza": true},
 }
 ## Ossos do ombro: a pele deles, no primeiro trecho do braço, é medida contra o osso do braço.
 const OMBRO: Array[String] = ["Clavicle", "Ombro", "UpperArm"]

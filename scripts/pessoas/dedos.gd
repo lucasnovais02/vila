@@ -87,6 +87,11 @@ func fechar(lado: String, como: Dictionary) -> void:
 	_movimentos[lado].tween_callback(_descansar)
 
 
+## Os ossos que dobram nesta mão, como em juntas, e a dobra de agora de cada um. A segunda é vazia se a mão está solta.
+func estado(lado: String) -> Array:
+	return [_juntas[lado], _dobras.get(lado, []) if _peso[lado] > 0.0 else []]
+
+
 ## De 0 a 1: quanto esta mão está fechada na pegada dela.
 func fechada(lado: String) -> float:
 	return _peso[lado]

@@ -1096,6 +1096,36 @@ A lista junta os pacotes vendidos de movimento ([Unity](https://assetstore.unity
 
 **Não deu para confirmar:** como o Hytale define parado, andar e correr por item; e quais peças a Lyra pede por arma, além das citadas.
 
+## Tabelas pai em geral: o padrão e o mais avançado (24/12/2026)
+
+Pergunta do dono: "o que é aprovado sobe para o pai" é o padrão de mercado, e qual é a forma mais avançada? Continua a "Tabela pai de movimentos", acima. Sem marca: lido na fonte. **[R]**: só o resumo da busca. **[S]**: sugestão do Claude.
+
+| Onde | Como é | O que ensina |
+|---|---|---|
+| [Game Programming Patterns](https://gameprogrammingpatterns.com/prototype.html) | JSON com o campo `prototype`: o que falta no filho se procura no pai | É o nosso `como`. É o padrão básico |
+| [Unity, variantes](https://docs.unity3d.com/Manual/PrefabVariants.html) | O filho guarda só as diferenças. Há um botão que passa as diferenças para o pai, e a tela mostra de quem ele vem | "Subir o aprovado" é uma operação comum, com ferramenta própria |
+| [Cataclysm: DDA](https://docs.cataclysmdda.org/JSON/JSON_INHERITANCE.html), JSON, milhares de linhas | `copy-from`, e mais: `relative` e `proportional` (90% do pai), `extend` e `delete` (listas) | **Avisa contra herança em corrente:** recria a repetição que queria tirar. Pede um ou dois níveis, e só para o que o grupo **sempre** tem em comum |
+| [RimWorld](https://spdskatr.github.io/RWModdingResources/abstracts) **[R]** | Pai `Abstract`: só modelo, nunca aparece no jogo | O pai não precisa ser uma pessoa |
+| [Caves of Qud](https://wiki.cavesofqud.com/wiki/Modding:Objects) | Um pai (herança), e `mixin`: copia também as partes de outro, com ordem de prioridade | Pai curto **mais** pacotes |
+| [Unreal, Mass](https://dev.epicgames.com/documentation/en-us/unreal-engine/overview-of-mass-entity-in-unreal-engine), para multidões | A pessoa é uma lista de `Traits` (desviar, olhar), e pode ter um pai de que herda outros | O mesmo |
+| [Lyra](https://dev.epicgames.com/documentation/en-us/unreal-engine/abilities-in-lyra-in-unreal-engine) | Conjunto de habilidades: vem da pessoa, do equipamento ou da fase, e sai junto com o que o deu | A espada na mão traz as habilidades dela |
+| [Minecraft Bedrock](https://learn.microsoft.com/en-us/minecraft/creator/documents/entitybehaviorintroduction) | O que está sempre ligado, e grupos que um evento liga e desliga (bebê) | Pacote também serve para estado que passa |
+| [Unreal, Proxy Table e Chooser](https://dev.epicgames.com/documentation/en-us/unreal-engine/dynamic-asset-selection-in-unreal-engine) | Uma tabela por situação (mãos vazias, pistola), com as mesmas linhas (parado, andar); outra escolhe pela situação | É o que `trocas` faz em `pegadas.json` |
+| [OpenUSD](https://openusd.org/release/glossary.html), de cinema | Muitas fontes, e uma ordem fixa e escrita de quem ganha | Com mais de uma fonte, a ordem precisa ser uma só, e escrita |
+| Dungeon Siege, [GDC 2002](https://www.gamedevs.org/uploads/data-driven-game-object-system.pdf) **[R]** | Guarda só o que mudou; mexer no modelo muda todos | A ideia tem mais de 20 anos |
+
+**Conclusão:** herdar de um pai é o padrão. **O mais avançado não é um pai maior, e sim pai curto + pacotes + escolha pela situação,** com uma ordem só de quem ganha. Corrente comprida é o erro conhecido, e a nossa tem 16 conjuntos, do `homem_armado` ao `mundo`. Motion matching escolhe o quadro sozinho, sem tabela de passagens: exige centenas de gravações do mesmo ator, e não serve para nós **[S]**.
+
+### Como ficaria aqui [S], sem aprovação do dono
+
+1. **Pai:** um ou dois níveis. Só o que todos têm.
+2. **Pacotes com nome:** `luta`, `furtivo`, `maos_firmes`, `expressoes`. A pessoa diz quais tem.
+3. **Ordem única:** a pessoa ganha do pacote; o último pacote da lista ganha do anterior; o pacote ganha do pai.
+4. **Subir o aprovado:** o pacote aprovado entra no pai. Quem é antigo fica preso ao que tinha, e `aprovar comparar` prova.
+5. **Ver de onde veio cada valor:** uma ferramenta que mostra a pessoa pronta, com a fonte de cada coluna. Sem ela, ninguém acha o erro.
+
+**Não confirmado:** como estúdios grandes (Guerrilla, Naughty Dog, Bungie) fazem por dentro. Nenhuma fonte achada.
+
 ## O que completa a base (23/12/2026)
 
 Para o plano do `pendencias.md`. **Conclusão: não é preciso baixar nada.** O que falta está em `_Arquivo/Biblioteca de animacoes/`, e o homem do ACCAD (`07`) é o mesmo do andar e da corrida da npc47 e da npc48.

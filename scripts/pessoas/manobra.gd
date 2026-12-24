@@ -28,6 +28,10 @@ const LARGURA_DO_SALTO := Vector2(1.0, 0.8)
 ## A mão se apoia com o meio da palma a esta distância da beirada, e chega e sai neste tempo, em segundos.
 const DEPOIS_DA_BEIRADA := 0.07
 const TEMPO_DA_MAO := 0.1
+## A mão que larga sobe tanto por metro que o corpo anda, até tantos metros, e o pulso leva tantos metros para se soltar.
+const SOBE_AO_LARGAR := 0.8
+const SOBE_ATE := 0.12
+const SOLTA_O_PULSO := 0.15
 ## Na escada, a mão que passa do último degrau vai para a vara: quantos metros acima dele ela já está toda lá, e a que distância da escada ela larga.
 const ACIMA_DO_DEGRAU := 0.2
 const LONGE_DA_VARA := Vector2(0.12, 0.3)
@@ -68,7 +72,7 @@ func desvia() -> bool:
 ## Passa pelo que está na frente. Devolve falso se não há nada, ou se não é coisa de passar por cima.
 func transpor() -> bool:
 	var plano := _planejar()
-	if plano.is_empty() or humano.carregador.item != null and tabela[plano.acao].maos.has(Empunhadura.DIREITA):
+	if plano.is_empty() or humano.carregador.item != null and _linha(plano.acao).maos.has(Empunhadura.DIREITA):
 		return false # a mão direita está ocupada
 	if not plano.has("rumo"):
 		humano.fala.dizer(Textos.de("falas.sem_lugar_em_cima"))
@@ -153,7 +157,7 @@ func _plano(acao: String, ponto: Vector3, rumo: Vector3, altura: float, fundura 
 		return {}
 	var beirada := ponto + Vector3.UP * altura
 	var plano := {"acao": acao, "rumo": rumo, "parede": Transform3D(Basis(Vector3.UP.cross(rumo), Vector3.UP, rumo), beirada) if fundura == 0.0 else null,
-			"apoio": _na_beirada(tabela[acao].maos, beirada, rumo)}
+			"apoio": _na_beirada(_linha(acao), beirada, rumo)}
 	if tabela[acao].has("encosta") and tabela[acao].has("sai"):
 		plano.merge(_no_embalo(acao, ponto, rumo, altura, fundura, longe))
 	else:
@@ -277,7 +281,10 @@ func _pelo_caminho(acao: String, ponto: Vector3, rumo: Vector3, altura: float, f
 
 
 ## A mão pousa na beirada e fica onde pousou. "maos" diz, para cada uma, de que ponto a que ponto do movimento, de 0 a 1.
-func _na_beirada(maos: Dictionary, beirada: Vector3, rumo: Vector3) -> Callable:
+## "pousa" é como ela pousa, neste corpo: "para_fora", quantos graus os dedos se viram para o lado dela; "cotovelo", para onde ele aponta, para fora, para cima e para a frente; "larga", a quantos metros do corpo depois da beirada ela sai do lugar; e "pulso", até quantos graus ele dobra, apoiado e já solto. Sem isto, os dedos ficam para a frente, e o corpo que passa quebra o pulso para trás.
+func _na_beirada(linha: Dictionary, beirada: Vector3, rumo: Vector3) -> Callable:
+	var maos: Dictionary = linha.maos
+	var pousa: Dictionary = linha.get("pousa", {})
 	var de_lado := Vector3.UP.cross(rumo)
 	var pousou: Dictionary[String, float] = {}
 	return func(lado: String, mao: Vector3) -> Dictionary:
@@ -288,7 +295,15 @@ func _na_beirada(maos: Dictionary, beirada: Vector3, rumo: Vector3) -> Callable:
 		var peso := smoothstep(maos[lado][0] - folga, maos[lado][0], agora) * (1.0 - smoothstep(maos[lado][1], maos[lado][1] + folga, agora))
 		if agora < maos[lado][0] or not pousou.has(lado):
 			pousou[lado] = (mao - beirada).dot(de_lado)
-		return {"ponto": beirada + rumo * DEPOIS_DA_BEIRADA + de_lado * pousou[lado], "palma": Vector3.DOWN, "dedos": rumo, "peso": peso}
+		var contato := {"ponto": beirada + rumo * DEPOIS_DA_BEIRADA + de_lado * pousou[lado], "palma": Vector3.DOWN, "peso": peso,
+				"dedos": rumo.rotated(Vector3.UP, deg_to_rad(pousa.get("para_fora", 0.0)) * Braco.LADOS[lado])}
+		if not pousa.is_empty():
+			# ao largar, ela sobe e vai com o corpo, com o pulso solto: caindo dali, atravessaria o que está embaixo
+			var passou := maxf(0.0, (humano.global_position - beirada).dot(rumo) - pousa.larga)
+			contato.ponto += rumo * passou + Vector3.UP * minf(passou * SOBE_AO_LARGAR, SOBE_ATE)
+			contato.pulso = lerpf(pousa.pulso[0], pousa.pulso[1], smoothstep(0.0, SOLTA_O_PULSO, passou))
+			contato.cotovelo = de_lado * pousa.cotovelo[0] * Braco.LADOS[lado] + Vector3.UP * pousa.cotovelo[1] + rumo * pousa.cotovelo[2]
+		return contato
 
 
 ## Nos degraus, o movimento já põe a mão no lugar. Acima do último não há degrau, e ela segura a vara, por fora.

@@ -63,6 +63,8 @@ var _falta := 0.0
 ## O último golpe, e quanto falta para a sequência dele não valer mais.
 var _ultimo := ""
 var _continua := 0.0
+## O próximo golpe sai de dentro deste, sem voltar à guarda.
+var _emenda := false
 
 
 func _ready() -> void:
@@ -111,6 +113,11 @@ func sair_da_guarda() -> void:
 		humano.carregador.acertar()
 
 
+## Em guarda com os movimentos de quem tem arma: ver "trocas", em dados/pegadas.json.
+func armada() -> bool:
+	return em_guarda and humano.aparencia.trocada("guarda") != "guarda"
+
+
 ## Quem a pessoa encara: continua no mesmo enquanto ele estiver por perto, mesmo caído, se vai levantar. Sem ele, o mais perto, ou null.
 func encarando() -> Node3D:
 	if em_guarda and not _ao_alcance(_encarado, ENCARA) and not _caiu_por_perto(_encarado):
@@ -136,7 +143,7 @@ func alvo() -> Node3D:
 func golpear_em_sequencia() -> void:
 	var primeiro := _da_mao("primeiro") if humano.carregador.na_mao() != null else PRIMEIRO
 	var seguindo := golpeando() or _continua > 0.0
-	golpear(golpes[_ultimo].get("depois", primeiro) if seguindo else primeiro)
+	golpear(humano.aparencia.no_corpo(golpes[_ultimo]).get("depois", primeiro) if seguindo else primeiro)
 
 
 ## Quem segura o botão já começou o soco comum ao apertar. "segurado_ha" diz há quanto tempo: se foi este toque que o começou, o forte toma o lugar dele.
@@ -164,6 +171,8 @@ func golpear(nome: String) -> void:
 	humano.manobra.cancelar()
 	defender(false)
 	_alvo = alvo()
+	var emendando: bool = _emenda and _golpe.get("depois", "") == nome
+	_emenda = false
 	_golpe = humano.aparencia.no_corpo(golpes[nome])
 	if _alvo != null:
 		_encarado = _alvo
@@ -171,8 +180,11 @@ func golpear(nome: String) -> void:
 		if _ao_alcance(_alvo, MIRA):
 			_acertar_a_distancia(_alvo, _golpe.distancia - (_golpe.get("mais_perto", 0.0) if humano.golpe_no_alvo else 0.0))
 	_ultimo = nome
-	_falta = humano.animador.fazer(_golpe.get("movimento", nome), _golpe.ritmo)
-	_acerta = _falta * _golpe.acerta_em
+	# emendado no de antes, começa onde a arma já está: o golpe de antes a deixou lá
+	var desde: float = _golpe.get("emenda_em", 0.0) if emendando else 0.0
+	var dura := humano.animador.fazer(_golpe.get("movimento", nome), _golpe.ritmo, false, desde)
+	_falta = dura * (1.0 - desde)
+	_acerta = dura * (_golpe.acerta_em - desde)
 	_ha = 0.0
 	_voltando_ha = 0.0
 	_acertou = false
@@ -257,6 +269,8 @@ func defender(sim: bool, insistindo := false) -> void:
 	defendendo = sim
 	if humano.aparencia.sabe(DEFESA):
 		humano.animador.mudar_postura(DEFESA if sim else "guarda")
+		if armada():
+			humano.carregador.acertar()
 	# os antebraços na frente do rosto. O corpo continua na guarda
 	elif sim:
 		humano.aparencia.posar_maos("bloquear")
@@ -363,6 +377,7 @@ func _physics_process(delta: float) -> void:
 		var seguinte := _seguinte
 		_acabar()
 		if seguinte != "":
+			_emenda = true
 			golpear(seguinte)
 
 
