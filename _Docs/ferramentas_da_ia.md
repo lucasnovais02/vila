@@ -21,6 +21,7 @@ O que a IA usa para ver, medir e achar defeito sem depender do olho do dono, e o
 | Este movimento novo vai ficar natural? | `movimento npcNN NOME`: velocidade, apoios, emendas e avisos. Roteiro: `movimento_novo.md` |
 | O que está errado que ninguém viu? | `vigiar`: joga sozinho e mede. Cada achado se refaz com `relato` |
 | Os olhos olham para o lado certo? | `estudio npc61=neutra@0.24,0 rosto`: a íris para um lado e para cima, em metades da largura do olho |
+| Tirar algo da mesa? | `estudio npcNN vivo mesa_caneca` e `mesa_espada` |
 | As mãos na caixa grande | `estudio npcNN vivo mao_caixa_grande` |
 | A entrega grande piorou alguém? | `vigiar todas sementes=1,2 minutos=1`: compara com `testes/vigia_antes.json`. Aceita a mudança, repetir com `guardar`. Só joga quem está no mapa. Leva alguns minutos |
 | Esta pessoa ainda passa por tudo: cerca, muros, escada, quedas, golpes? | `percurso npcNN`: tiras e o que falhou |

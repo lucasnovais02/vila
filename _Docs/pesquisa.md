@@ -1231,7 +1231,7 @@ O critério é a base, e não a quantidade: entra só o que tem uso no jogo, em 
 
 ### Segunda busca de fontes (24/12/2026)
 
-Pedido do dono, pelo ganho que o npc_z06 e o npc_z08 deram. Páginas lidas; **nada baixado nem visto em movimento**. **[S]** é sugestão do Claude.
+Pedido do dono, pelo ganho que o npc_z06 e o npc_z08 deram. Páginas lidas. Só o do Kevin Iglesias foi baixado e visto em movimento. **[S]** é sugestão do Claude.
 
 **Já em casa:** `visitantes/kirbycope/Mixamo.res` (npc_z06) tem 208 movimentos, listados por dentro. Servem a ideias da base:
 
@@ -1241,9 +1241,9 @@ Pedido do dono, pelo ganho que o npc_z06 e o npc_z08 deram. Páginas lidas; **na
 
 | Fonte nova | O que tem | Veredito [S] |
 |---|---|---|
-| [Kevin Iglesias, aldeão](https://kevdev.itch.io/human-villager-animations-free) | 62 arquivos, **homem e mulher**: arar, pescar inteiro (lançar, esperar, brigar, puxar), colher, martelar no chão, minerar | **Baixar 1º.** Curtos, de jogo |
-| [Kevin Iglesias, arqueiro](https://kevdev.itch.io/human-archer-animations-free) | 136 arquivos, homem e mulher: atirar de frente, tirar e guardar arco e flecha, andar e correr para 8 lados | **Baixar 1º.** Traz o guardar, que falta no npc_z06 |
-| [Kevin Iglesias, básico](https://kevdev.itch.io/basic-motions-free) | 118 arquivos, homem e mulher: parado, falar, virar, andar e correr para 8 lados | Só para comparar: já temos |
+| [Kevin Iglesias, aldeão](https://kevdev.itch.io/human-villager-animations-free) | 62 arquivos, **homem e mulher**: arar, pescar inteiro (lançar, esperar, brigar, puxar), colher, martelar no chão, minerar | **Baixado (09), no npc_z09 e no npc_z10.** Curtos, de jogo. Trazem corpos, ferramentas e cenário |
+| [Kevin Iglesias, arqueiro](https://kevdev.itch.io/human-archer-animations-free) | 136 arquivos, homem e mulher: atirar de frente, tirar e guardar arco e flecha, andar e correr para 8 lados | **Baixado (09), nos mesmos.** Traz o guardar, que falta no npc_z06, e o arco, a flecha e a aljava |
+| [Kevin Iglesias, básico](https://kevdev.itch.io/basic-motions-free) | 118 arquivos, homem e mulher: parado, falar, virar, andar e correr para 8 lados | **Baixado (09):** dá o pulo e a queda aos dois visitantes |
 | [MoCap Central, amostra](https://www.mocapcentral.com/resources/sample-pack) | 126 gravados, com dedos: comer, beber, bêbado, mancar, engatinhar, equilibrar, em dupla | **Baixar 2º.** O download passa por uma loja: é com o dono |
 | [Anderson Rohr](https://www.3dart.it/en/free-mocap-anderson-rohr-fbx-packs/) | 176 gravados, 9 pacotes: limpar, conversar, plateia, dia a dia moderno, esporte | Só os de conversar (17) e plateia (22), para a vida parada (243) |
 | [CORE4D](https://github.com/leolyliu/CORE4D-Instructions) | **Duas pessoas rearrumando o mesmo objeto**, com o objeto gravado. Aberto. Formato de pesquisa (`.npy`, corpo SMPL-X) | Régua para a carga a dois. Exige conversor novo: só se a cooperação pedir |
@@ -1251,6 +1251,26 @@ Pedido do dono, pelo ganho que o npc_z06 e o npc_z08 deram. Páginas lidas; **na
 **Não servem:** [Humane Basics](https://oudarya.itch.io/human-basics) e [KayKit](https://kaylousberg.itch.io/kaykit-character-animations) (básico, e já temos parecido); [Mesh2Motion](https://mesh2motion.org) (parte é do Quaternius). **Pagos, fora:** [carregar e empurrar, 35](https://www.fab.com/listings/b41098bd-1499-4582-af9c-87a2e361eb57), da mesma Kalungis; [cumprimentar e trocar item em dupla, 176](https://www.fab.com/listings/d1d73f0e-ff08-4f24-bf7c-6a00aef6af77).
 
 **Não encontrado, grátis e pronto para jogo:** dar pezinho, ajudar a levantar, entregar na mão. Abrir porta e puxar alavanca: só pagos nesta busca; em casa há `Interact` e `Chest_Open` (Quaternius) e a porta da Low Poly Girl.
+
+### Proporções: Link, Zelda, os nossos e os dos pacotes (24/12/2026)
+
+Dúvida do dono: os corpos diferentes explicam os bugs? Medido pelas juntas de cada arquivo, em % da altura total, com o cabelo. Desenhos: `_Copias/proporcoes/`.
+
+| % da altura | Link | Zelda | npc65 | npc66 | Mixamo (boneco Y) | Kevin, homem | Kevin, mulher |
+|---|---|---|---|---|---|---|---|
+| Perna, do quadril ao tornozelo | 50,4 | 51,8 | 44,4 | 44,6 | 46,3 | 44,0 | 45,3 |
+| Altura da junta do ombro | 77,5 | 78,3 | 75,1 | 74,9 | 80,4 | 80,0 | 80,2 |
+| Braço, do ombro ao cotovelo | 13,8 | 14,0 | 11,8 | 11,6 | 15,3 | 12,9 | 13,3 |
+| Antebraço | 11,6 | 12,1 | 12,6 | 12,8 | 15,5 | 10,7 | 11,0 |
+| Braço inteiro | 25,4 | 26,1 | 24,4 | 24,4 | 30,8 | 23,6 | 24,3 |
+| De um ombro ao outro | 16,5 | 15,2 | 22,0 | 17,0 | 21,0 | 22,0 | 18,1 |
+
+- **As nossas juntas estão no lugar certo** dentro do corpo, vistas de frente. A diferença é do corpo desenhado.
+- **Só os nossos têm o antebraço maior que o braço.** Ombro mais baixo, com o cotovelo na mesma altura.
+- **Link e Zelda são pernudos;** o Link tem ombro estreito. A cabeça tem quase a mesma altura (Link 17, npc65 16, Zelda 16, npc66 17,5), mas os olhos deles ficam mais embaixo: a 37% e 39% da cabeça, contando do queixo; na npc65, a uns 46%; na npc66, a uns 40% (os dois nossos lidos no desenho).
+- **Isto causa os bugs? Um deles, sim, medido:** a caneca na mesa. O nosso braço esticado tem 43 cm, onde o do Mixamo teria uns 55, e o tronco curvava 52° para completar. Dobrar mais o joelho baixou para uns 38°. Nos outros, não está provado [S]. A favor: o braço do Mixamo é 26% maior que o nosso. Copiando só os giros, a mão para em outro lugar, e é por isso que ela pede correção ao segurar. Contra: a npc55 e a npc64 têm o mesmo corpo, e a diferença dos socos era o limite do ombro.
+- **A npc67, de proporção nova (25/12/2026),** em % da altura: braço 14,2, antebraço 13,2, braço inteiro 27,5, perna 46,7, ombro a ombro 20,9. O braço ganhou 5,5 cm e a perna 4,5. **O braço maior ajudou:** o tronco curva menos ao tirar da mesa de 0,75 m (caneca 33° contra 39°, espada 29 contra 36, enxada 37 contra 42, graveto 27 contra 35).
+- **O corpo do Kevin Iglesias é o mais parecido com o nosso** em braço inteiro, perna e largura do ombro. Os movimentos dele devem pedir menos correção [S].
 
 ## Pessoa e objeto: o que falta na nossa estrutura (24/12/2026)
 
@@ -1385,6 +1405,8 @@ A faixa 3 é a que permite centenas, e precisa que a pessoa exista sem o corpo: 
 | Pessoas mais de 2 cm dentro de parede ou objeto | 0 | 1 (9,6 cm) | 16 (até 21 cm) |
 
 - **Conclusão:** 1 a cada 4 deste jeito está descartado. 1 a cada 2 chega ao limite de 16,6 ms sem folga, e com 1 pessoa entrando na parede: **não passou no critério.** Serviria só fora da tela, com passo completo para quem está perto de parede ou degrau. **Não testado:** essa trava, a imagem, a janela com a placa de vídeo, e o computador livre. O protótipo não foi guardado.
+- **O que ficou no jogo (25/12/2026):** o passo leve, em que a pessoa segue andando na mesma velocidade em vez de parar. Só anda reto, no chão, sem curva fechada, e até onde já olhou que está livre (0,3 m). Em blocos alternados, sem janela e com o computador ocupado: à vista, 20,9 para 18,0 ms; fora da tela, 16,1 para 13,6. Dentro de parede, objeto ou pessoa: 0 cm, com 40 apertadas. Mais passos leves seguidos (11) e olhar mais longe (0,6 m) não renderam mais.
+- **Não pesam:** mover o corpo (0,2 ms por 100), a suavização da Godot, o desvio entre pessoas e as três áreas de cada uma (uns 2 ms juntas). **Pesa** o passo inteiro: o `move_and_slide` sozinho, uns 0,07 ms por pessoa.
 
 ## Repositórios novos e réguas de estilo (24/12/2026, por ajudante)
 

@@ -19,7 +19,9 @@ const FATIAS := 3
 ## homem_p23, a npc59: o mesmo corpo, com o ombro que sobe menos e três passos de carregar, que somam 21.
 ## mulher_p6, a npc60: o corpo da mulher_p5 com o esqueleto, a mão nova e os movimentos do homem_p23. O décimo terceiro no chão é a cabeca_direita, por 3 cm.
 ## homem_p24 e mulher_p7, a npc64 e a npc63: o ombro que sobe menos ainda; ela, com a coxa solta também por dentro: cinco triângulos a mais em 107 movimentos.
-## homem_p25 e mulher_p8, a npc65 e a npc66: os mesmos, com o ombro que vai junto nos cinco socos, e só eles mudam. O direto dele fica entre o do homem_p22 (0,31) e o do homem_p23; os dela somam 14 pontos.
+## homem_p25 e mulher_p8, a npc65 e a npc66: os mesmos, com o ombro que vai junto nos cinco socos, e só eles mudam. O direto dele fica entre o do homem_p22 (0,31) e o do homem_p23; os dela somam 14 pontos. O arremesso com o ombro solto somou 3 pontos nele, e o limite do pescoço, 2.
+## homem_p26, a npc67: o homem_p25 mais magro, com o braço e a perna mais compridos ("proporcao"). mulher_p9, a npc68: a mulher_p8 com o mesmo braço e perna.
+## homem_p27, a npc69: corpo novo, desenhado magro ("Homem v4" do pedido.md), com o esqueleto, a mão e os movimentos do homem_p25 e a coxa_solta com 0,25 da força, porque a cueca dele desce mais.
 ## homem_p2, a npc32: o homem padrão, com as mesmas regras da mulher_p4. O "ombro" baixo com o braço para cima é defeito real: tarefa 108.
 ## Limites: os números de hoje, para nada piorar. Baixar "ruins" e subir "volume" e "ombro" a cada melhoria.
 ## "ruins" soma todos os movimentos: acrescentar um movimento sobe o número. Antes de subir o limite, conferir que a soma dos antigos não mudou.
@@ -44,8 +46,11 @@ const CORPOS := {
 	"mulher_p6": {"cabeca": "careca_mulher_2", "ruins": 2343, "volume": 0.09, "ombro": 0.35, "chao": 13, "cruza": true},
 	"homem_p24": {"cabeca": "careca_homem_3", "ruins": 4384, "volume": 0.0, "ombro": 0.34, "chao": 12, "cruza": true},
 	"mulher_p7": {"cabeca": "careca_mulher_3", "ruins": 2348, "volume": 0.09, "ombro": 0.35, "chao": 13, "cruza": true},
-	"homem_p25": {"cabeca": "careca_homem_3", "ruins": 4363, "volume": 0.0, "ombro": 0.32, "chao": 12, "cruza": true},
+	"homem_p25": {"cabeca": "careca_homem_3", "ruins": 4368, "volume": 0.0, "ombro": 0.32, "chao": 12, "cruza": true},
+	"homem_p26": {"cabeca": "careca_homem_3", "ruins": 3446, "volume": 0.0, "ombro": 0.32, "chao": 12, "cruza": true},
+	"homem_p27": {"cabeca": "careca_homem_3", "ruins": 3458, "volume": 0.0, "ombro": 0.32, "chao": 12, "cruza": true},
 	"mulher_p8": {"cabeca": "careca_mulher_3", "ruins": 2362, "volume": 0.09, "ombro": 0.35, "chao": 13, "cruza": true},
+	"mulher_p9": {"cabeca": "careca_mulher_3", "ruins": 2400, "volume": 0.07, "ombro": 0.35, "chao": 13, "cruza": true},
 }
 ## Ossos do ombro: a pele deles, no primeiro trecho do braço, é medida contra o osso do braço.
 const OMBRO: Array[String] = ["Clavicle", "Ombro", "UpperArm"]

@@ -4,8 +4,10 @@
 
 ## Perguntas para o dono
 
-1. **198, vilas vivas:** aprova a proposta das três faixas? Perto, a pessoa inteira. À vista mas longe, menos contas e animação em passos alternados. Fora de vista, só um registro: quem é, onde está e o que faz, com a luta decidida por conta e sorte. `pesquisa.md`, "Vilas com muita gente e lutas ao longe".
-2. **255, arco:** fazer agora, ou a flecha com a mão basta por enquanto?
+1. **257, a terceira faixa:** quem está longe e fora de vista vira só um registro. Pede começar a peça do salvar e um mapa maior (132). Pode?
+2. **268, a npc69:** é este o homem padrão? Se sim, a mulher segue a mesma receita. A npc67 e a npc68 saem do mapa?
+
+**Respondida em 25/12/2026:** a forma da npc67, não; a da npc68, em dúvida.
 
 **Respondidas em 24/12/2026:** consertar o ombro, a coxa e o andar em pessoas novas, sim; o campo de objetos, sim, do simples ao avançado; quantas pessoas ao mesmo tempo, o máximo possível, e pesquisar.
 
@@ -16,6 +18,47 @@
 - **158, ajuda da mira:** é ferramenta de desenvolvimento, e para isso ajuda. Fica.
 - **147, guardar em cada jogo salvo com quem se joga:** sem necessidade agora, atrapalharia o desenvolvimento da estrutura.
 - **157, as três regras do combate:** não são regras do jogo ainda. Os movimentos existem para calibrar. Antes de decidir, pesquisar na internet como os jogos fazem e qual é o melhor padrão de mercado.
+
+## 268, a npc69, o corpo novo (25/12/2026)
+
+- Desenho no ChatGPT, modelo no Tripo, e a receita "Do desenho ao NPC". Corpo `homem_p27`, com tudo do `homem_p25`, menos a `coxa_solta`, de 0,25.
+- Pele: 3458 triângulos ruins na soma dos movimentos, contra 4368 da npc65. Juntas além do limite: 11 movimentos, contra 14. A axila com o braço para cima ficou mais lisa.
+- A pintura do Tripo enchia a imagem e a mão não cabia: coluna nova `margem`, em `preparados.json`.
+- Atrás da npc65 ela ficava escondida e tampava a porta: foi para a frente da fila. Mapa de antes: `_Copias/mundo_antes_da_npc69.json`. Id 260. Fotos: `_Copias/proporcoes/npc69/`.
+- Testes ampliados: `40`, `65`, `69` e `82`. `aprovar comparar`: 41 das 42 iguais; a foto do rosto da npc56 mudou 0,06% (limite 0,05), sem nada dela ter mudado aqui.
+
+## 257, 266 e arrumação (25/12/2026)
+
+Pedido do dono, que não podia jogar: fazer até o fim, com ajudante se preciso.
+
+- **Muita gente (257):** passo leve, uns 15% a menos por quadro com 100 pessoas. Falta a medida com janela: o computador estava em uso.
+- **npc68 (266):** a npc66 com braço e perna mais compridos. Braço 26,3% da altura, como o da Zelda. O `balancar` das ferramentas passava 4 cm pela coxa mais alta: `afasta_a_mao`.
+- **Arrumação (ajudante):** `pega.gd` de 795 para 372 linhas, em três peças, com o mesmo resultado; e o recado que desistia cedo demais.
+- **Trava nova:** teste rodado direto na pasta do jogo apagaria o progresso do dono. O `base.gd` agora se recusa. Nada foi perdido.
+- Mapa de antes: `_Copias/mundo_antes_da_npc68.json`. Id 259.
+
+## 265, a npc67, o homem esguio (25/12/2026)
+
+- O corpo da npc65 com outra proporção, por script (`proporcao.mjs`), sem desenho novo. Rosto, mãos, pele e movimentos são os mesmos. Números em `pesquisa.md`, "Proporções".
+- Pele: 3446 triângulos ruins na soma dos movimentos, contra 4368 da npc65.
+- Consertado no caminho: o músculo do ombro esticava com o braço e murchava com ele erguido; sentado, o pé entrava no chão e a mão, na coxa. A mão na coxa nenhum teste viu: apareceu na foto. E a enxada, ao começar a correr, entrava 2,4 cm na coxa, que ficou mais alta: a pose `atravessada` subiu 4 cm só neste corpo (`poses_das_maos.json`).
+- Testes ampliados: `40`, `65`, `69` e `82`. Mapa de antes: `_Copias/mundo_antes_da_npc67.json`. Id 258.
+- **Respondido pelo dono em 25/12/2026:** arco e colher ficam entre a base e o avançado; capinar não é prioridade.
+
+## As cinco sobras da 259, da 262 e da 263 (24/12/2026)
+
+- **Curva na mesa:** a causa é o braço curto. A `Pega` desce pelos joelhos (`abaixa`). Peito no pior quadro, mesa de 0,75: npc65 de 52° para uns 38°, npc66 de 57° para uns 42°.
+- **Recuo com o comprido:** de 0,94 a 1,20 m para 0,75, com a ponta erguida antes e sem entrar na mesa. Só 0,45 fazia a ponta atravessar o tampo.
+- **Caixa solta andando:** cai ao lado.
+- **Ombro no arremesso e pescoço:** `clavicula_solta` e `pescoco_vira`, nos dois `.glb`. O pescoço também passava no chão (91° no `soco_curto`), não só no ar.
+- Testes ampliados: `65`, `68` e `69`. Cópia de antes: `_Copias/bloco_263b/`.
+- **O dono não quer caça automática de defeitos** agora: consertar conforme aparecem.
+
+## 264, npc_z09 e npc_z10, e as proporções (24/12/2026)
+
+- O dono jogou depois da 263: há defeitos nas pessoas atuais que ele preferiu não relatar, para não patinar. Pediu procurar pronto na internet antes de fazer, e liberou baixar o que é grátis sem pedir.
+- Baixados três pacotes do Kevin Iglesias. 70 movimentos por sexo, ids 256 e 257, depois da Zelda. Mapa de antes: `_Copias/mundo_antes_do_npc_z09.json`.
+- Proporções medidas contra o Link e a Zelda: `pesquisa.md`, "Proporções".
 
 ## 263 e 261, pegar e soltar (24/12/2026)
 

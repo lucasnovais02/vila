@@ -15,6 +15,11 @@ const PAUSA := 0.14
 ## Segundos depois do toque para já ter saído do lugar, em metros.
 const SAI_EM := 0.6
 const SAIU := 0.12
+## Sobras de 24/12/2026, ao tirar algo da mesa: o tronco curvava 52 graus, e com algo comprido ela recuava de 0,94 a 1,20 m.
+const DA_MESA := {"npc65": ["caneca", "espada", "enxada", "graveto"], "npc66": ["caneca", "espada"], "npc67": ["caneca", "espada", "enxada", "graveto"], "npc68": ["caneca", "espada"], "npc69": ["caneca", "espada", "enxada", "graveto"]}
+const CURVA := 45.0 # graus do peito, no pior quadro
+const RECUA := 0.8 # metros
+const NA_MESA := 0.02 # metros que a ponta pode entrar no tampo
 
 var _quem: Humano
 var _item: Carregavel
@@ -30,14 +35,7 @@ func testar() -> void:
 	Pessoas.moldes.merge(Tabela.ler("res://dados_do_jogo/moldes.json"), true)
 	Pessoas.npcs.merge(Tabela.ler("res://dados_do_jogo/npcs.json"), true)
 	for nome: String in PESSOAS:
-		_quem = mundo.criar(nome, Transform3D(Basis.IDENTITY, LUGAR)) as Humano
-		mundo.adicionar(_quem)
-		_quem.cabeca.definir_rotina("")
-		mundo.definir_jogador(_quem)
-		esvaziar(LUGAR, _quem)
-		teclado(false)
-		_esqueleto = _quem.aparencia.find_children("*", "Skeleton3D", true, false)[0]
-		_esqueleto.skeleton_updated.connect(_olhar)
+		_entra(nome)
 		for caso: Array in CASOS:
 			await _montar(caso, 0.0)
 			await _medir("%s, %s, pegar" % [nome, caso[0]], func() -> void: _quem.carregador.pegar(_item), caso[2], caso[3])
@@ -52,6 +50,22 @@ func testar() -> void:
 			await _correndo(nome, caso)
 			await _sai_andando(nome, caso)
 		_esqueleto.skeleton_updated.disconnect(_olhar)
+	for nome: String in DA_MESA:
+		_entra(nome)
+		for tipo: String in DA_MESA[nome]:
+			for altura: float in [0.75, 0.9]:
+				await _da_mesa(nome, tipo, altura)
+
+
+func _entra(nome: String) -> void:
+	_quem = mundo.criar(nome, Transform3D(Basis.IDENTITY, LUGAR)) as Humano
+	mundo.adicionar(_quem)
+	_quem.cabeca.definir_rotina("")
+	mundo.definir_jogador(_quem)
+	esvaziar(LUGAR, _quem)
+	teclado(false)
+	_esqueleto = _quem.aparencia.find_children("*", "Skeleton3D", true, false)[0]
+	_esqueleto.skeleton_updated.connect(_olhar)
 
 
 func _montar(caso: Array, longe: float) -> void:
@@ -80,6 +94,34 @@ func _desmontar() -> void:
 	if _mesa != null:
 		_mesa.free()
 		_mesa = null
+
+
+
+func _da_mesa(nome: String, tipo: String, altura: float) -> void:
+	var qual := "%s, %s, mesa de %.2f" % [nome, tipo, altura]
+	await _montar([tipo, altura], 0.0)
+	var linha := miolo(_item)
+	_quem.carregador.pegar(_item)
+	var pior := {"curva": 0.0, "entra": 0.0}
+	var olhar := func() -> void:
+		var peito := _esqueleto.find_bone("Chest")
+		var virou := (_esqueleto.get_bone_global_pose(peito).basis * _esqueleto.get_bone_global_rest(peito).basis.inverse()).orthonormalized()
+		pior.curva = maxf(pior.curva, rad_to_deg((virou * Vector3.UP).angle_to(Vector3.UP)))
+		if _nas_maos():
+			for ponto: Vector3 in linha:
+				var onde := _item.global_transform * ponto
+				pior.entra = maxf(pior.entra, minf(LUGAR.y + altura - onde.y, onde.z - (_mesa.global_position.z - 0.45)))
+	_esqueleto.skeleton_updated.connect(olhar)
+	await ate(_nas_maos, 4.0)
+	var de := _quem.global_position
+	await ate(func() -> bool: return not _quem.manobra.preso(), 4.0)
+	await esperar(0.5)
+	_esqueleto.skeleton_updated.disconnect(olhar)
+	print("MEDIDA %s: curva %.0f, recua %.2f, entra %.3f" % [qual, pior.curva, _quem.global_position.distance_to(de), pior.entra])
+	conferir("%s: o tronco não curva demais" % qual, pior.curva < CURVA, pior.curva)
+	conferir("%s: recua pouco" % qual, _quem.global_position.distance_to(de) < RECUA, _quem.global_position.distance_to(de))
+	conferir("%s: e nada entra na mesa" % qual, pior.entra < NA_MESA, pior.entra)
+	await _desmontar()
 
 
 func _nas_maos() -> bool:

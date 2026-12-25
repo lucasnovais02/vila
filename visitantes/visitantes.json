@@ -1,5 +1,5 @@
 {
-	"como_funciona": "Personagens prontos de outros autores, para comparar com os nossos. Cada visitante é uma cena com o mesmo nome, nesta pasta, e uma linha aqui. 'acoes' liga a ação do jogo à animação do autor; 'teclas' são as que tocam uma vez até o fim; 'modos', as que se segura; 'vitrine', as que o G passa uma a uma. Sem 'animacoes', elas vêm dentro do modelo. 'velocidades', em m/s, é de quem anda sem sair do lugar, e foi medida no pé apoiado. O npc_z05 usa o código do próprio autor: as teclas dele estão no visitante_snayneo.gd.",
+	"como_funciona": "Personagens prontos de outros autores, para comparar com os nossos. Cada visitante é uma cena com o mesmo nome, nesta pasta, e uma linha aqui. 'acoes' liga a ação do jogo à animação do autor; 'teclas' são as que tocam uma vez até o fim; 'modos', as que se segura; 'vitrine', as que o G passa uma a uma. 'animacoes' é do autor ou, se homem e mulher têm as suas, do visitante; sem ela, vêm dentro do modelo. 'velocidades', em m/s, é de quem anda sem sair do lugar, e foi medida no pé apoiado. O npc_z05 usa o código do próprio autor: as teclas dele estão no visitante_snayneo.gd.",
 	"visitantes": {
 		"npc_z01": {"autor": "quaternius", "nome": "Quaternius, homem"},
 		"npc_z02": {"autor": "quaternius", "nome": "Quaternius, mulher"},
@@ -8,7 +8,9 @@
 		"npc_z05": {"autor": "snayneo", "nome": "Scarlet, do Snayneo"},
 		"npc_z06": {"autor": "kirbycope", "nome": "kirbycope, com Mixamo"},
 		"npc_z07": {"autor": "manneko", "nome": "Low Poly Girl, do Manneko"},
-		"npc_z08": {"autor": "explosive", "nome": "RPG, da Explosive"}
+		"npc_z08": {"autor": "explosive", "nome": "RPG, da Explosive"},
+		"npc_z09": {"autor": "kevin_iglesias", "nome": "Kevin Iglesias, homem", "animacoes": "res://visitantes/kevin_iglesias/movimentos_homem.res"},
+		"npc_z10": {"autor": "kevin_iglesias", "nome": "Kevin Iglesias, mulher", "animacoes": "res://visitantes/kevin_iglesias/movimentos_mulher.res"}
 	},
 	"autores": {
 		"catprisbrey": {
@@ -23,6 +25,13 @@
 			"acoes": {"parado": "UnarmedIdle", "andar": "UnarmedStrafeForward", "correr": "UnarmedRunForward", "no_ar": "UnarmedFall", "pousar": "UnarmedLand",
 				"teclas": {"agachar": "UnarmedRollForward", "golpe": "UnarmedAttackR1", "guarda": "UnarmedBlock", "pegar": "UnarmedPickup", "pular": "UnarmedJump", "usar": "UnarmedActivate"},
 				"vitrine": ["UnarmedAttackKickL1", "UnarmedAttackL1", "UnarmedBlockGetHit1", "UnarmedBoost1", "UnarmedDeath1", "UnarmedDiveRollForward1", "UnarmedDodgeBackward", "UnarmedDodgeLeft", "UnarmedDodgeRight", "UnarmedGetHitB1", "UnarmedGetHitF1", "UnarmedGetup1", "UnarmedIdleAlert1", "UnarmedIdleInjured", "UnarmedKnockbackBack1", "UnarmedKnockdown1", "UnarmedRevive1", "UnarmedRollBackward", "UnarmedRollLeft", "UnarmedRollRight", "UnarmedRunBackward", "UnarmedRunLeft", "UnarmedRunRight", "UnarmedSprint", "UnarmedStrafeBackward", "UnarmedStrafeLeft", "UnarmedStrafeRight", "UnarmedStunned", "UnarmedTurn180Left", "UnarmedTurnLeft90", "UnarmedTurnRight90", "UnarmedWalkInjured"]}
+		},
+		"kevin_iglesias": {
+			"raiz": "Rig/Skeleton3D:B-root",
+			"preparo_do_pulo": 0.3,
+			"acoes": {"parado": "Idle01", "andar": "Walk01_Forward", "correr": "Run01_Forward", "no_ar": "Fall01", "pousar": "Jump01_Land",
+				"teclas": {"arremessar": "BowShot01", "pegar": "Gathering01", "pular": "Jump01_Begin", "usar": "FarmingWithPlow01_R"},
+				"vitrine": ["BowIdle01", "BowIdle02", "BowShot01", "UnsheatheBack01_L", "SheatheBack01_L", "UnsheatheBack02_R", "SheatheBack02_R", "FarmingWithPlow01_R", "FishingThrow01", "Fishing01", "FishingFighting01", "FishingPullOut01", "FishingPullOut02", "Gathering01", "Gathering02", "Gathering03", "HammeringGround01_L", "HammeringGround01_R", "MiningOneHand01_L_Ground", "MiningOneHand01_L_Wall", "MiningOneHand01_R_Ground", "MiningOneHand01_R_Wall", "Talk01", "Idle02", "Idle03", "Idle04", "Turn01_Left", "Turn01_Right", "Sprint01_Forward", "StrafeRun01_Left", "Walk01_Backward", "Walk01_Left"]}
 		},
 		"kirbycope": {
 			"animacoes": "res://visitantes/kirbycope/Mixamo.res",

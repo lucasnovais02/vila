@@ -26,6 +26,10 @@ func testar() -> void:
 
 func _rodar() -> void:
 	root.size = Vector2i(1600, 900)
+	if ProjectSettings.get_setting("application/config/name") == "Vila": # o progresso do dono mora na pasta com este nome
+		push_error("Teste só roda em cópia: node testes/rodar.mjs")
+		quit(1)
+		return
 	for arquivo in DirAccess.get_files_at("user://"):
 		if arquivo.begins_with("progresso") or arquivo.begins_with("opcoes"):
 			DirAccess.remove_absolute("user://" + arquivo)

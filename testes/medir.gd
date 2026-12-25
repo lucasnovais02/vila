@@ -2,6 +2,7 @@ extends "res://testes/base.gd"
 ## Mede quanto o jogo pesa com muita gente passeando. Rodar: node testes/rodar.mjs medir
 ## Com "pecas" (node testes/rodar.mjs medir pecas): 100 pessoas iguais com 2 peças, com 5 e com as 5 juntadas em uma malha. Tarefa 64.
 ## Com "regua": 20, 50 e 100 do corpo atual, paradas, com objeto na mão e andando, todas na tela, e andando fora dela. Tarefas 133 e 55.
+## Com "leves": 100 pessoas com e sem o passo leve (Passo.andar_leve), em blocos alternados. Serve com o computador ocupado.
 ## Com "corpos" e dois nomes (medir corpos homem_p12 homem_p13): 100 pessoas de um e de outro, no mesmo lugar, duas vezes cada, para comparar o peso. Com o nome de um NPC (medir corpos npc60 npc61), são 100 dele, com tudo o que ele sabe. Com "npc60:80", são 80.
 
 const PECAS_2 := {"cabeca": "careca_mulher", "corpo": "mulher_p2"}
@@ -28,6 +29,9 @@ func testar() -> void:
 		return
 	if "corpos" in OS.get_cmdline_user_args():
 		await _medir_corpos(OS.get_cmdline_user_args().slice(OS.get_cmdline_user_args().find("corpos") + 1))
+		return
+	if "leves" in OS.get_cmdline_user_args():
+		await _medir_leves()
 		return
 	await _medir("só as pessoas do mapa")
 	for quantas: int in [50, 100]:
@@ -103,6 +107,34 @@ func _medir_corpos(corpos: PackedStringArray) -> void:
 			mundo.retirar(pessoa)
 			pessoa.queue_free()
 		await esperar(1.0)
+
+
+## Em blocos alternados, para valer mesmo com o computador ocupado: a mediana do quadro, à vista e fora da tela.
+func _medir_leves() -> void:
+	esvaziar(MEIO, jogador)
+	await por(jogador, MEIO)
+	Pausa.ligada = true
+	camera.size = 16.0
+	camera._zoom_alvo = 16.0
+	camera.alvo = null
+	for i in QUANTAS:
+		var pessoa := mundo.criar("npc60", Transform3D(Basis.IDENTITY, _vaga(i))) as Humano
+		mundo.adicionar(pessoa)
+		pessoa.cabeca.definir_rotina("passear")
+	await esperar(5.0)
+	for lugar: Vector3 in [MEIO, FORA]:
+		var tempos := {false: [], true: []}
+		for bloco in 16:
+			Pausa.passo_leve = bloco % 2 == 1
+			camera._foco = lugar
+			await esperar(0.5)
+			for i in 45:
+				var antes := Time.get_ticks_usec()
+				await process_frame
+				tempos[Pausa.passo_leve].append((Time.get_ticks_usec() - antes) / 1000.0)
+		for com: bool in tempos:
+			tempos[com].sort()
+		print("MEDIDA  %d %s: passo inteiro %.2f ms, com o leve %.2f ms" % [QUANTAS, "à vista" if lugar == MEIO else "fora da tela", tempos[false][tempos[false].size() / 2], tempos[true][tempos[true].size() / 2]])
 
 
 ## Em espiral de quadrados, do meio para fora.

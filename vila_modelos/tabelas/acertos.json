@@ -2,5 +2,6 @@
 	"careca_mulher_3": {"faixas":[{"x":[0.0105,0.045],"y":[0.9226,0.9286],"solta":true,"sobra":0.6},{"x":[0,0.0195],"y":[0.8652,0.8693],"acima":[0.8696,0.8745],"abaixo":[0.86,0.8651]}]},
 	"careca_mulher": {"faixas":[{"x":[0.0105,0.045],"y":[0.9226,0.9286],"solta":true},{"x":[0,0.0195],"y":[0.8652,0.8693],"acima":[0.8696,0.8745],"abaixo":[0.86,0.8651]}]},
 	"homem": {"relevos":[{"lugar":[0.0672,0.7215],"raio":0.0075}], "sombras":0.6},
-	"homem_claro": {"relevos":[{"lugar":[0.0672,0.7215],"raio":0.0075}], "sombras":0.6, "clareia":0.9}
+	"homem_claro": {"relevos":[{"lugar":[0.0672,0.7215],"raio":0.0075}], "sombras":0.6, "clareia":0.9},
+	"homem_magro": {"sombras":1, "clareia":0.9}
 }

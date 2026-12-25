@@ -27,6 +27,7 @@ import { DA_MAO, SOLTOS, trocarMaos } from './trocar_maos.mjs';
 import { lugarDasPontas, PONTAS, repartirPontas } from './pontas_dos_dedos.mjs';
 import { marcarIris } from './iris.mjs';
 import { palpebra } from './palpebra.mjs';
+import { alisarRelevo, assumirMedidas, mudarProporcao } from './proporcao.mjs';
 import { esticar, preencher } from './pintar_com_desenho.mjs';
 import { fechar } from './png.mjs';
 
@@ -233,6 +234,10 @@ function fazer(nome) {
 		if (r.corte)
 			igualarBorda(M, r.corte);
 	}
+	if (M.linha.proporcao && pecas.corpo) {
+		const leva = mudarProporcao(A.G, M.linha.proporcao);
+		pecas.corpo = pecas.corpo.map(q => leva(q, OSSOS));
+	}
 	// quem tem "mao" em modelos.json recebe a de outro modelo, com os ossos dela
 	const troca = M.linha.mao && pecas.corpo ? trocarMaos(M, A.G, OSSOS, pecas.corpo) : null;
 	if (troca)
@@ -267,7 +272,7 @@ function fazer(nome) {
 		J.nodes.push({ name: o, translation: p ? rot(inv(p.Q), sub(G[o].P, p.P)) : G[o].P, rotation: p ? mul(inv(p.Q), G[o].Q) : G[o].Q, ...(f.length ? { children: f } : {}) });
 	}
 	for (const [parte, pontos] of Object.entries(pecas)) {
-		const { r, I } = indexar(pontos);
+		let { r, I } = indexar(pontos);
 		if (parte == 'cabeca' && M.linha.iris)
 			marcarIris(r, I, M.img, M.linha);
 		if (parte == 'cabeca' && M.linha.palpebra) {
@@ -275,7 +280,14 @@ function fazer(nome) {
 			r.push(...dela.pontos);
 			I.push(...dela.I);
 		}
-		const D = parte == 'cabeca' || parte == 'cabelo' ? [] : deslocamentos(MEDIDAS, { v: r, I, ossos: OSSOS, G, PONTA, origem: A.meio, preso: p => Math.min(1, Math.max(0, 1 - (A.meio[1] - .05 - p[1]) / .06)) });
+		const medir = (medidas = MEDIDAS) => deslocamentos(medidas, { v: r, I, ossos: OSSOS, G, PONTA, origem: A.meio, preso: p => Math.min(1, Math.max(0, 1 - (A.meio[1] - .05 - p[1]) / .06)) });
+		if (parte == 'corpo' && M.linha.proporcao) {
+			const { medidas = {}, engrossa = {}, alisa } = M.linha.proporcao;
+			if (alisa)
+				r = alisarRelevo(r, I, OSSOS, alisa);
+			r = assumirMedidas(r, { ...medidas, propria: 1 }, () => medir({ ...MEDIDAS, propria: { engrossa } }));
+		}
+		const D = parte == 'cabeca' || parte == 'cabelo' ? [] : medir();
 		// só se guardam os pontos que se mexem
 		const alvo = d => {
 			const i = d.flatMap((x, k) => Math.hypot(...x) > 1e-4 ? [k] : []);

@@ -80,10 +80,10 @@ func _no_ponto(nome: String, tipo: String, ponto: Vector3, graus: float) -> void
 	await _dar(tipo)
 	var pega := _quem.carregador.pega
 	var comecou := Time.get_ticks_usec()
-	var plano := pega.plano_para(LUGAR + ponto)
+	var plano := pega.planos.plano_para(LUGAR + ponto)
 	var custou := (Time.get_ticks_usec() - comecou) / 1000.0
 	conferir("%s: há um jeito" % qual, not plano.is_empty())
-	plano = pega.plano_para(LUGAR + ponto, deg_to_rad(graus)) if tipo != "caneca" else plano
+	plano = pega.planos.plano_para(LUGAR + ponto, deg_to_rad(graus)) if tipo != "caneca" else plano
 	conferir("%s: e virado como se pediu" % qual, not plano.is_empty())
 	if plano.is_empty():
 		return
@@ -100,13 +100,13 @@ func _no_ponto(nome: String, tipo: String, ponto: Vector3, graus: float) -> void
 func _onde_nao_da() -> void:
 	await _dar("caixa")
 	var pega := _quem.carregador.pega
-	conferir("longe demais, não", pega.plano_para(LUGAR + Vector3(0, 0, 4.5)).is_empty())
+	conferir("longe demais, não", pega.planos.plano_para(LUGAR + Vector3(0, 0, 4.5)).is_empty())
 	_criar("teste_alturas", LUGAR + Vector3(0, 0, 1.6))
 	await physics_frame
 	await physics_frame
-	conferir("metade fora da mesa, não", pega.plano_para(LUGAR + Vector3(0, 0.75, 1.3)).is_empty())
-	conferir("dentro da mesa, não", pega.plano_para(LUGAR + Vector3(0, 0.0, 1.75)).get("alvo", Transform3D(Basis(), Vector3.UP)).origin.y > 0.5)
-	conferir("do outro lado da mesa, não", pega.plano_para(LUGAR + Vector3(0, 0, 2.4)).is_empty())
+	conferir("metade fora da mesa, não", pega.planos.plano_para(LUGAR + Vector3(0, 0.75, 1.3)).is_empty())
+	conferir("dentro da mesa, não", pega.planos.plano_para(LUGAR + Vector3(0, 0.0, 1.75)).get("alvo", Transform3D(Basis(), Vector3.UP)).origin.y > 0.5)
+	conferir("do outro lado da mesa, não", pega.planos.plano_para(LUGAR + Vector3(0, 0, 2.4)).is_empty())
 	await _limpar()
 
 
@@ -163,7 +163,7 @@ func _marca() -> void:
 	var marca := _criar("marca", LUGAR + Vector3(0, 0, 1.2)) as Marca
 	conferir("a marca vazia não diz nada", marca.medir().is_empty())
 	await _dar("caixa")
-	_quem.carregador.pega.por_conforme(_quem.carregador.pega.plano_para(LUGAR + Vector3(0.1, 0, 1.2), deg_to_rad(12)))
+	_quem.carregador.pega.por_conforme(_quem.carregador.pega.planos.plano_para(LUGAR + Vector3(0.1, 0, 1.2), deg_to_rad(12)))
 	await ate(func() -> bool: return not _quem.manobra.preso(), DEMORA)
 	await esperar(0.5)
 	var achado := marca.medir()

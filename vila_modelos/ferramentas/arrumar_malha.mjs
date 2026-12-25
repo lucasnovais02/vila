@@ -1,5 +1,6 @@
 // Deixa um modelo de fora como os nossos scripts esperam: 1 de altura, pés no chão, no centro, e só com a imagem de cor.
 // Se o modelo é só uma cabeça, "base" diz em que altura da pessoa ela começa, e "topo", onde acaba. Sem cabelo, acaba antes do alto da pessoa.
+// "margem" é a parte da imagem que fica vazia à direita e embaixo: a mão que pomos precisa de lugar para a pintura dela, e há gerador que enche a imagem toda.
 // É usado pelo preparar_modelo.mjs. Se o modelo é pesado, diminui os triângulos. O original só é lido, e o resultado é temporário.
 import fs from 'node:fs';
 import os from 'node:os';
@@ -7,8 +8,27 @@ import path from 'node:path';
 import { ler } from './animacoes_prontas.mjs';
 import { gravar } from './glb.mjs';
 import { reduzir } from './godot.mjs';
+import { abrir, fechar } from './png.mjs';
 
-export function arrumarMalha(arq, triangulos, base = 0, topo = 1) {
+// a mesma imagem, do mesmo tamanho, com a pintura encolhida para o canto de cima, à esquerda
+function comMargem(png, margem) {
+	const { w, h, rgb } = abrir(png);
+	const nova = Buffer.alloc(w * h * 3, 255);
+	const cheio = 1 - margem;
+	for (let y = 0; y < h * cheio; y++)
+		for (let x = 0; x < w * cheio; x++) {
+			const [u, v] = [Math.min(w - 1, x / cheio), Math.min(h - 1, y / cheio)];
+			const [a, b] = [u | 0, v | 0];
+			const [c, d] = [Math.min(w - 1, a + 1), Math.min(h - 1, b + 1)];
+			for (let k = 0; k < 3; k++) {
+				const em = (i, j) => rgb[(j * w + i) * 3 + k];
+				nova[(y * w + x) * 3 + k] = Math.round((em(a, b) * (a + 1 - u) + em(c, b) * (u - a)) * (b + 1 - v) + (em(a, d) * (a + 1 - u) + em(c, d) * (u - a)) * (v - b));
+			}
+		}
+	return fechar({ w, h, rgb: nova });
+}
+
+export function arrumarMalha(arq, triangulos, base = 0, topo = 1, margem = 0) {
 	const { j: J, dados } = ler(arq);
 	const bruto = fs.readFileSync(arq);
 	const bin = bruto.subarray(28 + bruto.readUInt32LE(12));
@@ -40,6 +60,7 @@ export function arrumarMalha(arq, triangulos, base = 0, topo = 1) {
 	const textura = J.textures[J.materials[material].pbrMetallicRoughness.baseColorTexture.index];
 	const imagem = J.images[textura.source];
 	const v = J.bufferViews[imagem.bufferView];
+	const original = bin.subarray(v.byteOffset ?? 0, (v.byteOffset ?? 0) + v.byteLength);
 	const B = [];
 	const bufferViews = [];
 	let fim = 0;
@@ -56,9 +77,9 @@ export function arrumarMalha(arq, triangulos, base = 0, topo = 1) {
 	gravar(saida, {
 		asset: { version: '2.0', generator: 'arrumar_malha.mjs' }, scene: 0, scenes: [{ nodes: [0] }], nodes: [{ name: 'modelo', mesh: 0 }],
 		meshes: [{ primitives: [{ attributes: { POSITION: 0, NORMAL: 1, TEXCOORD_0: 2 }, indices: 3, material: 0 }] }],
-		accessors: [{ ...pontos(p, 'VEC3'), min: fimP.map(l => l[0]), max: fimP.map(l => l[1]) }, pontos(so(dados(A.NORMAL), 3), 'VEC3'), pontos(so(dados(A.TEXCOORD_0), 2), 'VEC2'), { bufferView: por(Uint32Array.from([...I].map(i => novo.get(i)))), componentType: 5125, count: I.length, type: 'SCALAR' }],
+		accessors: [{ ...pontos(p, 'VEC3'), min: fimP.map(l => l[0]), max: fimP.map(l => l[1]) }, pontos(so(dados(A.NORMAL), 3), 'VEC3'), pontos(so(dados(A.TEXCOORD_0), 2).map(t => t * (1 - margem)), 'VEC2'), { bufferView: por(Uint32Array.from([...I].map(i => novo.get(i)))), componentType: 5125, count: I.length, type: 'SCALAR' }],
 		materials: [{ pbrMetallicRoughness: { baseColorTexture: { index: 0 }, metallicFactor: 0 } }], textures: [{ source: 0 }],
-		images: [{ bufferView: por(bin.subarray(v.byteOffset ?? 0, (v.byteOffset ?? 0) + v.byteLength)), mimeType: imagem.mimeType }], bufferViews
+		images: [{ bufferView: por(margem ? comMargem(original, margem) : original), mimeType: imagem.mimeType }], bufferViews
 	}, B);
 	return saida;
 }

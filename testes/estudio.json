@@ -45,6 +45,8 @@
 		"pega_caixa": {"peca":"caixa","faz":"pegar","longe":0.75,"espera":0.0,"dura":2.0,"largo":2.1},
 		"pega_enxada": {"peca":"enxada","faz":"pegar","longe":-0.25,"espera":0.0,"dura":2.2,"largo":2.1},
 		"pega_espada": {"peca":"espada","faz":"pegar","longe":0.45,"espera":0.0,"dura":2.2,"largo":2.1},
+		"mesa_caneca": {"peca":"caneca","mesa":0.75,"faz":"pegar","longe":0.7,"espera":0.0,"dura":1.0,"largo":2.1},
+		"mesa_espada": {"peca":"espada","mesa":0.75,"faz":"pegar","longe":0.3,"espera":0.0,"dura":1.7,"largo":2.8},
 		"caixa": {"peca":"caixa","faz":"pegar","longe":0.45,"espera":1.6,"dura":0.4,"largo":0.85,"perto":true},
 		"defesa": {"faz":"defender","dura":0.6,"largo":0.95,"perto":true},
 		"guarda": {"faz":"guarda","dura":0.6,"largo":0.95,"perto":true},

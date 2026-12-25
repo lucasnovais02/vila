@@ -66,6 +66,12 @@
 	"homem_p25": {
 		"como": "homem_p23"
 	},
+	"homem_p26": {
+		"como": "homem_p23"
+	},
+	"homem_p27": {
+		"como": "homem_p23"
+	},
 	"homem_p5": {
 		"aberta": {"dedos":0,"palma":0.027,"polegar":-10,"pontas":-10},
 		"caneca": {"dedos":112,"meio":0.066,"palma":0.012,"polegar":40,"pontas":100},
@@ -128,6 +134,9 @@
 		"como": "mulher_p6"
 	},
 	"mulher_p8": {
+		"como": "mulher_p6"
+	},
+	"mulher_p9": {
 		"como": "mulher_p6"
 	}
 }

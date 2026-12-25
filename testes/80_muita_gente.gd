@@ -34,6 +34,12 @@ func testar() -> void:
 	Pausa.ligada = false
 	await quadros()
 	conferir("desligada, todos voltam", not _a.pausa.parada() and not _b.pausa.parada())
+	Pausa.ligada = true
+	await _passo_leve()
+	await _passo_leve_na_parede()
+	await _passo_leve_no_degrau()
+	await _passo_leve_na_multidao()
+	Pausa.ligada = false
 
 
 func _criar(tipo: String, onde: Vector3) -> Humano:
@@ -261,3 +267,134 @@ func _inclinacao() -> void:
 	_a.correndo = false
 	await esperar(2.0)
 	conferir("parada, fica reta e não calcula mais", _a.aparencia.rotation == Vector3.ZERO and not _a.passo._torto, _a.aparencia.rotation)
+
+
+## Na multidão ou fora da tela, quem anda reto dá passos leves: ver Passo.andar_leve. Ninguém pode notar.
+func _passo_leve() -> void:
+	var livre := Vector3(0, 0, 45)
+	esvaziar(livre, jogador)
+	var quem := _criar("npc60", livre)
+	for correndo: bool in [false, true]:
+		var andou := {}
+		var leves := 0
+		var maior := 0.0
+		for com: bool in [false, true]:
+			await por(quem, livre, livre + Vector3.RIGHT)
+			await _pausar(quem)
+			Pausa.passo_leve = com
+			quem.correndo = correndo
+			quem.direcao = Vector3.RIGHT
+			await esperar(1.0)
+			var de := quem.global_position
+			var ultimo := de
+			var tinha := quem.passo._leves
+			for i in 120:
+				await physics_frame
+				leves += int(quem.passo._leves < tinha)
+				tinha = quem.passo._leves
+				maior = maxf(maior, quem.global_position.distance_to(ultimo))
+				ultimo = quem.global_position
+			andou[com] = quem.global_position - de
+			quem.direcao = Vector3.ZERO
+			await esperar(1.0)
+		conferir("passo leve, correndo %s: a maior parte dos passos é leve" % correndo, leves > 60, leves)
+		conferir("passo leve, correndo %s: anda a mesma distância" % correndo, (andou[true] as Vector3).distance_to(andou[false]) < 0.03, andou)
+		conferir("passo leve, correndo %s: sem tranco" % correndo, maior < (quem.velocidade_correndo if correndo else quem.velocidade_andando) / 60.0 * 1.1, maior)
+	quem.correndo = false
+	mundo.retirar(quem)
+	quem.queue_free()
+
+
+func _passo_leve_na_parede() -> void:
+	var livre := Vector3(0, 0, 45)
+	var muro := mundo.criar("pista_muro_alto", Transform3D(Basis.IDENTITY, livre + Vector3(0, 0, 3)))
+	mundo.adicionar(muro)
+	var quem := _criar("npc60", livre)
+	var pararam := {}
+	for com: bool in [false, true]:
+		await por(quem, livre, livre + Vector3.BACK)
+		await _pausar(quem)
+		Pausa.passo_leve = com
+		quem.correndo = true
+		quem.direcao = Vector3.BACK
+		var longe := 0.0
+		for i in 150:
+			await physics_frame
+			longe = maxf(longe, quem.global_position.z)
+		pararam[com] = longe
+		quem.direcao = Vector3.ZERO
+		quem.correndo = false
+		await esperar(0.5)
+	conferir("passo leve: para na parede no mesmo lugar", absf(pararam[true] - pararam[false]) < 0.02, pararam)
+	for item: Node3D in [quem, muro]:
+		mundo.retirar(item)
+		item.queue_free()
+
+
+func _passo_leve_no_degrau() -> void:
+	var livre := Vector3(0, 0, 45)
+	var degraus := mundo.criar("teste_degraus", Transform3D(Basis.IDENTITY, livre + Vector3(0, 0, 3)))
+	mundo.adicionar(degraus)
+	var quem := _criar("npc60", livre)
+	var alturas := {}
+	for com: bool in [false, true]:
+		await por(quem, livre, livre + Vector3.BACK)
+		await _pausar(quem)
+		Pausa.passo_leve = com
+		quem.direcao = Vector3.BACK
+		var alto := 0.0
+		for i in 300:
+			await physics_frame
+			alto = maxf(alto, quem.global_position.y)
+		alturas[com] = [alto, quem.global_position]
+		quem.direcao = Vector3.ZERO
+		await esperar(0.5)
+	conferir("passo leve: sobe e desce o degrau igual", absf(alturas[true][0] - alturas[false][0]) < 0.03 and (alturas[true][1] as Vector3).distance_to(alturas[false][1]) < 0.15, alturas)
+	for item: Node3D in [quem, degraus]:
+		mundo.retirar(item)
+		item.queue_free()
+
+
+## Quarenta passeando apertadas: ninguém entra no que não sai do lugar, nem em outra pessoa.
+func _passo_leve_na_multidao() -> void:
+	Pausa.passo_leve = true
+	esvaziar(LONGE, jogador)
+	await _olhar_para(Vector3(20, 0, -20))
+	var gente: Array[Humano] = []
+	for i in 40:
+		gente.append(_criar("npc60", LONGE + Vector3(i % 7 - 3, 0, i / 7 - 3) * 1.2))
+	for quem in gente:
+		quem.mudar_rotina("passear")
+	await esperar(3.0)
+	var leves := 0
+	var dentro := {false: 0.0, true: 0.0}
+	for i in 300:
+		await physics_frame
+		for quem in gente:
+			leves += int(quem.passo._leves > 0)
+			if i % 5 == 0:
+				for bate: Array in _fundo_em_algo(quem):
+					dentro[bate[0]] = maxf(dentro[bate[0]], bate[1])
+	print("MEDIDA multidão: %d%% dos passos perto de um leve; dentro de pessoa %.3f m, de objeto %.3f m" % [leves / 120, dentro[true], dentro[false]])
+	conferir("passo leve na multidão: ninguém entra em objeto", dentro[false] < 0.02, dentro)
+	conferir("passo leve na multidão: nem em outra pessoa", dentro[true] < 0.1, dentro)
+	for quem in gente:
+		mundo.retirar(quem)
+		quem.queue_free()
+
+
+## No que o corpo dela está enfiado, sem contar o chão: [é pessoa, quantos metros].
+func _fundo_em_algo(quem: Humano) -> Array:
+	var forma := quem.get_node("Corpo") as CollisionShape3D
+	var pede := PhysicsShapeQueryParameters3D.new()
+	pede.shape = forma.shape
+	pede.transform = forma.global_transform.translated(Vector3.UP * 0.05)
+	pede.collision_mask = 1
+	pede.exclude = [quem.get_rid()]
+	var achados := []
+	var pontos := quem.get_world_3d().direct_space_state.collide_shape(pede, 8)
+	var outros := quem.get_world_3d().direct_space_state.intersect_shape(pede, 4)
+	var so_gente := outros.all(func(o: Dictionary) -> bool: return o.collider is Humano)
+	for i in range(0, pontos.size(), 2):
+		achados.append([so_gente, pontos[i].distance_to(pontos[i + 1])])
+	return achados

@@ -29,6 +29,10 @@ Para o dono levar ao ChatGPT. Objetivo: uma mulher e um homem adultos, no estilo
 4. Textura, 4K, 20 créditos. **No corpo, tirar as vistas de lado:** nelas o braço tapa o quadril, e o contorno dele sai pintado na cintura. Na cabeça e no cabelo, usar as quatro. Se sair borrada, tentar outra versão.
 5. Exportar em GLB, guardar em `_Arquivo/Arquivo Novo-vindo de fora/` e seguir "Do desenho ao NPC", em `estrutura.md`.
 
+**Homem v4 (25/12/2026), com a mesma receita:** 120 créditos. A versão B é a mais regular em ombro, cotovelo e virilha, e a única sem borda aberta no corpo. As larguras ficaram a menos de 1% da altura das do desenho, menos no alto do ombro (2%). Uma folha de três vistas basta: o outro lado é a de lado espelhada.
+
+**Editar malha (P2.0, "Edit Mesh"):** refaz só a parte selecionada e deixa o resto. Na tela aparece "x3". Ainda não usado por nós.
+
 **O que se aprendeu com os links do dono:**
 
 - [Cabeça careca](https://studio.tripo3d.ai/3d-model/a2010ae1-ab7b-40ef-a09b-352048b89dab): P2.0 com quatro vistas, só da cabeça. O olho fica pintado em uma superfície quase lisa. No corpo inteiro, o olho sai fundo, com lascas na pálpebra.

@@ -20,7 +20,7 @@ if (!v)
 	throw Error('versões: ' + Object.keys(VERSOES).join(', '));
 const original = path.join(BIBLIOTECA, v.arquivo);
 const destino = path.join(BIBLIOTECA, v.destino);
-const pronto = v.homem ? adaptarHomem(original, { ...v.homem, cabeca: tabela('chapeus')[v.chapeu].cabeca }) : darEsqueleto(v.juntas ? arrumarMalha(original, v.triangulos, v.base, v.topo) : original, path.join(BIBLIOTECA, v.esqueleto_de), v);
+const pronto = v.homem ? adaptarHomem(original, { ...v.homem, cabeca: tabela('chapeus')[v.chapeu].cabeca }) : darEsqueleto(v.juntas ? arrumarMalha(original, v.triangulos, v.base, v.topo, v.margem) : original, path.join(BIBLIOTECA, v.esqueleto_de), v);
 if (v.desenhos)
 	pintarComDesenho(pronto, path.join(RAIZ, v.desenhos));
 if (v.faixas)

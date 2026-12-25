@@ -163,7 +163,7 @@ func _mais_perto(ponto: Vector3) -> Carregavel:
 func _por(ponto: Vector3, giro: float) -> bool:
 	var item := _quem.carregador.item
 	var pega := _quem.carregador.pega
-	if item == null or not pega.por_conforme(pega.plano_para(ponto, giro)):
+	if item == null or not pega.por_conforme(pega.planos.plano_para(ponto, giro)):
 		return false
 	await _livre()
 	await esperar(0.5)

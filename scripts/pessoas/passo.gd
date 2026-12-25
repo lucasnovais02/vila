@@ -12,6 +12,10 @@ const PLANO := 0.95
 ## Sem nada na frente por esta distância, em metros, só procura degrau de novo depois de andar a metade dela, ou de mudar de rumo.
 const LIVRE := 0.3
 const MESMO_RUMO := 0.99
+## Até quanto, em m/s, ela conta como na velocidade que quer: ver andar_leve.
+const QUASE_CONSTANTE := 0.05
+## E quanto o rumo pode mudar sem pedir o passo inteiro, que logo vem: uns 5 graus.
+const QUASE_O_RUMO := 0.09
 ## Virando parada mais rápido que isto, em radianos por segundo, a pessoa muda os pés de lugar, e por este tempo a cada vez, em segundos.
 const VIRADA := 1.0
 const TEMPO_DA_VIRADA := 0.1
@@ -59,6 +63,10 @@ var _parando := false
 ## De onde olhou para a frente e não viu nada, e para que lado.
 var _livre_de := Vector3.INF
 var _livre_para := Vector3.ZERO
+## Os passos leves que ainda pode dar, e em que velocidade e rumo.
+var _leves := 0
+var _leve_velocidade := Vector3.ZERO
+var _leve_rumo := Vector3.ZERO
 
 
 func _ready() -> void:
@@ -280,15 +288,52 @@ func subir_degrau(delta: float) -> bool:
 	return true
 
 
+## Com muita gente, ou fora da tela, quem anda reto, sem nada perto, não refaz as contas a cada passo da física: segue na mesma velocidade. Devolve se seguiu.
+## Mudou o rumo, ou algo a empurrou ou ocupou: o passo inteiro volta na hora.
+func andar_leve(delta: float) -> bool:
+	if _leves == 0:
+		return false
+	_leves -= 1
+	if humano.pausa.passos_leves() == 0 or humano.velocity != _leve_velocidade or humano.rumo().distance_to(_leve_rumo) > QUASE_O_RUMO:
+		_leves = 0
+		return false
+	virar_aos_poucos(delta)
+	humano.global_position += Vector3(humano.velocity.x, 0.0, humano.velocity.z) * delta
+	return true
+
+
+## Depois de um passo inteiro: quantos dos próximos podem ser leves. "real" é a velocidade em que ela andou de verdade.
+func contar_leves(real: Vector3) -> void:
+	var quantos := humano.pausa.passos_leves()
+	if quantos == 0 or not humano.is_on_floor() or humano.is_on_wall():
+		return
+	var rumo := humano.rumo()
+	if rumo == Vector3.ZERO or humano.animador.arranque.ativo() or absf(curva_que_falta()) > CURVA_ABERTA:
+		return
+	var plana := Vector3(humano.velocity.x, 0.0, humano.velocity.z)
+	if plana.distance_to(rumo * velocidade_maxima()) > QUASE_CONSTANTE or plana.distance_to(Vector3(real.x, 0.0, real.z)) > QUASE_CONSTANTE:
+		return
+	if not _ja_viu_livre(humano.global_transform, plana.normalized()):
+		return
+	_leve_velocidade = humano.velocity
+	_leve_rumo = rumo
+	quantos = mini(quantos, int((LIVRE - _livre_de.distance_to(humano.global_position)) / (plana.length() * get_physics_process_delta_time()))) # não passa do que já olhou
+	_leves = quantos - (Engine.get_physics_frames() + humano.vez) % (quantos + 1) # cada pessoa cai em um passo: sem isto, todas fariam as contas juntas
+
+
 ## Olha longe de uma vez, para não perguntar à física a cada passo.
 func _nada_na_frente(aqui: Transform3D, rumo: Vector3) -> bool:
-	if not humano.is_on_wall() and _livre_para.dot(rumo) > MESMO_RUMO and _livre_de.distance_squared_to(aqui.origin) < LIVRE * LIVRE / 4.0:
+	if _ja_viu_livre(aqui, rumo):
 		return true
 	if humano.test_move(aqui, rumo * LIVRE):
 		return false
 	_livre_de = aqui.origin
 	_livre_para = rumo
 	return true
+
+
+func _ja_viu_livre(aqui: Transform3D, rumo: Vector3) -> bool:
+	return not humano.is_on_wall() and _livre_para.dot(rumo) > MESMO_RUMO and _livre_de.distance_squared_to(aqui.origin) < LIVRE * LIVRE / 4.0
 
 
 func _plano_adiante(rumo: Vector3) -> bool:

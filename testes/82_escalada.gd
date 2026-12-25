@@ -20,7 +20,7 @@ const MAO_RAPIDA := 15.0
 ## Quem tem "emenda_trocas" a leva direto da vara ao degrau, e o mais rápido passa a ser o balanço do braço, no alto.
 const MAO_DIRETA := 10.5
 ## Corpos da npc61 em diante, também com a coluna.
-const DIRETOS: Array[String] = ["homem_p23", "homem_p24", "homem_p25", "mulher_p6", "mulher_p7", "mulher_p8"]
+const DIRETOS: Array[String] = ["homem_p23", "homem_p24", "homem_p25", "homem_p26", "homem_p27", "mulher_p6", "mulher_p7", "mulher_p8", "mulher_p9"]
 
 ## Em quantos quadros a mão pode estar mais que isto dentro do muro, em metros. Sem a coluna, eram até 21, com 9 cm.
 const QUADROS_DENTRO := 1

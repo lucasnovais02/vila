@@ -3,16 +3,19 @@ extends "res://testes/base.gd"
 ## e o andar sem dobrar demais o joelho que apoia, com cada pé numa linha só. "antes" é o corpo de onde vieram, que o teste tem de reprovar.
 ## E o que a npc65 e a npc66 devolveram: o ombro que vai junto com o soco, sem levar o calo para a guarda, de onde o soco sai e para onde volta.
 
-const OMBRO := {"homem_p24": "homem_p22", "mulher_p7": "mulher_p6", "homem_p25": "homem_p22", "mulher_p8": "mulher_p6"}
-const COXA := {"mulher_p7": "mulher_p6", "mulher_p8": "mulher_p6"}
-const PASSO := {"homem_p24": "homem_p23", "homem_p25": "homem_p23"}
-const SOCO := {"homem_p25": "homem_p24", "mulher_p8": "mulher_p7"}
+const OMBRO := {"homem_p24": "homem_p22", "mulher_p7": "mulher_p6", "homem_p25": "homem_p22", "mulher_p8": "mulher_p6", "homem_p26": "homem_p22", "homem_p27": "homem_p22", "mulher_p9": "mulher_p6"}
+const COXA := {"mulher_p7": "mulher_p6", "mulher_p8": "mulher_p6", "mulher_p9": "mulher_p6"}
+const PASSO := {"homem_p24": "homem_p23", "homem_p25": "homem_p23", "homem_p26": "homem_p23", "homem_p27": "homem_p23"}
+const SOCO := {"homem_p25": "homem_p24", "mulher_p8": "mulher_p7", "homem_p26": "homem_p24", "homem_p27": "homem_p24", "mulher_p9": "mulher_p7"}
 const SOCOS: Array[String] = ["soco_curto", "direto", "gancho", "gancho_de_baixo", "soco_forte"]
 const NO_SOCO := 27.0 # graus acima do repouso a que o ombro de quem bate chega, no soco em que ele menos sobe
+const NO_ARREMESSO := 25.0 # o mesmo, de quem joga algo
+const PESCOCO := 31.0 # graus que a cabeça vira em cima do pescoço, em qualquer golpe
 const NO_CHUTE := 0.28 # segundos: o instante da foto do dono
 const CLAVICULA := 10.0 # graus acima do repouso, com o braço da guarda
 const DEGRAU := 0.023 # metros que a pele de dentro da coxa salta de um anel de pontos ao seguinte
 const ANEIS := [[0.12, 0.16], [0.18, 0.22]] # metros ao longo da coxa, contados da junta
+const DA_PERNA: Array[String] = ["Hips", "Joelho", "Shin", "Spine", "Thigh", "Virilha"]
 const JOELHO := 31.0 # graus, no meio do apoio
 const DE_LADO := 0.02 # metros que o pé anda para o lado enquanto apoia
 const NO_CHAO := 0.03
@@ -27,6 +30,10 @@ func testar() -> void:
 	for corpo: String in SOCO:
 		var valores := [await _com(corpo, _no_soco), await _com(SOCO[corpo], _no_soco)]
 		conferir("%s: o ombro vai junto em todos os socos" % corpo, valores[0] > NO_SOCO and valores[1] < NO_SOCO, valores)
+		valores = [await _com(corpo, _no_arremesso), await _com(SOCO[corpo], _no_arremesso)]
+		conferir("%s: e com quem joga algo" % corpo, valores[0] > NO_ARREMESSO and valores[1] < NO_ARREMESSO, valores)
+		valores = [await _com(corpo, _pescoco), await _com(SOCO[corpo], _pescoco)]
+		conferir("%s: a cabeça não vira mais do que o pescoço deixa" % corpo, valores[0] < PESCOCO and valores[1] > PESCOCO, valores)
 	for corpo: String in COXA:
 		var valores := [await _com(corpo, _degrau), await _com(COXA[corpo], _degrau)]
 		conferir("%s: no chute a coxa entra na virilha sem degrau" % corpo, valores[0] < DEGRAU and valores[1] > DEGRAU, valores)
@@ -65,6 +72,23 @@ func _nas_pontas_do_soco(pessoa: Aparencia, esqueleto: Skeleton3D) -> float:
 
 func _no_soco(pessoa: Aparencia, esqueleto: Skeleton3D) -> float:
 	return SOCOS.map(func(soco: String) -> float: return _sobe(pessoa, esqueleto, soco, range(40).map(func(i: int) -> float: return i / 40.0))).min()
+
+
+func _no_arremesso(pessoa: Aparencia, esqueleto: Skeleton3D) -> float:
+	return _sobe(pessoa, esqueleto, "arremessar", range(40).map(func(i: int) -> float: return i / 40.0))
+
+
+func _pescoco(pessoa: Aparencia, esqueleto: Skeleton3D) -> float:
+	var pior := 0.0
+	var virou := func(nome: String) -> Basis:
+		var osso := esqueleto.find_bone(nome)
+		return (esqueleto.get_bone_global_pose(osso).basis * esqueleto.get_bone_global_rest(osso).basis.inverse()).orthonormalized()
+	for golpe: String in SOCOS + (["chute", "arremessar"] as Array[String]):
+		for i in 40:
+			_posar(pessoa, golpe, pessoa.duracao(golpe) * i / 40.0)
+			var frente: Vector3 = (virou.call("Neck") as Basis).inverse() * (virou.call("Head") as Basis).z
+			pior = maxf(pior, absf(rad_to_deg(atan2(frente.x, frente.z))))
+	return pior
 
 
 ## Até quantos graus acima do repouso, contados do peito, o ombro que mais sobe chega nesses instantes do movimento, de 0 a 1.
@@ -106,12 +130,16 @@ func _degrau(pessoa: Aparencia, esqueleto: Skeleton3D) -> float:
 				if ao_longo < ANEIS[anel][0] or ao_longo > ANEIS[anel][1]:
 					continue
 				var agora := Vector3.ZERO
+				var da_perna := true # com o braço comprido, a mão caída fica ao lado da coxa
 				for k in por_ponto:
 					var preso := ossos[i * por_ponto + k]
 					var osso := malha.skin.get_bind_bone(preso)
 					if osso < 0:
 						osso = esqueleto.find_bone(malha.skin.get_bind_name(preso))
+					da_perna = da_perna and (pesos[i * por_ponto + k] == 0.0 or esqueleto.get_bone_name(osso).get_slice(".", 0) in DA_PERNA)
 					agora += esqueleto.get_bone_global_pose(osso) * malha.skin.get_bind_pose(preso) * onde[i] * pesos[i * por_ponto + k]
+				if not da_perna:
+					continue
 				soma[anel] += (desfaz * agora).distance_to(onde[i])
 				pontos[anel] += 1
 	return soma[0] / maxi(pontos[0], 1) - soma[1] / maxi(pontos[1], 1) if pontos[0] and pontos[1] else INF

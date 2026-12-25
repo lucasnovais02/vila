@@ -705,6 +705,7 @@ const media = (a, f) => {
 	return v[0].map((_, k) => v.reduce((s, x) => s + x[k], 0) / n);
 };
 
+const MAO_NA_COXA = .115; // metros do pulso de quem está sentado até o osso da coxa
 {
 	const a = anims.sentado;
 	const m = media(a, i => doModelo(corpo(a, i)(e.quadril).P));
@@ -718,6 +719,33 @@ const media = (a, f) => {
 		const s = anims[n].giros.sobe;
 		const [baixo, alto] = [Math.min(s[1], s.at(-2)), Math.max(s[1], s.at(-2))];
 		anims[n].giros.sobe = s.map((v, i) => i % 3 == 1 ? quadril[0] + (v - baixo) * (quadril[1] - quadril[0]) / (alto - baixo) : v + d[i % 3] / escala);
+	}
+	// o banco tem a mesma altura para todos: a perna mais comprida de quem tem "proporcao" dobra um pouco mais, em vez de o pé entrar no chão.
+	// O joelho sobe com isso, e a mão que ficava por cima da coxa sobe também
+	if (MODELOS[nome].proporcao)
+		for (const n of ['sentado', ...Object.keys(movimentos).filter(n => movimentos[n][3]?.senta)])
+			for (let i = 0; i < anims[n].t.length; i++)
+				for (const l of ['.L', '.R']) {
+					const pe = corpo(anims[n], i)('Foot' + l).P;
+					if (pe[1] < M.no['Foot' + l].P[1])
+						alcancar(anims[n], i, ['Thigh' + l, 'Shin' + l, 'Foot' + l], [pe[0], M.no['Foot' + l].P[1], pe[2]]);
+					const g = corpo(anims[n], i);
+					const [coxa, joelho, mao] = ['Thigh', 'Shin', 'Hand'].map(o => g(o + l).P);
+					const deitada = 1 - Math.min(1, Math.abs(unir(sub(joelho, coxa))[1]) / .7); // em pé, a mão desce ao lado da coxa, e não por cima
+					const t = Math.min(1, Math.max(0, (mao[2] - coxa[2]) / (joelho[2] - coxa[2] || 1)));
+					const falta = coxa[1] + (joelho[1] - coxa[1]) * t + MAO_NA_COXA / escala - mao[1];
+					if (falta > 0 && deitada > 0)
+						alcancar(anims[n], i, osDoBraco(l.slice(1)), [mao[0], mao[1] + falta * deitada, mao[2]]);
+				}
+}
+
+// "afasta_a_mao", em "proporcao": quanto a mão direita sai do caminho no meio do gesto, em metros, para fora, para cima e para a frente. A coxa mais alta ficava onde a lâmina passa
+for (const [n, quanto] of Object.entries(MODELOS[nome].proporcao?.afasta_a_mao ?? {})) {
+	const a = anims[n];
+	for (let i = 0; i < a.t.length; i++) {
+		const mao = corpo(a, i)('Hand.R').P;
+		const vai = Math.sin(Math.PI * a.t[i] / a.t.at(-1));
+		alcancar(a, i, osDoBraco('R'), som(mao, quanto.map((x, k) => (k ? x : -x) * vai / escala)));
 	}
 }
 
@@ -915,6 +943,34 @@ if (MODELOS[nome].pescoco_deita)
 	for (const a of Object.values(anims))
 		if (a.giros.sobe && a.giros.Neck)
 			erguerPescoco(a, MODELOS[nome].pescoco_deita);
+
+// O golpe que gira o corpo todo deixa a cabeça para trás, e a pele da emenda, com 5 cm para torcer, quebrava. No jogo o Olhar cuida disto, mas só de quem olha para algo.
+// pescoco_vira: de modelos.json, em graus para o lado: [a cabeça vista do peito, a cabeça vista do pescoço]. O que passa do segundo vai para o pescoço
+function conterPescoco(a, [doPeito, doPescoco]) {
+	const virou = (g, osso) => mul(g(osso).Q, inv(M.no[osso].Q));
+	const alem = (de, osso, graus) => {
+		const frente = rot(mul(inv(de), osso), [0, 0, 1]);
+		const [lado, limite] = [Math.atan2(frente[0], frente[2]), graus * Math.PI / 180];
+		return lado - Math.max(-limite, Math.min(limite, lado));
+	};
+	const girar = (de, angulo, q) => mul(mul(mul(de, giro(['y', angulo])), inv(de)), q);
+	for (let i = 0; i < a.t.length; i++) {
+		const passa = alem(virou(corpo(a, i), 'Chest'), virou(corpo(a, i), 'Head'), doPeito);
+		if (passa)
+			virarPara(a, i, 'Head', girar(virou(corpo(a, i), 'Chest'), -passa, corpo(a, i)('Head').Q));
+		const g = corpo(a, i);
+		const [pescoco, cabeca] = [virou(g, 'Neck'), g('Head').Q];
+		const sobra = alem(pescoco, virou(g, 'Head'), doPescoco);
+		if (sobra) {
+			virarPara(a, i, 'Neck', girar(pescoco, sobra, g('Neck').Q));
+			virarPara(a, i, 'Head', cabeca);
+		}
+	}
+}
+if (MODELOS[nome].pescoco_vira)
+	for (const a of Object.values(anims))
+		if (a.giros.sobe && a.giros.Neck)
+			conterPescoco(a, MODELOS[nome].pescoco_vira);
 
 // O tronco de quem gravou, ou do boneco do pacote, é mais fino que o nosso, e o punho junto do peito entrava nele.
 // "fora_do_peito", em metros: o mais perto que a mão e os dedos ficam da linha do quadril ao pescoço. Sai para a frente do peito, e o cotovelo acompanha

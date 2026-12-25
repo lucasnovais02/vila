@@ -29,7 +29,7 @@ Ferramenta do dono para arrumar a vila com o mouse, de dentro do jogo. O dono ta
 | Segurar a roda do mouse e arrastar | Gira a câmera em terceira pessoa. No jogo, o botão direito também serve |
 | V | Troca o visual da vila: passa para a próxima coleção |
 | T | Avança uma hora, para ver a luz |
-| 8 | Joga com a pessoa selecionada, ou, sem ninguém, com a próxima do mapa. Fica no mapa ao salvar. Fora do Modo Editor, o 8 passa para a próxima pessoa, sem mudar o mapa. Depois da última pessoa do mapa vêm os visitantes (npc_z01 a npc_z08) |
+| 8 | Joga com a pessoa selecionada, ou, sem ninguém, com a próxima do mapa. Fica no mapa ao salvar. Fora do Modo Editor, o 8 passa para a próxima pessoa, sem mudar o mapa. Depois da última pessoa do mapa vêm os visitantes (npc_z01 a npc_z10) |
 | Ctrl + Z / Ctrl + Y | Desfaz e refaz. O que foi feito com um grupo conta como uma ação só |
 | Ctrl + S | Salva o mapa |
 

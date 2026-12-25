@@ -10,6 +10,8 @@ const AGACHA := 0.08
 const NO_CHAO := 0.35
 ## Mais que isto dentro de algo, em metros, não é só encostar.
 const ENTRA := 0.03
+## Metros que ela anda em 1,5 s depois de soltar a caixa.
+const SEGUE := 1.8
 ## Em quantos segundos ele cai.
 const CAI_EM := 1.6
 
@@ -145,18 +147,20 @@ func _na_mesa(tipo: String) -> void:
 	_tirar(_item)
 
 
-## Quem continua andando para na caixa que soltou, e não passa por dentro dela.
+## Sobra de 24/12/2026: quem solta a caixa andando a deixa ao lado, e segue o caminho sem parar nela nem passar por dentro.
 func _andando_com_a_caixa() -> void:
 	await _dar("caixa")
 	_quem.direcao = Vector3.BACK
 	await esperar(0.8)
 	_quem.pegar_ou_soltar()
 	var perto := INF
+	var de := _quem.global_position.z
 	for i in 90:
 		await physics_frame
-		perto = minf(perto, _item.global_position.z - _quem.global_position.z)
+		perto = minf(perto, _item.meio().slide(Vector3.UP).distance_to(_quem.global_position.slide(Vector3.UP)))
 	_quem.direcao = Vector3.ZERO
 	conferir("andando, não passa por dentro da caixa que soltou", perto > 0.35, perto)
+	conferir("e segue o caminho", _quem.global_position.z - de > SEGUE, _quem.global_position.z - de)
 	_tirar(_item)
 
 

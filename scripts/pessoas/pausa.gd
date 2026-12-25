@@ -12,6 +12,9 @@ const ESPERA := 1.0
 ## Pessoas à vista a partir das quais a animação delas se reveza, e abaixo das quais volta ao normal.
 const MUITAS := 60
 const POUCAS := 50
+## De cada quantos passos da física, menos um, quem anda reto pode dar leves: ver Passo.andar_leve.
+const LEVES_NA_MULTIDAO := 3
+const LEVES_FORA_DA_TELA := 5
 ## Depois da Aparencia, do AnimadorHumano e da câmera, para quem volta já aparecer na pose certa.
 const ORDEM := 10
 
@@ -21,6 +24,8 @@ static var ligada := DisplayServer.get_name() != "headless"
 static var _beiras: Array[Plane] = []
 static var _quadro := -1
 static var _quantas_a_vista := 0
+## Desligado, só nos testes que comparam: ver passos_leves.
+static var passo_leve := true
 
 @export var humano: Humano
 
@@ -50,6 +55,11 @@ func parada() -> bool:
 
 func reveza() -> bool:
 	return _reveza
+
+
+## Quantos passos leves seguidos ela pode dar: ver Passo.andar_leve. Ninguém os vê fora da tela, e na multidão bastam menos.
+func passos_leves() -> int:
+	return 0 if not passo_leve or not is_processing() else LEVES_NA_MULTIDAO if _reveza else LEVES_FORA_DA_TELA
 
 
 ## Chamada pelo Humano de vez em quando.

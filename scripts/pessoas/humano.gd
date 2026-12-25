@@ -144,6 +144,8 @@ func _physics_process(delta: float) -> void:
 			return
 	else:
 		_descansando = 0
+	if passo.andar_leve(delta):
+		return
 	# até o corpo andar, nada o ocupa nem o solta: basta perguntar uma vez
 	_ocupado = corpo_ocupado()
 	_ja_sei_se_ocupado = true
@@ -166,6 +168,7 @@ func _physics_process(delta: float) -> void:
 	animador.mover(rapidez, carregador.esta_carregando() and not (arremesso.mira_andando() and rapidez > 0.15), global_basis.inverse() * real)
 	if carregador.item != null and corria != (animador.acao == "correr"):
 		carregador.acertar()
+	passo.contar_leves(real)
 
 
 # ---------- ações

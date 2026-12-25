@@ -167,8 +167,18 @@ func ser_solto() -> void:
 		return
 	_sair_das_maos()
 	_caber()
-	var fora := (meio() - dono.global_position).slide(Vector3.UP).normalized()
-	_voltar_a_fisica(dono.velocity + fora * Pega.tabela.solto_para_fora)
+	_voltar_a_fisica(dono.velocity + _para_longe())
+
+
+## Para que lado cai ao ser solto. O que vai na frente do corpo cairia no caminho de quem anda: sai para o lado, o que tiver espaço.
+func _para_longe() -> Vector3:
+	var numeros := Pega.tabela
+	if ocupa_os_bracos(dono.aparencia) and dono.velocity.slide(Vector3.UP).length() > numeros.solto_para_o_lado[0]:
+		var ao_lado: Vector3 = -dono.global_basis.x # a direita de quem leva
+		for lado: Vector3 in [ao_lado, -ao_lado]:
+			if cabe_em(global_transform.translated(lado * LARGURA_ENTRE_AS_MAOS), [dono.get_rid()]):
+				return lado * numeros.solto_para_o_lado[1]
+	return (meio() - dono.global_position).slide(Vector3.UP).normalized() * numeros.solto_para_fora
 
 
 ## Coloca o objeto com cuidado em um ponto do chão. Até chegar lá, ainda é de quem o carregava.

@@ -18,7 +18,7 @@ const ContatoDaMao := preload("res://testes/contato_da_mao.gd")
 ## As poses, zonas e cenas, em testes/estudio.json. Uma nova é só mais uma linha lá.
 ## "zonas": o osso no meio da foto, quanto acima dele, e quantos metros cabem no quadro. Sem osso, a altura é fixa.
 ## "amplitude": para onde aponta cada osso do lado esquerdo, com +X para a esquerda da pessoa e +Z para a frente; o direito é o espelho, menos em "so_esquerda". "vira" é a torção, em graus.
-## "vivo": "peca" é o obstáculo, "longe" é de onde a pessoa sai, "dura" é quanto se fotografa, e "largo", quantos metros cabem no quadro. "na_mao" é o que a pessoa já leva. "pula_a" é a quantos metros do obstáculo, vindo de "longe", ela pula, e "rola_a", rola. "rival" é quem fica na frente, a "rival_a" metros, e "golpe", qual. "rival_sobe" o põe em cima da peça, a tantos metros. "com" é quem ela leva pela mão, e "jeito", como. "foco" é o osso no meio da foto: em uma mão, mede também o contato dela com o objeto.
+## "vivo": "peca" é o obstáculo, "longe" é de onde a pessoa sai, "dura" é quanto se fotografa, e "largo", quantos metros cabem no quadro. "na_mao" é o que a pessoa já leva. "mesa" põe a peça em cima de uma mesa dessa altura. "pula_a" é a quantos metros do obstáculo, vindo de "longe", ela pula, e "rola_a", rola. "rival" é quem fica na frente, a "rival_a" metros, e "golpe", qual. "rival_sobe" o põe em cima da peça, a tantos metros. "com" é quem ela leva pela mão, e "jeito", como. "foco" é o osso no meio da foto: em uma mão, mede também o contato dela com o objeto.
 static var LISTAS: Dictionary = Tabela.ler("res://testes/estudio.json")
 ## Quanto a pessoa gira, e quanto a câmera sobe, em graus.
 const LADOS := [[0.0, 0.0], [45.0, 0.0], [90.0, 0.0], [180.0, 0.0]]
@@ -330,6 +330,7 @@ func _passagem(nome: String, c: Dictionary, vista: int, folha: Image, y: int, ce
 		peca = mundo.criar(c.peca, Transform3D(Basis.IDENTITY, PALCO))
 		mundo.adicionar(peca)
 		_so_na_foto(peca)
+	var mesa := _mesa(peca, c.mesa) if c.has("mesa") else null
 	var quem := mundo.criar(nome, Transform3D(Basis.IDENTITY, PALCO + Vector3(0, 0, -3))) as Humano
 	mundo.adicionar(quem)
 	quem.cabeca.definir_rotina("")
@@ -476,6 +477,27 @@ func _passagem(nome: String, c: Dictionary, vista: int, folha: Image, y: int, ce
 	if peca != null:
 		mundo.retirar(peca)
 		peca.free()
+	if mesa != null:
+		mesa.free()
+
+
+## Uma mesa desta altura, com a peça em cima, perto da beira.
+func _mesa(peca: Node3D, altura: float) -> StaticBody3D:
+	var mesa := StaticBody3D.new()
+	var forma := CollisionShape3D.new()
+	forma.shape = BoxShape3D.new()
+	forma.shape.size = Vector3(1.6, altura, 0.9)
+	mesa.add_child(forma)
+	var tampo := MeshInstance3D.new()
+	tampo.mesh = BoxMesh.new()
+	tampo.mesh.size = forma.shape.size
+	mesa.add_child(tampo)
+	_so_na_foto(mesa)
+	mundo.add_child(mesa)
+	mesa.global_position = PALCO + Vector3(0, altura / 2.0, 0.2)
+	peca.global_position.y += altura + 0.01
+	peca.rotation.y = 0.4
+	return mesa
 
 
 func _so_na_foto(de: Node) -> void:

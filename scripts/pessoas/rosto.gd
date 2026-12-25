@@ -33,6 +33,13 @@ var _verdade: Dictionary[String, Callable] = {
 }
 
 
+## Fora da tela, o rosto só se confere de tantos em tantos passos.
+const PASSOS_SEM_VER := 6
+
+## Segundos desde que o rosto se mexeu.
+var _sem_mexer := 0.0
+
+
 func _init(de_quem: Humano) -> void:
 	name = "Rosto"
 	_humano = de_quem
@@ -40,6 +47,11 @@ func _init(de_quem: Humano) -> void:
 
 func _physics_process(delta: float) -> void:
 	_relogio += delta
+	_sem_mexer += delta
+	if _humano.pausa.parada() and not _humano.minha_vez(PASSOS_SEM_VER):
+		return
+	delta = _sem_mexer
+	_sem_mexer = 0.0
 	if _humano.vida.atual < _vida:
 		_doi_ate = _relogio + _tabela().doi_por
 	_vida = _humano.vida.atual

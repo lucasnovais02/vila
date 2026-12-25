@@ -214,11 +214,11 @@ func _escolher_onde_por(delta: float) -> void:
 	if _por_ha < TEMPO_DE_SEGURAR:
 		return
 	var pega := humano.carregador.pega
-	_plano = pega.plano_para(_por_em, _por_virado) if _por_em.is_finite() else pega.plano_de_agora()
+	_plano = pega.planos.plano_para(_por_em, _por_virado) if _por_em.is_finite() else pega.planos.plano_de_agora()
 	if not _plano.is_empty():
 		_fantasma.mostrar(humano.carregador.item, _plano.alvo, true)
 	elif _por_em.is_finite():
-		_fantasma.mostrar(humano.carregador.item, pega.onde_ficaria(_por_em, _por_virado if is_finite(_por_virado) else humano.rotation.y), false)
+		_fantasma.mostrar(humano.carregador.item, pega.planos.onde_ficaria(_por_em, _por_virado if is_finite(_por_virado) else humano.rotation.y), false)
 	else:
 		_fantasma.hide()
 

@@ -340,11 +340,23 @@ func _o_que_so_demora() -> void:
 	await _arrumar(moca, FUNDO + Vector3(0, 0, 5))
 	await _espera_sem_desistir("caminho comprido, com a caixa", moca, ordem_de_levar("X", "Y"), func() -> bool: return y.contem(caixa.global_position) and caixa.dono == null, 120.0)
 
-	# alguém que anda muito e depois para
+	# alguém que anda muito e depois para, com o jogador no caminho dele e sem ninguém nele
+	var andando := func(segundos: float) -> void: velho.direcao = Vector3.RIGHT if segundos < 15.0 else Vector3.ZERO
+	for onde: Vector3 in [CAMPO + Vector3(5, 0, 0), CAMPO + Vector3(0, 0, 14)]:
+		await por(jogador, onde)
+		await _arrumar(moca, CAMPO)
+		await _arrumar(velho, CAMPO + Vector3(3, 0, 0))
+		await _espera_sem_desistir("recado a quem anda por um bom tempo e para, com o jogador em %s" % onde, moca, _de_falar("recado"), velho.cabeca.esta_esperando, 90.0, andando)
+
+	# há caminho no mapa, mas algo o fecha por um tempo
 	await _arrumar(moca, CAMPO)
-	await _arrumar(velho, CAMPO + Vector3(3, 0, 0))
-	await _espera_sem_desistir("recado a quem anda por um bom tempo e para", moca, _de_falar("recado"), velho.cabeca.esta_esperando, 90.0,
-			func(segundos: float) -> void: velho.direcao = Vector3.RIGHT if segundos < 15.0 else Vector3.ZERO)
+	await _arrumar(velho, CAMPO + Vector3(8, 0, 0))
+	var redomas := [_redoma(CAMPO, 0.4)] # justa: sem poder nem se mexer, as Pernas dizem que não há caminho
+	await _espera_sem_desistir("recado com o caminho fechado por 15 s", moca, _de_falar("recado"), velho.cabeca.esta_esperando, 60.0, func(segundos: float) -> void:
+		if segundos > 15.0 and not redomas.is_empty():
+			redomas.pop_back().free())
+	for redoma: Node in redomas: # desistiu antes
+		redoma.free()
 
 	# esperar em um lugar dura o quanto o dono quiser, mesmo com gente tirando ela dali
 	var z := lugar("Z")

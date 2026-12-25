@@ -44,8 +44,9 @@ func ao_terminar(cabeca: Cabeca, resultado: Cabeca.Resultado) -> void:
 		return
 	if _ao_lado(cabeca):
 		_serve_de_lado = true # não conseguiu dar a volta nela: fala dali mesmo
-	else:
+	elif not cabeca.pernas.tem_caminho(cabeca.humano.global_position, destinatario.global_position):
 		sem_saida(cabeca, "indo")
+	# com caminho no mapa, foi só alguém ou algo na frente: "decidir" tenta de novo, e quem sabe a hora de desistir é a Paciencia
 
 
 func o_que_falta(cabeca: Cabeca) -> Array:

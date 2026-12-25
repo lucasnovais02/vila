@@ -46,7 +46,7 @@ var _gravidade: float = ProjectSettings.get_setting("physics/3d/default_gravity"
 func _ready() -> void:
 	var tabela := Tabela.ler(TABELA)
 	var eu: Dictionary = tabela.visitantes[tipo()]
-	var autor: Dictionary = tabela.autores[eu.autor]
+	var autor: Dictionary = tabela.autores[eu.autor].merged(eu)
 	_acoes = autor.acoes
 	_preparo = autor.preparo_do_pulo
 	_velocidades = autor.get("velocidades", {})
