@@ -31,8 +31,8 @@
 		"mao": 0.15, "pe": 0.1, "vara": 0.28, "pegada": {"dedos": 64, "pontas": 80, "polegar": 60},
 		"degraus": {"movimento": "subir_escada", "ritmos": [[0, 1.35]], "folga": 0.14,
 			"maos": {".L": [-0.03, 0.58], ".R": [0.53, 1.07]}, "pes": {".L": [0.83, 1.22], ".R": [0.33, 0.72]}},
-		"topo": {"movimento": "topo_da_escada", "passa": 0.6, "ritmos": [[0, 1.55], [0.5, 1.55], [0.6, 1.9], [0.7, 1.6], [1, 1.5]], "solta": 0.8, "para": 0.88, "sai": {"andar": 0.5, "correr": 0.5},
-			"maos": {".L": [[-0.1, 0.39, "degrau"], [0.54, 0.72, "vara"]], ".R": [[-0.1, 0.06, "degrau"], [0.25, 0.7, "vara"]]},
+		"topo": {"movimento": "topo_da_escada", "desce_ao_degrau": {".L": 0, ".R": 1}, "arco": 0.06, "passa": 0.6, "ritmos": [[0, 1.55], [0.5, 1.55], [0.6, 1.9], [0.7, 1.6], [1, 1.5]], "solta": 0.8, "para": 0.88, "sai": {"andar": 0.5, "correr": 0.5},
+			"maos": {".L": [[-0.1, 0.39, "degrau"], [0.56, 0.72, "vara"]], ".R": [[-0.1, 0.06, "degrau"], [0.25, 0.7, "vara"]]},
 			"pes": {".L": [[-0.1, 0.14, "degrau"], [0.28, 0.44, "degrau"], [0.62, 0.8, "alto"]], ".R": [[0.06, 0.27, "degrau"], [0.37, 0.63, "degrau"], [0.86, 1, "alto"]]}}
 	}
 }

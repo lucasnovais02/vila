@@ -48,7 +48,7 @@ func _pegar_e_por(tipo: String) -> void:
 	if tipo == "balde":
 		conferir("balde: não entra na perna", _da_perna(item) > DA_PERNA, _da_perna(item))
 	_baixo = INF
-	_quem.pegar_ou_soltar()
+	_quem.carregador.por_ou_soltar()
 	await ate(func() -> bool: return _quem.carregador.item == null and not _quem.manobra.preso(), 5.0)
 	conferir("%s, pôr: nenhum dedo entra no chão" % tipo, _quem.carregador.item == null and _baixo > -ENTRA, [_baixo, _qual])
 	mundo.retirar(item)

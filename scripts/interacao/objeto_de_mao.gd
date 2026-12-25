@@ -14,6 +14,8 @@ const ALCA_EM_PE := 0.2
 @export var cabo: Node3D
 ## Onde a outra mão segura, só nas ferramentas de duas mãos.
 @export var segundo_cabo: Node3D
+## Só no que é afiado: a ponta ou o fio, com +Z para onde ele entra e +Y para o lado que fica em cima. Ver "crava", em dados/classes_de_item.json.
+@export var corte: Node3D
 
 ## Como aparece nas listas de pedidos.
 var nome: String:
@@ -62,6 +64,20 @@ func ir_para_as_maos(ponto: Node3D, encaixe: Transform3D) -> void:
 
 func _girar_na_alca(na_mao: Transform3D) -> void:
 	transform = na_mao * cabo.transform * Transform3D(Basis(Vector3.UP, _pendeu), Vector3.ZERO) * cabo.transform.affine_inverse()
+
+
+## Gira na mão até ficar assim, visto por ela, sem o cabo sair da palma. O que pende fica em pé sozinho.
+func girar_na_mao(para: Transform3D, segundos: float) -> void:
+	if pende():
+		return
+	if _movimento != null:
+		_movimento.kill()
+	var meio_do_cabo := cabo.position
+	var de := transform.orthonormalized()
+	_movimento = create_tween()
+	_movimento.tween_method(func(quanto: float) -> void:
+		var giro := Basis(de.basis.get_rotation_quaternion().slerp(para.basis.get_rotation_quaternion(), quanto))
+		transform = Transform3D(giro, (de * meio_do_cabo).lerp(para * meio_do_cabo, quanto) - giro * meio_do_cabo), 0.0, 1.0, segundos)
 
 
 ## De onde a mão segura até a ponta mais longe, em metros.

@@ -4,6 +4,7 @@
 	"graus_para_cima": 25,
 	"graus_para_baixo": 35,
 	"graus_de_costas": 110,
+	"graus_no_pescoco": 30,
 	"do_peito": {"graus_para_o_lado": 80, "graus_para_cima": 50, "graus_para_baixo": 55, "segundos": 0.3},
 	"mola_calma": [30.0, 9.0],
 	"mola_rapida": [140.0, 22.0],

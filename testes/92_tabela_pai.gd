@@ -7,6 +7,11 @@ const TIPOS := ["passo", "em_pe", "passagem"]
 const PESSOAS := "res://vila_modelos/pessoas/"
 ## De onde os outros partem: todo corpo tem de saber.
 const RAIZ := "parado"
+## De onde cada corpo tira os movimentos. Os conjuntos "pai_" são as camadas dos corpos de hoje.
+const CONJUNTOS := "res://vila_modelos/tabelas/animacoes.json"
+const MODELOS := "res://vila_modelos/tabelas/modelos.json"
+## As tabelas com uma linha por corpo. Sem a dele, o corpo novo segura tudo sem o ajuste do anterior, e nada avisa.
+const POR_CORPO: Array[String] = ["res://dados_do_jogo/encaixes.json", "res://dados_do_jogo/poses_das_maos.json"]
 
 
 func testar() -> void:
@@ -34,6 +39,33 @@ func testar() -> void:
 	conferir("quem acaba de aparecer não vem de movimento nenhum", Movimentos.passagem("", RAIZ) == "", Movimentos.passagem("", RAIZ))
 	var faltam := Movimentos.tabela.keys().filter(func(nome: String) -> bool: return Movimentos.tabela[nome].get("falta", false))
 	print("faltam na base: ", ", ".join(faltam))
+
+	_conferir_as_camadas()
+	_conferir_os_corpos()
+
+
+## Quem vem de um corpo que está em uma destas tabelas também tem de estar.
+func _conferir_os_corpos() -> void:
+	var modelos: Dictionary = (load(MODELOS) as JSON).data
+	for caminho in POR_CORPO:
+		var linhas := Tabela.ler(caminho)
+		for corpo: String in modelos.keys().filter(func(nome: String) -> bool: return ResourceLoader.exists(PESSOAS + nome + ".glb")):
+			var pai: String = modelos[corpo].get("como", "")
+			conferir("%s: tem a linha dele em %s" % [corpo, caminho.get_file()], not linhas.has(pai) or linhas.has(corpo), "falta: vem do " + pai)
+
+
+## Uma camada só traz o que está escrito nela, e cada movimento mora em uma só. Sem o "com" vazio, ela traria o Quaternius inteiro por cima das outras.
+func _conferir_as_camadas() -> void:
+	var conjuntos := Tabela.ler(CONJUNTOS)
+	var onde := {}
+	for camada: String in CAMADAS:
+		var pai: Dictionary = conjuntos.get("pai_" + camada, {})
+		conferir("pai_%s: não traz outro conjunto" % camada, pai.get("com") == [])
+		for nome: String in pai.keys().filter(func(coluna: String) -> bool: return coluna != "com"):
+			conferir("%s: mora em uma camada só" % nome, not onde.has(nome), onde.get(nome))
+			conferir("%s: na camada que a tabela pai diz" % nome, Movimentos.tabela.get(nome.trim_suffix("_espelhado"), {}).get("camada") == camada)
+			onde[nome] = camada
+	conferir("pai_armas: não traz outro conjunto", conjuntos.pai_armas.get("com") == [])
 
 
 ## Onde as reservas acabam, ou vazio se dão a volta ou apontam para fora da tabela.

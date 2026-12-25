@@ -242,12 +242,9 @@ func abaixar() -> float:
 	return _dura
 
 
-## Pegar e pôr: anda até "chega", se for um lugar, e o resto quem faz é "guia", chamada a cada passo da física até devolver que acabou. Ver Pega.
-func pegar(chega: Vector3, rapidez: float, guia: Callable) -> void:
-	var passos: Array[Dictionary] = [{"acao": "pegar", "guia": guia}]
-	if chega.is_finite():
-		passos.push_front({"acao": "pegar", "chega": chega, "rapidez": rapidez})
-	_comecar(passos)
+## Pegar e pôr: quem faz é "guia", chamada a cada passo da física até devolver que acabou. Ver Pega.
+func pegar(guia: Callable) -> void:
+	_comecar([{"acao": "pegar", "guia": guia}])
 
 
 func cancelar() -> void:

@@ -4,7 +4,10 @@
 
 ## Perguntas para o dono
 
-Nenhuma em aberto que segure o trabalho.
+1. **198, vilas vivas:** aprova a proposta das três faixas? Perto, a pessoa inteira. À vista mas longe, menos contas e animação em passos alternados. Fora de vista, só um registro: quem é, onde está e o que faz, com a luta decidida por conta e sorte. `pesquisa.md`, "Vilas com muita gente e lutas ao longe".
+2. **255, arco:** fazer agora, ou a flecha com a mão basta por enquanto?
+
+**Respondidas em 24/12/2026:** consertar o ombro, a coxa e o andar em pessoas novas, sim; o campo de objetos, sim, do simples ao avançado; quantas pessoas ao mesmo tempo, o máximo possível, e pesquisar.
 
 **Respondidas em 23/12/2026.** Para ele, tudo isto é avançado, e agora é hora da estrutura. Nada a fazer por enquanto:
 
@@ -13,6 +16,86 @@ Nenhuma em aberto que segure o trabalho.
 - **158, ajuda da mira:** é ferramenta de desenvolvimento, e para isso ajuda. Fica.
 - **147, guardar em cada jogo salvo com quem se joga:** sem necessidade agora, atrapalharia o desenvolvimento da estrutura.
 - **157, as três regras do combate:** não são regras do jogo ainda. Os movimentos existem para calibrar. Antes de decidir, pesquisar na internet como os jogos fazem e qual é o melhor padrão de mercado.
+
+## 263 e 261, pegar e soltar (24/12/2026)
+
+- **O robótico, medido:** o corpo parava de uma a três vezes por ação, e ia ao objeto a 1,2 m/s mesmo vindo correndo. Caneca na mesa: livre para andar em 0,63 s, eram 2,10; caixa no chão, 1,18, eram 2,03. Imagens: `_Copias/bloco_263/`.
+- **261:** quem rodeava a vaga sem pisar no ponto agora dá por chegado.
+
+## 259, a npc65 e a npc66 (24/12/2026)
+
+- O limite do ombro, posto para tirar o calo da guarda, valia também nos socos. Nos cinco socos ele agora só vale no começo e no fim. Subida do ombro no soco curto: 18° na npc64, 59° na npc65; 17° na npc63, 33° na npc66. Guarda igual à de antes.
+- Fotos: `_Copias/bloco_259/`. Mapa de antes: `_Copias/mundo_antes_da_npc65.json`. Ids 254 e 255.
+
+## 262 e 260, o pescoço e os manequins (24/12/2026)
+
+- **262:** consertado no código, vale para todos. Suíte: 96 de 97 testes; a falha do `79` é antiga (261). `aprovar comparar`: 1 de 42 fotos mudou, 0,06%. Antes e depois: `_Copias/bloco_262/`.
+- **260:** `manequim_link` e `manequim_zelda` no mapa, ids 252 e 253, depois da npc64. Cópia do mapa de antes: `_Copias/mundo_antes_dos_manequins.json`.
+
+## O mapa arrumado, e o teste do KayKit (24/12/2026)
+
+- **Saíram do mapa, a pedido dele:** npc05, 06, 09, 34, 51 a 54, 56 e 57. Ficaram 17, em uma fila só, começando em x -20,4, onde ele marcou; os visitantes e a pedra (id 10) foram para o norte. O chapéu da npc06 ficou no chão, ao lado do graveto. Cópia de antes: `_Copias/mundo_antes_da_fila_nova.json`.
+- **258:** os itens do KayKit destoam na mão; ele prefere não gastar tempo com a aparência agora.
+
+## 254, o campo dos objetos (24/12/2026)
+
+Ideia do dono, ampliada por ele: do simples ao avançado, com lugar exato e objeto que crava.
+
+- **Seis estações,** ids 212 a 251 do mapa, sobre um piso novo: Pegar e pôr, Lugar certo, A dois, Jogar, Cravar, Levar.
+- **Colocar em um lugar exato:** segurar E. O `plano_para` da `Pega` separa "dá?" de "faz", e por isso o fantasma nunca promete o que ela não cumpre. Erro medido: 0,0 cm, no chão, em três alturas e em cima de outra caixa. Escolher custa até 3 ms para o que se segura em uma mão (12 giros), só enquanto se escolhe.
+- **Cravar:** espada, flecha e machadinha entram 11,5, 9,7 e 5,6 cm, no máximo 7 graus tortas, sem virar no quadro em que cravam. **O que decidiu:** olhar o passo seguinte antes da física, porque depois da batida o objeto já rebateu; e acertar o giro para chegar de ponta.
+- **No caminho:** a espada de ponta no chão caía a 39 cm da marca, contra 30 de limite. Por isso, quem dá voltas só vai de ponta quando a mira está em madeira.
+- **Testes novos:** `66` e `67`. O `percurso` ganhou pegar, pôr e jogar. **Cópias de antes:** `_Copias/bloco_254/`.
+- **Mais dois consertos:** largar o objeto com a mão ainda a caminho não impedia que ela o levasse, sem dono (teste `99`); e a frase nova não cabia no menu de Controles.
+- **Mão na flecha e na machadinha:** sem medida, os dedos ficavam abertos. Medidas para `homem_p10` e `mulher_p6`, de onde os corpos de hoje copiam.
+- **Testes acertados, sem defeito no jogo:** `63` (sorteio curto demais), `71` (janela pequena), `76` (parede que a física ainda não via, e um motivo que faltava na lista).
+- **Conferido:** a suíte inteira (97 testes, 12312 conferências); as seis estações no `percurso`, com a npc63 e a npc64, quadros abertos; mãos no estúdio. **Não conferido:** duas pessoas levando a caixa grande até "Carga". Há caminho largo até lá, medido a partir da praça.
+- **Pesquisa em paralelo,** pedida por ele no meio do bloco: três ajudantes, no `pesquisa.md`.
+
+## npc63 e npc64: ombro, coxa e andar (24/12/2026)
+
+- **249, o calo no ombro.** A causa anotada antes (a clavícula girar 54° para a frente) era medida no eixo errado: contada do peito, são 14°. **A causa:** ela subia até 15° na guarda, com o braço a 50°; a junta ia 4 cm para cima, a pele do pescoço ficava, e o alto do ombro virava um degrau reto. Uma pessoa ergue 5 a 8° ali. Apertar o `clavicula_sobe` resolveu, e com os braços erguidos nada muda.
+- **250, o degrau da coxa.** A 14 cm da junta, a pele de dentro ainda ficava até 9 cm fora do lugar da coxa, e a 20 cm, 4. O quarto número da `coxa_solta` adianta essa passagem. A pele do corpo todo soma 2348 pontos ruins em 107 movimentos, contra 2343.
+- **251, o "tropeço".** O ator dobra muito o joelho que apoia, em todas as gravações dele (36 a 41°), e andava 3° torto: cada pé apoiado deslizava 3,5 cm para o lado. Agora, 28 a 29°, e 1 cm. O quadril ainda desce 5 cm a cada passo.
+- **Para refazer a foto de um relato:** `estudio ... angulo=GIRO,ALTURA`. Foi com ela que as duas causas apareceram.
+- **Teste novo:** `65`, que reprova os corpos de antes. **Cópias de antes:** `_Copias/bloco_249/` e `mundo_antes_npc63.json`.
+- **Dois saltos antigos, de todos os corpos, achados pelo vigia e consertados:** acenar enquanto se abaixa para pegar algo cortava o gesto no quadro do toque, e a mão saltava a 47 m/s (agora não dá para acenar nessa hora: 3,6; teste `99`); e, parando de correr de mão dada com alguém longe, o corpo, puxado pela mão, voltava de uma vez (13 cm em um quadro; agora 3,6; `puxa`, no `Aperto`; teste `52`).
+- **Conferido:** a suíte inteira (95 testes, 12038 conferências); `97`, `percurso` e `filmar` nas duas, com os quadros abertos; das 42 fotos aprovadas, só o ruído da npc56. `vigiar`, 1 minuto: sobram o pé a 26 m/s logo depois de pular, 3 quadros, que não se repetiu em 210 pulos medidos em cinco corpos, e mãos e pés em arbusto, árvore e teto baixo.
+
+## npc61 e npc62: olhos vivos e as sobras do vigia (24/12/2026)
+
+O dono aprovou a npc57, a npc59 e a npc60, e mandou fazer isto sem parar.
+
+- **O padrão:** a npc59 é o `homem_padrao`, a npc60, o `mulher_padrao`, e o jogo começa com a npc60. `_Docs/aprovadas/` tem 42 fotos de 6 pessoas. Antes eram 14 fotos de 2, a npc34 e a npc39: "14 aprovadas", nos trechos antigos, são fotos, e não pessoas.
+- **228, olhos vivos:** a íris se move e encolhe por conta do desenho, sem osso. `estrutura.md`, "Olhos vivos". No caminho: nas cabeças antigas do homem, o fundo do olho é cor de pele; só a nova tem o branco.
+- **231, saltos na luta:** trocar de movimento no meio de outra troca partia da pose errada. Agora parte da que se vê. O vigia também contava como salto o que é rápido por natureza; mede agora só o que vem de repente. Na npc60 achava cinco (um de 51 m/s); na npc61, nenhum.
+- **240, mão no muro:** de até 21 quadros e 9 cm dentro, para 1 quadro. Sobra a canela (252).
+- **248, escada:** a mão vai direto da vara ao degrau. O pico de 13 m/s ao largar ficou abaixo de 5; sobra o balanço do braço, 9,9.
+- **247, caixa grande:** as mãos fecham na alça de corda, que já existia no desenho. No chão, erguida e andando, a menos de 5 cm dela.
+- **230, o "tropeço" do andar do homem, só investigado.** Não é quadro repetido nem perna atrasada: as duas fazem quase o mesmo, meio ciclo depois. **Medido:** ao apoiar, o joelho dobra 37 a 40° e o quadril desce 5 cm, a cada passo (na npc60, 26°; na npc41, com o andar antigo, 27°); e o pé esquerdo pousa a 12 cm do meio do quadril, e o direito, a 7. As duas coisas vêm da gravação (ACCAD, `Male2_B3_Walk`). **Suposição:** é o joelho que cede que o dono sente como tropeço. Fica a 251.
+- **Relatos dele de 24/12/2026, 17h, só investigados:** o ombro (249), a coxa (250) e o pescoço. **Pescoço da npc60 melhor que o da npc59?** O osso é igual: mesmo comprimento, e em guarda a mesma inclinação (32°). O que muda é a forma em volta: o dela é mais fino, e os ombros, mais estreitos. A impressão é da silhueta, não do movimento.
+- **Defeito antigo, achado no caminho e consertado para todos:** andando agachada, pular e pedir outro pulo no ar deixava o corpo congelado por 22 quadros. O movimento ainda acabando não voltava ao começo (`AnimadorHumano.pular`; teste `98`).
+- **Conferido:** a suíte inteira (94 testes, 11422 conferências); `97` nas duas; `percurso` e `filmar` nas duas; das 42 fotos aprovadas, só uma acusou, por ruído (0,06% na borda do cabelo da npc56). `vigiar`, 2 minutos: a npc61 só tem o alarme falso do joelho no chute; a npc62, a 253, dois escorregões de 1 quadro e a mão a 18 m/s no chute, que é do golpe. Testes novos: `63` e `64`. Cópias de antes: `_Copias/bloco_padrao/`, `mundo_antes_npc61` e `mundo_antes_jogador_npc60`.
+
+## 241, 198, npc59 e npc60: a rota da base, do 1 ao 4 (24/12/2026)
+
+O dono mandou fazer do passo 1 ao 5 sem parar, inclusive a npc59 e a npc60 antes de aprovar a npc57.
+
+- **241, o pai dos movimentos:** cada movimento mora uma vez só em uma de quatro camadas (`pai_*`), e as armas em um conjunto solto. Os corpos da npc56 e da npc57 saem idênticos.
+- **198, muita gente:** com mais de 60 à vista, a animação reveza entre as pessoas, e uma pergunta que se repetia passou a guardar a resposta. **Falta medir com o computador livre:** havia um jogo aberto.
+- **npc59,** cabelo verde, corpo `homem_p23`, id 206. **214:** levando a caixa grande, três passos novos, para trás e para os lados, com os braços de carregar. **239:** a clavícula sobe no máximo 12° com o braço caído e 45° com ele erguido; no chute chegava a 51°. **246:** poses novas da enxada, sem o cabo no peito. A lâmina não toca o chão: com as pernas retas o braço já está todo esticado (193).
+- **npc60,** cabelo vermelho, corpo `mulher_p6`, id 207. É a npc34 com tudo o que o homem tem. Andar, começar e parar são do ACCAD, gravados por mulher; a corrida gravada por ela, a 5,2 m/s, é rápida demais para o jogo, e ficou a do homem. A mão é 13% menor. A pele tem 2343 pontos ruins, contra 4384 do homem.
+- **199:** a sobrancelha é uma peça solta sobre a pele, e foi assentada nela; a boca faz parte da pele, e foi alisada até os cantos.
+- **Defeitos que apareceram no caminho:** o `encaixar` não via os dedos soltos da mão nova, e media só a palma; corpo novo sem linha em `encaixes.json` perdia o ajuste da mão sem aviso (agora o `92` acusa); a mão dela dava um salto de 17 m/s ao descer a escada, e o instante de largar a vara mudou para todos (0,54 para 0,56; ver a 248).
+- **Dois testes estavam errados, e não o jogo:** o `80` contava no meio do quadro, e o `20` media a caixa antes de a pessoa acabar de pegá-la.
+- **Conferido nas duas:** `97` (117 de 117), `percurso` em todas as estações, `vigiar` (a npc59 tem os mesmos oito achados da npc57, e a npc60 dois, dos mesmos tipos: 231, 240 e o alarme falso do joelho no chute), `novo_jogo`, fotos ao lado da pessoa anterior, 14 fotos aprovadas (da npc34 e da npc39) sem mudança, e a suíte inteira. Teste novo: `62`. Cópias de antes: `_Copias/bloco_241/`, `bloco_198/`, `bloco_npc59/`, e o mapa em `mundo_antes_npc59` e `mundo_antes_npc60`.
+
+## 211: o pai das pessoas e os pacotes (24/12/2026)
+
+- **Pedido do dono:** trabalhar mais as tabelas pai, pesquisando antes. Pesquisa: `pesquisa.md`, "Tabelas pai em geral".
+- **Feito:** `pacotes.json`, o molde `homem_padrao` (corpo da npc56 e quatro pacotes), a linha `pessoa`, só pai, e a ficha com o pacote de cada valor.
+- **npc58,** cabelo cor de mel, fora do mapa: uma linha curta, com o corpo da npc57 e o pacote `mao_no_chao`, que ainda não foram aprovados e por isso não estão no `homem_padrao`.
+- **Conferido:** os valores das 57 pessoas e dos 6 moldes são os mesmos de antes, um por um. A npc58 é igual à npc57 (teste `61`). Cópia de antes: `_Copias/bloco_211/`.
 
 ## 236 a 238: a npc57, a interação com objetos (24/12/2026)
 

@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/mundo/marca.gd" id="marca"]
+
+[node name="Marca" type="Node3D"]
+script = ExtResource("marca")
+
+[node name="Texto" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+pixel_size = 0.004
+billboard = 1
+no_depth_test = true
+outline_modulate = Color(0, 0, 0, 0.7)
+font_size = 48
+outline_size = 12

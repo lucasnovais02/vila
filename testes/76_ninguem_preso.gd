@@ -179,6 +179,7 @@ func _pegar_e_usar_impossivel() -> void:
 	conferir("está sentada, com o graveto na mão", quem.carregador.na_mao() == graveto and quem.ocupacao.posto == assento)
 	var parede := _parede(assento.to_global(Vector3(0, 1, 0.95)), Vector3(4, 2, 1), cena)
 	parede.rotation.y = assento.global_rotation.y
+	await esperar(0.1) # a física só vê a parede no passo seguinte
 	await _acaba("usar: sentada, sem espaço para levantar", quem, _ordem("usar_objeto", {}), ["Não consigo usar isto agora."])
 	parede.free()
 	await esperar(0.2)
@@ -253,7 +254,7 @@ func _arremessar_impossivel() -> void:
 	await _com_o_graveto(graveto)
 	await _arrumar(velho, CAMPO + Vector3(5, 0, 0))
 	await _acaba("arremessar: em quem corre em círculos sem parar", moca, _ordem("arremessar", {"alvo": velho}),
-			["Vou jogar em Velho 03.", "Tem algo no caminho.", "Tem alguém no caminho.", "Não consigo chegar."], func(segundos: float) -> void: _rodar_em_circulo(velho, segundos, true))
+			["Vou jogar em Velho 03.", "Tem algo no caminho.", "Tem alguém no caminho.", "Não consigo chegar.", "Não consigo jogar daqui."], func(segundos: float) -> void: _rodar_em_circulo(velho, segundos, true))
 	velho.correndo = false
 	velho.direcao = Vector3.ZERO
 	moca.carregador.soltar()

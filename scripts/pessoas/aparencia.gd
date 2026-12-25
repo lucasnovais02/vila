@@ -53,8 +53,12 @@ var corpo := ""
 var linhagem: Array = []
 ## Se a cabeça sabe mostrar expressões. Quem escreve é a Montagem.
 var com_expressoes := false
+## Se a íris é uma peça que se move: coluna "iris" da cabeça, em expressoes.json. Quem escreve é a Montagem.
+var com_iris := false
 ## Quem a põe é o Humano: ver a coluna dele.
 var pega_firme := false
+## O mesmo.
+var emenda_trocas := false
 
 ## Só nos modelos com ossos.
 var _esqueleto: Skeleton3D
@@ -78,6 +82,8 @@ var _desvio: Desvio
 var _pisada: Pisada
 ## Prende o pé de quem escala. Só existe a partir da primeira escalada.
 var _apoio_dos_pes: ApoioDosPes
+## A mesma peça, só para emendar_a_troca.
+var _emenda: ApoioDosPes
 ## O quadril e o punho de quem golpeia com o corpo todo. Só existe a partir do primeiro golpe.
 var _investida: Investida
 ## O cabelo que o chapéu esconde. Pode não haver.
@@ -156,6 +162,14 @@ func animar_sozinha(sim: bool, passaram := 0.0) -> void:
 		animacoes.advance(0.0) # na primeira vez, o movimento de antes ainda aparece misturado
 
 
+
+## Anda a animação e os ajustes do esqueleto, de quem não se anima sozinha.
+func avancar(segundos: float) -> void:
+	animacoes.advance(segundos)
+	if _esqueleto != null:
+		_esqueleto.advance(segundos)
+
+
 ## Onde cada mão encosta agora, no mundo. Vazio se não segura nada.
 func onde_as_maos_encostam() -> Array[Vector3]:
 	return _maos.contatos_no_mundo() if _maos != null and _maos.objeto != null else [] as Array[Vector3]
@@ -176,9 +190,24 @@ func olhar_para(ponto: Variant, rapida := false, falando := false, de_onde_esta 
 func expressar(partes: Array[Vector4]) -> void:
 	if not com_expressoes:
 		return
+	Expressao.mostrar(_o_rosto(), partes)
+
+
+## Para onde a íris vai, em metades da largura do olho: para a esquerda da pessoa e para cima. Só com_iris.
+func mover_os_olhos(para: Vector2) -> void:
+	if com_iris:
+		_o_rosto().set_instance_shader_parameter("olhar", para)
+
+
+func _o_rosto() -> MeshInstance3D:
 	if _rosto == null:
 		_rosto = _achar("cabeca", "MeshInstance3D") as MeshInstance3D
-	Expressao.mostrar(_rosto, partes)
+	return _rosto
+
+
+## Quanto falta a cabeça virar para ver o que olha, em radianos: os olhos cobrem.
+func falta_virar() -> Vector2:
+	return _olhar.falta if _olhar != null and _olhar.active else Vector2.ZERO
 
 
 ## As mãos passam a acompanhar a superfície deste objeto. O modelo sem ossos fica com o movimento dele.
@@ -287,6 +316,7 @@ func apoiar_maos(onde: Callable, parede: Variant = null) -> void:
 	if onde.is_valid():
 		desviar(false) # na pista, a mão encosta de propósito
 	if _maos != null or (onde.is_valid() and _tem_maos()):
+		_maos.tira_a_mao = emenda_trocas
 		_maos.apoiar(onde, parede)
 
 
@@ -352,6 +382,8 @@ func firmar_os_pes(segundos: float, anda: bool) -> void:
 		return
 	var corpo := get_parent() as CharacterBody3D
 	var andou := corpo.get_position_delta() if corpo != null else Vector3.ZERO
+	if emenda_trocas and investindo(): # no golpe, a Godot soma o caminho desde o começo dele
+		andou = corpo.global_position - _investida.corpo
 	_pisada.trocar(segundos, anda, andou - (_investida.deslocou if investindo() else Vector3.ZERO))
 
 
@@ -367,6 +399,17 @@ func emendar(segundos: float) -> void:
 		_apoio_dos_pes = ApoioDosPes.new()
 		_por_no_esqueleto(_apoio_dos_pes)
 	_apoio_dos_pes.emendar(segundos)
+
+
+## Como em "emendar", mas antes de todas as peças: elas mexem na pose já emendada, como mexeriam na de um movimento só. Depois delas, o quadril da Investida saía duas vezes do lugar.
+func emendar_a_troca(segundos: float) -> void:
+	usar_a_pose()
+	if _emenda == null:
+		_emenda = ApoioDosPes.new()
+		_emenda.name = "Emenda"
+		_esqueleto.add_child(_emenda)
+		_esqueleto.move_child(_emenda, 0)
+	_emenda.emendar(segundos)
 
 
 ## O movimento vai para este ponto, de 0 a 1, sem mistura.

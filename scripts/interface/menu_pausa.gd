@@ -9,6 +9,7 @@ const CONTROLES := [
 	["controles.encarar", ["encarar"]],
 	["controles.pular", ["pular"]],
 	["controles.pegar", ["pegar"]],
+	["controles.colocar", ["pegar"], "controles.segurar_tecla"],
 	["controles.usar", ["usar"]],
 	["controles.mais_opcoes", ["usar"], "controles.segurar_tecla"],
 	["controles.mirar", ["arremessar"], "controles.segurar_tecla"],

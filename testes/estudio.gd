@@ -5,8 +5,10 @@ extends "res://testes/base.gd"
 ##   node testes/rodar.mjs estudio npc31 npc33 ombros comemorar:0.5   uma zona e uma pose. O número é o instante, de 0 a 1
 ##   ... defeitos     pinta a pele: vermelho estica, azul esmaga, amarelo vira do avesso
 ##   ... outros       os outros 4 ângulos: o outro lado, três quartos do outro lado, do alto e de cima
+##   ... angulo=303,-25   em vez dos ângulos de sempre: quanto a pessoa gira e quanto a câmera sobe. Serve para refazer a foto do dono; pode haver vários
 ##   npc33+coque      prova um cabelo sem mudar a NPC
 ##   npc33=dor        com uma expressão de dados/expressoes.json. Com a zona "rosto", de perto
+##   npc61=neutra@0.24,0  e com a íris para um lado e para cima, em metades da largura do olho
 ##   node testes/rodar.mjs estudio npc34 npc36 amplitude      cada junta no limite, sem movimento nenhum: acha defeito de pele antes de haver animação. As poses estão em LISTAS.amplitude
 ##   node testes/rodar.mjs estudio npc34 npc36 piores         mede todos os movimentos em 8 instantes, e fotografa os 8 em que a última pessoa está pior que a primeira
 ##   node testes/rodar.mjs estudio npc34 npc36 vivo           a pessoa de verdade, com os comandos e os obstáculos: todas as cenas de LISTAS.vivo
@@ -58,6 +60,9 @@ func testar() -> void:
 			pintar = true
 		elif p == "outros":
 			angulos = OUTROS
+		elif p.begins_with("angulo="):
+			angulos = angulos if angulos != LADOS else []
+			angulos.append(Array(p.trim_prefix("angulo=").split_floats(",")))
 		else:
 			poses.append(p)
 	if "vivo" in poses:
@@ -88,6 +93,8 @@ func testar() -> void:
 		var partes := ["estudio", "_".join(nomes), zona, pose.replace(":", "_").replace(".", "")]
 		if angulos == OUTROS:
 			partes.append("outros")
+		elif angulos != LADOS:
+			partes.append("angulo")
 		if pintar:
 			partes.append("defeitos")
 		folha.save_png(pasta.path_join("_".join(partes) + ".png"))
@@ -129,10 +136,10 @@ func _montar_sala() -> void:
 
 
 func _pessoa(nome: String) -> Aparencia:
-	var expressao := nome.get_slice("=", 1) if "=" in nome else Expressao.NEUTRA
+	var expressao := nome.get_slice("=", 1).get_slice("@", 0) if "=" in nome else Expressao.NEUTRA
 	var pedaco := nome.get_slice("=", 0).split("+")
 	var dados: Dictionary = Tabela.ler("res://dados_do_jogo/npcs.json")[pedaco[0]]
-	var pecas: Dictionary = Tabela.ler("res://dados_do_jogo/moldes.json")[dados.molde].get("pecas", {}).merged(dados.pecas, true)
+	var pecas: Dictionary = Tabela.ler("res://dados_do_jogo/moldes.json")[dados.molde].get("pecas", {}).merged(dados.get("pecas", {}), true)
 	if pedaco.size() > 1:
 		pecas.cabelo = pedaco[1]
 	var pessoa := Montagem.montar(pecas, dados.get("cores", {}), dados.get("medidas", {}))
@@ -140,6 +147,9 @@ func _pessoa(nome: String) -> Aparencia:
 	for malha: MeshInstance3D in pessoa.find_children("*", "MeshInstance3D", true, false):
 		malha.set_instance_shader_parameter("pisca", 0.0) # de olhos abertos
 	Expressao.mostrar(pessoa.find_child("cabeca", true, false), Expressao.forma(expressao))
+	if "@" in nome:
+		var para := nome.get_slice("@", 1).split_floats(",")
+		pessoa.mover_os_olhos(Vector2(para[0], para[1]))
 	return pessoa
 
 
@@ -353,6 +363,18 @@ func _passagem(nome: String, c: Dictionary, vista: int, folha: Image, y: int, ce
 		"agachar":
 			quem.agachar()
 			quem.direcao = Vector3.BACK if c.get("segue", false) else Vector3.ZERO
+		"levar": # duas pessoas iguais, uma de cada lado da carga. "rumo" é para onde vão
+			var alcas := peca.find_children("*", "Alca", false)
+			par = mundo.criar(nome, Transform3D(Basis.IDENTITY, alcas[1].global_position)) as Humano
+			mundo.adicionar(par)
+			par.cabeca.definir_rotina("")
+			_so_na_foto(par)
+			quem.ocupacao.ocupar(alcas[0])
+			par.ocupacao.ocupar(alcas[1])
+			await ate(func() -> bool: return (peca as CargaPesada).erguida(), 5.0)
+			await esperar(0.8)
+			(peca as CargaPesada).guia = quem
+			quem.direcao = Vector3(c.rumo[0], 0, c.rumo[1])
 		"sentar":
 			quem.ocupacao.ocupar(peca.find_children("*", "Assento", true, false)[0])
 		"andar", "correr":
@@ -414,8 +436,10 @@ func _passagem(nome: String, c: Dictionary, vista: int, folha: Image, y: int, ce
 			meio = esqueleto.global_transform * esqueleto.get_bone_global_pose(esqueleto.find_bone(c.get("foco", "Neck"))).origin
 			if c.get("foco", "") == "Hand.R" and quem.carregador.item is ObjetoDeMao:
 				meio = quem.carregador.item.cabo.global_position # o braço em pose só está no lugar depois do movimento
-			if par != null:
+			if quem.carregador._aperto != null:
 				meio = quem.carregador._aperto.ponto
+			if peca is CargaPesada:
+				meio = (quem.ocupacao.posto as Alca).na_corda(".R", Vector3.ZERO).ponto
 		var giro := deg_to_rad((k * 45.0 if c.get("perto", false) else [90.0, 145.0][vista]))
 		if c.get("perto", false) and vista == 1:
 			giro += deg_to_rad(22.5)
@@ -437,6 +461,10 @@ func _passagem(nome: String, c: Dictionary, vista: int, folha: Image, y: int, ce
 	if quem.carregador.item != null:
 		quem.carregador.soltar()
 		await esperar(1.0)
+	if peca is CargaPesada:
+		(peca as CargaPesada).guia = null
+		for pessoa: Humano in [quem, par]:
+			pessoa.ocupacao.soltar()
 	quem.carregador.soltar_mao()
 	for pessoa: Humano in [quem, par, rival]:
 		if pessoa != null:

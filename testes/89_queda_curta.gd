@@ -1,7 +1,7 @@
 extends "res://testes/base.gd"
 ## Quem cai por um instante só, no meio de um passo, aterrissa sem a mão saltar: eram três movimentos misturados.
 
-const CORPOS := ["homem_p13", "mulher_p5"]
+const CORPOS := ["homem_p13", "mulher_p5", "mulher_p6"]
 ## Segundos andando e caindo.
 const PASSO := [0.07, 0.1]
 const QUEDA := [0.03, 0.05, 0.07]

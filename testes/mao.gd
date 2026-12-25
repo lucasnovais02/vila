@@ -15,7 +15,7 @@ func testar() -> void:
 	_montar_sala()
 	_sala.size = QUADRO_DA_MAO
 	var pessoa := _pessoa(pessoa_pedida)
-	var corpo: String = Tabela.ler("res://dados_do_jogo/npcs.json")[pessoa_pedida].pecas.corpo
+	var corpo: String = _pecas(pessoa_pedida).corpo
 	var pegadas := []
 	for nome in pedido.slice(2):
 		pegadas.append_array(JSON.parse_string(FileAccess.get_file_as_string(nome)) if nome.ends_with(".json") else [Pegadas.da_mao(nome, corpo)])

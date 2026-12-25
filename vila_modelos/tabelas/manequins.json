@@ -1,0 +1,16 @@
+{
+	"pasta": "04 - Zelda - Link e Zelda",
+	"sai_em": "visitantes/manequins",
+	"modelos": {
+		"link": {
+			"arquivo": "LinkProject/Mesh/linkSkel_V001_005.ma",
+			"pinturas": "LinkProject/Textures",
+			"pecas": {"mesh_link": "link_diff", "mesh_link_arm_L": "linkArmBare_diff", "mesh_link_arm_R": "linkArmBare_diff", "mesh_linkEyes": "eyesLink_diff", "mesh_linkHair": "linkHair_diff"}
+		},
+		"zelda": {
+			"arquivo": "ZeldaProject/Mesh/zeldaSkel_V001_008.ma",
+			"pinturas": "ZeldaProject/Textures",
+			"pecas": {"mesh_zelda": "zelda_diff", "mesh_zeldaEyes": "eyes_diff", "mesh_zeldaHair": "hair_diff"}
+		}
+	}
+}

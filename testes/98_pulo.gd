@@ -44,6 +44,7 @@ func testar() -> void:
 			else:
 				conferir("%s: o pulo de sempre" % como, usados.keys() == ["pular"], usados)
 		await _no_lugar(corpo)
+		await _de_novo(corpo)
 		await _tolerancias(corpo)
 		mundo.retirar(_quem)
 		_quem.queue_free()
@@ -91,6 +92,30 @@ func _no_lugar(corpo: String) -> void:
 	conferir("%s: parada, pula no lugar" % corpo, _quem.animador.acao == "pular")
 	await esperar(1.6)
 	conferir("%s: e volta a ficar parada" % corpo, _quem.animador.acao.begins_with("parado"), _quem.animador.acao)
+
+
+## Pedir outro pulo um instante antes de pousar: ele recomeça o movimento, em vez de ficar parado na última pose do anterior.
+func _de_novo(corpo: String) -> void:
+	for agachada: bool in [false, true]:
+		await por(_quem, LUGAR, LUGAR + Vector3.BACK * 50.0)
+		if agachada:
+			_quem.agachar_ou_rolar()
+		await esperar(0.8)
+		_quem.direcao = Vector3.BACK if agachada else Vector3.ZERO
+		await esperar(1.0)
+		_quem.pular()
+		for vez in 3:
+			await physics_frame
+			await ate(func() -> bool: return _quem.velocity.y < 0.0 and _quem.global_position.y < 0.25, 1.5)
+			_quem.pular()
+			await ate(func() -> bool: return _quem.velocity.y > 0.0, 1.0)
+			var parada := 0
+			while _quem.velocity.y > 0.0:
+				await physics_frame
+				parada += int(not _quem.animador.tocando())
+			conferir("%s: pulo %d seguido tem movimento%s" % [corpo, vez + 2, ", vindo de agachada" if agachada else ""], parada == 0 and _quem.animador.fase() < 0.7, [parada, _quem.animador.fase()])
+		_quem.direcao = Vector3.ZERO
+		await esperar(1.5)
 
 
 func _tolerancias(corpo: String) -> void:

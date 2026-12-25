@@ -10,6 +10,8 @@ const ESPACO_ENTRE_DICAS := 0.3
 const TEMPO_DE_SEGURAR := 0.25
 ## Metros à frente do ponto para onde olha quem segura a tecla de andar de lado: longe, para não passar dele.
 const LONGE := 1000.0
+## Quanto a face que o mouse toca pode olhar para cima e ainda ser uma parede.
+const EM_PE := 0.5
 ## Os gestos que aparecem na roda, na ordem. O modelo pode não saber todos.
 const GESTOS := {"acenar": "gestos.acenar", "chamar": "gestos.chamar", "apontar": "gestos.apontar", "comemorar": "gestos.comemorar", "concordar": "gestos.concordar", "negar": "gestos.negar"}
 
@@ -30,6 +32,14 @@ var _golpe_ha := -1.0
 var _mira_com_o_mouse := false
 var _curva := Curva.new()
 var _anel := Anel.new()
+var _fantasma := Fantasma.new()
+## Há quanto tempo o botão de pegar está apertado com algo nas mãos. Negativo se não está. Passando de TEMPO_DE_SEGURAR, escolhe onde pôr.
+var _por_ha := -1.0
+## Onde o mouse, ou a roda dele, mandou pôr. Infinito, vale o lugar que a pessoa escolheria.
+var _por_em := Vector3.INF
+## Em radianos. Sem número até a roda girar: vale o melhor para a mão.
+var _por_virado := NAN
+var _plano := {}
 
 @onready var _dica_pegar: Label3D = $DicaPegar
 @onready var _dica_usar: Label3D = $DicaUsar
@@ -39,6 +49,7 @@ var _anel := Anel.new()
 func _ready() -> void:
 	add_child(_curva)
 	add_child(_anel)
+	add_child(_fantasma)
 
 
 ## Quem troca de corpo larga a mão de quem levava.
@@ -63,6 +74,7 @@ func largar() -> void:
 	_encarando = false
 	_segurando = ""
 	_golpe_ha = -1.0
+	_por_ha = -1.0
 	_esconder_avisos()
 
 
@@ -73,7 +85,7 @@ func _notification(aviso: int) -> void:
 
 func _esconder_avisos() -> void:
 	if is_node_ready(): # o mapa escolhe o jogador antes disso
-		for aviso: Node3D in [_dica_pegar, _dica_usar, _curva, _anel]:
+		for aviso: Node3D in [_dica_pegar, _dica_usar, _curva, _anel, _fantasma]:
 			aviso.hide()
 
 
@@ -89,6 +101,7 @@ func _physics_process(delta: float) -> void:
 	else:
 		_encarar(Input.is_action_pressed("encarar"))
 	_mirar()
+	_escolher_onde_por(delta)
 	if humano.luta.em_guarda and Input.is_action_pressed("defender"):
 		humano.luta.defender(true, true) # apertado no meio de um golpe ou de um tombo, vale assim que der
 	_anel.marcar(humano.luta.alvo())
@@ -115,13 +128,21 @@ func _unhandled_input(evento: InputEvent) -> void:
 	if humano.arremesso.mirando():
 		_na_mira(evento)
 		return
+	if _por_ha >= 0.0 and _ao_por(evento):
+		return
 	if humano.luta.em_guarda and _lutar(evento):
 		# de cima, o botão que defende não gira a câmera. De perto, faz os dois, e soltar sempre chega a ela, para o giro não ficar preso
 		if not evento.is_action("defender") or evento.is_pressed() and not camera.terceira_pessoa:
 			get_viewport().set_input_as_handled()
 		return
 	if evento.is_action_pressed("pegar"):
-		humano.pegar_ou_soltar()
+		if humano.carregador.item != null and humano.carregador.pega.sabe() and humano.pode_interagir() and not humano.agachado:
+			_por_ha = 0.0
+			_por_em = Vector3.INF
+			_por_virado = NAN
+			_plano = {}
+		else:
+			humano.pegar_ou_soltar()
 	elif evento.is_action_pressed("usar"):
 		_apertar("usar", _opcoes_do_alvo())
 	elif evento.is_action_pressed("golpe"):
@@ -141,6 +162,65 @@ func _unhandled_input(evento: InputEvent) -> void:
 		humano.agachar_ou_rolar()
 	elif evento.is_action_pressed("pular"):
 		humano.pular()
+
+
+# ---------- escolher onde pôr
+
+## Um toque só abre as mãos. Segurando, soltar põe no lugar mostrado, e o botão de defender desiste. Devolve se o botão era disto.
+func _ao_por(evento: InputEvent) -> bool:
+	var escolhendo := _por_ha >= TEMPO_DE_SEGURAR
+	if evento.is_action_released("pegar"):
+		var plano := _plano
+		_parar_de_escolher()
+		if not escolhendo:
+			humano.pegar_ou_soltar()
+		elif not humano.carregador.pega.por_conforme(plano):
+			humano.fala.dizer(Textos.de("falas.nao_da_ali"))
+		return true
+	if not escolhendo:
+		return false
+	if evento is InputEventMouseMotion and evento.button_mask == 0:
+		var achado := _o_que_o_mouse_toca()
+		if not achado.is_empty():
+			_por_em = achado.position
+		return false
+	var gira := int(evento.is_pressed() and evento is InputEventMouseButton and evento.button_index == MOUSE_BUTTON_WHEEL_UP) - int(evento.is_pressed() and evento is InputEventMouseButton and evento.button_index == MOUSE_BUTTON_WHEEL_DOWN)
+	if gira != 0 and _fantasma.visible:
+		if not is_finite(_por_virado):
+			_por_virado = _fantasma.global_rotation.y
+		if not _por_em.is_finite():
+			_por_em = _fantasma.global_transform * Formas.caixa(humano.carregador.item).get_center()
+		_por_virado += gira * deg_to_rad(Pega.tabela.gira_de)
+	elif evento.is_action_pressed("defender"):
+		_parar_de_escolher()
+	elif gira == 0:
+		return false
+	get_viewport().set_input_as_handled() # a roda mudaria o zoom, e o botão direito giraria a câmera
+	return true
+
+
+func _parar_de_escolher() -> void:
+	_por_ha = -1.0
+	_fantasma.hide()
+
+
+func _escolher_onde_por(delta: float) -> void:
+	if _por_ha < 0.0:
+		return
+	if humano.carregador.item == null or not humano.pode_interagir() or not Input.is_action_pressed("pegar"): # também se soltou com o jogo pausado
+		_parar_de_escolher()
+		return
+	_por_ha += delta
+	if _por_ha < TEMPO_DE_SEGURAR:
+		return
+	var pega := humano.carregador.pega
+	_plano = pega.plano_para(_por_em, _por_virado) if _por_em.is_finite() else pega.plano_de_agora()
+	if not _plano.is_empty():
+		_fantasma.mostrar(humano.carregador.item, _plano.alvo, true)
+	elif _por_em.is_finite():
+		_fantasma.mostrar(humano.carregador.item, pega.onde_ficaria(_por_em, _por_virado if is_finite(_por_virado) else humano.rotation.y), false)
+	else:
+		_fantasma.hide()
 
 
 # ---------- arremesso
@@ -169,8 +249,9 @@ func _mirar() -> void:
 		_mira_com_o_mouse = false
 		arremesso.apontar(humano.direcao)
 	elif _mira_com_o_mouse:
-		var ate := _ponto_do_mouse() - humano.global_position
-		arremesso.apontar(ate, ate.length())
+		var face := _face_no_mouse()
+		var ate := ((face if face.is_finite() else _ponto_do_mouse()) - humano.global_position).slide(Vector3.UP)
+		arremesso.apontar(ate, ate.length(), face)
 	var conta := arremesso.trajetoria()
 	_curva.mostrar(conta)
 	if not _mira_com_o_mouse and not camera.terceira_pessoa: # com o mouse, o lugar já está na tela, e a câmera andando mudaria para onde ele aponta
@@ -185,6 +266,22 @@ func _ponto_do_mouse() -> Vector3:
 	if ponto == null and humano.arremesso.mira_andando(): # acima do horizonte, na câmera de perto: para aquele lado, longe
 		return humano.global_position + raio.slide(Vector3.UP).normalized() * LONGE
 	return ponto if ponto != null else humano.global_position + humano.global_basis.z * LONGE
+
+
+## Onde o mouse toca uma parede ou outra face em pé, ou infinito: mirar nela é mirar naquele ponto, e não no chão atrás.
+func _face_no_mouse() -> Vector3:
+	var achado := _o_que_o_mouse_toca()
+	return achado.position if not achado.is_empty() and absf(achado.normal.y) < EM_PE else Vector3.INF
+
+
+func _o_que_o_mouse_toca() -> Dictionary:
+	var mouse := get_viewport().get_mouse_position()
+	var de := camera.project_ray_origin(mouse)
+	var fora: Array[RID] = [humano.get_rid()]
+	if humano.carregador.item != null:
+		fora.append(humano.carregador.item.get_rid())
+	var consulta := PhysicsRayQueryParameters3D.create(de, de + camera.project_ray_normal(mouse) * LONGE, humano.collision_mask, fora)
+	return humano.get_world_3d().direct_space_state.intersect_ray(consulta)
 
 
 # ---------- luta

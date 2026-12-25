@@ -7,6 +7,7 @@ var grupo: Array[Node3D] = []
 
 
 func testar() -> void:
+	root.size = Vector2i(1600, 900) # na janela pequena, a primeira pedra cobre o canto do retângulo
 	await teclar(KEY_F1)
 	# cinco pedras longe de tudo, com vão entre elas
 	for lugar: Vector3 in [Vector3(-1, 0, -1), Vector3(1, 0, -1), Vector3(-1, 0, 1), Vector3(1, 0, 1), Vector3(0, 0, 0)]:

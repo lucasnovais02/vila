@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/mundo/blocos.gd" id="blocos"]
+
+[node name="TesteCesto" type="StaticBody3D"]
+script = ExtResource("blocos")
+cor = Color(0.55, 0.39, 0.24, 1)
+caixas = Array[AABB]([AABB(-0.6, 0, -0.6, 1.2, 0.45, 0.08), AABB(-0.6, 0, 0.52, 1.2, 0.45, 0.08), AABB(-0.6, 0, -0.52, 0.08, 0.45, 1.04), AABB(0.52, 0, -0.52, 0.08, 0.45, 1.04)])

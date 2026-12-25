@@ -9,7 +9,7 @@ Como um personagem do jogo deve ser e como fazer um novo.
 
 **Todo NPC segue o estilo descrito aqui. No futuro não haverá NPC com outro estilo de arte.** Por enquanto, o npc01, o npc02 e o npc03, que são voxel, ficam na vila para teste, e os visitantes (npc_z01 a npc_z08), para comparar.
 
-A referência do estilo é a npc04, a `cargo_pants_girl`, na pasta `02` da biblioteca de personagens, em `_Arquivo/`. Os corpos padrão, já feitos nele, são a npc34 (mulher) e a npc39 (homem).
+A referência do estilo é a npc04, a `cargo_pants_girl`, na pasta `02` da biblioteca de personagens, em `_Arquivo/`. Os corpos padrão, já feitos nele, são a npc60 (mulher) e a npc59 (homem).
 
 ## O estilo
 

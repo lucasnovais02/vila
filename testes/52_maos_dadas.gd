@@ -2,11 +2,13 @@ extends "res://testes/base.gd"
 ## De mão dada, as mãos se encontram: parada, andando, correndo e na curva, nos dois jeitos e dos dois lados. E voltam sem salto ao soltar.
 
 const LUGAR := Vector3(-20, 0, 20)
-const QUEM := {"npc88": ["homem", {}], "npc89": ["feminino", {"cabeca": "careca_mulher", "corpo": "mulher_p5"}]}
+const QUEM := {"npc88": ["homem", {}], "npc89": ["mulher_padrao", {}]}
 ## Entre os meios das duas palmas, em metros.
 const JUNTAS := 0.03
 ## O máximo que a mão anda em um quadro, vista pela pessoa: 18 m/s, o limite do vigia.
 const SALTO := 0.3
+## Metros que o quadril pode andar em um quadro, visto pelo corpo.
+const NO_QUADRIL := 0.06
 
 var _leva: Humano
 var _vai: Humano
@@ -35,6 +37,7 @@ func testar() -> void:
 		for lado: float in [1.0, -1.0]:
 			_lado = lado
 			await _ver("%s, %s" % [jeito, "esquerda" if lado > 0.0 else "direita"], jeito)
+	await _parar_longe()
 
 
 func _ver(nome: String, jeito: String) -> void:
@@ -54,6 +57,38 @@ func _ver(nome: String, jeito: String) -> void:
 	await esperar(0.5)
 	conferir("%s: soltas, os braços voltam" % nome, _palma(_leva, _lado).distance_to(_palma(_vai, -_lado)) > 0.1)
 	conferir("%s: nenhuma mão salta" % nome, _salto < SALTO, _salto)
+
+
+## Quem vai fica longe e quem leva para de correr. O corpo, que ia atrás da mão, voltava 33 cm em um quadro.
+func _parar_longe() -> void:
+	_lado = 1.0
+	await por(_leva, LUGAR, LUGAR + Vector3(0, 0, 5))
+	await por(_vai, LUGAR + Vector3(0.5, 0, -0.6), LUGAR + Vector3(0.5, 0, 5))
+	_vai.get_node("Mao").jeito = "mao_dada"
+	await esperar(0.3)
+	_vai.get_node("Mao").interagir(_leva)
+	await esperar(0.6)
+	var esqueleto: Skeleton3D = _leva.aparencia.find_children("*", "Skeleton3D", true, false)[0]
+	var visto := {"antes": Vector3.INF, "pior": 0.0, "puxou": 0.0}
+	var ver := func() -> void:
+		var quadril := esqueleto.get_bone_global_pose(esqueleto.find_bone("Hips")).origin
+		if visto.antes.is_finite():
+			visto.pior = maxf(visto.pior, quadril.distance_to(visto.antes))
+		visto.puxou = maxf(visto.puxou, Vector2(quadril.x, quadril.z).length())
+		visto.antes = quadril
+	esqueleto.skeleton_updated.connect(ver)
+	await andar(_leva, Vector3.BACK, 1.2, true)
+	_vai.set_physics_process(false)
+	for quadro in 60: # como quem ficou para trás, quase no limite de soltar
+		_vai.global_position = _leva.global_position + (_vai.global_position - _leva.global_position).move_toward(Vector3(0.3, 0, -1.35), 0.03)
+		await physics_frame
+	esqueleto.skeleton_updated.disconnect(ver)
+	_vai.set_physics_process(true)
+	var ainda := _leva.carregador.de_mao_dada() == _vai
+	_leva.carregador.soltar_mao()
+	print("MEDIDA parar longe: o quadril anda %.1f cm em um quadro, e foi puxado %.0f cm" % [visto.pior * 100.0, visto.puxou * 100.0])
+	conferir("parar com a outra pessoa longe: ainda de mão dada", ainda)
+	conferir("parar com a outra pessoa longe: o corpo é puxado e não salta", visto.puxou > 0.15 and visto.pior < NO_QUADRIL, visto)
 
 
 func _medir(nome: String, rumo: Vector3, correndo: bool) -> void:

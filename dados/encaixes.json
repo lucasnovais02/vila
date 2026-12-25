@@ -5,9 +5,11 @@
 		"caneca": {"dedos":72,"meio":0.078,"palma":0.016,"polegar":[-15,0,-10],"ponta_do_polegar":0,"pontas":90,"unhas":20},
 		"enxada": {"dedos":56,"meio":0.084,"palma":0.024,"polegar":[0,25,-40],"ponta_do_polegar":75,"pontas":50,"unhas":35},
 		"espada": {"dedos":56,"meio":0.072,"palma":0.024,"polegar":[0,25,-10],"ponta_do_polegar":50,"pontas":50,"unhas":35},
+		"flecha": {"dedos":64,"meio":0.066,"palma":0.024,"polegar":[15,25,-25],"ponta_do_polegar":75,"pontas":70,"unhas":35},
 		"flor": {"dedos":80,"meio":0.07,"palma":0.044,"polegar":[0,25,0],"ponta_do_polegar":0,"pontas":50,"unhas":25},
 		"graveto": {"dedos":56,"meio":0.066,"palma":0.028,"polegar":[-30,25,-10],"ponta_do_polegar":0,"pontas":50,"unhas":20},
 		"lampiao": {"dedos":72,"meio":0.078,"palma":0.02,"polegar":[0,0,-10],"ponta_do_polegar":0,"pontas":90,"unhas":20},
+		"machadinha": {"dedos":56,"meio":0.072,"palma":0.024,"polegar":[0,25,-10],"ponta_do_polegar":50,"pontas":50,"unhas":35},
 		"outra_mao": {"dedos":35,"polegar":[15,0,0],"ponta_do_polegar":[15,0,0],"pontas":35,"unhas":20},
 		"pulso": {"espada":30,"graveto":30,"punho":8},
 		"punho": {"dedos":85,"face":0.021,"polegar":[28,28,-4],"ponta_do_polegar":[75,12,-40],"pontas":105,"unhas":55}
@@ -55,6 +57,15 @@
 	"homem_p22": {
 		"como": "homem_p21"
 	},
+	"homem_p23": {
+		"como": "homem_p22"
+	},
+	"homem_p24": {
+		"como": "homem_p23"
+	},
+	"homem_p25": {
+		"como": "homem_p23"
+	},
 	"homem_p5": {
 		"aberta": {"dedos":0,"palma":0.027,"polegar":-10,"pontas":-10},
 		"caneca": {"dedos":112,"meio":0.066,"palma":0.012,"polegar":40,"pontas":100},
@@ -99,5 +110,24 @@
 		"flor": {"dedos":50,"meio":0.13,"palma":0.02,"polegar":30,"pontas":40},
 		"graveto": {"dedos":56,"meio":0.084,"palma":0.016,"polegar":70,"pontas":50},
 		"lampiao": {"dedos":112,"meio":0.06,"palma":0.012,"polegar":70,"pontas":100}
+	},
+	"mulher_p6": {
+		"aberta": {"dedos":10,"palma":0.039,"polegar":-40,"pontas":10},
+		"balde": {"dedos":56,"meio":0.078,"palma":0.028,"polegar":[0,25,-10],"ponta_do_polegar":0,"pontas":50,"unhas":35},
+		"caneca": {"dedos":56,"meio":0.078,"palma":0.016,"polegar":[15,0,-10],"ponta_do_polegar":75,"pontas":90,"unhas":35},
+		"enxada": {"dedos":56,"meio":0.078,"palma":0.024,"polegar":[0,25,-40],"ponta_do_polegar":25,"pontas":50,"unhas":35},
+		"espada": {"dedos":56,"meio":0.066,"palma":0.02,"polegar":[-15,25,-10],"ponta_do_polegar":50,"pontas":50,"unhas":50},
+		"flecha": {"dedos":72,"meio":0.06,"palma":0.024,"polegar":[15,25,-10],"ponta_do_polegar":75,"pontas":60,"unhas":50},
+		"flor": {"dedos":80,"meio":0.07,"palma":0.044,"polegar":[0,25,0],"ponta_do_polegar":40,"pontas":50,"unhas":25},
+		"graveto": {"dedos":56,"meio":0.066,"palma":0.024,"polegar":[0,25,-10],"ponta_do_polegar":0,"pontas":50,"unhas":35},
+		"lampiao": {"dedos":72,"meio":0.072,"palma":0.016,"polegar":[0,0,-40],"ponta_do_polegar":50,"pontas":100,"unhas":20},
+		"machadinha": {"dedos":56,"meio":0.066,"palma":0.02,"polegar":[-15,25,-10],"ponta_do_polegar":50,"pontas":50,"unhas":50},
+		"punho": {"dedos":85,"face":0.021,"polegar":[28,43,5],"ponta_do_polegar":[75,12,-60],"pontas":105,"por_dedo":{"Anelar":{"abre":-4,"dedos":2},"Minimo":{"abre":-10,"dedos":6}},"unhas":60}
+	},
+	"mulher_p7": {
+		"como": "mulher_p6"
+	},
+	"mulher_p8": {
+		"como": "mulher_p6"
 	}
 }

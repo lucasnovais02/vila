@@ -67,6 +67,38 @@ func testar() -> void:
 	await esperar(1.0)
 	conferir("quem morre não olha nada", _a.atencao.ponto == null)
 	_a.reviver()
+	await _nos_golpes()
+
+
+## Relato de 24/12/2026: no chute que derruba, a cabeça ia a 115 graus do peito e a 80 do pescoço, e a pele da emenda quebrava.
+func _nos_golpes() -> void:
+	Pessoas.npcs["npc99"] = {"molde": "homem_padrao"}
+	var quem := mundo.criar("npc99", Transform3D(Basis.IDENTITY, Vector3(-20, 0, 26))) as Humano
+	mundo.adicionar(quem)
+	quem.cabeca.definir_rotina("")
+	await por(quem, Vector3(-20, 0, 26), Vector3(-20, 0, 30))
+	await por(_b, Vector3(-20, 0, 27), Vector3(-20, 0, 26))
+	quem.luta.alternar_guarda()
+	await esperar(0.5)
+	var esqueleto := quem.aparencia.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
+	var maior := {"Chest": 0.0, "Neck": 0.0}
+	var medir := func() -> void:
+		for osso: String in maior:
+			var frente := _virou(esqueleto, osso).inverse() * _virou(esqueleto, "Head").z
+			maior[osso] = maxf(maior[osso], absf(rad_to_deg(atan2(frente.x, frente.z))))
+	esqueleto.skeleton_updated.connect(medir)
+	for golpe: String in ["soco_curto", "chute"]:
+		_b.vida.atual = 1 if golpe == "chute" else _b.vida.atual
+		quem.luta.golpear(golpe)
+		await esperar(2.0)
+	esqueleto.skeleton_updated.disconnect(medir)
+	conferir("golpeando, a cabeça não passa do limite do peito", maior.Chest < Olhar.tabela.do_peito.graus_para_o_lado + 1.0, maior.Chest)
+	conferir("nem do limite do pescoço", maior.Neck < Olhar.tabela.graus_no_pescoco + 1.0, maior.Neck)
+
+
+func _virou(esqueleto: Skeleton3D, nome: String) -> Basis:
+	var osso := esqueleto.find_bone(nome)
+	return (esqueleto.get_bone_global_pose(osso).basis * esqueleto.get_bone_global_rest(osso).basis.inverse()).orthonormalized()
 
 
 ## Ideia do dono: quem está bem perto e ao alcance do pescoço prende o olhar. De vez em quando, a pessoa descansa.

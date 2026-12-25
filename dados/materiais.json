@@ -1,0 +1,5 @@
+{
+	"como_funciona": "De que é feito cada tipo de objeto do mapa, pelo nome ou pelo começo dele. crava: item afiado que bate com força fica preso. O que não está aqui não prende nada.",
+	"madeira": {"crava": true, "tipos": ["arvore_", "banco", "boneco_de_treino", "caixa", "mesa_", "placa", "teste_alvo_de_madeira", "toco", "tronco_"]},
+	"pedra": {"crava": false, "tipos": ["pedra_", "poco", "rocha_", "teste_alvo_de_pedra"]}
+}

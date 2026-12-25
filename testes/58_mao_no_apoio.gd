@@ -2,8 +2,8 @@ extends "res://testes/base.gd"
 ## O que a npc57 consertou na npc56: quem se apoia para passar por cima não quebra o pulso para trás. A palma fica onde pousou, e os dedos giram com o braço.
 
 const LUGAR := Vector3(-20, 0, 20)
-## Graus que o pulso sai da linha do antebraço, com a mão apoiada. Na npc56, uns 150 no banco e 134 na cerca. Com o braço em pé e a palma deitada já são 90.
-const PULSO := 100.0
+## Graus que o pulso sai da linha do antebraço, com a mão apoiada. Na npc56, uns 150 no banco e 134 na cerca. Com o braço em pé e a palma deitada já são 90. O jogo limita a 100; o meio grau é o arredondamento da conta.
+const PULSO := 100.5
 ## Metros que o meio da palma pode andar, e se afastar da face, enquanto se apoia.
 const ESCORREGA := 0.04
 ## Metros que ela pode ficar abaixo do alto da peça, apoiada ou já largando: caindo depois de largar, atravessaria o encosto.

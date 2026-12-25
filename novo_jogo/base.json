@@ -4,7 +4,7 @@
 	"arquivos": [
 		"project.godot", "icon.svg", ".gitignore",
 		"cenas/principal.tscn",
-		"dados/arranques.json", "dados/classes_de_item.json", "dados/combate.json", "dados/encaixes.json", "dados/escalada.json", "dados/expressoes.json", "dados/golpes.json", "dados/manobras.json", "dados/mao_dada.json", "dados/movimentos.json", "dados/olhar.json", "dados/paciencia.json", "dados/partes.json", "dados/pegadas.json", "dados/pegar.json", "dados/poses_das_maos.json", "dados/pulos.json", "dados/silhueta.json", "dados/textos.json",
+		"dados/arranques.json", "dados/classes_de_item.json", "dados/combate.json", "dados/encaixes.json", "dados/escalada.json", "dados/expressoes.json", "dados/golpes.json", "dados/manobras.json", "dados/mao_dada.json", "dados/materiais.json", "dados/movimentos.json", "dados/olhar.json", "dados/paciencia.json", "dados/pacotes.json", "dados/partes.json", "dados/pegadas.json", "dados/pegar.json", "dados/poses_das_maos.json", "dados/pulos.json", "dados/silhueta.json", "dados/textos.json",
 		"cenas/objetos/caixa.tscn", "cenas/objetos/lugar.tscn", "cenas/objetos/placa.tscn",
 		"vila_modelos/cabecas/careca_homem_2.glb", "vila_modelos/cabecas/careca_mulher.glb",
 		"vila_modelos/cabelos/coque.glb", "vila_modelos/cabelos/curto_franja.glb",

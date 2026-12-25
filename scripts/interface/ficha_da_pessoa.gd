@@ -1,7 +1,7 @@
 class_name FichaDaPessoa
 extends PanelContainer
 ## Mostra tudo o que está acoplado a uma pessoa: peças, cores, medidas, movimentos e o resto da linha dela nas tabelas.
-## As peças se trocam aqui, em uma lista, e clicar em um movimento faz a pessoa mostrá-lo. A ficha só avisa, e quem faz é o ModoEditor. O resto ela só mostra. Coluna nova em npcs.json ou moldes.json aparece sozinha.
+## As peças se trocam aqui, em uma lista, e clicar em um movimento faz a pessoa mostrá-lo. A ficha só avisa, e quem faz é o ModoEditor. O resto ela só mostra. Coluna nova em npcs.json, pacotes.json ou moldes.json aparece sozinha.
 
 signal trocar_peca(quem: Humano, parte: String, modelo: String)
 signal mostrar_movimento(quem: Humano, acao: String)
@@ -55,9 +55,13 @@ func atualizar() -> void:
 	if dados.has("pecas"):
 		_das_pecas(dados, proprios)
 	var geral := _grupo(Textos.de("ficha.geral"))
+	var origem := Pessoas.origem_de(_npc)
 	for coluna: String in dados:
 		if not dados[coluna] is Dictionary and coluna != "nome":
-			_linha(geral, coluna, _texto(dados[coluna]), proprios.has(coluna))
+			var texto := _texto(dados[coluna])
+			if Pessoas.pacotes.has(origem.get(coluna)):
+				texto = Textos.de("ficha.do_pacote") % [texto, origem[coluna]]
+			_linha(geral, coluna, texto, proprios.has(coluna))
 	_dos_movimentos()
 	_rolar_ate.call_deferred(rolagem)
 

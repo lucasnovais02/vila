@@ -6,7 +6,7 @@ Pedido do dono em 22/12/2026: guardar por que os movimentos saíram errados, por
 
 ## As camadas
 
-Decisão do dono em 23/12/2026. **A tabela pai, com todos os nomes, as reservas e as passagens, é o `dados/movimentos.json`** (colunas em `estrutura.md`); mudar nela muda todos, então `aprovar comparar` vem depois. As camadas são conjuntos do `animacoes.json`, e cada um só traz o de baixo:
+Decisão do dono em 23/12/2026. **A tabela pai, com todos os nomes, as reservas e as passagens, é o `dados/movimentos.json`** (colunas em `estrutura.md`); mudar nela muda todos, então `aprovar comparar` vem depois. As camadas são conjuntos do `animacoes.json`. Os corpos de hoje usam `pai_base`, `pai_mundo`, `pai_maos` e `pai_acoes` (ver `estrutura.md`); os da tabela abaixo, sem `pai_`, são os dos corpos antigos, e cada um só traz o de baixo:
 
 | Camada | Conjunto | O que tem | Depende de |
 |---|---|---|---|
@@ -63,7 +63,7 @@ Cada tipo já tem quem cuide dele. Achar a linha antes de escrever código: quas
 | **Atravessar algo:** cerca, muro, escada | Muro e escada: `escalada.json`. O resto: linha em `manobras.json`, e `"leva": true` no `animacoes.json` | `Manobra` e `Maos` | Testes `36`, `37`, `49`, `82`; `percurso` |
 | **Rolar, esquivar** | O mesmo, com `solta` e `sai` | `Manobra` | Testes `48` e `49` |
 | **Pulo** | Linha em `pulos.json`; as fases saem do raio-x | `Pulo` e `Pisada` | Teste `98`; cenas `pulo_andando` e `pulo_correndo` |
-| **Pegar e pôr** | Linha em `movimentos`, no `pegar.json`: os `pontos` saem da gravação | `Pega`, `Manobra` e `Maos` | Teste `99`; cenas `pega_caixa`, `pega_espada` e `pega_enxada` |
+| **Pegar e pôr** | Linha em `movimentos`, no `pegar.json`: os `pontos` saem da gravação | `Pega`, `Manobra` e `Maos` | Testes `69` e `99`; cenas `pega_caixa`, `pega_espada` e `pega_enxada` |
 | **Gesto só do braço** | Os ossos que mexem, em `gestos` do modelo | `AnimadorHumano.gesticular` | `filmar` |
 | **Usar ferramenta, segurar objeto** | `poses_das_maos.json`, e `encaixar npcNN` em corpo novo | `Empunhadura`, `Dedos`, `Maos` | Teste `45`; cena `mao_...` |
 | **Duas pessoas juntas** | Um ponto comum aos dois, como o `Aperto` | `Maos.apoiar` | Teste `52` como modelo |

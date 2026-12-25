@@ -50,6 +50,11 @@ func mira(parte: String) -> Vector4:
 	return Vector4(onde.x, onde.y, onde.z, MIRAS[parte][1] * altura / ALTURA_DO_MODELO)
 
 
+## O que crava nele balança junto.
+func onde_crava() -> Node3D:
+	return _corpo
+
+
 func apanhar(de: Humano, golpe: Dictionary) -> void:
 	var para_longe := de.global_position.direction_to(global_position).slide(Vector3.UP).normalized()
 	ser_atingido(para_longe, golpe, global_position - para_longe * 0.2 + Vector3.UP * minf(Luta.ALTURA_DO_IMPACTO, altura * 0.8))

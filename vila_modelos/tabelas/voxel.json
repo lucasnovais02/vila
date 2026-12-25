@@ -11,7 +11,8 @@
 		"meia_largura_da_estrada": 32,
 		"estradas": ["norte", "leste"],
 		"areas_de_teste": [
-			{"nome":"leste","x":[8,44],"z":[-14,6],"risco_a_cada":1,"risco_forte_a_cada":5}
+			{"nome":"leste","x":[8,44],"z":[-14,6],"risco_a_cada":1,"risco_forte_a_cada":5},
+			{"nome":"leste_objetos","x":[16,44],"z":[18,36],"risco_a_cada":1,"risco_forte_a_cada":5}
 		]
 	}
 }

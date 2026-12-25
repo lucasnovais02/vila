@@ -1,7 +1,10 @@
 {
 	"cabecas": {
 		"careca_homem_2": {"pontas":[-2.25,1.35,2.2,1.5],"arco":0.5,"grossura":0.56,"boca":[-3.59,-5.4,2.15],"cores":{"sobrancelha":"#4b392f","labios":"#6b4a40"}},
-		"careca_mulher": {"pontas":[-2.05,1.8,2.2,1.85],"arco":0.3,"grossura":0.36,"boca":[-3.68,-4.95,1.85],"cores":{"sobrancelha":"#4a302a","labios":"#7d4a40"}}
+		"careca_homem_3": {"pontas":[-2.25,1.35,2.2,1.5],"arco":0.5,"grossura":0.56,"boca":[-3.59,-5.4,2.15],"cores":{"sobrancelha":"#4b392f","labios":"#6b4a40"},"iris":true},
+		"careca_mulher": {"pontas":[-2.05,1.8,2.2,1.85],"arco":0.3,"grossura":0.36,"boca":[-3.68,-4.95,1.85],"cores":{"sobrancelha":"#4a302a","labios":"#7d4a40"}},
+		"careca_mulher_2": {"pontas":[-2.05,1.8,2.2,1.85],"arco":0.3,"grossura":0.36,"boca":[-3.68,-4.95,1.85],"cores":{"sobrancelha":"#4a302a","labios":"#7d4a40"}},
+		"careca_mulher_3": {"pontas":[-2.05,1.8,2.2,1.85],"arco":0.3,"grossura":0.36,"boca":[-3.68,-4.95,1.85],"cores":{"sobrancelha":"#4a302a","labios":"#7d4a40"},"iris":true}
 	},
 	"cores": {"boca":"#5a2424","dentes":"#eae2da","lingua":"#a3524c"},
 	"escolha": {
@@ -18,9 +21,10 @@
 		"gestos": {"acenar":"sorriso","comemorar":"alegria"},
 		"boca_troca":0.11, "cansada_com":3, "caindo_a":4.5, "doi_por":0.6, "luta_fica":1, "troca":0.06
 	},
+	"olhos": {"por_radiano":0.55,"lado":0.2,"cima":0.1,"baixo":0.12,"rapidez":28,"pulinho":[0.12,0.05],"pulinho_entre":[0.8,2.6]},
 	"formas": {
 		"alegria": {"dentro":0.85,"meio":0.3,"fora":0.15,"sobe":0.35,"largura":1.05,"curva":0.75,"abre":1.7,"dentes":0.35},
-		"cansaco": {"dentro":0.45,"meio":-0.25,"fora":-0.25,"fecha":0.45,"largura":0.7,"curva":-0.2,"abre":0.35},
+		"cansaco": {"olha":[0,-0.08],"dentro":0.45,"meio":-0.25,"fora":-0.25,"fecha":0.45,"largura":0.7,"curva":-0.2,"abre":0.35},
 		"conversa_1": {"dentro":0.15,"meio":0.1,"largura":0.7,"abre":0.9,"dentes":0.25},
 		"conversa_2": {"dentro":0.15,"meio":0.1,"largura":0.85,"curva":0.15,"abre":0.45,"dentes":0.4},
 		"conversa_3": {"dentro":0.15,"meio":0.1,"largura":0.8,"curva":0.15},
@@ -30,6 +34,6 @@
 		"luta": {"dentro":-0.3,"meio":0.15,"fora":0.2,"junta":0.35,"fecha":0.3,"sobe":0.2,"largura":0.85,"curva":-0.3},
 		"neutra": {},
 		"sorriso": {"dentro":0.5,"meio":0.25,"fora":0.1,"sobe":0.25,"largura":1,"curva":0.8},
-		"susto": {"dentro":0.8,"meio":0.5,"fora":0.4,"desce":0.35,"largura":0.45,"abre":1.7}
+		"susto": {"iris":0.72,"dentro":0.8,"meio":0.5,"fora":0.4,"desce":0.35,"largura":0.45,"abre":1.7}
 	}
 }

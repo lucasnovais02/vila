@@ -301,9 +301,35 @@ function flor() {
 	m.salvar('flor', [], 'objetos');
 }
 
+// A ponta para +Y. As penas são duas lâminas em cruz
+function flecha() {
+	const m = Modelo(17);
+	const { peca } = m;
+	peca('tabua', [0, .36, 0], [.018, .72, .018], { chanfro: .005, torto: 0, tom: 1 });
+	peca('ferro', [0, .725, 0], [.03, .035, .03], { chanfro: .008, torto: 0, tom: 1.3 });
+	peca('aco', [0, .77, 0], [.012, .08, .036], { chanfro: .005, torto: 0, tom: 1.1 });
+	peca('aco', [0, .825, 0], [.009, .045, .018], { chanfro: .004, torto: 0, tom: 1.15 });
+	for (const giro of [0, Math.PI / 2])
+		peca('petala', [0, .08, 0], [.006, .13, .07], { chanfro: .002, torto: 0, giro: [0, giro, 0], tom: 1 });
+	m.salvar('flecha', [], 'objetos');
+}
+
+// O fio para +Z
+function machadinha() {
+	const m = Modelo(19);
+	const { peca } = m;
+	peca('tabua', [0, .25, 0], [.028, .5, .034], { chanfro: .008, torto: .002, tom: 1 });
+	peca('ferro', [0, .44, .005], [.045, .075, .06], { chanfro: .01, torto: .001, tom: 1.3 });
+	peca('aco', [0, .44, .065], [.026, .09, .07], { chanfro: .006, torto: .001, tom: 1.05 });
+	peca('aco', [0, .44, .11], [.01, .13, .035], { chanfro: .004, torto: 0, tom: 1.15 });
+	m.salvar('machadinha', [], 'objetos');
+}
+
 graveto();
 caneca();
 enxada();
 espada();
 lampiao();
 flor();
+flecha();
+machadinha();

@@ -62,6 +62,7 @@ static func montar(pecas: Dictionary, cores := {}, medidas := {}) -> Aparencia:
 		_piscar(_malha(base, "cabeca"), do_rosto)
 	aparencia.com_expressoes = Expressao.serve(pecas.cabeca)
 	if aparencia.com_expressoes:
+		aparencia.com_iris = Expressao.tabela.cabecas[pecas.cabeca].get("iris", false)
 		Expressao.preparar(_malha(base, "cabeca").material_override, pecas.cabeca)
 	if do_rosto.has("chapeu"):
 		_assentar_chapeu(base, do_rosto.chapeu)

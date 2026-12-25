@@ -733,7 +733,7 @@ Conferir nesta ordem. As causas são das fontes; a ordem é do Claude Code.
 | Grupo | Já baixado, sem uso (Quaternius) | Falta achar ou fazer |
 |---|---|---|
 | Descanso e conversa | `Sitting_Enter`, `Sitting_Exit`, `Sitting_Talking_Loop`, `Idle_Talking_Loop`, `Idle_FoldArms_Loop` | sentar no chão, encostar na parede |
-| Trabalho | `PickUp_Table`, `Farm_Harvest`, `Farm_PlantSeed`, `Farm_Watering`, `TreeChopping_Loop`, `Fixing_Kneeling`, `Consume` | varrer, martelar |
+| Trabalho | `PickUp_Table`, `Farm_Harvest`, `Farm_PlantSeed`, `Farm_Watering`, `TreeChopping_Loop`, `Fixing_Kneeling`, `Consume`; varrer e martelar, na Kalungis (ver "Aumentar os movimentos") | |
 | Luz | `Idle_Torch_Loop`, `Idle_Lantern_Loop` | andar com tocha |
 | Combate | `OverhandThrow`, `Sword_Block`, `Sword_Dash`, `Shield_OneShot` | empurrão, tropeço, cambalear ferido |
 | Deslocamento | os jeitos de andar do 100STYLE (KinemIQ): mancando, mãos no bolso | virar no lugar, arrancar e frear, deslizar agachado, rolar ao cair do alto, pendurar na beirada, equilibrar em viga, engatinhar |
@@ -1105,14 +1105,19 @@ Pergunta do dono: "o que é aprovado sobe para o pai" é o padrão de mercado, e
 | [Game Programming Patterns](https://gameprogrammingpatterns.com/prototype.html) | JSON com o campo `prototype`: o que falta no filho se procura no pai | É o nosso `como`. É o padrão básico |
 | [Unity, variantes](https://docs.unity3d.com/Manual/PrefabVariants.html) | O filho guarda só as diferenças. Há um botão que passa as diferenças para o pai, e a tela mostra de quem ele vem | "Subir o aprovado" é uma operação comum, com ferramenta própria |
 | [Cataclysm: DDA](https://docs.cataclysmdda.org/JSON/JSON_INHERITANCE.html), JSON, milhares de linhas | `copy-from`, e mais: `relative` e `proportional` (90% do pai), `extend` e `delete` (listas) | **Avisa contra herança em corrente:** recria a repetição que queria tirar. Pede um ou dois níveis, e só para o que o grupo **sempre** tem em comum |
-| [RimWorld](https://spdskatr.github.io/RWModdingResources/abstracts) **[R]** | Pai `Abstract`: só modelo, nunca aparece no jogo | O pai não precisa ser uma pessoa |
+| [RimWorld](https://spdskatr.github.io/RWModdingResources/abstracts) | Pai `Abstract`: só modelo, nunca aparece no jogo. Valor simples: o filho troca. **Lista: soma à do pai** | O pai não precisa ser uma pessoa. Dizer se a lista troca ou soma |
 | [Caves of Qud](https://wiki.cavesofqud.com/wiki/Modding:Objects) | Um pai (herança), e `mixin`: copia também as partes de outro, com ordem de prioridade | Pai curto **mais** pacotes |
 | [Unreal, Mass](https://dev.epicgames.com/documentation/en-us/unreal-engine/overview-of-mass-entity-in-unreal-engine), para multidões | A pessoa é uma lista de `Traits` (desviar, olhar), e pode ter um pai de que herda outros | O mesmo |
 | [Lyra](https://dev.epicgames.com/documentation/en-us/unreal-engine/abilities-in-lyra-in-unreal-engine) | Conjunto de habilidades: vem da pessoa, do equipamento ou da fase, e sai junto com o que o deu | A espada na mão traz as habilidades dela |
 | [Minecraft Bedrock](https://learn.microsoft.com/en-us/minecraft/creator/documents/entitybehaviorintroduction) | O que está sempre ligado, e grupos que um evento liga e desliga (bebê) | Pacote também serve para estado que passa |
 | [Unreal, Proxy Table e Chooser](https://dev.epicgames.com/documentation/en-us/unreal-engine/dynamic-asset-selection-in-unreal-engine) | Uma tabela por situação (mãos vazias, pistola), com as mesmas linhas (parado, andar); outra escolhe pela situação | É o que `trocas` faz em `pegadas.json` |
 | [OpenUSD](https://openusd.org/release/glossary.html), de cinema | Muitas fontes, e uma ordem fixa e escrita de quem ganha | Com mais de uma fonte, a ordem precisa ser uma só, e escrita |
-| Dungeon Siege, [GDC 2002](https://www.gamedevs.org/uploads/data-driven-game-object-system.pdf) **[R]** | Guarda só o que mudou; mexer no modelo muda todos | A ideia tem mais de 20 anos |
+| **Hytale,** voxel com NPCs ([manual da Hypixel](https://hytalemodding.dev/en/docs/official-documentation/npc/2-getting-started-with-templates), [entrevista](https://hytale.com/news/2019/4/an-introduction-to-building-npc-behaviors)) | `Abstract` (modelo com `Parameters`, cada um com valor e descrição), `Variant` (diz o modelo e só o que muda) e peças `Component`, chamadas pelo nome | **O caso mais parecido com o nosso:** pai curto, mais peças, mais variante |
+| **Larian,** [Divinity](https://docs.larian.game/Visual_resource_panel) | Cada corpo tem uma **lista curta de conjuntos de movimentos, em ordem**. O jogo desce por ela até achar o movimento. Um conjunto solto serve a qualquer corpo com o mesmo esqueleto. O trocado por script não desce: se falta, não toca nada | **O modelo para desfazer a nossa corrente de 16.** E a troca pela situação também precisa de reserva |
+| [Dungeon Siege, GDC 2002](https://www.gamedevs.org/uploads/data-driven-game-object-system.pdf) | Pais que "especializam" outros, resolvidos **uma vez, ao carregar**. Um ramo só para os modelos de teste. O editor mostra e desfaz a diferença | Feito para menos de 100 modelos, chegou a mais de 7.300: vigiar o tamanho. Separar o que é de teste |
+| [Estudo de herança de dados, de memononen](https://github.com/memononen/data_inheritance) | Marcar o que o filho trocou, em vez de comparar com o pai | **Valor que escorrega:** se o filho disse 3 e o pai virou 3, não apagar a linha do filho, ou ele muda junto na próxima. Listas são a parte difícil |
+| [Traits, Schärli e outros, 2003](https://scg.unibe.ch/archive/papers/Scha03aTraits.pdf) | Com "o último ganha", acrescentar algo a um pacote pode trocar em silêncio o de outro | **Dois pacotes com a mesma coluna: acusar erro,** e a pessoa decide |
+| [StoryFlow](https://storyflow-editor.com/docs/data-assets/) | Uma tabela da família inteira, com o valor pronto e a marca do que é herdado | A ferramenta que mostra de onde veio cada valor |
 
 **Conclusão:** herdar de um pai é o padrão. **O mais avançado não é um pai maior, e sim pai curto + pacotes + escolha pela situação,** com uma ordem só de quem ganha. Corrente comprida é o erro conhecido, e a nossa tem 16 conjuntos, do `homem_armado` ao `mundo`. Motion matching escolhe o quadro sozinho, sem tabela de passagens: exige centenas de gravações do mesmo ator, e não serve para nós **[S]**.
 
@@ -1120,11 +1125,13 @@ Pergunta do dono: "o que é aprovado sobe para o pai" é o padrão de mercado, e
 
 1. **Pai:** um ou dois níveis. Só o que todos têm.
 2. **Pacotes com nome:** `luta`, `furtivo`, `maos_firmes`, `expressoes`. A pessoa diz quais tem.
-3. **Ordem única:** a pessoa ganha do pacote; o último pacote da lista ganha do anterior; o pacote ganha do pai.
+3. **Ordem única:** a pessoa ganha do pacote, e o pacote ganha do pai. Dois pacotes com a mesma coluna é erro, a não ser que a pessoa diga o valor.
 4. **Subir o aprovado:** o pacote aprovado entra no pai. Quem é antigo fica preso ao que tinha, e `aprovar comparar` prova.
 5. **Ver de onde veio cada valor:** uma ferramenta que mostra a pessoa pronta, com a fonte de cada coluna. Sem ela, ninguém acha o erro.
 
-**Não confirmado:** como estúdios grandes (Guerrilla, Naughty Dog, Bungie) fazem por dentro. Nenhuma fonte achada.
+6. **Movimentos, depois:** uma lista curta de conjuntos em ordem, como a da Larian, no lugar da corrente.
+
+**Não confirmado:** como outros estúdios grandes (Guerrilla, Naughty Dog, Bungie) fazem por dentro. Nenhuma fonte achada.
 
 ## O que completa a base (23/12/2026)
 
@@ -1163,6 +1170,116 @@ O ACCAD não tem pulo parado: fica o do Mixamo, que já usamos. Empurrar: `Push_
 
 Nenhum grátis de "carregar caixa" apareceu na busca do Fab. O nosso é melhor.
 
+## Aumentar os movimentos (24/12/2026)
+
+Pedido do dono. **Conclusão: o gargalo não é achar movimento, é aproveitar.** Há centenas sem uso em `_Arquivo/Biblioteca de animacoes/`. O que vale baixar está em "Segunda busca de fontes", abaixo. **[S]** é sugestão do Claude.
+
+### O que há guardado e serve à vila
+
+**Kalungis (pasta `06`), 116 arquivos, a melhor fonte de trabalho.** 17 ofícios têm a volta (`_Loop`) separada, quase todos com `_Start` e `_End`. É o começo, meio e fim que a base pede. Medido nos arquivos, no corpo original, 25 amostras por movimento:
+
+| Ofício | Volta | Mãos, de uma à outra, na volta | Altura das mãos | O que pede |
+|---|---|---|---|---|
+| `Alch_Grind` | 6,1 s | 0,11 a 0,18 m | 0,86 a 1,00 | Bancada, pilão |
+| `Bake_Knead` | 6,2 | 0,11 a 0,46 | 0,83 a 1,18 | Bancada |
+| `Cook_Chop` | 6,5 | 0,15 a 0,45 | 0,83 a 1,22 | Bancada, faca |
+| `Cook_Stir_Pot` | 9,6 | 0,30 a 0,33 | 0,97 a 1,29 | Panela, colher |
+| `Alch_Stir_Cauldron` | 7,6 | 0,25 a 0,77 | 0,87 a 1,29 | Caldeirão |
+| `Heal_Mix_Remedy` | 11,6 | 0,22 a 0,83 | 0,87 a 1,59 | Bancada |
+| `Scribe_Write` | 5,1 | 0,11 a 0,26 | 0,81 a 0,89 | Mesa alta, pena |
+| `Lib_Shelve` | 6,9 | 0,36 a 0,90 | 0,81 a 1,54 | Estante |
+| `Lib_Read_Seated` | 14,2 | 0,29 a 0,40 | 0,69 a 0,86 | Banco, livro |
+| `Live_Milk` | 6,6 | 0,16 a 0,24 | 0,40 a 0,68 | Animal |
+| `Fish_Row` | 3,4 | 0,23 a 0,29 | 0,77 a 1,35 | Barco |
+| `Smith_Hammer_Anvil` | 3,9 | 0,52 a 1,09 | esquerda 0,65 a 0,79; direita 0,85 a 1,76 | Bigorna, martelo |
+| `Smith_Bellows` | 7,7 | 0,31 a 1,05 | 0,37 a 1,10 | Fole |
+| `Smith_Grind_Blade` | 13,0 | 0,67 a 0,73 | 0,87 a 1,34 | Rebolo, lâmina |
+| `Tail_Sew` / `Tail_Weave` | 13,7 / 9,4 | 0,12 a 0,57 / 0,19 a 0,66 | 0,76 a 0,98 / 0,67 a 1,47 | Agulha / tear |
+| `Stable_Feed_Horse` | 14,8 | 0,07 a 0,81 | 0,84 a 1,45 | Animal |
+
+Inteiros, sem a volta separada: `Farm_Hoe` (20 s), `Farm_Scythe` (21), `Farm_Sow` (16,5), `Maid_Sweep` (17), `Maid_Scrub` (9,7), `Wood_Saw` (25), `Wood_Chisel`, `Craft_Carve`, `Craft_Sand`, `Inn_Pour`, `Inn_Wipe_Counter`, `Serv_Pour_Drink`, `Serv_Carry_Tray` (anda), `Merch_Show_Item`, `Merch_Haggle_Gesture`, `Heal_Bandage`, `Vend_Push_Cart` (anda). A volta tem de ser cortada por nós.
+
+**O que as medidas dizem [S]:**
+
+- **O começo gravado é lento para jogo:** de 4 a 12 s em 12 dos 17 ofícios. Para o morador serve; para o jogador, cortar para cerca de 1 s ou entrar direto na volta.
+- **A altura da bancada quase se repete:** o ponto mais baixo das mãos fica entre 0,81 e 0,88 m em moer, amassar, cortar e escrever. Um móvel só, com o tampo pouco abaixo disso, atende a vários ofícios. Confirmar no nosso corpo.
+- **Mãos a distância fixa são as fáceis:** mexer panela, remar, escrever, moer. Na enxada, no trecho em que capina, também: de 0,40 a 0,48 m. A variação maior, até 0,95, é da entrada e da saída. A conta da lâmina está na 193, no `pendencias.md`.
+
+**Quaternius 1 e 2: curtos, de jogo.** `Interact` 2,0 s, `PickUp_Table` 0,8, `Consume` 1,3, `Chest_Open` 1,4, `Farm_Harvest` 2,5, `Farm_PlantSeed` 2,8, `Farm_Watering` 3,8, `TreeChopping_Loop` 1,0, `Fixing_Kneeling` 5,2, `Idle_Torch_Loop`, `Idle_Lantern_Loop`, `Idle_FoldArms_Loop`, `Idle_Talking_Loop`, `Sitting_Talking_Loop`, `Idle_Rail_Loop` (apoiado na grade), `LayToIdle` (levantar deitado). **Os de interagir usam sobretudo a mão esquerda** (`Interact`: 1,56 m contra 0,12 da direita), e por isso servem com a ferramenta na direita: abrir baú ou porta sem largar a enxada.
+
+**Outros:** ACCAD, 220 sem uso (engatinhar, deitar e levantar, viradas, reverência, e os da mulher `Female1`); Mixamo, 36 (puxar peso, girar com a caixa, colher fruta, arrancar planta, carrinho de mão, conversar); Explosive (ferido, atordoado, reviver, diagonais).
+
+### Fontes novas, lidas
+
+| Fonte | O que é | Veredito |
+|---|---|---|
+| [MoCap Central, amostra](https://www.mocapcentral.com/resources/sample-pack) | 126 gravados em estúdio, dedos incluídos, começo e fim limpos. Assunto misturado. A página não abriu a lista de nomes | **A melhor reserva.** Ver a lista antes de pedir o download |
+| [HUMOTO, amostra](https://github.com/adobe-research/humoto) | Gente com objeto, **com o movimento do objeto junto**, no esqueleto do Mixamo, limpo por artistas, 30 quadros. 10% abertos no GitHub: beber da caneca, servir, sentar e beber, erguer cadeira, tirar cesto da prateleira de cima, pegar cadeira caída, arrastar mesa. O resto só por pedido, com prioridade a laboratórios | **A única que traz o objeto gravado.** Útil como régua de como a mão e o objeto andam juntos. Só para pesquisa: não pôr no jogo sem o dono decidir |
+| [CMU convertida](https://rancidmilk.itch.io/free-character-animations) | Mais de 2000 | Não: o próprio autor avisa de tremido, e não há dedos |
+| [MocapFlow](https://github.com/mocapflow/Free-Mocap-Library-FBX-GLB) | Trechos de 5 s | Não: soltos, sem conjunto |
+
+### A ordem [S]
+
+O critério é a base, e não a quantidade: entra só o que tem uso no jogo, em conjunto do mesmo ator, com começo, volta e fim.
+
+1. **Vida parada:** conversar em pé e sentado, braços cruzados, apoiar na grade. Curtos, sem objeto, e aparecem em todo morador.
+2. **Interagir com a mão livre:** `Interact`, `Chest_Open`, `Consume`, `Farm_Harvest`, `Farm_PlantSeed`, `Farm_Watering`.
+3. **Trabalho em bancada:** moer, amassar, cortar, mexer panela. Mãos firmes, corpo parado, e um móvel só.
+4. **Ferramenta comprida:** capinar, varrer, foice, serrar, machado. Pede antes a ferramenta seguir a linha das duas mãos (193).
+5. **Empurrar e puxar:** só se o dono quiser algo que se empurre (214).
+6. **Mulheres,** com `Female1` (188).
+
+### Segunda busca de fontes (24/12/2026)
+
+Pedido do dono, pelo ganho que o npc_z06 e o npc_z08 deram. Páginas lidas; **nada baixado nem visto em movimento**. **[S]** é sugestão do Claude.
+
+**Já em casa:** `visitantes/kirbycope/Mixamo.res` (npc_z06) tem 208 movimentos, listados por dentro. Servem a ideias da base:
+
+- **Arco (255), 25:** `Bow Draw`, `Bow Standing Draw Arrow`, `Aim Idle 01`, `Aim Walk` para 4 lados, `Fire Arrow`, andar e correr para 4 lados, saltar, cair.
+- **Outros:** `Fishing Cast` e `Fishing Idle`; `Button Pushing`; `Petting Animal`; pendurar e andar na beirada (`Braced Hang`, `Free Hanging`); `Swimming`, `Treading Water`; `Sword And Shield` (23); `Standing Throw`.
+- Cuidado: o primeiro quadro costuma vir repetido (`movimento_novo.md`).
+
+| Fonte nova | O que tem | Veredito [S] |
+|---|---|---|
+| [Kevin Iglesias, aldeão](https://kevdev.itch.io/human-villager-animations-free) | 62 arquivos, **homem e mulher**: arar, pescar inteiro (lançar, esperar, brigar, puxar), colher, martelar no chão, minerar | **Baixar 1º.** Curtos, de jogo |
+| [Kevin Iglesias, arqueiro](https://kevdev.itch.io/human-archer-animations-free) | 136 arquivos, homem e mulher: atirar de frente, tirar e guardar arco e flecha, andar e correr para 8 lados | **Baixar 1º.** Traz o guardar, que falta no npc_z06 |
+| [Kevin Iglesias, básico](https://kevdev.itch.io/basic-motions-free) | 118 arquivos, homem e mulher: parado, falar, virar, andar e correr para 8 lados | Só para comparar: já temos |
+| [MoCap Central, amostra](https://www.mocapcentral.com/resources/sample-pack) | 126 gravados, com dedos: comer, beber, bêbado, mancar, engatinhar, equilibrar, em dupla | **Baixar 2º.** O download passa por uma loja: é com o dono |
+| [Anderson Rohr](https://www.3dart.it/en/free-mocap-anderson-rohr-fbx-packs/) | 176 gravados, 9 pacotes: limpar, conversar, plateia, dia a dia moderno, esporte | Só os de conversar (17) e plateia (22), para a vida parada (243) |
+| [CORE4D](https://github.com/leolyliu/CORE4D-Instructions) | **Duas pessoas rearrumando o mesmo objeto**, com o objeto gravado. Aberto. Formato de pesquisa (`.npy`, corpo SMPL-X) | Régua para a carga a dois. Exige conversor novo: só se a cooperação pedir |
+
+**Não servem:** [Humane Basics](https://oudarya.itch.io/human-basics) e [KayKit](https://kaylousberg.itch.io/kaykit-character-animations) (básico, e já temos parecido); [Mesh2Motion](https://mesh2motion.org) (parte é do Quaternius). **Pagos, fora:** [carregar e empurrar, 35](https://www.fab.com/listings/b41098bd-1499-4582-af9c-87a2e361eb57), da mesma Kalungis; [cumprimentar e trocar item em dupla, 176](https://www.fab.com/listings/d1d73f0e-ff08-4f24-bf7c-6a00aef6af77).
+
+**Não encontrado, grátis e pronto para jogo:** dar pezinho, ajudar a levantar, entregar na mão. Abrir porta e puxar alavanca: só pagos nesta busca; em casa há `Interact` e `Chest_Open` (Quaternius) e a porta da Low Poly Girl.
+
+## Pessoa e objeto: o que falta na nossa estrutura (24/12/2026)
+
+Continua "NPC e objetos" e "Propor, combinar e fazer junto". **Conclusão: a parte de achar, reservar e ocupar está no padrão. Falta separar a ação do objeto, e dar resultado à ação.**
+
+| Quem | Como faz | Nós |
+|---|---|---|
+| [The Sims](https://qrg.northwestern.edu/papers/Files/Programming_Objects_in_The_Sims.pdf) | O objeto traz a lista de interações, cada uma com o teste se aparece agora e o quanto oferece | Temos: `Interagivel`, `aceita`, `opcoes`. Falta oferecer (13) |
+| [Conan Exiles](https://www.conanexiles.com/wp-content/wiki/3607822381.html) | Cada lugar do objeto tem quatro estados: desligado, livre, reservado (a caminho) e em uso. Tem listas de **condições** e de **funções** que se somam, distância e giro aceitos, e tempo para desligar e religar. **Duas saídas:** pedida, que termina o movimento, e forçada, na hora | Temos reserva, ocupante e as duas saídas (`ocupacao.gd`: `deixar` e `soltar`). A condição em dado é só `exige`, um tipo de objeto. Falta o desligado: planta colhida, que volta depois |
+| [Unreal, Smart Objects](https://dev.epicgames.com/documentation/en-us/unreal-engine/smart-objects-in-unreal-engine) | Atividades no mapa, usadas por reserva. O detalhe da página não abriu | Igual, no geral |
+| [Unreal, Motion Warping](https://dev.epicgames.com/documentation/en-us/unreal-engine/motion-warping-in-unreal-engine) | Só em um trecho marcado do movimento o corpo é levado ao alvo | Temos algo assim no pegar (`pegar.json`) |
+| [Unreal, Contextual Animation](https://vorixo.github.io/devtricks/contextual-anim/) | Uma tabela com papéis serve para duas pessoas **e para pessoa com objeto parado**, como a cadeira | É a 149. Fazer uma tabela só para os dois casos |
+| [Zelda, a palestra](https://www.thumbsticks.com/gdc-17-breath-of-the-wild-science-lies) | Elementos (fogo, água) mudam o estado de materiais e uns aos outros; **material não muda material.** Poucas regras, muitas combinações | É o modelo para a 135: o objeto declara **o que é**, e não com quem combina |
+
+### Proposta [S], sem aprovação do dono
+
+Hoje o jeito de usar mora na classe do item (`classes_de_item.json`, coluna `usar`): a enxada faz sempre a mesma coisa, em qualquer lugar. Separar em quatro perguntas, cada uma em uma tabela:
+
+| Pergunta | Onde fica |
+|---|---|
+| **Como se segura?** | `pegadas.json` e `classes_de_item.json`: já existem |
+| **O que se faz?** | **Nova:** uma linha por ação (capinar, cortar, mexer, encher), com começo, volta e fim, a mão que manda, a altura do trabalho, o instante em que faz efeito, e se dá para interromper |
+| **Onde se faz?** | O `Posto` diz só o lugar e a ação que aceita. Bancada e fogão deixam de precisar de código próprio |
+| **O que muda?** | A 135: ação + o que a coisa é = resultado. `cavar` em `terra` = `terra_cavada`. Vale para a enxada de hoje e para a pá de amanhã |
+
+Ganhos: movimento novo entra em uma linha; ferramenta nova herda as ações da classe; jogador e morador usam a mesma tabela.
+
+**Cinco relações, da mais simples à mais difícil:** levar (pronto); pegar e pôr (pronto; falta pôr em lugar certo, como gancho e prateleira); usar parado em um lugar; usar no mundo, com resultado (135); entre duas pessoas (150, 149). A 135, a 149 e a 150 esperam a permissão do dono.
+
 ## Procurado e não encontrado
 
 | Assunto | O que procurei | O que achei no lugar | Como resolver |
@@ -1176,6 +1293,8 @@ Nenhum grátis de "carregar caixa" apareceu na busca do Fab. O nosso é melhor.
 | | Correr natural, passo a passo, em código | O autor do Little Polygon prometeu a parte 3, e ela não aparece no site | A palestra do Overgrowth |
 | | Regras para câmera de cima com 6 cabeças | Conselhos para pixel art | Comparar na fila de moradores |
 | | Movimentos feitos para meio anime | Nada grátis e específico | Mixamo com inclinação e pausas por código |
+| | Como Red Dead Redemption 2, Assassin's Creed e Kingdom Come montam o trabalho dos moradores | Nenhuma palestra: só tutoriais e projetos pequenos | Conan Exiles e The Sims bastam |
+| | Um movimento só para várias ferramentas | As peças soltas, em Unity | Testar na 193 |
 | **Cooperação** | Jogo em que o jogador é mais fraco que os NPCs e depende deles | Em [Bellwright](https://store.steampowered.com/app/1812450/Bellwright/) e Little King's Story, os moradores fazem quase tudo, mas o jogador **manda**. Igual, nenhum. O mais perto é o [Crosston Tavern](https://escholarship.org/content/qt4075b3xc/qt4075b3xc_noSplash_6db6155550fc28beefa0cade5fdc21fc.pdf), um protótipo em que os moradores têm os próprios objetivos e o jogador só influencia **[R]** | É a parte nova do jogo. Testar com o dono |
 | | NPC e jogador carregando algo juntos, com curvas | Duas pessoas e uma viga, sem explicar a curva | Tarefa 31 |
 | | Dar pezinho ou segurar porta com um NPC | Só a técnica de mover em dupla | Quando chegar a tarefa 12 |
@@ -1213,3 +1332,91 @@ Pedido do dono: mais referências para os visitantes, quanto mais completo o mov
 | [Biblioteca da Ready Player Me](https://github.com/readyplayerme/animation-library), uns 120, homem e mulher | Só movimento, sem personagem. Reserva |
 | Link do Ocarina of Time (573) e treinadores do Pokémon Masters (39), no Sketchfab | Tirados de jogos comerciais |
 | Tripo | A galeria tem corpos com ossos, mas nenhum filtro de movimento |
+
+## Vilas com muita gente e lutas ao longe (24/12/2026, tarefa 198)
+
+Pedido do dono: o máximo de pessoas possível, com NPCs lutando ao longe contra "monstros" ou outros NPCs. **[lido]** é a página aberta; **[resumo]**, só o resumo da busca; **[nosso]**, medido ou lido no projeto.
+
+| O que os outros fazem | Fonte |
+|---|---|
+| **S.T.A.L.K.E.R.:** duas vidas. A uns 150 m do jogador, a pessoa inteira. Mais longe, sem animação, som nem caminho detalhado: anda por um mapa grosso de pontos. **A luta longe não é encenada: cada lado joga na sua vez, e o resultado sai de uma fórmula com sorte.** Alguém pode fugir ou morrer. Quem viu o fato vira notícia para o jogador | [entrevista com o autor](https://www.gamedeveloper.com/game-platforms/interview-inside-the-ai-of-i-s-t-a-l-k-e-r-i-) **[lido]** |
+| **Veloren:** o mesmo desenho, "carregado" e "simulado"; o simulado decide 1 vez a cada 10 quadros | `pesquisa2.md`, V1 e V18 **[lido]** |
+| **Bannerlord:** o contrário, todos inteiros e em paralelo na batalha. O conjunto é limitado por uma opção de tamanho | [blog](https://www.gamebanshee.com/k4h4h) **[resumo]** |
+| **The Magic Circle:** cada criatura pensa na sua vez, em rodízio; aliado, em luta ou na tela pensa sempre, e por mais um tempo depois | [artigo](https://gamedeveloper.com/programming/optimizing-ai-for-the-magic-circle) **[resumo]** |
+| **Milhares de NPCs, palestra da GDC:** níveis de detalhe para a IA, sem que quem escreve as rotinas precise saber deles | [GDC](https://gdcvault.com/play/1035718/Supporting-Thousands-of-NPCs-in) **[resumo]** |
+| **Godot, 1000 animados:** palestra de 04/2026 diz que 100 `AnimationPlayer` já pesam, e que uma mudança recente na Godot ajuda. Não diz qual, nem tem código | [GodotCon](https://talks.godotengine.org/godotcon-ams-2026/talk/RXLHDR/) **[lido]** |
+| **Godot, 300 a 36 quadros por segundo** em computador fraco: sem corpo de física, no chão por raio, animação desligada fora da tela | [fórum](https://forum.godotengine.org/t/performance-of-crowds-of-animated-rigged-characters-in-3d/130409) **[lido]** |
+
+**O que isto diz para nós.** O corpo inteiro cabe em 80 pessoas **[nosso]**. Mais que isso não vem de aliviar uma peça: vem de não ter o corpo inteiro em quem está longe. **Proposta do Claude, em três faixas, uma por vez e medindo cada uma:**
+
+1. **Perto:** como hoje.
+2. **À vista, mas longe:** o mesmo corpo, que anda, pensa e se anima em passos alternados. A animação já reveza acima de 60 à vista **[nosso]**. Falta o passo do `Humano`, que é a maior parte do custo.
+3. **Fora de vista e longe:** sem corpo. Só um registro: quem é, onde está, o que faz, quanta vida tem. Anda em linha entre pontos do mapa. A luta se decide por turnos e fórmula, com os números de `golpes.json`. Ao chegar perto, o corpo aparece no lugar certo, com a vida que sobrou.
+
+A faixa 3 é a que permite centenas, e precisa que a pessoa exista sem o corpo: é a mesma peça de que o salvar precisa. **Limite do mapa de hoje [nosso]:** ele tem 90 m de lado, e do alto se vê quase tudo. Nele só a faixa 2 ajuda; a 3 pede mapa maior (132).
+
+### Segunda busca, por ajudante (24/12/2026)
+
+**[lido]** e **[resumo]** são do ajudante; a principal não reabriu as páginas. Medidas são dos autores, em outras máquinas.
+
+- **Não há atalho na Godot para centenas de corpos inteiros.** Caminho: passo alternado para quem está longe, e figurante leve, sem corpo, para multidão.
+- **Passo alternado sem tranco:** nos passos pulados, somar velocidade × tempo à posição. O `move_and_slide` usa sempre o tempo de um passo só. Estimativa, com 60 de 100 longe: 3 ms a 1/2, 4,6 a 1/4.
+- **Antes disso, medir:** dos 10,3 ms do `Humano`, só uns 5,8 têm dono. Suspeitos, não medidos: `pedir_passagem`, `acompanhar_queda`, `corpo_ocupado`, `desviar` e os `test_move` de `subir_degrau`. Em um [relato](https://github.com/godotengine/godot/issues/93184) **[lido]**, o culpado era o degrau do próprio usuário.
+- **Figurante com a animação gravada em textura:** [plugin da antzGames](https://github.com/antzGames/Godot_Vertex_Animation_Textures_Plugin) **[lido]**, 2000 figuras a 349 quadros por segundo; menos de 8192 vértices, sem mistura de movimentos, grava pelo Blender. [Alternativa](https://github.com/GalamilGames/godot-vertex-animation-plugin) **[lido]** que grava da Godot, sem números.
+- **Pessoa como registro:** 4000 inimigos 2D em listas, 12,5 ms, contra 91,3 em nós ([artigo](https://forum.godotengine.org/t/thousands-of-2d-enemies-in-plain-gdscript-flat-arrays-a-counting-sort-grid-and-multimesh/146378) **[lido]**). GDScript basta para centenas.
+- **Assassin's Creed Unity:** 40 pessoas completas e 10 mil figurantes, trocados sem se notar ([GDC](https://www.gdcvault.com/play/1022141/Massive-Crowd-on-Assassin-s) **[resumo da palestra]**). **É o modelo a seguir [Claude]:** número fixo de corpos completos, reaproveitados.
+- **Não agora:** threads por pessoa (as peças se consultam muito) e trocar de motor.
+- **Experimento de um dia, em cópia (257):** contar passos de física por quadro com 100 pessoas; cronometrar cada peça; repetir a 30 passos, só para saber se a física em dobro é o gargalo; pôr 60 em 1 a cada 2 e 1 a cada 4. Passa com 100 abaixo de 16,6 ms, sem tranco nem corpo na parede.
+
+### Medidas com 100 pessoas (257, por ajudante, 24/12/2026)
+
+100 npc60 passeando, sem janela, com o jogo do dono aberto: valem as proporções, não os milissegundos.
+
+- **Onde vai o tempo dos scripts por passo (11,7 ms):** `Humano` 68%, sendo `move_and_slide` 25%, acelerar 7%, `animador.mover` 7%, girar 6%, `subir_degrau` 5%; `Rosto` 8%; `Cabeca` com `Pernas` 6%; `Atencao` 4%; gravador da tecla 9, 1%; sem dono, 12%. **Nenhum desperdício achado:** a maior peça é da Godot.
+- **A física em dobro existe.** A 60 passos por segundo, 1,6 a 4,8 passos por quadro (quadro de 26 a 81 ms); a 30 passos, sempre menos de 1 (8 a 13 ms). Cada passo custa uns 13 ms, e o atraso se acumula.
+- **Passo alternado em 60 das 100:**
+
+| | Completo | 1 a cada 2 | 1 a cada 4 |
+|---|---|---|---|
+| Scripts por passo | 11,1 ms | 9,3 (-16%) | 7,4 (-34%) |
+| Quadro, mediana | 25,5 ms | 16,7 | 10,8 |
+| Maior giro em um passo | 28° | 51° | 87° |
+| Maior salto em altura | 2,0 cm | 5,7 | 20,1 |
+| Pessoas mais de 2 cm dentro de parede ou objeto | 0 | 1 (9,6 cm) | 16 (até 21 cm) |
+
+- **Conclusão:** 1 a cada 4 deste jeito está descartado. 1 a cada 2 chega ao limite de 16,6 ms sem folga, e com 1 pessoa entrando na parede: **não passou no critério.** Serviria só fora da tela, com passo completo para quem está perto de parede ou degrau. **Não testado:** essa trava, a imagem, a janela com a placa de vídeo, e o computador livre. O protótipo não foi guardado.
+
+## Repositórios novos e réguas de estilo (24/12/2026, por ajudante)
+
+| Projeto **[lido]** | O que ler | Que pergunta responde |
+|---|---|---|
+| [MineColonies](https://github.com/ldtteam/minecolonies), Java | `TravellingManager.java`, `IWorkOrder.java` | NPC viajando sem corpo; como descrever uma obra. **O melhor** |
+| [working_villages](https://github.com/theFox6/working_villages), Lua | `jobs/builder.lua` | Parar e retomar obra: o próximo bloco fica no marco da obra, não no NPC |
+| [godot-goap-demo](https://github.com/Void-n-Null/godot-goap-demo), C# | `ResourceReservationManager.cs` | Dois NPCs não irem ao mesmo objeto |
+| [GdPlanningAI](https://github.com/WahahaYes/GdPlanningAI) | `examples/objects/` | Estação nova sem mexer no NPC: o objeto oferece as ações |
+| [godot_voxel](https://voxel-tools.readthedocs.io/en/latest/streams/) | página de gravação | Salvar só o que mudou |
+| [voxelgame](https://github.com/Zylann/voxelgame) | `random_ticks.gd` | O mundo mudar sem percorrer tudo |
+| [VoxeLibre](https://github.com/VoxeLibre/VoxeLibre), Lua | `mcl_bows/bow.lua` | Números do arco (255): carga cheia em 0,5 s, flecha a 40 m/s, andar lento ao puxar |
+| [GodotIK](https://github.com/monxa/GodotIK) | `addons/libik/script/` | Limitar o cotovelo ao puxar a corda |
+
+- **Lacuna:** nenhum projeto aberto na Godot com braço de arco por IK.
+- **Proporção, fonte fraca (guia de desenho):** anime de 6 a 8 cabeças; ombro de 1,5 a 2 cabeças; mão de 2/3 do antebraço; pé do tamanho do antebraço; olho de 1/5 da largura da cabeça. É faixa, não aprovação.
+- **Sombreado:** [Team Fortress 2](https://www.valvearchive.com/archive/Other%20Files/Publications/Mitchell-IllustrativeRenderingInTF2%28Siggraph07%29.pdf) **[lido em trechos]**: luz suavizada e depois rampa, contorno de luz, sombra fria e não preta, mais contraste no peito que no pé. [Dungeon & Fighter](https://www.invenglobal.com/articles/22927/natural-toon-shading-techniques-from-a-dungeon-fighter-technical-artist-at-neople) **[lido]**: cor de sombra escolhida por parte.
+- **Personagens originais grátis, para comparar:** [Universal Base Characters](https://quaternius.itch.io/universal-base-characters) **[lido]** e [Base Rigged Stylized Humanoid](https://opengameart.org/content/base-rigged-stylized-humanoid-character-yw) **[resumo]**, o mais perto do estilo.
+- **Para pesquisar depois:** o que o NPC fez enquanto estava longe; devolver a tarefa quando ele falha; gravação segura do progresso.
+
+## Itens prontos para trocar os provisórios (24/12/2026, tarefa 258)
+
+Por ajudante, que leu páginas e listas, sem ver os modelos: a combinação com o cenário é estimativa. Nada baixado. Antes de baixar, conferir o `LEIA-ME.txt` do Arquivo Morto.
+
+- **Base sugerida: KayKit,** de um autor só, cores simples em uma imagem de degradês. [Adventurers](https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0), **que já temos** (espadas, machados, flecha, aljava, escudos, caneca); [RPG Tools Bits](https://kaylousberg.itch.io/rpg-tools-bits) (picareta, machado, martelo, bigorna, lanterna); [Dungeon Remastered](https://github.com/KayKit-Game-Assets/KayKit-Dungeon-Remastered-1.0) (barril, caixa, baú, mesa, cadeira, cama, prateleira).
+- **Completam:** [Medieval Hexagon](https://github.com/KayKit-Game-Assets/KayKit-Medieval-Hexagon-Pack-1.0) (balde, saco, carrinho, alvo), [Resource Bits](https://kaylousberg.itch.io/resource-bits) (madeira, pedra), [Restaurant Bits](https://github.com/KayKit-Game-Assets/KayKit-Restaurant-Bits-1.0) (comida).
+- **De outros autores, a recolorir:** [cestos](https://rg-poly.itch.io/medieval-props-small-pack-low-poly), [enxada](https://poly.pizza/m/qSLKS3hk81), [enxada, pá e graveto](https://hakanbacon.itch.io/tools-n-sticks), [arco em repouso e puxado, lança](https://assetlab3d.itch.io/low-poly-medieval-weapon-shield-pack).
+- **Sem boa opção:** banco comprido (fica o nosso) e feixe de lenha.
+- **Teste feito [nosso]:** espada, machadinha, flecha e caneca do Adventurers, no tamanho das nossas (`_Copias/bloco_258/itens_4.png`, sempre a nossa à esquerda). **De longe, leem-se melhor; na mão, destoam:** lâmina com o triplo da largura, estilo de brinquedo, e a mão da npc60 não fecha no cabo (12,6 mm dentro na espada e 15 na machadinha; o limite é 5). Servem para móveis, caixas e barris, que ninguém fecha a mão em volta **[suposição, não testado]**. Para ferramentas e armas, melhor as nossas, um pouco mais largas e com mais cor.
+
+## Colocar com cuidado e objeto que crava (24/12/2026, tarefa 254)
+
+- **Colocar em posição exata:** o costume é mostrar um fantasma do objeto no lugar, verde se cabe e vermelho se não, refeito a cada quadro ([exemplo](https://assetstore-fallback.unity.com/packages/tools/input-management/object-placement-288722)) **[resumo]**. Já temos o `cabe_em` e o `ser_posto` do `Carregavel` **[nosso]**.
+- **Cravar:** ao bater, zerar as velocidades, `freeze` e prender ao que foi atingido, para ir junto com ele ([fórum](https://forum.godotengine.org/t/throw-spear-rigidbody2d-and-freeze-it-on-impact/130421)) **[resumo]**. Dois perigos: o giro já mudou quando a batida é avisada, e objeto rápido atravessa parede fina. A cura dos dois é um raio à frente a cada passo, que diz onde vai bater antes de bater.
+- **Quanto entra** por material não apareceu em nenhuma fonte: será coluna nossa.

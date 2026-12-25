@@ -4,7 +4,7 @@ extends "res://testes/base.gd"
 
 func testar() -> void:
 	Pessoas.moldes.merge(Tabela.ler("res://dados_do_jogo/moldes.json"))
-	Pessoas.npcs["npc50"] = {"molde": "feminino", "pecas": {"cabeca": "guild_tailor"}, "cores": {"cabelo": "#8a3f24"}, "medidas": {"peso": 0.5}}
+	Pessoas.npcs["npc50"] = {"molde": "feminino", "pecas": {"cabeca": "guild_tailor"}, "cores": {"cabelo": "#8a3f24"}, "medidas": {"peso": 0.5}, "pacotes": ["segura"]}
 	var quem := mundo.criar("npc50", Transform3D(Basis.IDENTITY, Vector3(-2, 0, 4.5))) as Humano
 	mundo.adicionar(quem)
 	await teclar(KEY_F1)
@@ -14,6 +14,7 @@ func testar() -> void:
 	conferir("o botão direito abre a ficha", editor._ficha.visible and editor._selecionado == quem)
 	conferir("diz as peças, a própria e a do molde", _valor("cabeca") == "guild_tailor" and _valor("corpo") == "cargo_pants_girl")
 	conferir("e a cor, e as que dá para mudar", _valor("cabelo") == "#8a3f24" and _linha("calca", "CORES").get_text(1) == "a do modelo")
+	conferir("diz de que pacote veio", _valor("pega firme") == "true   (segura)", _valor("pega firme"))
 	conferir("a medida, com o limite", _valor("peso").begins_with("0.5 ") and _valor("altura").begins_with("1"), _valor("peso"))
 	conferir("e de onde vem cada movimento", _valor("conjunto") == "mixamo" and _valor("correr").begins_with("Mixamo: ")
 			and _valor("andar").begins_with("Quaternius "), [_valor("conjunto"), _valor("correr"), _valor("andar")])

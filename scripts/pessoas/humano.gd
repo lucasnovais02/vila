@@ -59,6 +59,12 @@ const PASSOS_DE_DESCANSO := 15
 ## Segura como diz a coluna "firme" de dados/pegadas.json: a ferramenta de cabo comprido sempre com as duas mãos, e a espada longe das pernas. E leva o balde pela alça, e não nos braços.
 @export var pega_firme := false
 
+## Leva a carga pesada pela alça de corda, e não com as palmas na face: ver Alca. Da npc61 em diante.
+@export var pega_na_alca := false
+
+## Trocando de movimento duas vezes seguidas, a segunda parte da pose em que ela está: ver AnimadorHumano. Da npc61 em diante.
+@export var emenda_trocas := false
+
 ## Pegando e pondo, a mão chega deitada ao cabo, e cada dedo para no chão ou na mesa: ver DedosNoChao.
 @export var dedos_no_chao := false
 
@@ -75,6 +81,9 @@ var vez := 0
 
 static var _criadas := 0
 
+var _ocupado := false
+## Só durante a parte do passo da física em que a resposta não muda: ver corpo_ocupado.
+var _ja_sei_se_ocupado := false
 var _descansando := 0
 
 @onready var animador: AnimadorHumano = $Animador
@@ -112,6 +121,7 @@ func _enter_tree() -> void:
 func _ready() -> void:
 	passo.fixar_giro(rotation.y)
 	aparencia.pega_firme = pega_firme
+	aparencia.emenda_trocas = emenda_trocas
 	animador.preparar(aparencia)
 	cabeca.definir_rotina(rotina)
 	if expressoes:
@@ -134,9 +144,14 @@ func _physics_process(delta: float) -> void:
 			return
 	else:
 		_descansando = 0
+	# até o corpo andar, nada o ocupa nem o solta: basta perguntar uma vez
+	_ocupado = corpo_ocupado()
+	_ja_sei_se_ocupado = true
 	passo.acelerar(delta)
 	passo.girar(delta)
-	if not passo.subir_degrau(delta):
+	var subiu := passo.subir_degrau(delta)
+	_ja_sei_se_ocupado = false
+	if not subiu:
 		move_and_slide()
 	passo.pedir_passagem()
 	passo.acompanhar_queda()
@@ -185,13 +200,14 @@ func gesticular(nome: String) -> void:
 
 
 func pode_gesticular(nome: String) -> bool:
-	return not carregador.esta_carregando() or aparencia.gestos.get(nome, []).size() == 1
+	return not (carregador.esta_carregando() or carregador.pega.ativa()) or aparencia.gestos.get(nome, []).size() == 1
 
 
-## Pega o que está ao alcance. Com algo nas mãos, sempre solta, inclusive a mão de alguém.
+## Pega o que está ao alcance. Com algo nas mãos, sempre solta, inclusive a mão de alguém: elas se abrem na hora, e o corpo segue o que fazia.
 func pegar_ou_soltar() -> void:
 	if carregador.item != null:
-		carregador.por_ou_soltar()
+		if not carregador.pega.a_caminho():
+			carregador.soltar()
 	elif carregador.de_mao_dada() != null:
 		carregador.soltar_mao()
 	elif ocupacao.presa_por(Interagivel.Modo.PEGAR):
@@ -310,6 +326,7 @@ func vestir(nova: Aparencia) -> void:
 	add_child(nova)
 	aparencia = nova
 	nova.pega_firme = pega_firme
+	nova.emenda_trocas = emenda_trocas
 	carregador.passar_para_a_aparencia(nova)
 	nova.herdar_maos(antiga)
 	vestuario.ajustar()
@@ -387,6 +404,8 @@ func pose_importa() -> bool:
 
 
 func corpo_ocupado() -> bool:
+	if _ja_sei_se_ocupado:
+		return _ocupado
 	return tombo.preso() or luta.ocupada() or manobra.preso() or uso.preso() or arremesso.preso()
 
 

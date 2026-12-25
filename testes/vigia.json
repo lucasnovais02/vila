@@ -10,6 +10,7 @@
 		"em_pessoa": {"passa_de": 0.0, "por": 0.3, "unidade": "m", "diz": "está dentro de outra pessoa"},
 		"travada": {"passa_de": 8.0, "por": 0.0, "unidade": "s", "diz": "não sai do mesmo movimento"}
 	},
+	"de_repente": 1.8,
 	"raio_do_tronco": 0.1,
 	"entre_pessoas": 0.25,
 	"ossos": {

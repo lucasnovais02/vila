@@ -1,9 +1,9 @@
 extends Rotina
-## Larga o que tem nas mãos, logo à frente. Só como passo de uma lista toma a vez do que ela fazia.
+## Larga o que tem nas mãos. Pedido na hora, só as abre. Como passo de uma lista é serviço: toma a vez do que ela fazia, e põe com cuidado.
 
 
 func cumprir_ja(cabeca: Cabeca) -> bool:
-	cabeca.humano.carregador.por_ou_soltar()
+	cabeca.humano.carregador.soltar()
 	return true
 
 

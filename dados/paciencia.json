@@ -1,5 +1,6 @@
 {
 	"indo": {"segundos": 10, "vezes": 3, "avanco": 0.5},
+	"chegando": {"segundos": 2, "vezes": 2, "avanco": 0.05},
 	"ao_lado": {"segundos": 3},
 	"seguindo": {"segundos": 4, "vezes": 15, "avanco": 0.5},
 	"sem_resposta": {"segundos": 20},

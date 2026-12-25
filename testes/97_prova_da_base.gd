@@ -9,9 +9,7 @@ const NADA := "nada"
 ## Os limites. Em metros, menos o do salto, em m/s.
 const LIMITES := {"mao": 0.015, "corpo": 0.005, "chao": 0.0, "joelho": 0.03, "salto": 18.0, "pe": 0.06}
 ## Defeitos que esperam outra tarefa do pendencias.md: [objeto, estado, medida, até quanto]. Saem na grade em letra minúscula. Consertou, tirar daqui.
-const SABIDOS := [
-	["enxada", "usando", "corpo", 0.1], # 193: na capina por poses, a ponta de trás do cabo passa pelo peito
-]
+const SABIDOS := []
 ## O que sai na grade quando cada medida falha.
 const LETRAS := {"mao": "M", "corpo": "C", "chao": "G", "joelho": "J", "salto": "S", "pe": "P"}
 const DIZ := {"mao": "a mão larga", "corpo": "entra no corpo", "chao": "entra no chão", "joelho": "joelho para trás", "salto": "salta", "pe": "o pé entra no chão"}

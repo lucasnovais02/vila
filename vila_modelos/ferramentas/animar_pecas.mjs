@@ -26,7 +26,7 @@ const POSTURAS = tabela('posturas');
 const OLHAR = tabela('olhar');
 
 // passos para um rumo que não é a frente: a rapidez conta o pé indo para qualquer lado
-const PASSOS_POR_RUMO = /^(guarda_|armado_(frente|tras|esquerda|direita)$|andar_(agachado_)?(tras|esquerda|direita)$)/;
+const PASSOS_POR_RUMO = /^(guarda_|armado_(frente|tras|esquerda|direita)$|andar_(agachado_)?(tras|esquerda|direita)$|carregar_andar_(tras|esquerda|direita)$)/;
 // Onde o corpo encontra os objetos, em metros, para ninguém atravessar nada
 const CONTATO = tabela('contatos');
 
@@ -463,6 +463,8 @@ for (const [n, [p, orig, repete, ajuste]] of Object.entries(movimentos))
 			balancarBracos(anims[n], ajuste.balanca);
 		if (ajuste?.em_pe)
 			porEmPe(anims[n], ajuste.em_pe);
+		if (ajuste?.joelho_firme)
+			firmarJoelho(anims[n], ajuste.joelho_firme);
 	}
 
 // "entre", para quando nenhuma gravação sai de uma pose nossa e chega na outra: a passagem é construída. O quadril vai de uma à outra, o tronco se inclina no meio, e os pés ficam no chão, um de cada vez.
@@ -636,6 +638,38 @@ function porEmPe(a, { pes, joelhos, tronco }) {
 	antes.forEach((x, i) => pernas.forEach(p => alcancar(a, i, p.ossos, alvo(x, p))));
 }
 
+// "joelho_firme", em graus: até quanto dobra o joelho que recebe o peso. O ator do ACCAD dobra 40 a cada passo, e parecia um tropeço.
+// O quadril sobe o que falta, e os dois pés ficam onde estavam
+function firmarJoelho(a, graus) {
+	const PE_NO_CHAO = .05; // metros que o tornozelo pode estar acima do mais baixo e ainda levar peso
+	const pernas = ['L', 'R'].map(l => ['Thigh.', 'Shin.', 'Foot.'].map(o => o + l));
+	const antes = a.t.map((_, i) => pernas.map(p => p.map(o => corpo(a, i)(o).P)));
+	const baixo = Math.min(...antes.flat().map(p => p[2][1]));
+	const tamanho = v => Math.hypot(...v);
+	const falta = antes.map(duas => {
+		// leva o peso o pé que está no chão; com os dois, o da frente
+		const [apoio] = duas.filter(p => p[2][1] - baixo < PE_NO_CHAO / escala).sort((p, q) => q[2][2] - p[2][2]);
+		if (!apoio)
+			return 0;
+		const [A, B] = [tamanho(sub(apoio[1], apoio[0])), tamanho(sub(apoio[2], apoio[1]))];
+		const estica = Math.sqrt(A * A + B * B + 2 * A * B * Math.cos(graus * Math.PI / 180));
+		const [dx, dy, dz] = sub(apoio[0], apoio[2]);
+		return Math.max(0, Math.sqrt(Math.max(0, estica * estica - dx * dx - dz * dz)) - dy);
+	});
+	const u = falta.length - 1;
+	const vizinho = k => a.repete ? falta[((k % u) + u) % u] : falta[Math.min(u, Math.max(0, k))];
+	falta.forEach((_, i) => {
+		let [soma, peso] = [0, 0];
+		for (let k = -6; k <= 6; k++) {
+			const p = Math.exp(-k * k / 8);
+			soma += vizinho(i + k) * p;
+			peso += p;
+		}
+		a.giros.sobe[i * 3 + 1] += soma / peso;
+	});
+	antes.forEach((duas, i) => duas.forEach((p, k) => alcancar(a, i, pernas[k], p[2])));
+}
+
 // leva a mão, ou o pé, até o alvo, dobrando só as duas juntas acima. A ponta continua virada para o mesmo lado
 const osDoBraco = l => ['UpperArm.' + l, 'Forearm.' + l, 'Hand.' + l];
 function alcancar(a, i, [ou, of, oh], alvo) {
@@ -710,7 +744,7 @@ const pegada = media(anims.carregar_parado, i => {
 });
 
 const carga = [0, pegada[1] - .1, Math.max(CONTATO.carga_z, pegada[2] + .05)];
-for (const n of ['carregar_parado', 'carregar_andar']) {
+for (const n of Object.keys(anims).filter(n => /^carregar_/.test(n))) {
 	const a = anims[n];
 	const x = Math.max(CONTATO.meia_caixa + .03, Math.min(pegada[0], CONTATO.meia_caixa + .05));
 	for (let i = 0; i < a.t.length; i++) {
@@ -817,6 +851,47 @@ if (MODELOS[nome].braco_cruza)
 		const pior = conterCruzado(a, MODELOS[nome].braco_cruza);
 		if (pior > MODELOS[nome].braco_cruza.ate)
 			console.log(`  ${n}: o braço cruzava ${pior.toFixed(0)} graus`);
+	}
+
+// A clavícula de uma pessoa sobe pouco: algumas gravações a erguem 50 graus com o braço na horizontal, e a pele do alto do ombro vai junto, em ponta.
+// clavicula_sobe: de modelos.json, [com o braço caído, com ele todo erguido], em graus acima do repouso. O braço continua apontando para o mesmo lado
+// clavicula_solta: {movimentos, pontas, ate}. Neles o limite só vale no começo e no fim, que encontram a guarda, e aos poucos, em "pontas" segundos, dá lugar ao "ate", mais folgado. Sem "ate", a limite nenhum
+function abaixarOmbro(a, limite, solta) {
+	const graus = r => r * 180 / Math.PI;
+	const subida = v => graus(Math.asin(Math.max(-1, Math.min(1, unir(v)[1]))));
+	let pior = 0;
+	for (const l of ['L', 'R']) {
+		const [clavicula, braco, ante] = ['Clavicle.', 'UpperArm.', 'Forearm.'].map(o => o + l);
+		if (!a.giros[clavicula] || !a.giros[braco])
+			continue;
+		const repouso = subida(sub(M.no[braco].P, M.no[clavicula].P));
+		for (let i = 0; i < a.t.length; i++) {
+			const u = solta ? Math.min(1, a.t[i] / solta.pontas, (a.t.at(-1) - a.t[i]) / solta.pontas) : 0;
+			const solto = u * u * (3 - 2 * u);
+			const g = corpo(a, i);
+			const peito = mul(g('Chest').Q, inv(M.no.Chest.Q));
+			const noPeito = (de, ate) => rot(inv(peito), sub(g(ate).P, g(de).P));
+			const v = noPeito(clavicula, braco);
+			const altura = 90 + subida(noPeito(braco, ante));
+			const passa = ([caido, erguido]) => Math.max(0, subida(v) - repouso - (caido + (erguido - caido) * altura / 180));
+			const sobra = passa(limite) * (1 - solto) + (solta?.ate ? passa(solta.ate) * solto : 0);
+			if (sobra <= 0)
+				continue;
+			pior = Math.max(pior, sobra);
+			const [eixo, qb] = [unir([v[2], 0, -v[0]]), g(braco).Q]; // deitado, a um quarto de volta da clavícula: girar nele a sobe ou desce
+			const r = sobra * Math.PI / 360;
+			virarPara(a, i, clavicula, mul(mul(mul(peito, [...esc(eixo, Math.sin(r)), Math.cos(r)]), inv(peito)), g(clavicula).Q));
+			virarPara(a, i, braco, qb);
+		}
+	}
+	return pior;
+}
+if (MODELOS[nome].clavicula_sobe)
+	for (const [n, a] of Object.entries(anims)) {
+		const { clavicula_sobe: limite, clavicula_solta: solta } = MODELOS[nome];
+		const pior = a.giros.sobe ? abaixarOmbro(a, limite, solta?.movimentos.includes(n) && solta) : 0;
+		if (pior > 1)
+			console.log(`  ${n}: a clavícula desceu até ${pior.toFixed(0)} graus`);
 	}
 
 // O pescoço de quem luta se deita para a frente, e no nosso, comprido e com a cabeça reta em cima, parece o de uma tartaruga.
@@ -1023,7 +1098,9 @@ const origem = Object.fromEntries(Object.entries(movimentos).filter(([n]) => !ge
 const passosPorRumo = Object.fromEntries(Object.keys(anims).filter(n => PASSOS_POR_RUMO.test(n)).map(n => [n, vel(n)]));
 const viram = Object.fromEntries(Object.entries(anims).filter(([, a]) => a.viradas).map(([n, a]) => [n, a.viradas]));
 // o corpo e os de quem ele é feito, do mais antigo ao mais novo: o que as tabelas do jogo dizem de um vale para os que vieram dele
-const extras = { linhagem: linhagem('modelos', nome), movimentos: { conjunto, ...origem }, gestos, levam, ...(Object.keys(viram).length && { viram }), passos_por_rumo: passosPorRumo, ...(anims.andar_agachado && { passo_agachado: vel('andar_agachado') }), passo_andando: vel('andar'), passo_correndo: vel('correr'), passo_carregando: vel('carregar_andar') };
+// quem faz as gravações de outro corpo também usa os tempos dele, das colunas "do_corpo": "gravacoes_de", em modelos.json
+const dosTempos = MODELOS[nome].gravacoes_de;
+const extras = { linhagem: [...dosTempos ? linhagem('modelos', dosTempos) : [], ...linhagem('modelos', nome)], movimentos: { conjunto, ...origem }, gestos, levam, ...(Object.keys(viram).length && { viram }), passos_por_rumo: passosPorRumo, ...(anims.andar_agachado && { passo_agachado: vel('andar_agachado') }), passo_andando: vel('andar'), passo_correndo: vel('correr'), passo_carregando: vel('carregar_andar') };
 const raizes = J.scenes[0].nodes;
 for (const r of raizes) {
 	J.nodes[r].scale = [escala, escala, escala];

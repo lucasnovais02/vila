@@ -15,6 +15,7 @@ radius = 0.3
 floor_max_angle = 0.8726646
 floor_snap_length = 0.15
 script = ExtResource("carga")
+onde_se_segura = Vector3(0.085, 0.42, 0.265)
 o_que_sobe = [NodePath("Modelo"), NodePath("Forma")]
 
 [node name="Modelo" parent="." instance=ExtResource("modelo")]

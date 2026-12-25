@@ -45,6 +45,7 @@ func testar() -> void:
 	if primeira_fatia():
 		await _primeira_vez()
 		await _interrompida()
+		await _acenando()
 		await _sem_lugar()
 		await _virar_com_a_caixa()
 	_esqueleto.skeleton_updated.disconnect(_olhar)
@@ -71,7 +72,7 @@ func _pegar_e_por(tipo: String, onde: String) -> void:
 	if _apoio != null: # ela recuou: volta para a frente da mesa, como quem quer pôr nela
 		await por(_quem, LUGAR + Vector3(0, 0, -0.15), LUGAR + Vector3.BACK * 50.0)
 	await esperar(0.5)
-	await _medir(func() -> void: _quem.pegar_ou_soltar())
+	await _medir(func() -> void: _quem.carregador.por_ou_soltar())
 	_mostrar("%s, pôr" % nome)
 	var posto := _item.global_position
 	conferir("%s: põe na altura certa" % nome, _quem.carregador.item == null and absf(posto.y - _altura) < 0.05, posto)
@@ -230,6 +231,18 @@ func _primeira_vez() -> void:
 	await _desmontar()
 
 ## Interrompida antes do toque, o objeto continua no lugar, e outra pessoa pode pegá-lo.
+## Acenar enquanto se abaixa: o gesto era cortado no quadro do toque, e a mão saltava a 47 m/s.
+func _acenando() -> void:
+	await _montar("enxada", 0.0)
+	_quem.carregador.pegar(_item)
+	await esperar(0.3)
+	_quem.gesticular("acenar")
+	conferir("pegando, não acena", _quem.manobra.preso() and _quem.animador.gesto() == "", _quem.animador.gesto())
+	await ate(func() -> bool: return not _quem.manobra.preso(), DEMORA)
+	_quem.carregador.soltar()
+	await _desmontar()
+
+
 func _interrompida() -> void:
 	await _montar("caneca", 0.0)
 	var onde := _item.global_position
@@ -240,9 +253,14 @@ func _interrompida() -> void:
 	conferir("interrompida, não fica com ele", _quem.carregador.item == null and _item.dono == null)
 	conferir("e ele não sai do lugar", _item.global_position.distance_to(onde) < DEPOIS, _item.global_position.distance_to(onde))
 	_quem.carregador.pegar(_item)
+	await esperar(0.25)
+	_quem.carregador.soltar()
+	await ate(func() -> bool: return not _quem.manobra.preso(), DEMORA)
+	conferir("largado antes do toque, não vai para a mão", _quem.carregador.item == null and _item.dono == null and _item.get_parent() == mundo, _item.get_parent())
+	_quem.carregador.pegar(_item)
 	await ate(func() -> bool: return not _quem.manobra.preso(), DEMORA)
 	conferir("depois, pega de novo", _quem.carregador.item == _item)
-	_quem.pegar_ou_soltar()
+	_quem.carregador.por_ou_soltar()
 	await esperar(0.2)
 	_quem.manobra.cancelar()
 	await esperar(0.4)
@@ -280,7 +298,7 @@ func _sem_lugar() -> void:
 	var muro := mundo.criar("pista_muro_alto", Transform3D(Basis.IDENTITY, _quem.global_position + Vector3(0, 0, 0.7)))
 	mundo.adicionar(muro)
 	await esperar(0.3)
-	_quem.pegar_ou_soltar()
+	_quem.carregador.por_ou_soltar()
 	await esperar(0.1)
 	conferir("sem lugar à frente, solta", _quem.carregador.item == null and not _quem.manobra.preso())
 	mundo.retirar(muro)

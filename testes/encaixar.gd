@@ -1,6 +1,6 @@
 extends "res://testes/base.gd"
 ## Acha como cada corpo segura cada objeto de mão: onde o cabo fica na palma e quanto cada junta dobra, para encostar sem entrar. rodar.mjs grava o resultado em dados/encaixes.json.
-##   node testes/rodar.mjs encaixar so=flor npc43   só este objeto, sem refazer os outros
+##   node testes/rodar.mjs encaixar so=flor npc43   só este objeto, sem refazer os outros. "so=aberta" é a mão aberta
 ##   node testes/rodar.mjs encaixar npc34 npc39     os corpos dessas pessoas, com todos os objetos de dados/objetos_de_mao.json
 ## Corpo novo ou objeto novo: rodar de novo. Sem linha na tabela, valem os números de dados/pegadas.json.
 
@@ -46,7 +46,7 @@ func testar() -> void:
 	var pedido := Array(OS.get_cmdline_user_args().slice(1))
 	var so: Array = pedido.filter(func(p: String) -> bool: return p.begins_with("so=")).map(func(p: String) -> String: return p.trim_prefix("so="))
 	for nome: String in pedido.filter(func(p: String) -> bool: return not p.begins_with("so=")):
-		var pecas: Dictionary = moldes[npcs[nome].molde].get("pecas", {}).merged(npcs[nome].pecas, true)
+		var pecas: Dictionary = moldes[npcs[nome].molde].get("pecas", {}).merged(npcs[nome].get("pecas", {}), true)
 		_pessoa = Montagem.montar(pecas)
 		root.add_child(_pessoa)
 		await quadros()
@@ -56,13 +56,13 @@ func testar() -> void:
 		_juntas = Dedos.juntas(_esqueleto, ".R")
 		_ler_a_pele()
 		var linha: Dictionary = Pegadas.encaixes.get(pecas.corpo, {}).duplicate() # o punho e o pulso são escolhidos à mão
-		for tipo: String in (Pegadas.objetos if so.is_empty() else so):
+		for tipo: String in Pegadas.objetos.keys().filter(func(t: String) -> bool: return so.is_empty() or t in so):
 			linha[tipo] = _procurar(tipo)
 			conferir("%s segura %s" % [nome, tipo], linha[tipo].entra < 5.0, linha[tipo])
 			print("MEDIDA %s %s %s" % [nome, tipo, linha[tipo]])
 			linha[tipo].erase("entra")
 			linha[tipo].erase("falta")
-		if so.is_empty():
+		if so.is_empty() or "aberta" in so:
 			linha.aberta = _abrir()
 			conferir("%s encosta a mão aberta" % nome, linha.aberta.entra < 5.0, linha.aberta)
 			print("MEDIDA %s mão aberta %s" % [nome, linha.aberta])
@@ -82,17 +82,19 @@ func _ler_a_pele() -> void:
 			var n: int = dados[Mesh.ARRAY_WEIGHTS].size() / pontos.size()
 			for p in pontos.size():
 				var presos: Array[Array] = []
-				var parte := ""
+				var de_cada := {} # os dedos soltos contam como a fileira deles
 				for i in range(p * n, p * n + n):
 					var peso: float = dados[Mesh.ARRAY_WEIGHTS][i]
 					if peso > 0.0:
 						var b: int = dados[Mesh.ARRAY_BONES][i]
 						var osso := _esqueleto.find_bone(malha.skin.get_bind_name(b)) if malha.skin.get_bind_name(b) != &"" else malha.skin.get_bind_bone(b)
 						presos.append([osso, malha.skin.get_bind_pose(b) * pontos[p], peso])
-						if peso > MANDA:
-							parte = _esqueleto.get_bone_name(osso)
-				if parte in DOS_DEDOS + DO_POLEGAR:
-					_pele.append([presos, parte])
+						var nome := _esqueleto.get_bone_name(osso)
+						var fileira := Dedos.fileira_do(nome.get_basename()) + "." + nome.get_extension()
+						de_cada[fileira] = de_cada.get(fileira, 0.0) + peso
+				for parte: String in de_cada:
+					if de_cada[parte] > MANDA and parte in DOS_DEDOS + DO_POLEGAR:
+						_pele.append([presos, parte])
 
 
 ## A pele de algumas partes, vista pelo ponto da mão, com as juntas dobradas assim.

@@ -3,7 +3,7 @@ extends "res://testes/base.gd"
 
 const LUGAR := Vector3(-20, 0, 20)
 const QUEM := "npc88"
-const CORPOS: Array[String] = ["homem_p11", "homem_p12", "homem_p19", "mulher_p5"]
+const CORPOS: Array[String] = ["homem_p11", "homem_p12", "homem_p19", "mulher_p5", "mulher_p6"]
 ## Um corpo por pedaço no "rodar.mjs tudo".
 const FATIAS := 4
 const MUROS: Array[float] = [0.6, 1.0, 1.15, 1.2, 1.4, 1.65, 1.75, 2.1, 2.3]
@@ -17,6 +17,14 @@ const ESCORREGA := 0.03
 const NO_AR := 0.35
 ## Um braço que balança chega a 10 m/s. A mão que pulava da vara ao degrau, em um quadro, ia a 28.
 const MAO_RAPIDA := 15.0
+## Quem tem "emenda_trocas" a leva direto da vara ao degrau, e o mais rápido passa a ser o balanço do braço, no alto.
+const MAO_DIRETA := 10.5
+## Corpos da npc61 em diante, também com a coluna.
+const DIRETOS: Array[String] = ["homem_p23", "homem_p24", "homem_p25", "mulher_p6", "mulher_p7", "mulher_p8"]
+
+## Em quantos quadros a mão pode estar mais que isto dentro do muro, em metros. Sem a coluna, eram até 21, com 9 cm.
+const QUADROS_DENTRO := 1
+const DENTRO := 0.02
 
 var _quem: Humano
 var _esqueleto: Skeleton3D
@@ -28,15 +36,32 @@ func testar() -> void:
 	Pessoas.moldes.merge(Tabela.ler("res://dados_do_jogo/moldes.json"))
 	for corpo: String in da_fatia(CORPOS):
 		await _testar_corpo(corpo)
+	for corpo: String in da_fatia(DIRETOS):
+		_criar(corpo, true)
+		for altura in MUROS:
+			await _muro(altura)
+			conferir("%s, muro de %.2f m: a mão sobe por fora da face" % [corpo, altura], _dentro(altura) <= QUADROS_DENTRO, _dentro(altura))
+		for altura in ESCADAS:
+			await _escada(altura)
+		_tirar()
 
 
-func _testar_corpo(corpo: String) -> void:
-	Pessoas.npcs[QUEM] = {"molde": "homem", "pecas": {"corpo": corpo}, "no_embalo": true, "anda_de_lado": true}
+func _criar(corpo: String, emenda := false) -> void:
+	Pessoas.npcs[QUEM] = {"molde": "homem", "pecas": {"corpo": corpo}, "no_embalo": true, "anda_de_lado": true, "emenda_trocas": emenda}
 	_quem = mundo.criar(QUEM, Transform3D(Basis.IDENTITY, LUGAR + Vector3(0, 0, -5))) as Humano
 	mundo.adicionar(_quem)
 	_quem.cabeca.definir_rotina("")
 	_esqueleto = _quem.aparencia.find_children("*", "Skeleton3D", true, false)[0]
 	_esqueleto.skeleton_updated.connect(_ver)
+
+
+func _tirar() -> void:
+	mundo.retirar(_quem)
+	_quem.free()
+
+
+func _testar_corpo(corpo: String) -> void:
+	_criar(corpo)
 	for altura in MUROS:
 		await _muro(altura)
 	await _parar_no_alto()
@@ -44,8 +69,7 @@ func _testar_corpo(corpo: String) -> void:
 	await _interromper()
 	for altura in ESCADAS:
 		await _escada(altura)
-	mundo.retirar(_quem)
-	_quem.free()
+	_tirar()
 
 
 func _ver() -> void:
@@ -151,13 +175,19 @@ func _escada(altura: float) -> void:
 	conferir("%s: chega ao alto e segue andando" % qual, absf(_quem.global_position.y - altura) < 0.08 and rapidez(_quem) > 1.0, [_quem.global_position - LUGAR, rapidez(_quem)])
 	await por(_quem, LUGAR + Vector3(0, altura, 0.45), LUGAR + Vector3(0, altura, -9))
 	await _fazer(qual + ", descendo", func() -> void: _quem.manobra.descer_escada(pe, altura, 0.28), Vector3.ZERO)
-	conferir("%s: a mão não pula de um apoio ao outro" % qual, _mais_rapida() < MAO_RAPIDA, _mais_rapida())
+	conferir("%s: a mão não pula de um apoio ao outro" % qual, _mais_rapida() < (MAO_DIRETA if _quem.emenda_trocas else MAO_RAPIDA), _mais_rapida())
 	await esperar(0.5)
 	conferir("%s: desce até o chão" % qual, absf(_quem.global_position.y) < 0.05, _quem.global_position - LUGAR)
 	bloco.free()
 
 
 # ---------- medir
+
+func _dentro(altura: float) -> int:
+	var pior := 0
+	for ponta in 2:
+		pior = maxi(pior, _vistas.filter(func(vista: Array) -> bool: return minf(LUGAR.y + altura - vista[ponta].y, vista[ponta].z - LUGAR.z) > DENTRO).size())
+	return pior
 
 func _rapidez_da(ponta: int, quadro: int) -> float:
 	return (_vistas[quadro][ponta] as Vector3).distance_to(_vistas[quadro - 1][ponta]) * Engine.physics_ticks_per_second

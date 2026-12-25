@@ -25,7 +25,10 @@ func apoiar(onde: Callable) -> void:
 
 ## A pose de agora vira aos poucos a do movimento que começar a seguir.
 func emendar(segundos: float) -> void:
-	_de = _ultima.duplicate() if active and not _ultima.is_empty() else _pose()
+	if not active:
+		_ultima.clear() # é de uma emenda que já acabou
+	if not active or _tempo > 0.0: # pedida de novo antes de aparecer, ainda parte da mesma pose
+		_de = _ultima.duplicate() if not _ultima.is_empty() else _pose()
 	_segundos = segundos
 	_tempo = 0.0
 	active = true

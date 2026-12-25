@@ -2,7 +2,7 @@ extends "res://testes/base.gd"
 ## O golpe com o corpo todo, da npc41 em diante: o corpo que colide vai com o quadril, ninguém entra em ninguém, e o punho encosta em quem apanha, de qualquer altura. Achado pelo raio-x.
 
 const LUGAR := Vector3(-20, 0, 20)
-const CORPOS := {"npc88": ["homem", {}], "npc87": ["homem", {"cabeca": "careca_homem_2", "corpo": "homem_p21"}], "npc89": ["feminino", {"cabeca": "careca_mulher", "corpo": "mulher_p5"}]}
+const CORPOS := {"npc88": ["homem", {}], "npc87": ["homem", {"cabeca": "careca_homem_2", "corpo": "homem_p21"}], "npc89": ["feminino", {"cabeca": "careca_mulher", "corpo": "mulher_p5"}], "npc86": ["mulher_padrao", {}]}
 const ALTURAS := [0.85, 1.0, 1.12]
 const GOLPES := ["soco_curto", "direto", "gancho", "gancho_de_baixo", "soco_forte", "chute"]
 ## Do punho até a pele, no acerto, em metros. Sem o ajuste, até 0,4.

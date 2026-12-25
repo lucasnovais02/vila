@@ -1,6 +1,6 @@
 # Mão com ferramentas, e rosto
 
-Pedido do dono em 21/12/2026: vem **antes das roupas**. Como a mão segura graveto, espada, enxada e caneca; e como fica o rosto lutando, apanhando e conversando. **Os dois estão feitos;** a mão mais nova é a da npc56, que a npc57 também usa. **O que vem agora,** no `pendencias.md`: olhos vivos (228), a boca (229) e trabalhar com a ferramenta (193).
+Pedido do dono em 21/12/2026: vem **antes das roupas**. Como a mão segura graveto, espada, enxada e caneca; e como fica o rosto lutando, apanhando e conversando. **Os dois estão feitos;** a mão mais nova é a da npc56, que a npc57 também usa. **O que vem agora,** no `pendencias.md`: a boca (229, sem prioridade) e trabalhar com a ferramenta (193). Os olhos vivos (228) estão prontos na npc61 e na npc62: `estrutura.md`, "Olhos vivos".
 
 # Parte 1: a mão
 

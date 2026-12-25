@@ -1,0 +1,9 @@
+{
+	"alca": {"pega_na_alca":true},
+	"anda": {"pede":["andar_esquerda","andar_tras"],"anda_de_lado":true,"ritmo_maximo":1.3,"no_embalo":true,"firma_o_pe":true,"mira_andando":true},
+	"emenda": {"emenda_trocas":true},
+	"luta": {"pede":["defender","guarda_frente"],"golpe_no_alvo":true,"velocidade_em_guarda":1.9},
+	"mao_no_chao": {"dedos_no_chao":true},
+	"rosto": {"expressoes":true},
+	"segura": {"pega_firme":true}
+}

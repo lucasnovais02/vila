@@ -13,7 +13,7 @@ func testar() -> void:
 		var dados: Dictionary = npcs[npc]
 		if not dados.has("pecas") or not corpos.has(dados.molde):
 			continue # as de cubos, de antes das peças
-		var pecas: Dictionary = moldes[dados.molde].get("pecas", {}).merged(dados.pecas, true) # como o jogo: o molde, com as peças da pessoa por cima
+		var pecas: Dictionary = moldes[dados.molde].get("pecas", {}).merged(dados.get("pecas", {}), true) # como o jogo: o molde, com as peças da pessoa por cima
 		var pessoa := Montagem.montar(pecas)
 		mundo.add_child(pessoa)
 		pessoa.animacoes.play(pessoa.animacao("parado"), 0.0)

@@ -54,7 +54,7 @@ O que já funciona, com regras provisórias, escolhidas pelo Claude Code:
 
 ## Pessoas
 
-- O jogador é um NPC como os outros. Ser o jogador é só quem o teclado controla. **Quem começa jogando é a npc31,** por decisão do dono em 21/12/2026 (antes era a npc26). No mapa, é a linha com "jogador": true; troca-se no Modo Editor, com 8.
+- O jogador é um NPC como os outros. Ser o jogador é só quem o teclado controla. **Quem começa jogando é a npc60,** por decisão do dono em 24/12/2026. No mapa, é a linha com "jogador": true; troca-se no Modo Editor, com 8.
 - **O homem veio do desenho que o dono escolheu,** `_Arquivo/Referencias/chatGPT 3 - Turnaround de Personagem em Boxer Cinza.png`: olhos e nariz no semi anime da mulher. O corte `curto_franja` é o padrão do homem. Mamilos só pintados, sem relevo, e o corpo não muda de tamanho sem ele pedir.
 - **As pernas aceleram no máximo 1,3 vez** sobre o movimento gravado, por decisão do dono. Vale da npc29 em diante (`ritmo_maximo`).
 - **Quem tem o quê.** Cada pessoa tem tudo o que as de cima têm, menos onde está dito. "Fora" é fora do mapa.
@@ -64,12 +64,12 @@ O que já funciona, com regras provisórias, escolhidas pelo Claude Code:
 | npc31, mulher | `mulher_p4`, preto | Anda de lado e de costas (Alt); o ombro sobe com o braço; a pele não entra no chão |
 | npc32, fora | `homem_p2` | O primeiro homem do zero. Rosto realista demais: substituído |
 | npc33, fora | `homem_p3` | O homem do desenho certo |
-| npc34, mulher | `mulher_p5`, azul | **A mulher padrão.** Peito e costas ficam no lugar com o braço para cima; punho fechado |
+| npc34, fora, mulher | `mulher_p5`, azul | A primeira mulher padrão. Peito e costas ficam no lugar com o braço para cima; punho fechado |
 | npc35, fora | `homem_p4` | O mesmo da npc34, no homem |
 | npc36, fora | `homem_p5` | Braços soltos ao lado do corpo, e o parado que troca o peso de perna |
 | npc37, fora | `homem_p6` | Ombro liso ao empurrar; pulo e pouso discretos |
 | npc38, fora | `homem_p7` | Parado próprio: pés na largura dos ombros, tronco reto |
-| npc39, fora | `homem_p8` | **O homem padrão** (molde `homem`). Andar de homem, pele no tom da mulher, sombra do queixo |
+| npc39, fora | `homem_p8` | O primeiro homem padrão (molde `homem`, que os testes usam). Andar de homem, pele no tom da mulher, sombra do queixo |
 | npc40, fora | `homem_p8`, ruivo | Pula a cerca sem perder a velocidade e sai da cambalhota andando |
 | npc41, fora | `homem_p8`, loiro | O golpe encosta em quem apanha |
 | npc42, fora | `homem_p9`, ruivo | Arremessa por cima do ombro. Os outros também jogam, com o movimento de balançar |
@@ -81,30 +81,40 @@ O que já funciona, com regras provisórias, escolhidas pelo Claude Code:
 | npc48, fora | `homem_p15`, ruivo | O mesmo, correndo |
 | npc49, fora | `homem_p15`, castanho-claro | Expressões no rosto |
 | npc50, fora | `homem_p16`, azul-escuro | Vira dando passos; senta, levanta e agacha por movimento; mexe-se parada |
-| npc51 | `homem_p16`, laranja | Duas mãos na enxada; balde e lampião pela alça; flor nas pontas dos dedos |
-| npc52 | `homem_p17`, verde | Pula andando e correndo por movimento gravado |
-| npc53 | `homem_p18`, roxo | Pega e põe conforme a altura. **O dono não aprovou** ombros, braços, mãos e rosto (23/12/2026) |
-| npc54 | `homem_p19`, loiro-escuro | Refaz o que ele não aprovou. Ele andou com ela em 24/12/2026: a travada sumiu, e sobrou um micro defeito (230). **Falta ele jogar o resto** |
+| npc51, fora | `homem_p16`, laranja | Duas mãos na enxada; balde e lampião pela alça; flor nas pontas dos dedos |
+| npc52, fora | `homem_p17`, verde | Pula andando e correndo por movimento gravado |
+| npc53, fora | `homem_p18`, roxo | Pega e põe conforme a altura. **O dono não aprovou** ombros, braços, mãos e rosto (23/12/2026) |
+| npc54, fora | `homem_p19`, loiro-escuro | Refaz o que ele não aprovou. Ele andou com ela em 24/12/2026: a travada sumiu, e sobrou um micro defeito (230). **Falta ele jogar o resto** |
 | npc55 | `homem_p20`, prateado | Igual à npc54, com a luta inteira do npc_z08 no nosso corpo. **O dono aprovou a luta** em 24/12/2026, com a mão, o rosto e a posição; não o rolar nem o pescoço, refeitos na npc56. Cavar, empurrar e guardar no bolso só para ver, na ficha |
-| npc56 | `homem_p21`, azul | Igual à npc55, com o rolar da npc53, o pescoço erguido, a coxa sem dente, o agachar na mesma altura parada e andando, e a mão com cada dedo por si. O dono jogou em 24/12/2026: "está muito bom" |
-| npc57 | `homem_p22`, ruivo | **A mais nova.** Igual à npc56, com a interação com objetos refeita: apoia a mão no banco e na cerca sem quebrar o pulso; luta com graveto e espada em um conjunto só, com guarda, passos, defesa e três golpes seguidos; pega do chão sem o dedo entrar nele; e leva o balde longe da perna. **Falta o dono jogar** |
+| npc56, fora | `homem_p21`, azul | Igual à npc55, com o rolar da npc53, o pescoço erguido, a coxa sem dente, o agachar na mesma altura parada e andando, e a mão com cada dedo por si. O dono jogou em 24/12/2026: "está muito bom" |
+| npc57, fora | `homem_p22`, ruivo | Igual à npc56, com a interação com objetos refeita: apoia a mão no banco e na cerca sem quebrar o pulso; luta com graveto e espada em um conjunto só, com guarda, passos, defesa e três golpes seguidos; pega do chão sem o dedo entrar nele; e leva o balde longe da perna. **Aprovada pelo dono** em 24/12/2026 |
+| npc58, fora do mapa | `homem_p22`, cor de mel | Igual à npc57, escrita por molde e pacotes. É a prova da 211 |
+| npc59 | `homem_p23`, verde | **O homem padrão** (molde `homem_padrao`). Igual à npc57, com três consertos: as pernas certas ao levar a caixa grande de costas e de lado, o ombro sem "dente" no chute, e a enxada longe do peito ao capinar. **Aprovada pelo dono** em 24/12/2026: "muito bom, e muito polido". Ele achou um calo no ombro em guarda (249) |
+| npc60 | `mulher_p6`, vermelho | **A mulher padrão** (molde `mulher_padrao`) **e quem o jogador controla ao começar.** A primeira com tudo o que o homem tem: luta, armas, objetos, passagens e expressões, no corpo da npc34. Mão mais fina; andar, começar e parar gravados por mulher; rosto sem marca embaixo das expressões. **Aprovada pelo dono** em 24/12/2026. Ele achou um defeito na coxa ao chutar (250) |
+| npc61 | `mulher_p6`, roxo | Igual à npc60, com olhos vivos (a íris se move e encolhe no susto), trocas de golpe sem salto, a mão por fora da face ao subir no muro, a descida da escada da vara ao degrau, e a caixa grande levada pela alça de corda. **Falta o dono jogar** |
+| npc62 | `homem_p23`, azul | Igual à npc59, com o mesmo que a npc61 trouxe. **Falta o dono jogar** |
+| npc63 | `mulher_p7`, loiro-mel | Igual à npc61, com o ombro sem calo na guarda e a coxa sem degrau no chute. **Falta o dono jogar** |
+| npc64 | `homem_p24`, vinho | Igual à npc62, com o ombro sem calo e o andar mais firme: o joelho que apoia cede menos, e cada pé segue a sua linha. **Falta o dono jogar** |
+| npc65 | `homem_p25`, verde-azulado | **O homem mais novo.** Igual à npc64, com o ombro que acompanha os cinco socos, como na npc55, pedido do dono. **Falta o dono jogar** |
+| npc66 | `mulher_p8`, rosa | **A mulher mais nova.** Igual à npc63, com o ombro mais solto nos socos, mas não tanto quanto o dele: solto de todo, encostava no queixo (escolha do Claude). **Falta o dono jogar** |
 
 - **A npc31 e a npc34 sobem em mesa, muro e escada como o homem,** a pedido do dono em 23/12/2026.
 - **Os movimentos crescem em camadas,** ideia do dono, aprovada em 23/12/2026: uma "tabela pai" com os básicos (parado, começar, andar, correr, parar, virar), e os mais avançados em outras, por cima. Uma camada só avança quando a de baixo está aprovada por ele. As camadas estão no `movimento_novo.md`.
 - **A base vem primeiro,** decisão do dono em 23/12/2026: movimento e pegada antes de salvar em qualquer momento, de ferramentas que mudam o mundo e de cooperação.
 - **A pegada também tem uma tabela pai,** ideia do dono em 23/12/2026: o objeto diz a sua classe (espada, balde), a classe diz a pegada, e o objeto só fala quando é diferente, como um espadão de duas mãos.
+- **As pessoas também:** o que o dono aprova sobe para o pai, e a pessoa nova já nasce com ele. Proposta do Claude, aprovada em 24/12/2026 (`estrutura.md`, `pacotes.json`).
 - Quem a pessoa é fica separado de como ela é. Trocar a aparência não pode quebrar nada.
 - Cada pessoa tem um número fixo (npc01, npc02...) e usa um molde, como `feminino` ou `masculino`.
 - O npc06 é o fazendeiro, adaptado por nós a partir da fazendeira, que é o npc07.
 - **Por enquanto, todos ficam parados, lado a lado, em frente às casinhas,** para escolher o corpo e os movimentos padrão. Ficar parado é o padrão de quem for criado. As características vêm depois do padrão escolhido.
 - **O fazendeiro (npc06) não serve de padrão masculino.** O dono não aprovou. O homem feito do zero já existe (npc39), mas o molde `masculino` ainda é o fazendeiro.
-- **Os corpos padrão são a npc34 (mulher) e a npc39 (homem),** por decisão do dono. As fotos estão em `_Docs/aprovadas/`.
+- **As pessoas padrão são a npc60 (mulher) e a npc59 (homem),** aprovadas pelo dono em 24/12/2026. Antes eram a npc34 e a npc39. As fotos das aprovadas estão em `_Docs/aprovadas/`.
 - **O corpo padrão** é o corpo inteiro, só com roupa de baixo lisa, sem detalhe anatômico. Precisa estar certo também de perto e por trás: um evento pode usar outra câmera.
 - **npc_z01 a npc_z08 são os visitantes:** personagens prontos de outros autores, com numeração própria, para comparar. Decisão do dono em 23/12/2026: ficam o mais virgens possível, sem as nossas correções. Ele jogou com os quatro primeiros: nenhum deforma; os do Quaternius são mais redondos, com alguns movimentos exagerados; os do catprisbrey foram os piores, e ele não acha que sirvam de referência. O que achou dos outros quatro está no `relatorio.md`.
 - **Velocidade de andar e correr:** ainda não decidida. O dono notou que os nossos (1,5 e 3,4 m/s) são lentos perto dos visitantes (correm a 3,9 a 5,3).
-- O npc10, do 12 ao 25, do 27 ao 30, o 32, o 33, do 35 ao 44 e do 46 ao 50 saíram do mapa a pedido do dono (do 38 em diante, em 23/12/2026). Ele manteve a npc45 e da npc51 em diante, as de grande mudança. As tabelas e os modelos ficam: os corpos novos são feitos a partir dos antigos, e a npc39 é o homem padrão. Continuam na lista "FORA DO MAPA" do Modo Editor.
+- **No mapa, por escolha do dono em 24/12/2026:** npc01 a 04, 07, 08, 11, 26, 31, 45, 55 e da 59 à 64, em uma fila só, a oeste da estrada, do número menor ao maior; e os oito visitantes, ao norte dela, a leste da estrada. Os outros saíram a pedido dele. As tabelas e os modelos ficam: os corpos novos são feitos a partir dos antigos, e os testes usam a npc39. Continuam na lista "FORA DO MAPA" do Modo Editor.
 - O npc04 e o npc05 são testes de visual com modelos de fora.
-- Todas têm o mesmo tamanho de corpo que colide e as mesmas velocidades. Só a npc55, a npc56 e a npc57 andam mais depressa em guarda (1,9 m/s, contra 1,3), para o pé não patinar.
+- Todas têm o mesmo tamanho de corpo que colide e as mesmas velocidades. Só a npc55 em diante anda mais depressa em guarda (1,9 m/s, contra 1,3), para o pé não patinar.
 - No futuro, os NPCs serão gerados por código, e alguns terão nome e missões importantes.
 - Personalidade e características físicas ficam bem mais para a frente.
 
@@ -117,7 +127,7 @@ O que já funciona, com regras provisórias, escolhidas pelo Claude Code:
 
 | Botão | Tocar | Segurar |
 |---|---|---|
-| E, mãos | Pega. Com as mãos ocupadas, sempre solta | |
+| E, mãos | Pega. Com as mãos ocupadas, só as abre: o objeto cai dali, e a pessoa segue o que fazia (pedido do dono, 24/12/2026) | Com algo nas mãos: escolhe onde pôr. O mouse aponta, a roda dele gira, soltar põe, o botão direito desiste |
 | Botão esquerdo, fora da guarda | Usa o que está na mão | |
 | F, usar | Senta, fala, enche o balde. Sem nada perto, usa o que está na mão | Roda com o que dá para fazer com o alvo |
 | G, gestos | Acena | Roda de gestos |
@@ -144,9 +154,12 @@ O que já funciona, com regras provisórias, escolhidas pelo Claude Code:
 - **Graveto, caneca, enxada e espada** vão na mão direita, e a pessoa anda, corre, pula, conversa e senta com eles. Subir muro e escada, não: precisa das duas mãos. Dá para pular a cerca. Escolhas do Claude Code, para testar.
   - Usar: balança o graveto e a espada, bebe da caneca (pode andar) e capina com a enxada, com as duas mãos.
   - **Na guarda,** a espada e o graveto golpeiam no lugar dos socos. A espada fere o dobro ou mais. Com a caneca ou a enxada não se luta.
-  - **Morador:** segurando F nele, "Pegue...", e depois "Na mão..." para usar, arremessar ou largar. Ele não joga se há alguém no caminho: tenta de outro lado ou diz por quê. Escolha do Claude Code: "Em mim" acerta e machuca quem pediu. Ele fica com o objeto enquanto faz outras coisas, e larga se precisar das duas mãos.
+  - **Morador:** segurando F nele, "Pegue...", e depois "Na mão..." para usar, arremessar ou largar. "Largue" solta na hora; em "Vários passos", põe com cuidado (escolha do Claude). Ele não joga se há alguém no caminho: tenta de outro lado ou diz por quê. Escolha do Claude Code: "Em mim" acerta e machuca quem pediu. Ele fica com o objeto enquanto faz outras coisas, e larga se precisar das duas mãos.
 - **Arremessar,** pedido do dono em 22/12/2026: a força é igual para todos, e por isso o pesado vai perto e o leve vai longe. O dano vem do peso e da velocidade na hora da batida. Quem está na frente reage, e quem defende de frente para o objeto. Parede, chão e caixa rebatem. Parado ou rolando devagar, não machuca.
   - Escolhas do Claude Code, para testar: quem mira fica parado; da npc45 em diante, anda devagar e mira só com o mouse; a curva fica vermelha quando vai acertar alguém, com uma ajuda de 12 graus; o dano vai de 1 a 4. Os números estão em `dados/arremesso.json`.
+- **Colocar em um lugar exato,** pedido do dono em 24/12/2026: segurar E mostra o objeto transparente onde vai ficar, verde se dá e vermelho se não. Vale no chão, em mesa e em cima de outra caixa, até 2 m de caminhada. Escolhas do Claude Code, para testar: a tecla, os 15 graus por clique da roda, e poder deixar até um quarto da base para fora.
+- **Cravar,** pedido do dono em 24/12/2026: objeto cortante ou perfurante jogado com força prende em madeira. Hoje: flecha, machadinha e espada. Pedra rebate. Dá para arrancar com E. Escolhas do Claude Code: a flecha é jogada com a mão, porque ainda não há arco; árvore, móvel, caixa, placa e boneco contam como madeira; em gente não prende, só machuca; a casinha ficou de fora.
+- **Mirar em parede:** com o mouse em uma face em pé, joga reto naquele ponto, e não no chão atrás.
 - **Banco:** cabem duas pessoas. Cada móvel terá o seu número de lugares.
 - **Caixa:** uma pessoa leva uma por vez.
 - **Poço:** exige um balde nas mãos.

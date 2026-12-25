@@ -42,11 +42,14 @@ func ao_terminar(cabeca: Cabeca, resultado: Cabeca.Resultado) -> void:
 		sem_saida(cabeca, "indo")
 
 
-## Na vaga, ou aqui mesmo, espera o quanto for preciso.
+## Na vaga, ou aqui mesmo, espera o quanto for preciso. Quase nela e ainda andando, não: há quem rodeie os últimos centímetros sem nunca pisar no ponto.
 func o_que_falta(cabeca: Cabeca) -> Array:
-	if _vaga == null or cabeca.pernas.distancia_ate(_vaga) <= NA_VAGA:
+	if _vaga == null:
 		return []
-	return ["indo", onde, cabeca.falta_ate(_vaga)]
+	var falta := cabeca.pernas.distancia_ate(_vaga)
+	if falta > NA_VAGA:
+		return ["indo", onde, cabeca.falta_ate(_vaga)]
+	return ["chegando", onde, falta] if cabeca.pernas.esta_andando() else []
 
 
 func tentar_de_outro_jeito(cabeca: Cabeca) -> void:
@@ -59,9 +62,9 @@ func sem_saida(cabeca: Cabeca, _etapa: String) -> void:
 		cabeca.desistir(Textos.de("falas.nao_chego_em", [onde.nome]))
 
 
-## Alguém parou na vaga dela, mas ela já está em cima do tapete: a vaga passa a ser onde está.
+## Não alcança o ponto da vaga, mas está em cima do tapete, ou quase nela: a vaga passa a ser onde está.
 func _serve_aqui(cabeca: Cabeca) -> bool:
-	if _vaga == null or not (is_instance_valid(onde) and onde.contem(cabeca.humano.global_position)):
+	if _vaga == null or not is_instance_valid(onde) or not (onde.contem(cabeca.humano.global_position) or cabeca.pernas.distancia_ate(_vaga) <= NA_VAGA):
 		return false
 	_vaga = cabeca.humano.global_position
 	cabeca.parar()

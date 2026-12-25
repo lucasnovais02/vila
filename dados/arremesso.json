@@ -8,7 +8,8 @@
 	"bracos": {"mira": [0, -0.16, -0.03], "solta": [0, 0.24, 0.14], "arma": 0.2, "joga": 0.16, "larga": 0.15, "graus": 40},
 	"a_pedido": {"de_perto": 2, "de_longe": 5, "miras": 5, "folga": 0.7, "erro": 0.6, "rola": 0.3, "alvo_andou": 1},
 	"alvo": {"graus": 12, "perto_do_ponto": 0.8},
-	"voltas": {"caneca": 1, "enxada": 1, "espada": 1, "flor": 1, "graveto": 1},
+	"voltas": {"caneca": 1, "enxada": 1, "espada": 1, "flor": 1, "graveto": 1, "machadinha": 1},
+	"cravar": {"rapidez_minima": 3.5, "graus": 55, "olha_de": 0.3, "endireita": 0.12},
 	"voo": {"quique": 0.35, "atrito": 0.6, "giro_maximo": 25, "freio_no_chao": 1.5, "acaba_abaixo_de": 0.4, "dura_no_maximo": 6},
 	"batida": {
 		"rapidez_minima": 2.5, "joules_por_dano": 12, "dano_maximo": 4, "sobra_na_defesa": 0.12, "sobra_na_pessoa": 0.35,

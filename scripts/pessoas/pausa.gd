@@ -2,12 +2,16 @@ class_name Pausa
 extends Node
 ## Para a animação e os ajustes do esqueleto de quem ninguém vê. O corpo continua andando e trabalhando igual.
 ## Só quem dá passos, espera ou está sentado para. Quem faz algo que depende da pose fica fora disso: ver Humano.pose_importa.
+## Com muita gente na tela, quem só dá passos ou espera é animado um quadro sim, outro não.
 ## Volta antes de aparecer, ou na hora em que alguém pergunta pela pose, como quem mira um golpe nela. Ao voltar, o tempo que passou é dado de uma vez.
 
 ## Metros além da beira da tela. Perto dela a pessoa continua animada, porque a sombra dela pode aparecer.
 const MARGEM := 10.0
 ## Segundos sem parar de novo depois que alguém precisou da pose.
 const ESPERA := 1.0
+## Pessoas à vista a partir das quais a animação delas se reveza, e abaixo das quais volta ao normal.
+const MUITAS := 60
+const POUCAS := 50
 ## Depois da Aparencia, do AnimadorHumano e da câmera, para quem volta já aparecer na pose certa.
 const ORDEM := 10
 
@@ -16,6 +20,7 @@ static var ligada := DisplayServer.get_name() != "headless"
 ## As beiras da tela neste quadro. São as mesmas para todos.
 static var _beiras: Array[Plane] = []
 static var _quadro := -1
+static var _quantas_a_vista := 0
 
 @export var humano: Humano
 
@@ -23,6 +28,10 @@ var _aparencia: Aparencia
 ## Quando parou, e até quando não para, em passos da física.
 var _desde := 0
 var _acordada_ate := 0
+var _esta_a_vista := false
+var _reveza := false
+## Segundos que a animação ainda não andou, quando se reveza.
+var _falta_andar := 0.0
 
 
 func _ready() -> void:
@@ -31,31 +40,73 @@ func _ready() -> void:
 	set_process(false)
 
 
+func _exit_tree() -> void:
+	_contar(false)
+
+
 func parada() -> bool:
-	return is_processing()
+	return is_processing() and not _reveza
+
+
+func reveza() -> bool:
+	return _reveza
 
 
 ## Chamada pelo Humano de vez em quando.
 func conferir() -> void:
-	if ligada and not parada() and Engine.get_physics_frames() >= _acordada_ate and not humano.pose_importa() and not _a_vista():
-		_aparencia = humano.aparencia
-		_desde = Engine.get_physics_frames()
-		_aparencia.animar_sozinha(false)
-		set_process(true)
+	if not ligada or parada():
+		return
+	var a_vista := _a_vista()
+	_contar(a_vista)
+	if _reveza and (not a_vista or _quantas_a_vista < POUCAS):
+		_voltar_ao_normal()
+	if _reveza or Engine.get_physics_frames() < _acordada_ate or a_vista and _quantas_a_vista < MUITAS or humano.pose_importa():
+		return
+	_aparencia = humano.aparencia
+	_reveza = a_vista
+	_falta_andar = 0.0
+	_desde = Engine.get_physics_frames()
+	_aparencia.animar_sozinha(false)
+	set_process(true)
 
 
 ## Alguém vai usar a pose: ela fica certa agora, e continua por um tempo.
 func voltar() -> void:
 	_acordada_ate = Engine.get_physics_frames() + int(ESPERA * Engine.physics_ticks_per_second)
-	if parada():
-		set_process(false)
-		_aparencia.animar_sozinha(true, float(Engine.get_physics_frames() - _desde) / Engine.physics_ticks_per_second)
+	if is_processing():
+		_voltar_ao_normal()
 
 
-## Só roda enquanto está parada.
-func _process(_delta: float) -> void:
-	if not ligada or humano.pose_importa() or _a_vista():
+func _voltar_ao_normal() -> void:
+	set_process(false)
+	var passaram := _falta_andar if _reveza else float(Engine.get_physics_frames() - _desde) / Engine.physics_ticks_per_second
+	_reveza = false
+	_aparencia.animar_sozinha(true, passaram)
+
+
+## Só roda enquanto está parada ou se reveza.
+func _process(delta: float) -> void:
+	if _reveza:
+		_revezar(delta)
+	elif not ligada or humano.pose_importa() or _a_vista():
 		voltar()
+
+
+
+func _revezar(delta: float) -> void:
+	if not ligada or humano.pose_importa():
+		voltar()
+	elif not get_tree().paused:
+		_falta_andar += delta
+		if (Engine.get_process_frames() + humano.vez) % 2 == 0:
+			_aparencia.avancar(_falta_andar)
+			_falta_andar = 0.0
+
+
+func _contar(a_vista: bool) -> void:
+	if a_vista != _esta_a_vista:
+		_esta_a_vista = a_vista
+		_quantas_a_vista += 1 if a_vista else -1
 
 
 func _a_vista() -> bool:

@@ -9,6 +9,8 @@ const TABELA := "res://dados/pegar.json"
 ## De quantas direções a mão pode chegar a um cabo, e de quantas a pessoa pode chegar a um objeto no chão.
 const VOLTAS := 24
 const RUMOS: Array[float] = [0.0, 0.5, -0.5, 1.0, -1.0, 1.5, -1.5]
+## Correndo, quanto da descida o corpo ainda desliza até o lugar. O resto é já parado, com a mão chegando.
+const PARTE_DESLIZANDO := 0.8
 ## Ao recuar: o passo inteiro ou, sem espaço, parte dele.
 const PARTES_DO_PASSO: Array[float] = [1.0, 0.66, 0.33]
 ## Quanto pesa, ao escolher como a mão chega: os dedos seguirem o braço, a palma olhar para baixo, ela olhar para o meio do objeto, o polegar ficar do lado certo do cabo e a pessoa não dar a volta.
@@ -37,12 +39,17 @@ const PROCURA: Array[float] = [0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6]
 const OLHA_DE := 1.75
 const PLANO := 0.07
 const FOLGA := 0.03
+## Quem escolhe o ponto pode deixar uma beirada para fora: esta parte tem de ficar apoiada.
+const QUASE_TODO := 0.75
+## Em que partes do caminho até lá se confere se a pessoa cabe.
+const PARTES_DO_CAMINHO: Array[float] = [0.33, 0.66]
 ## Em que partes do comprimento e da largura do objeto se olha o que há debaixo.
 const AO_LONGO: Array[float] = [0.02, 0.25, 0.5, 0.75, 0.98]
 const NA_LARGURA: Array[float] = [0.1, 0.5, 0.9]
 
-## VIRA para o objeto. Para pôr, ERGUE o que tem na mão e, se é em uma mesa, AVANCA até ela. DESCE, e no fim toca. SOBE. Da mesa, RECUA um passo, para nada passar por ela, e GUARDA, que é ficar com ele do jeito de levar.
-enum Fase { VIRA, ERGUE, AVANCA, DESCE, SOBE, RECUA, GUARDA }
+## VAI até lá, no ritmo em que vinha, e se vira. Para pôr em uma mesa, ERGUE o que leva enquanto dá o último passo. DESCE, já com a mão a caminho e o corpo ainda chegando, e no fim toca. SOBE. Se o que pegou bateria na mesa, RECUA um passo com ele.
+## Uma fase começa antes de a outra parar, e ninguém espera ficar em pé: do meio da subida em diante, a pose vira a de levar, ou a de andar, aos poucos.
+enum Fase { VAI, ERGUE, DESCE, SOBE, RECUA }
 
 static var tabela: Dictionary = Tabela.ler(TABELA)
 
@@ -64,18 +71,23 @@ var _tocou := false
 var _no_movimento := false
 ## O objeto está, ou vai, em cima de alguma coisa, e não no chão.
 var _no_alto := false
-## Onde o corpo fica no toque, e para onde recua depois.
+## Onde o corpo fica no toque, de que lado chega, e para onde recua depois.
 var _lugar := Vector3.ZERO
+var _rumo := Vector3.BACK
 var _volta_a := Vector3.ZERO
+## A que rapidez vai até lá, em m/s, e de onde o corpo saiu nesta fase.
+var _rapidez := 0.0
+var _de_onde := Vector3.ZERO
 ## Onde o objeto está, ou vai ficar, no mundo.
 var _alvo: Transform3D
 ## Como a mão direita chega ao cabo, no mundo. Vazio se são as duas mãos.
 var _contato := {}
 ## Onde o movimento tinha a mão no toque. Infinito antes dele.
 var _mao_no_toque := Vector3.INF
-## Quanto ela já subiu desde o toque.
-var _subiu := Vector3.ZERO
-var _se_ajeita: Tween
+## A mão direita como estava por último, vista pela pessoa: é de lá que ela sai, aos poucos, depois que acaba.
+var _por_ultimo := {}
+## Em que passo da física ela começou a ir para o jeito de levar. Negativo antes disso.
+var _guarda_desde := -1
 
 
 func _init(de_quem: Humano) -> void:
@@ -88,6 +100,11 @@ func sabe() -> bool:
 
 func ativa() -> bool:
 	return _item != null
+
+
+## Começou, e a mão ainda não tocou.
+func a_caminho() -> bool:
+	return ativa() and not _tocou
 
 
 # ---------- começar
@@ -106,11 +123,55 @@ func pegar(item: Carregavel) -> bool:
 ## Põe o que está nas mãos neste ponto, ou, sem ele, no que houver à frente. Devolve se há onde.
 func por(ponto: Variant = null) -> bool:
 	var item := humano.carregador.item
-	var plano := _planejar(item, Transform3D(Basis(Vector3.UP, item.global_rotation.y), ponto), [0.0]) if ponto != null else _achar_lugar(item)
+	return por_conforme(_planejar(item, Transform3D(Basis(Vector3.UP, item.global_rotation.y), ponto), [0.0]) if ponto != null else _achar_lugar(item))
+
+
+## Com um plano de "plano_para" ou de "plano_de_agora". Devolve se ele servia.
+func por_conforme(plano: Dictionary) -> bool:
 	if plano.is_empty():
 		return false
-	_comecar(item, plano, true)
+	_comecar(humano.carregador.item, plano, true)
 	return true
+
+
+## O que "por" faria sozinha, sem fazer. Vazio se não há onde.
+func plano_de_agora() -> Dictionary:
+	return _achar_lugar(humano.carregador.item)
+
+
+## Para pôr o que está nas mãos com o meio dele neste ponto: "alvo" é onde ele fica. Sem o giro, em radianos, vale o melhor para a mão. Vazio se não cabe, se não fica apoiado, ou se a pessoa não chega lá.
+func plano_para(ponto: Vector3, giro := NAN) -> Dictionary:
+	if is_finite(giro):
+		return _plano_virado(ponto, giro)
+	var melhor := {}
+	for volta in (1 if humano.carregador.esta_carregando() else VOLTAS_NO_LUGAR):
+		var plano := _plano_virado(ponto, humano.rotation.y + TAU * volta / VOLTAS_NO_LUGAR)
+		if not plano.is_empty() and (melhor.is_empty() or plano.contato.get("nota", 0.0) > melhor.contato.get("nota", 0.0)):
+			melhor = plano
+	return melhor
+
+
+func _plano_virado(ponto: Vector3, giro: float) -> Dictionary:
+	var item := humano.carregador.item
+	var alvo := _apoiado(item, onde_ficaria(ponto, giro), QUASE_TODO)
+	if not alvo.origin.is_finite():
+		return {}
+	var plano := _planejar(item, alvo, [0.0])
+	if plano.is_empty() or plano.contato.get("nota", 0.0) < NOTA_MINIMA:
+		return {}
+	if not plano.chega.is_finite():
+		return plano if plano.longe <= MAIS_LONGE[-1] + tabela.folga else {}
+	var ate: Vector3 = plano.chega - humano.global_position
+	if ate.length() > tabela.anda_ate or PARTES_DO_CAMINHO.any(func(parte: float) -> bool: return not humano.cabe_em(humano.global_position + ate * parte)):
+		return {}
+	return plano
+
+
+## O mesmo lugar, caiba ou não: é o que se mostra a quem escolhe.
+func onde_ficaria(ponto: Vector3, giro: float) -> Transform3D:
+	var virado := Basis(Vector3.UP, giro)
+	var item := humano.carregador.item
+	return Transform3D(virado, ponto - (virado * Formas.caixa(item).get_center()).slide(Vector3.UP) + Vector3.DOWN * item.base())
 
 
 func _comecar(item: Carregavel, plano: Dictionary, pondo: bool) -> void:
@@ -121,33 +182,38 @@ func _comecar(item: Carregavel, plano: Dictionary, pondo: bool) -> void:
 	_fundo = plano.fundo
 	_alvo = plano.alvo
 	_contato = plano.contato
+	_rumo = plano.rumo
 	_tempo = 0.0
 	_tocou = false
+	_guarda_desde = -1
 	_mao_no_toque = Vector3.INF
+	_por_ultimo = {}
 	_no_movimento = false
 	_no_alto = _alvo.origin.y - humano.global_position.y > tabela.mesa
 	_lugar = plano.chega if plano.chega.is_finite() else humano.global_position
-	_volta_a = _atras(plano.rumo, 0.0 if _contato.is_empty() else (item as ObjetoDeMao).ate_a_ponta())
+	_rapidez = maxf(0.0, humano.velocity.dot(humano.global_position.direction_to(_lugar)))
 	_montar_as_fases()
 	humano.manobra.acabou.connect(_acabar, CONNECT_ONE_SHOT)
-	humano.manobra.pegar(Vector3.INF if Fase.AVANCA in _fases else plano.chega, tabela.rapidez, _guiar)
-	humano.passo.fixar_giro(atan2(plano.rumo.x, plano.rumo.z))
+	humano.manobra.pegar(_guiar)
+	humano.animador.arranque.livre = false
+	if _pondo and _com_as_duas():
+		humano.aparencia.levar(_levar)
 
 
 func _montar_as_fases() -> void:
-	var uma := not _contato.is_empty()
-	_fases = [Fase.VIRA]
-	if _pondo:
-		if uma or _no_alto:
-			_fases.append(Fase.ERGUE)
-		if _no_alto:
-			_fases.append(Fase.AVANCA)
+	_fases = [Fase.VAI]
+	if _pondo and _no_alto:
+		_fases.append(Fase.ERGUE)
 	_fases.append_array([Fase.DESCE, Fase.SOBE])
-	if not _pondo:
-		if _no_alto:
+	if not _pondo and _no_alto:
+		var comprido := 0.0 if _com_as_duas() else (_item as ObjetoDeMao).ate_a_ponta()
+		if _com_as_duas() or comprido > tabela.curto:
+			_volta_a = _atras(_rumo, comprido)
 			_fases.append(Fase.RECUA)
-		if uma or _no_alto:
-			_fases.append(Fase.GUARDA)
+
+
+func _com_as_duas() -> bool:
+	return _contato.is_empty()
 
 
 ## Um passo para trás, mais longo se o objeto é comprido, ou o que o espaço deixar.
@@ -172,13 +238,14 @@ func _planejar(item: Carregavel, alvo: Transform3D, rumos: Array[float]) -> Dict
 	if altura > tabela.mais_alto:
 		return {}
 	var plano := _para_a_altura(altura, 2 if duas else 1)
+	var distancia := (pega - humano.global_position).slide(Vector3.UP).length()
 	var direto := (pega - humano.global_position).slide(Vector3.UP).normalized()
 	if direto == Vector3.ZERO:
 		direto = humano.global_basis.z
 	var melhor := -INF
 	for desvio: float in [_ate_a_face(alvo, direto)] if duas else rumos:
 		var rumo := direto.rotated(Vector3.UP, desvio)
-		var longe: float = plano.pernas + _meia_fundura(item, alvo, rumo) if duas else plano.frente
+		var longe: float = plano.pernas + _meia_fundura(item, alvo, rumo) if duas else plano.frente + clampf(distancia - plano.frente, 0.0, tabela.estica)
 		var chega := _chegar(pega, rumo, longe)
 		if desvio != 0.0 and not chega.is_finite():
 			continue
@@ -186,9 +253,9 @@ func _planejar(item: Carregavel, alvo: Transform3D, rumos: Array[float]) -> Dict
 		var nota: float = contato.get("nota", 0.0) - absf(desvio) * (PESO_DA_VOLTA_NO_CHAO if humano.dedos_no_chao else PESO_DA_VOLTA)
 		if nota > melhor:
 			melhor = nota
-			plano.merge({"rumo": rumo, "chega": chega, "contato": contato, "alvo": alvo}, true)
+			plano.merge({"rumo": rumo, "chega": chega, "contato": contato, "alvo": alvo, "longe": distancia - longe}, true)
 	if melhor == -INF: # não há lugar de frente para a face: de onde ela está
-		plano.merge({"rumo": direto, "chega": Vector3.INF, "contato": {}, "alvo": alvo}, true)
+		plano.merge({"rumo": direto, "chega": Vector3.INF, "contato": {}, "alvo": alvo, "longe": INF}, true)
 	return plano
 
 
@@ -329,19 +396,21 @@ func _nas_pernas(item: Carregavel, plano: Dictionary) -> float:
 	return maxf(0.0, plano.pernas - (visto * Formas.caixa(item)).position.z)
 
 
-## Este lugar, na altura do que há de mais alto debaixo do objeto. Infinito se ele não fica apoiado por inteiro ou não cabe.
-func _apoiado(item: Carregavel, alvo: Transform3D) -> Transform3D:
+## Este lugar, na altura do que há de mais alto debaixo do objeto. Infinito se ele não cabe, ou se menos que esta parte dele, ou o meio, fica apoiada.
+func _apoiado(item: Carregavel, alvo: Transform3D, parte := 1.0) -> Transform3D:
 	var caixa := Formas.caixa(item)
 	var deitado := caixa.size.x > caixa.size.z
 	var alto := -INF
-	var baixo := INF
+	var apoios: Array[float] = []
 	for a in AO_LONGO:
 		for l in NA_LARGURA:
 			var chao := _apoio(alvo * (caixa.position + caixa.size * (Vector3(a, 0.0, l) if deitado else Vector3(l, 0.0, a))))
-			alto = maxf(alto, chao)
-			baixo = minf(baixo, chao)
-			if alto - baixo > PLANO or not is_finite(chao):
-				return Transform3D(alvo.basis, Vector3.INF)
+			apoios.append(chao)
+			if is_finite(chao):
+				alto = maxf(alto, chao)
+	var no_ar := func(chao: float) -> bool: return not is_finite(chao) or alto - chao > PLANO
+	if no_ar.call(apoios[apoios.size() / 2]) or apoios.filter(no_ar).size() > apoios.size() * (1.0 - parte):
+		return Transform3D(alvo.basis, Vector3.INF)
 	alvo.origin.y = alto - item.base() # apoiado pelo que ele tem de mais baixo, como a lâmina da enxada
 	if item.cabe_em(alvo.translated(Vector3.UP * FOLGA), [humano.get_rid()]):
 		return alvo
@@ -355,33 +424,37 @@ func _guiar(delta: float) -> bool:
 	if not is_instance_valid(_item):
 		_item = null
 		return true
+	if humano.carregador.item != _item and not (_pondo and _tocou):
+		return true # largado no caminho: já não é dela
 	_tempo += delta
-	var linha: Dictionary = tabela.movimentos[_movimento]
+	_olhar_para_ele()
+	var em_pe: float = tabela.movimentos[_movimento].em_pe
 	match _fase():
-		Fase.VIRA:
-			humano.animador.mover(0.0, _pondo and _contato.is_empty())
-			if absf(humano.passo.curva_que_falta()) < tabela.vira_antes:
+		Fase.VAI:
+			if _ir_ate_la(delta):
 				return _proxima()
-		Fase.ERGUE, Fase.GUARDA:
-			if not _no_movimento:
-				humano.animador.mover(0.0, _contato.is_empty())
+		Fase.ERGUE:
+			_deslizar(_lugar, _macio(_andou()), delta)
 			if _andou() >= 1.0:
 				return _proxima()
-		Fase.AVANCA, Fase.RECUA:
-			var para := _lugar if _fase() == Fase.AVANCA else _volta_a
-			humano.global_position = humano.global_position.move_toward(para, tabela.rapidez * delta)
-			humano.animador.encarando = _fase() == Fase.RECUA
-			humano.animador.mover(tabela.rapidez, _contato.is_empty(), Vector3.BACK if _fase() == Fase.AVANCA else Vector3.FORWARD)
-			if humano.global_position.is_equal_approx(para):
-				return _proxima()
 		Fase.DESCE:
-			_ir_para(lerpf(linha.em_pe, _baixo, smoothstep(0.0, 1.0, _andou())), delta)
-			if _tempo >= _dura() + tabela.espera_no_toque:
+			humano.global_position = _chegando()
+			_ir_para(lerpf(em_pe, _baixo, _macio(_andou())), delta)
+			if _tempo >= _dura():
 				_tocar()
 				return _proxima()
 		Fase.SOBE:
-			_ir_para(lerpf(_baixo, linha.em_pe, smoothstep(0.0, 1.0, _andou())), delta)
-			if _andou() >= 1.0 or _andou() >= tabela.sai_andando and _fases.size() == 1 and humano.direcao != Vector3.ZERO:
+			_ir_para(lerpf(_baixo, em_pe, _macio(_andou())), delta)
+			var anda := humano.direcao != Vector3.ZERO
+			if not _pondo and _fases.size() == 1 and _andou() >= tabela.guarda_de:
+				_guardar()
+			if _andou() >= tabela.sobe_ate[0 if anda else 1]:
+				return anda or _proxima()
+		Fase.RECUA:
+			_deslizar(_volta_a, smoothstep(0.0, 1.0, _andou()), delta)
+			if _andou() >= tabela.guarda_ao_recuar:
+				_guardar()
+			if _andou() >= 1.0 or humano.direcao != Vector3.ZERO:
 				return _proxima()
 	return false
 
@@ -390,62 +463,150 @@ func _fase() -> Fase:
 	return _fases[0]
 
 
-## Segundos da fase de agora.
+## A cabeça vai antes da mão. Do meio da descida em diante, quem a abaixa é o movimento.
+func _olhar_para_ele() -> void:
+	if _fase() in [Fase.VAI, Fase.ERGUE] or _fase() == Fase.DESCE and _andou() < tabela.olha_ate:
+		humano.aparencia.olhar_para(_alvo.origin, true)
+
+
+## Segundos da fase de agora. O pesado demora mais.
 func _dura() -> float:
-	if _fase() in [Fase.ERGUE, Fase.GUARDA]:
-		return tabela.ajeita
-	var linha: Array = tabela.movimentos[_movimento]["sobe" if _fase() == Fase.SOBE else "desce"]
-	return lerpf(linha[0], linha[1], _fundo)
+	if _fase() == Fase.ERGUE:
+		return maxf(tabela.ajeita, _de_onde.distance_to(_lugar) / tabela.rapidez * 1.5)
+	if _fase() == Fase.RECUA:
+		return _de_onde.distance_to(_volta_a) / tabela.rapidez * 1.5
+	return _segundos("sobe" if _fase() == Fase.SOBE else "desce")
+
+
+func _segundos(qual: String) -> float:
+	var linha: Array = tabela.movimentos[_movimento][qual]
+	return lerpf(linha[0], linha[1], _fundo) * (1.0 + _item.mass * tabela.por_quilo)
 
 
 ## Quanto da fase de agora já foi, de 0 a 1.
 func _andou() -> float:
-	return minf(_tempo / _dura(), 1.0)
+	return minf(_tempo / maxf(_dura(), 0.001), 1.0)
 
+
+## O corpo sai e chega aos poucos. Ao subir, sai com mais impulso.
+func _macio(parte: float) -> float:
+	return smoothstep(0.0, 1.0, 1.0 - pow(1.0 - parte, tabela.impulso[1 if _fase() == Fase.SOBE else 0]))
+
+
+# ---------- levar o corpo
+
+## Anda até perto o bastante para já ir se abaixando. Quem vinha correndo só perde o embalo no fim. Devolve se chegou, e já quase virada.
+func _ir_ate_la(delta: float) -> bool:
+	var falta := (_lugar - humano.global_position).slide(Vector3.UP)
+	var longe := falta.length()
+	var ao_lado: float = tabela.antes_da_mesa if _fases[1] == Fase.ERGUE else maxf(tabela.desliza, _rapidez * _segundos("desce") * PARTE_DESLIZANDO / 2.0)
+	var olha := falta if longe > tabela.anda_de_frente else _rumo
+	humano.passo.fixar_giro(atan2(olha.x, olha.z))
+	if longe <= ao_lado:
+		if absf(angle_difference(humano.rotation.y, atan2(_rumo.x, _rumo.z))) < tabela.vira_antes:
+			return true
+		_rapidez = 0.0
+	else:
+		var a_passo: float = tabela.rapidez if not humano.carregador.esta_carregando() or not _pondo else tabela.rapidez_com_carga
+		var ate := sqrt(a_passo * a_passo + 2.0 * tabela.freio * (longe - ao_lado)) if _rapidez > a_passo else a_passo
+		_rapidez = minf(ate, maxf(_rapidez, move_toward(_rapidez, a_passo, humano.aceleracao * delta)))
+		humano.global_position += falta.limit_length(_rapidez * delta)
+	humano.animador.encarando = false
+	humano.animador.mover(_rapidez, _pondo and _com_as_duas())
+	return false
+
+
+## Do embalo que trazia até parar no lugar, sem tranco.
+func _chegando() -> Vector3:
+	var falta := _de_onde.distance_to(_lugar)
+	var dura := _dura() * PARTE_DESLIZANDO
+	if _rapidez > 0.0:
+		dura = minf(dura, 3.0 * falta / _rapidez) # com mais tempo que isto, passaria do lugar e voltaria
+	var s := minf(_tempo / maxf(dura, 0.001), 1.0)
+	var foi := (3.0 - 2.0 * s) * s * s * falta + _rapidez * dura * s * (1.0 - s) * (1.0 - s)
+	return _de_onde.move_toward(_lugar, foi)
+
+
+## Um passo, para a frente ou para trás, sem deixar de olhar para o objeto.
+func _deslizar(ate: Vector3, parte: float, delta: float) -> void:
+	var antes := humano.global_position
+	humano.global_position = _de_onde.lerp(ate, parte)
+	humano.animador.encarando = true
+	humano.animador.mover(antes.distance_to(humano.global_position) / delta, _com_as_duas(), humano.global_basis.inverse() * (ate - _de_onde))
+
+
+# ---------- de uma fase à outra
 
 ## Devolve se não há mais nenhuma.
 func _proxima() -> bool:
 	_fases.pop_front()
-	_tempo = 0.0
-	var aparencia := humano.aparencia
-	if humano.dedos_no_chao and not _contato.is_empty():
-		var perto := not _fases.is_empty() and _fase() in [Fase.DESCE, Fase.SOBE]
-		aparencia.parar_os_dedos(Empunhadura.DIREITA, _contato.chao if perto else -INF)
 	if _fases.is_empty():
 		return true
-	if _fase() == Fase.DESCE and not _no_movimento or _fase() == Fase.ERGUE and not _no_alto:
-		_por_no_movimento()
-	elif _fase() in [Fase.RECUA, Fase.GUARDA] and _no_movimento:
-		_no_movimento = false
-		humano.animador.terminar()
-	if _contato.is_empty():
-		if _pondo:
-			if not _tocou:
-				aparencia.levar(_levar)
-		elif _fase() == Fase.DESCE:
-			aparencia.segurar(_item, Maos.Jeito.LADOS, _dura() * 0.9, true)
-	elif _fase() == Fase.ERGUE:
-		aparencia.por_o_braco("", tabela.ajeita) # a pose de levar puxaria a mão
-		aparencia.usar_a_esquerda(null)
-		aparencia.apoiar_maos(_onde_a_mao)
-		_ajeitar(_na_mao().affine_inverse() * _alvo)
-	elif _fase() == Fase.DESCE and not _pondo:
-		aparencia.apoiar_maos(_onde_a_mao)
-		aparencia.fechar_a_mao(Empunhadura.DIREITA, Pegadas.encaixes.get(aparencia.corpo, {}).get("aberta", {}))
-	elif _fase() == Fase.GUARDA:
-		humano.carregador.acertar()
-		_ajeitar(_item.encaixe_nas_maos(aparencia))
+	_tempo = 0.0
+	_de_onde = humano.global_position
+	humano.passo.fixar_giro(atan2(_rumo.x, _rumo.z))
+	match _fase():
+		Fase.ERGUE:
+			if not _com_as_duas():
+				_levar_a_mao()
+		Fase.DESCE:
+			_por_no_movimento()
+			if _com_as_duas():
+				if not _pondo:
+					humano.aparencia.segurar(_item, Maos.Jeito.LADOS, _dura() * 0.9, true)
+				return false
+			if humano.dedos_no_chao:
+				humano.aparencia.parar_os_dedos(Empunhadura.DIREITA, _contato.chao)
+			if not _pondo:
+				humano.aparencia.apoiar_maos(_onde_a_mao)
+				humano.aparencia.fechar_a_mao(Empunhadura.DIREITA, Pegadas.encaixes.get(humano.aparencia.corpo, {}).get("aberta", {}))
+			elif not _no_alto:
+				_levar_a_mao()
+		Fase.RECUA:
+			_largar_o_movimento()
+			humano.animador.terminar()
 	return false
+
+
+## A mão com o objeto sai do lado do corpo e vai para onde vai pô-lo.
+func _levar_a_mao() -> void:
+	var aparencia := humano.aparencia
+	aparencia.por_o_braco("", tabela.ajeita) # a pose de levar puxaria a mão
+	aparencia.usar_a_esquerda(null)
+	aparencia.apoiar_maos(_onde_a_mao)
+	(_item as ObjetoDeMao).girar_na_mao(_na_mao().affine_inverse() * _alvo, tabela.ajeita * 0.9)
+
+
+## O braço vai para o jeito de levar sem esperar o corpo acabar de subir, e o objeto gira na mão.
+func _guardar() -> void:
+	if _guarda_desde >= 0 or _com_as_duas():
+		return
+	_guarda_desde = Engine.get_physics_frames()
+	humano.carregador.acertar()
+	(humano.carregador.item as ObjetoDeMao).girar_na_mao(humano.carregador.item.encaixe_nas_maos(humano.aparencia), tabela.ajeita)
+
+
+## De 1, onde o movimento a leva, a 0, no jeito de levar.
+func _falta_guardar() -> float:
+	return 1.0 if _guarda_desde < 0 else 1.0 - smoothstep(0.0, tabela.guarda, (Engine.get_physics_frames() - _guarda_desde) / float(Engine.physics_ticks_per_second))
 
 
 func _por_no_movimento() -> void:
 	_no_movimento = true
 	var linha: Dictionary = tabela.movimentos[_movimento]
-	humano.aparencia.emendar(linha.desce[0] * 0.6)
+	humano.animador.encarando = false
+	humano.aparencia.emendar(_dura() * tabela.emenda_ao_descer)
 	humano.animador.fazer(_movimento)
 	_instante = linha.em_pe
 	humano.aparencia.por_no_ponto(_movimento, _instante, _baixo < _instante)
 	humano.aparencia.animacoes.speed_scale = 0.0
+
+
+## A pose de agora, ainda meio abaixada, vira aos poucos a de quem anda ou fica em pé.
+func _largar_o_movimento() -> void:
+	if _no_movimento:
+		_no_movimento = false
+		humano.aparencia.emendar(tabela.emenda_ao_sair)
 
 
 ## O movimento anda até este instante, para a frente ou para trás, até o próximo passo da física.
@@ -477,59 +638,63 @@ func _na_mao() -> Transform3D:
 	return Transform3D(Basis(_contato.palma, _contato.polegar, _contato.dedos), _contato.ponto)
 
 
-## Chega por cima, já virada, e sobe reta, com o objeto como estava. Só depois ela vira para o jeito de levar.
+## Chega por cima, já virada, e sobe reta, com o objeto como estava. Acabou, ela sai aos poucos de onde estava: quem tira o peso são as Maos.
 func _onde_a_mao(lado: String, mao: Vector3) -> Dictionary:
-	if lado != Empunhadura.DIREITA or _fases.is_empty():
+	if lado != Empunhadura.DIREITA:
 		return {}
+	if _fases.is_empty():
+		return _por_ultimo_no_mundo()
 	var peso := 1.0
-	if _pondo:
-		peso = smoothstep(0.0, 1.0, _andou()) if _fase() == Fase.ERGUE else 1.0 - smoothstep(0.0, 0.5, _andou()) if _fase() == Fase.SOBE else 1.0
-	else:
-		peso = smoothstep(0.2, 0.9, _andou()) if _fase() == Fase.DESCE else 1.0 - smoothstep(0.0, 1.0, _andou()) if _fase() == Fase.GUARDA else 1.0
+	if _fase() == Fase.ERGUE or _fase() == Fase.DESCE and not (_pondo and _no_alto):
+		peso = smoothstep(0.0, tabela.mao_chega, _andou())
+	elif _fase() == Fase.SOBE and _pondo:
+		peso = 1.0 - smoothstep(0.0, tabela.sobe_ate[1], _andou())
 	# entre a frente e o lado do corpo, contorna a coxa. Ao subir, já está aberta quando chega nela: o rabo de um cabo comprido passa rente à perna
-	var por_fora := humano.global_basis * Vector3(tabela.por_fora[0], tabela.por_fora[1], tabela.por_fora[2])
-	match _fase():
-		Fase.ERGUE:
-			por_fora *= 1.0 - smoothstep(0.0, 1.0, _andou())
-		Fase.SOBE:
-			por_fora *= 0.0 if _pondo else smoothstep(0.05, 0.6, _andou())
-		Fase.AVANCA, Fase.DESCE:
-			por_fora = Vector3.ZERO
-	var ponto: Vector3 = _contato.ponto + _acima(mao) + por_fora + humano.global_position - _lugar
+	var por_fora := 0.0
+	if _pondo and (_fase() == Fase.ERGUE or _fase() == Fase.DESCE and not _no_alto):
+		por_fora = 1.0 - smoothstep(0.0, tabela.mao_chega, _andou())
+	elif not _pondo and _fase() == Fase.SOBE:
+		por_fora = smoothstep(0.05, 0.6, _andou())
+	elif _fase() == Fase.RECUA:
+		por_fora = 1.0
+	var ponto: Vector3 = _contato.ponto + _acima(mao) + humano.global_basis * Vector3(tabela.por_fora[0], tabela.por_fora[1], tabela.por_fora[2]) * por_fora + humano.global_position - _lugar
 	if _fase() == Fase.SOBE: # as pernas dobradas ocupam a frente
 		var falta: float = minf(humano.to_local(_contato.ponto).z, _na_tabela(_instante)[3] + tabela.livra) - humano.to_local(ponto).z
 		ponto += humano.global_basis.z * maxf(0.0, falta)
-	return _contato.merged({"ponto": ponto, "peso": peso, "curvando": true}, true)
+	var contato := _contato.merged({"ponto": ponto, "peso": peso * _falta_guardar(), "curvando": true}, true)
+	_por_ultimo = contato.duplicate()
+	_por_ultimo.ponto = humano.to_local(ponto)
+	for rumo: String in ["palma", "dedos", "polegar"]:
+		_por_ultimo[rumo] = humano.global_basis.inverse() * (contato[rumo] as Vector3)
+	return contato
+
+
+func _por_ultimo_no_mundo() -> Dictionary:
+	if _por_ultimo.is_empty():
+		return {}
+	var contato := _por_ultimo.duplicate()
+	contato.ponto = humano.to_global(contato.ponto)
+	contato.peso = minf(contato.peso, _falta_guardar())
+	for rumo: String in ["palma", "dedos", "polegar"]:
+		contato[rumo] = humano.global_basis * (contato[rumo] as Vector3)
+	return contato
 
 
 ## Quanto a mão está acima de onde vai tocar, ou tocou. Na mesa, só o bastante para livrá-la. No chão, sobe com o movimento, que são estas "maos", no mundo.
 func _acima(maos: Vector3) -> Vector3:
-	var perto := smoothstep(0.5, 1.0, _andou()) if _fase() == Fase.DESCE else 0.0 # de 0, no alto, a 1, no toque
 	if _no_alto:
-		if _fase() == Fase.SOBE:
-			perto = 0.0 if not _pondo and _andou() >= 0.5 else 1.0 - smoothstep(0.0, 0.5, _andou())
+		var perto := 0.0 # de 0, no alto, a 1, no toque
+		if _fase() == Fase.DESCE:
+			perto = smoothstep(0.0 if _pondo else 0.4, 1.0, _andou())
+		elif _fase() == Fase.SOBE:
+			perto = 1.0 - smoothstep(0.0, tabela.sobe_ate[1], _andou())
 		return Vector3.UP * tabela.livra * (1.0 - perto)
 	if _fase() == Fase.SOBE:
 		if not _mao_no_toque.is_finite():
 			_mao_no_toque = maos
-		_subiu = maos - _mao_no_toque
-		return _subiu
-	if _fase() == Fase.GUARDA: # o movimento já é outro
-		return _subiu
-	return Vector3.UP * maxf(0.0, maos.y - humano.global_position.y - _na_tabela(_baixo)[1]) * (1.0 - perto)
-
-
-## O objeto gira na mão até ficar assim, visto por ela, sem o cabo sair da palma.
-func _ajeitar(para: Transform3D) -> void:
-	var item := _item as ObjetoDeMao
-	if item.pende(): # ele mesmo fica em pé na mão
-		return
-	var cabo := item.cabo.position
-	var de := item.transform.orthonormalized()
-	_se_ajeita = item.create_tween()
-	_se_ajeita.tween_method(func(quanto: float) -> void:
-		var giro := Basis(de.basis.get_rotation_quaternion().slerp(para.basis.get_rotation_quaternion(), quanto))
-		item.transform = Transform3D(giro, (de * cabo).lerp(para * cabo, quanto) - giro * cabo), 0.0, 1.0, tabela.ajeita * 0.9)
+		return maos - _mao_no_toque
+	var falta := 1.0 - smoothstep(0.4, 1.0, _andou()) if _fase() == Fase.DESCE else 1.0
+	return Vector3.UP * maxf(0.0, maos.y - humano.global_position.y - _na_tabela(_baixo)[1]) * falta
 
 
 # ---------- as duas mãos
@@ -540,16 +705,16 @@ func _levar(maos: Vector3) -> void:
 		return
 	var no_peito := 0.0 # de 0, como no toque, a 1, como ela é levada
 	match _fase():
-		Fase.VIRA:
+		Fase.VAI:
 			no_peito = 1.0
 		Fase.ERGUE:
 			no_peito = 1.0 - smoothstep(0.0, 1.0, _andou())
-		Fase.GUARDA:
-			no_peito = smoothstep(0.0, 1.0, _andou())
 		Fase.DESCE:
 			no_peito = 0.0 if _no_alto else 1.0 - smoothstep(0.0, 0.95, _andou())
 		Fase.SOBE:
-			no_peito = 0.0 if _no_alto else smoothstep(0.1, 1.0, _andou())
+			no_peito = 0.0 if _no_alto else smoothstep(0.1 * tabela.sobe_ate[1], tabela.sobe_ate[1], _andou())
+		Fase.RECUA:
+			no_peito = smoothstep(0.3, 1.0, _andou())
 	_item.global_transform = _entre_o_toque_e_o_peito(_acima(maos), no_peito)
 
 
@@ -584,27 +749,19 @@ func _acabar() -> void:
 	var item := _item
 	_item = null
 	_fases.clear()
+	_largar_o_movimento()
 	humano.animador.encarando = false
 	var aparencia := humano.aparencia
 	aparencia.levar(Callable())
 	aparencia.apoiar_maos(Callable())
 	aparencia.parar_os_dedos(Empunhadura.DIREITA, -INF)
-	if _se_ajeita != null and _se_ajeita.is_valid() and not (_tocou and not _pondo):
-		_se_ajeita.kill()
-	if not is_instance_valid(item):
+	if not is_instance_valid(item) or humano.carregador.item != item:
 		return
-	if _pondo:
-		if not _tocou and humano.carregador.item == item:
-			item.mudar_de_ponto(item.onde_fica(aparencia), item.encaixe_nas_maos(aparencia))
-			humano.carregador.acertar()
-	elif not _tocou:
-		if humano.carregador.item == item:
-			humano.carregador.entregar()
+	if not _pondo and not _tocou:
+		humano.carregador.entregar()
 		item.deixar_onde_esta()
-	elif humano.carregador.item == item:
-		if _contato.is_empty():
-			item.mudar_de_ponto(aparencia.ponto_carga, item.encaixe_nas_maos(aparencia))
-		else: # interrompida antes de se ajeitar
-			humano.carregador.acertar()
-			if _se_ajeita == null or not _se_ajeita.is_valid():
-				item.mudar_de_ponto(aparencia.ponto_da_mao(), item.encaixe_nas_maos(aparencia))
+		return
+	if _com_as_duas():
+		item.mudar_de_ponto(aparencia.ponto_carga, item.encaixe_nas_maos(aparencia))
+		return
+	_guardar()

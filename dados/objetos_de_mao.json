@@ -3,7 +3,9 @@
 	"caneca": {"nome": "a caneca", "classe": "caneca"},
 	"enxada": {"nome": "a enxada", "classe": "enxada"},
 	"espada": {"nome": "a espada", "classe": "espada"},
+	"flecha": {"nome": "a flecha", "classe": "flecha"},
 	"flor": {"nome": "a flor", "classe": "flor"},
 	"graveto": {"nome": "o graveto", "classe": "vara"},
-	"lampiao": {"nome": "o lampião", "classe": "lampiao"}
+	"lampiao": {"nome": "o lampião", "classe": "lampiao"},
+	"machadinha": {"nome": "a machadinha", "classe": "machadinha"}
 }

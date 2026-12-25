@@ -3,6 +3,8 @@ class_name Impacto
 
 const FERIU := Color(0.55, 0.05, 0.05)
 const DEFENDEU := Color(0.95, 0.88, 0.65)
+## Da madeira em que algo cravou.
+const LASCOU := Color(0.62, 0.43, 0.25)
 const LASCAS := 14
 const TEMPO := 0.5
 const LADO := 0.04

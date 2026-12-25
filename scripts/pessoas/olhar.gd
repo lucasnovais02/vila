@@ -15,6 +15,8 @@ var alvo: Variant = null:
 			active = true
 ## O giro de agora, em radianos: para o lado, em x, e para cima, em y. Chega no desejado como uma mola: acelera, freia e passa um pouco.
 var giro := Vector2.ZERO
+## O que o giro ainda não cobre: a cabeça está a caminho, ou o pescoço não chega lá. É dos olhos.
+var falta := Vector2.ZERO
 ## Na luta, a cabeça é rápida. No resto, calma, como a de quem não tem pressa. Ideia do Overgrowth.
 var rapida := false
 ## Falando, a cabeça balança de leve.
@@ -24,6 +26,9 @@ var falando := false
 var de_onde_esta := false
 ## De 0, a pessoa em pé, a 1, o peito: a troca é aos poucos.
 var _do_peito := 0.0
+
+## Quanto o alvo passa do limite do pescoço.
+var _alem := Vector2.ZERO
 
 ## Para onde o movimento já vira o rosto, visto do peito.
 var _ja := Vector2.ZERO
@@ -35,6 +40,7 @@ var _relogio := 0.0
 var _pessoa: Node3D
 var _ossos: Dictionary[int, float] = {}
 var _cabeca := -1
+var _pescoco := -1
 var _peito := -1
 
 
@@ -53,6 +59,7 @@ func _ready() -> void:
 	for osso: String in tabela.ossos:
 		_ossos[esqueleto.find_bone(osso)] = tabela.ossos[osso]
 	_cabeca = esqueleto.find_bone("Head")
+	_pescoco = esqueleto.find_bone("Neck")
 	_peito = esqueleto.find_bone("Chest")
 
 
@@ -68,22 +75,53 @@ func _process_modification_with_delta(delta: float) -> void:
 	var mola: Array = tabela.mola_rapida if rapida else tabela.mola_calma
 	_velocidade += ((desejado - giro) * mola[0] - _velocidade * mola[1]) * delta
 	giro += _velocidade * delta
+	falta = desejado - giro + _alem
 	if giro.length() < 0.002 and _velocidade.length() < 0.01:
-		active = alvo != null or falando
+		active = _poupar_o_pescoco(esqueleto) or alvo != null or falando
 		return
 	var cima := da_pessoa * Vector3.UP
 	var lado := Quaternion(cima, giro.x + _ja.x) * (da_pessoa * Vector3.LEFT) # girando nele, +y olha para cima: a esquerda é +X
 	for osso in _ossos:
 		var peso := _ossos[osso]
 		var giro_do_osso := Quaternion(lado, giro.y * peso) * Quaternion(cima, giro.x * peso)
-		var agora := esqueleto.get_bone_global_pose(osso).basis.get_rotation_quaternion()
-		var do_pai := esqueleto.get_bone_global_pose(esqueleto.get_bone_parent(osso)).basis.get_rotation_quaternion()
-		esqueleto.set_bone_pose_rotation(osso, do_pai.inverse() * giro_do_osso * agora)
+		_por(esqueleto, osso, Basis(giro_do_osso) * esqueleto.get_bone_global_pose(osso).basis)
+	_poupar_o_pescoco(esqueleto)
+
+
+## O giro do movimento e o do olhar se somam, e a mola atrasa quando o corpo roda depressa, como no chute: a cabeça passava de 110 graus do peito.
+## Aqui ela para no limite, e o que passa de "graus_no_pescoco" entre a cabeça e o pescoço vai para o pescoço: a pele da emenda só tem 5 cm para torcer, e quebrava.
+## Devolve se precisou mexer: a peça só se desliga quando não precisa mais.
+func _poupar_o_pescoco(esqueleto: Skeleton3D) -> bool:
+	var peito := _virou(esqueleto, _peito)
+	var passa := _alem_de(peito, _virou(esqueleto, _cabeca), tabela.do_peito.graus_para_o_lado)
+	falta.x += passa
+	var cabeca := Basis(peito.y, -passa) * esqueleto.get_bone_global_pose(_cabeca).basis
+	_por(esqueleto, _cabeca, cabeca)
+	var pescoco := _virou(esqueleto, _pescoco)
+	var sobra := _alem_de(pescoco, _virou(esqueleto, _cabeca), tabela.graus_no_pescoco)
+	if sobra != 0.0:
+		_por(esqueleto, _pescoco, Basis(pescoco.y, sobra) * esqueleto.get_bone_global_pose(_pescoco).basis)
+		_por(esqueleto, _cabeca, cabeca)
+	return passa != 0.0 or sobra != 0.0
+
+
+## Quantos radianos um osso está virado para o lado, visto de outro, além destes graus.
+static func _alem_de(de: Basis, osso: Basis, graus: float) -> float:
+	var frente := de.inverse() * osso.z
+	var lado := atan2(frente.x, frente.z)
+	return lado - clampf(lado, -deg_to_rad(graus), deg_to_rad(graus))
+
+
+## Põe o osso neste giro, no espaço do esqueleto.
+static func _por(esqueleto: Skeleton3D, osso: int, giro_dele: Basis) -> void:
+	var do_pai := esqueleto.get_bone_global_pose(esqueleto.get_bone_parent(osso)).basis.get_rotation_quaternion()
+	esqueleto.set_bone_pose_rotation(osso, do_pai.inverse() * giro_dele.get_rotation_quaternion())
 
 
 ## Quanto virar para ver o alvo. De costas, não vira: ninguém torce o pescoço para trás.
 func _desejado(esqueleto: Skeleton3D, em_pe: Basis, da_pessoa: Basis) -> Vector2:
 	_ja = Vector2.ZERO
+	_alem = Vector2.ZERO
 	if _do_peito > 0.0:
 		var rosto := da_pessoa.inverse() * (_virou(esqueleto, _cabeca) * em_pe * Vector3.BACK)
 		_ja = Vector2(atan2(rosto.x, rosto.z), atan2(rosto.y, Vector2(rosto.x, rosto.z).length())) * _do_peito
@@ -95,7 +133,9 @@ func _desejado(esqueleto: Skeleton3D, em_pe: Basis, da_pessoa: Basis) -> Vector2
 	if absf(lado) > deg_to_rad(tabela.graus_de_costas):
 		return Vector2.ZERO
 	var alto := atan2(rumo.y, Vector2(rumo.x, rumo.z).length())
-	return _limitar(lado, alto, tabela).lerp(_limitar(lado, alto, tabela.do_peito), _do_peito) - _ja
+	var alcanca := _limitar(lado, alto, tabela).lerp(_limitar(lado, alto, tabela.do_peito), _do_peito)
+	_alem = Vector2(lado, alto) - alcanca
+	return alcanca - _ja
 
 
 static func _limitar(lado: float, alto: float, graus: Dictionary) -> Vector2:

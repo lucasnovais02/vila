@@ -30,6 +30,7 @@ func testar() -> void:
 	await _caixa()
 	await _roupa()
 	await _inclinacao()
+	await _revezar()
 	Pausa.ligada = false
 	await quadros()
 	conferir("desligada, todos voltam", not _a.pausa.parada() and not _b.pausa.parada())
@@ -207,6 +208,43 @@ func _roupa() -> void:
 	conferir("trocar de roupa fora da tela não deixa a pessoa de braços abertos", _na_animacao(_a, "parado") < 0.02)
 	await ate(_a.pausa.parada, 3.0)
 	conferir("e a roupa nova também para", _a.pausa.parada())
+
+
+
+## Com a tela cheia, quem só anda é animado um quadro sim, outro não. O tempo do movimento é o mesmo, e quem faz mais que isso volta na hora.
+func _revezar() -> void:
+	var livre := LONGE + Vector3(6, 0, 0)
+	var quem := _criar("npc39", livre) # as outras ainda reagem aos golpes de antes
+	await _olhar_para(livre)
+	await esperar(1.5)
+	conferir("com pouca gente, ninguém se reveza", not quem.pausa.reveza())
+	Pausa._quantas_a_vista += Pausa.MUITAS
+	quem.direcao = Vector3.BACK
+	await ate(quem.pausa.reveza, 3.0)
+	conferir("com muita gente à vista, a animação se reveza", quem.pausa.reveza() and not quem.pausa.parada())
+	await esperar(1.2)
+	var mudou := 0
+	var andou := 0.0
+	await process_frame # a conta começa em um quadro inteiro
+	var de: float = quem.aparencia.animacoes.current_animation_position
+	for i in 20:
+		await process_frame
+		var agora: float = quem.aparencia.animacoes.current_animation_position
+		mudou += int(not is_equal_approx(agora, de))
+		andou += fposmod(agora - de, quem.aparencia.animacoes.current_animation_length)
+		de = agora
+	conferir("um quadro sim, outro não", mudou == 10, mudou)
+	var ritmo: float = quem.aparencia.animacoes.get_playing_speed()
+	conferir("e o passo dura o mesmo", absf(andou - ritmo * 20.0 / 60.0) < 0.04, [andou, ritmo / 3.0])
+	quem.direcao = Vector3.ZERO
+	quem.gesticular("acenar")
+	conferir("quem faz um gesto volta na hora", not quem.pausa.reveza())
+	await ate(quem.pausa.reveza, 8.0)
+	Pausa._quantas_a_vista -= Pausa.MUITAS
+	await ate(func() -> bool: return not quem.pausa.reveza(), 2.0)
+	conferir("a tela esvazia, e ela volta ao normal", not quem.pausa.reveza() and not quem.pausa.parada())
+	mundo.retirar(quem)
+	quem.queue_free()
 
 
 ## Quem corre em curva deita, e quem para volta a ficar reto de vez.

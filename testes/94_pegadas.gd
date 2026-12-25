@@ -2,7 +2,7 @@ extends "res://testes/base.gd"
 ## A tabela pai das mãos: nenhum nome solto entre pegada, classe e objeto, e um objeto novo de uma classe que já existe funciona só com a linha dele.
 
 const DA_PEGADA := ["braco", "correndo", "dedos", "defendendo", "em_guarda", "encolhido", "exemplo", "firme", "inclina", "meia_grossura", "pende", "polegar", "pontas", "pulando", "so_as_pontas", "trocas"]
-const DA_CLASSE := ["golpes", "pegada", "usar"]
+const DA_CLASSE := ["crava", "golpes", "pegada", "usar"]
 const DO_OBJETO := ["classe", "nome"]
 const LUGAR := Vector3(-12, 0, -20)
 ## Do meio do cabo ao meio da mão fechada, em metros.

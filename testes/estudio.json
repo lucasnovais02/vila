@@ -100,6 +100,10 @@
 		"mao_enxada": {"na_mao":"enxada","faz":"nada","dura":0.3,"largo":0.36,"perto":true,"foco":"Hand.R"},
 		"mao_enxada_outra": {"na_mao":"enxada","faz":"usar_da_mao","dura":0.3,"largo":0.36,"perto":true,"foco":"Hand.L","espera":0.9},
 		"mao_espada": {"na_mao":"espada","faz":"nada","dura":0.3,"largo":0.36,"perto":true,"foco":"Hand.R"},
+		"mao_flecha": {"na_mao":"flecha","faz":"nada","dura":0.3,"largo":0.36,"perto":true,"foco":"Hand.R"},
+		"mao_machadinha": {"na_mao":"machadinha","faz":"nada","dura":0.3,"largo":0.36,"perto":true,"foco":"Hand.R"},
+		"flecha_andando": {"na_mao":"flecha","faz":"andar","dura":1.1,"largo":2.2,"segue":true},
+		"machadinha_andando": {"na_mao":"machadinha","faz":"andar","dura":1.1,"largo":2.2,"segue":true},
 		"soco_forte_no_rival": {"rival":"npc34","rival_a":1.4,"faz":"golpear","golpe":"soco_forte","dura":1.2,"largo":2.6},
 		"direto_no_rival": {"rival":"npc34","rival_a":1.3,"faz":"golpear","golpe":"direto","dura":0.8,"largo":2.6},
 		"gancho_no_rival": {"rival":"npc34","rival_a":1.1,"faz":"golpear","golpe":"gancho","dura":0.8,"largo":2.6},
@@ -115,12 +119,16 @@
 		"rola": {"faz":"rolar","dura":1.0,"largo":2.7,"segue":true},
 		"guarda_andando": {"faz":"guarda","rumo":[0,1],"espera":0.6,"dura":1.0,"largo":2.4,"segue":true},
 		"guarda_de_lado": {"faz":"guarda","rumo":[1,0],"espera":0.6,"dura":1.0,"largo":2.4},
+		"caixa_grande": {"peca":"caixa_grande","faz":"levar","rumo":[0,1],"espera":0.6,"dura":1.2,"largo":3.0,"segue":true},
+		"caixa_grande_de_costas": {"peca":"caixa_grande","faz":"levar","rumo":[0,-1],"espera":0.6,"dura":1.2,"largo":2.6,"segue":true},
+		"caixa_grande_de_lado": {"peca":"caixa_grande","faz":"levar","rumo":[1,0],"espera":0.1,"dura":0.9,"largo":3.0},
 		"mao_aberta": {"faz":"nada","dura":0.3,"largo":0.36,"perto":true,"foco":"Hand.R"},
 		"mao_dada": {"com":"npc34","jeito":"mao_dada","faz":"nada","dura":0.3,"largo":0.5,"perto":true,"foco":"Hand.L"},
 		"mao_puxando": {"com":"npc34","jeito":"puxar","faz":"nada","dura":0.3,"largo":0.5,"perto":true,"foco":"Hand.L"},
 		"puxando_correndo": {"com":"npc34","jeito":"puxar","faz":"correr","longe":4,"dura":1.2,"largo":2.7,"segue":true},
 		"de_maos_dadas": {"com":"npc34","jeito":"mao_dada","faz":"andar","longe":2,"dura":1.6,"largo":2.7,"segue":true},
 		"mao_balde": {"na_mao":"balde","faz":"nada","dura":0.3,"largo":0.5,"perto":true,"foco":"Hand.R"},
-		"mao_caixa": {"na_mao":"caixa","faz":"nada","dura":0.3,"largo":0.5,"perto":true,"foco":"Hand.R"}
+		"mao_caixa": {"na_mao":"caixa","faz":"nada","dura":0.3,"largo":0.5,"perto":true,"foco":"Hand.R"},
+		"mao_caixa_grande": {"peca":"caixa_grande","faz":"levar","longe":0.83,"rumo":[0,0],"dura":0.3,"largo":0.7,"perto":true,"foco":"Hand.R"}
 	}
 }

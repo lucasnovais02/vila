@@ -74,9 +74,10 @@ func _conferir_tabela() -> void:
 		usadas.append_array(situacao.formas)
 	conferir("toda forma usada existe", usadas.all(func(f: String) -> bool: return Expressao.tabela.formas.has(f)), usadas)
 	var npcs := Tabela.ler("res://dados_do_jogo/npcs.json")
+	var moldes := Tabela.ler("res://dados_do_jogo/moldes.json")
 	for npc: String in npcs:
 		if npcs[npc].get("expressoes", false):
-			conferir("%s tem uma cabeça com expressões" % npc, Expressao.serve(npcs[npc].pecas.cabeca))
+			conferir("%s tem uma cabeça com expressões" % npc, Expressao.serve(npcs[npc].get("pecas", moldes[npcs[npc].molde].pecas).cabeca))
 
 
 func _forma() -> String:

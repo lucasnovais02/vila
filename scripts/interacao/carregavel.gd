@@ -8,17 +8,19 @@ extends RigidBody3D
 const GRUPO := "carregaveis"
 const TEMPO_PARA_POUSAR := 0.4
 const TEMPO_PARA_SUBIR := 0.25
-## Ao soltar, o objeto vai um pouco à frente para não cair no pé de quem solta.
-const AVANCO_AO_SOLTAR := 0.17
-## A partir desta distância o objeto volta a bater em quem o soltou.
+## Jogado, só a partir desta distância ele volta a bater em quem o jogou.
 const DISTANCIA_LIVRE := 0.46
-## Espremido entre uma pessoa e um banco, a física arremessaria o objeto longe. Isto segura.
+const QUASE_ENCOSTADO := 0.06
+const TEMPO_QUASE := 0.2
+## Sem caber onde a mão se abre, por causa de uma parede ou mesa: quanto mais para cima, em x, e mais para perto de quem solta, em y. Em metros, do que menos se nota ao que mais.
+const ONDE_CABE: Array[Vector2] = [Vector2.ZERO, Vector2(0.1, 0.0), Vector2(0.2, 0.0), Vector2(0.0, 0.15), Vector2(0.0, 0.3), Vector2(0.2, 0.3), Vector2(0.0, 0.45), Vector2(0.2, 0.45)]
 ## Mais largo que isto, o objeto vira de lado para caber entre as mãos.
 const LARGURA_ENTRE_AS_MAOS := 0.5
 ## No ponto de carga cabe algo desta fundura sem encostar na pessoa. O que for mais fundo vai mais para a frente.
 const FUNDURA_DO_PONTO := 0.26
 ## Do ponto de carga até as mãos, para cima.
 const ALTURA_DAS_MAOS := 0.1
+## Espremido entre uma pessoa e um banco, a física arremessaria o objeto longe. Isto segura.
 const VELOCIDADE_MAXIMA := 4.5
 const GIRO_MAXIMO := 8.0
 
@@ -27,11 +29,17 @@ var dono: CharacterBody3D
 
 var _pai_original: Node
 var _quem_soltou: CharacterBody3D
+## Há quantos segundos.
+var _solto_ha := 0.0
 var _movimento: Tween
 ## Alguém está com a mão a caminho: já é dessa pessoa, mas ainda não saiu do lugar. Ver Pega.
 var _reservado := false
 ## Só enquanto voa, jogado por alguém.
 var _voo: Voo
+## Preso em algo por ter sido jogado nele: em quê, e onde, visto por ele. Vai junto se aquilo se mexe.
+var _cravado := false
+var _cravado_em: Node3D
+var _nele: Transform3D
 
 @onready var _forma: CollisionShape3D = $Forma
 ## A interação que deixa alguém pegar este objeto.
@@ -99,6 +107,7 @@ func _ficar_de(por_quem: CharacterBody3D) -> bool:
 	if dono != null:
 		return false
 	parar_de_voar()
+	_descravar()
 	dono = por_quem
 	_esquecer_quem_soltou()
 	_pai_original = get_parent()
@@ -151,14 +160,15 @@ func ir_ja_para(ponto: Node3D, encaixe: Transform3D) -> void:
 	transform = encaixe
 
 
-## Larga o objeto logo à frente, e ele cai.
+## As mãos se abrem e ele cai de onde está, no embalo de quem o levava e um pouco para longe do corpo, para não cair no pé. Ver "solto_para_fora", em dados/pegar.json.
 func ser_solto() -> void:
 	if _reservado:
 		deixar_onde_esta()
 		return
 	_sair_das_maos()
-	global_position += _avanco_possivel(dono)
-	_voltar_a_fisica(dono.velocity)
+	_caber()
+	var fora := (meio() - dono.global_position).slide(Vector3.UP).normalized()
+	_voltar_a_fisica(dono.velocity + fora * Pega.tabela.solto_para_fora)
 
 
 ## Coloca o objeto com cuidado em um ponto do chão. Até chegar lá, ainda é de quem o carregava.
@@ -171,9 +181,10 @@ func ser_pousado(ponto: Vector3) -> void:
 
 
 ## Sai voando das mãos de quem o jogou. Quem faz a conta é o Arremesso, e "numeros" é a tabela dele.
-func ser_lancado(velocidade: Vector3, giro: Vector3, numeros: Dictionary) -> void:
+## "chega_em" é em quantos segundos deve bater, para o afiado chegar de ponta. Zero, segue o giro.
+func ser_lancado(velocidade: Vector3, giro: Vector3, numeros: Dictionary, chega_em := 0.0) -> void:
 	_sair_das_maos()
-	_nao_nascer_na_parede()
+	_caber()
 	_voltar_a_fisica(velocidade)
 	angular_velocity = giro
 	pode_ser_pego(false) # no ar, ninguém o pega
@@ -181,6 +192,7 @@ func ser_lancado(velocidade: Vector3, giro: Vector3, numeros: Dictionary) -> voi
 	_voo.item = self
 	_voo.quem_jogou = _quem_soltou
 	_voo.tabela = numeros
+	_voo.chega_em = chega_em
 	add_child(_voo)
 
 
@@ -193,6 +205,40 @@ func parar_de_voar() -> void:
 		_voo.acabar()
 		_voo = null
 		pode_ser_pego(true)
+
+
+## Fica preso neste objeto do mapa, neste lugar. Quem decide é o Voo.
+func cravar(em: Node3D, onde: Transform3D) -> void:
+	parar_de_voar()
+	_esquecer_quem_soltou()
+	freeze = true
+	_forma.disabled = true # senão empurraria a caixa em que está
+	_desviar.avoidance_enabled = false
+	global_transform = onde
+	reset_physics_interpolation()
+	_prender(em)
+
+
+func cravado() -> bool:
+	return _cravado
+
+
+## O boneco balança: ele vai junto com a parte que se mexe.
+func _prender(em: Node3D) -> void:
+	_cravado = true
+	_cravado_em = em.call("onde_crava") if em.has_method("onde_crava") else em
+	_nele = _cravado_em.global_transform.affine_inverse() * global_transform
+	set_physics_process(true)
+
+
+func _descravar() -> void:
+	if _cravado:
+		_cravado = false
+		_cravado_em = null
+		_forma.disabled = false
+		_desviar.avoidance_enabled = true
+		freeze = false
+		set_physics_process(false)
 
 
 func pode_ser_pego(sim: bool) -> void:
@@ -239,6 +285,7 @@ func _sair_das_maos() -> void:
 
 func _voltar_a_fisica(velocidade: Vector3) -> void:
 	_quem_soltou = dono if is_instance_valid(dono) else null
+	_solto_ha = 0.0
 	dono = null
 	_forma.disabled = false
 	pegar.set_deferred("monitorable", true)
@@ -258,15 +305,25 @@ func ao_ser_posicionado() -> void:
 	angular_velocity = Vector3.ZERO
 	sleeping = false
 	parar_de_voar()
+	_descravar()
 	_esquecer_quem_soltou()
 
 
 func guardar() -> Dictionary:
-	return {"lugar": Posicao.para_lista(global_transform)}
+	var estado := {"lugar": Posicao.para_lista(global_transform)}
+	if _cravado and is_instance_valid(_cravado_em):
+		estado.cravado_em = Materiais.item_de(_cravado_em).get_meta("dados").id
+	return estado
 
 
 func restaurar(estado: Dictionary, mundo: Mundo) -> void:
 	mundo.mostrar_em(self, Posicao.de_lista(estado.lugar))
+
+
+func religar(estado: Dictionary, mundo: Mundo) -> void:
+	var em := mundo.item_de(int(estado.get("cravado_em", -1)))
+	if em != null:
+		cravar(em, Posicao.de_lista(estado.lugar))
 
 
 func _integrate_forces(estado: PhysicsDirectBodyState3D) -> void:
@@ -275,11 +332,25 @@ func _integrate_forces(estado: PhysicsDirectBodyState3D) -> void:
 	estado.angular_velocity = estado.angular_velocity.limit_length(_voo.giro_maximo() if voando() else GIRO_MAXIMO)
 
 
-## Só ligado depois de soltar, até quem soltou se afastar.
-func _physics_process(_delta: float) -> void:
-	var afastamento := global_position - _quem_soltou.global_position
-	if Vector2(afastamento.x, afastamento.z).length() > DISTANCIA_LIVRE:
+## Só ligado cravado em algo, ou depois de soltar, até quem soltou se afastar.
+func _physics_process(delta: float) -> void:
+	if _cravado:
+		_ir_junto()
+		return
+	_solto_ha += delta
+	var longe := (global_position - _quem_soltou.global_position).slide(Vector3.UP).length()
+	if longe > DISTANCIA_LIVRE if voando() else not _dentro_de(_quem_soltou):
 		_esquecer_quem_soltou()
+
+
+## Sem aquilo em que estava preso, cai.
+func _ir_junto() -> void:
+	if not is_instance_valid(_cravado_em) or not _cravado_em.is_inside_tree():
+		_descravar()
+		return
+	var onde := _cravado_em.global_transform * _nele
+	if not onde.is_equal_approx(global_transform):
+		global_transform = onde
 
 
 func _esquecer_quem_soltou() -> void:
@@ -289,25 +360,24 @@ func _esquecer_quem_soltou() -> void:
 		set_physics_process(false)
 
 
-## Uma espada comprida jogada colada em um muro começaria com a ponta do outro lado: em pé, ela cabe.
-func _nao_nascer_na_parede() -> void:
+## Uma espada comprida solta colada em um muro começaria com a ponta do outro lado: em pé, ou mais para perto de quem a solta, ela cabe.
+func _caber() -> void:
+	var centro := meio()
+	var para_perto := (dono.global_position - centro).slide(Vector3.UP)
+	for onde in ONDE_CABE:
+		for giro: Basis in [global_basis, Basis(Vector3.UP, dono.global_rotation.y)]:
+			var ali := Transform3D(giro, centro + Vector3.UP * onde.x + para_perto.limit_length(onde.y) - giro * meio_dele())
+			if cabe_em(ali, [dono.get_rid()]):
+				global_transform = ali
+				return
+
+
+## Dentro, ou encostado. Logo que é solto, basta estar quase: quem ainda ganha velocidade tropeçaria nele no ar.
+func _dentro_de(quem: CharacterBody3D) -> bool:
 	var consulta := PhysicsShapeQueryParameters3D.new()
 	consulta.shape = _forma.shape
 	consulta.transform = _forma.global_transform
-	consulta.collision_mask = collision_mask
-	consulta.exclude = [get_rid(), dono.get_rid()]
-	if not get_world_3d().direct_space_state.intersect_shape(consulta, 1).is_empty():
-		var centro := meio()
-		global_basis = Basis(Vector3.UP, dono.global_rotation.y)
-		global_position += centro - meio()
-
-
-## Quanto o objeto pode ir à frente sem entrar em pedra ou pessoa.
-func _avanco_possivel(quem: CharacterBody3D) -> Vector3:
-	var avanco := quem.global_basis.z * AVANCO_AO_SOLTAR
-	var consulta := PhysicsShapeQueryParameters3D.new()
-	consulta.shape = _forma.shape
-	consulta.transform = _forma.global_transform
-	consulta.motion = avanco
-	consulta.exclude = [get_rid(), quem.get_rid()]
-	return avanco * get_world_3d().direct_space_state.cast_motion(consulta)[0]
+	consulta.collision_mask = quem.collision_layer
+	consulta.margin = QUASE_ENCOSTADO if _solto_ha < TEMPO_QUASE else 0.0
+	consulta.exclude = [get_rid()]
+	return get_world_3d().direct_space_state.intersect_shape(consulta).any(func(achado: Dictionary) -> bool: return achado.collider == quem)

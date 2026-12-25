@@ -1,7 +1,7 @@
 extends "res://testes/base.gd"
 ## A cabeça e o corpo se encontram sem degrau no pescoço. O queixo segue a cabeça inteiro, o corpo sem roupa não tem furo na nuca, e a cava da blusa sem manga fica no tronco quando o braço sobe.
 
-const CABECAS: Array[String] = ["careca_homem", "careca_homem_2", "careca_mulher", "cargo_pants_girl", "mulher_facetada", "mulher_p2", "rosto_mulher", "sunny_tail_girl"]
+const CABECAS: Array[String] = ["careca_homem", "careca_homem_2", "careca_homem_3", "careca_mulher", "careca_mulher_2", "careca_mulher_3", "cargo_pants_girl", "mulher_facetada", "mulher_p2", "rosto_mulher", "sunny_tail_girl"]
 const CORPO := "mulher_sombra"
 const SEM_ROUPA: Array[String] = ["homem_base", "homem_p3", "homem_p4", "homem_p5", "homem_p6", "homem_p7", "homem_p8", "homem_p12", "mulher_base", "mulher_detalhada", "mulher_facetada", "mulher_meshy", "mulher_meshy_2", "mulher_p2", "mulher_rodin", "mulher_sombra"]
 ## O cabelo dela passa pelo corte, e aqui não dá para separar do pescoço.

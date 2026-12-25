@@ -50,7 +50,7 @@ func contato(de_que_lado: String, _mao: Vector3, quem: Humano) -> Dictionary:
 	var sem_torcer := Quaternion(Vector3.DOWN, rumo) * -quem.global_basis.z
 	return {"ponto": ponto, "palma": palma, "dedos": rumo.slide(palma).normalized(), "longe": quem.aparencia.grossura_da_mao(),
 			"cotovelo": pendendo.lerp(sem_torcer, _esticados),
-			"so_o_braco": _esticados <= 0.0, # correndo os ombros balançam, e o corpo vai um pouco atrás da mão
+			"puxa": _esticados, # correndo os ombros balançam, e o corpo vai um pouco atrás da mão
 			"peso": smoothstep(0.0, TEMPO_PARA_DAR, float(Engine.get_physics_frames() - _comecou) / Engine.physics_ticks_per_second)}
 
 

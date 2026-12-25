@@ -29,6 +29,8 @@ var _parado := Vector3.ZERO
 var _golpeando := false
 ## Quanto o quadril saiu do lugar do movimento no último quadro, no mundo. A Pisada precisa saber: ela lê o movimento antes disso.
 var deslocou := Vector3.ZERO
+## Onde o corpo que colide estava no último quadro, no mundo. Serve também à Pisada.
+var corpo := Vector3.ZERO
 var _solta_em := 0.0
 ## O osso que encosta, como "Fingers.L". Vazio, o golpe não procura o alvo.
 var _com := ""
@@ -106,6 +108,7 @@ func _process_modification_with_delta(delta: float) -> void:
 			active = false
 			return
 	deslocou = Vector3.ZERO
+	corpo = _pessoa.global_position
 	_por_o_quadril(esqueleto, 1.0 if _golpeando else _solta_em / TEMPO_PARA_SOLTAR)
 	if _larga_em > 0.0:
 		_larga_em -= delta

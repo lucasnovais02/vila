@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/mundo/blocos.gd" id="blocos"]
+
+[node name="TesteAlturas" type="StaticBody3D"]
+script = ExtResource("blocos")
+caixas = Array[AABB]([AABB(-2.4, 0, -0.3, 1.4, 0.4, 0.6), AABB(-0.7, 0, -0.3, 1.4, 0.75, 0.6), AABB(1, 0, -0.3, 1.4, 1.15, 0.6)])

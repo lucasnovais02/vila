@@ -46,6 +46,7 @@
 		"guarda": "Entrar e sair da guarda",
 		"mais_gestos": "Mais gestos",
 		"mais_opcoes": "Mais opções",
+		"colocar": "Escolher onde pôr. A roda gira, o botão direito desiste",
 		"mirar": "Mirar para jogar o que segura. Soltar joga, pegar desiste",
 		"modo_editor": "Modo Editor",
 		"pegar": "Pegar e soltar",
@@ -119,6 +120,7 @@
 		"nao_responde": "%s não responde.",
 		"nao_sei_escada": "Não sei subir escada.",
 		"nao_sei_lutar": "Não sei lutar.",
+		"nao_da_ali": "Ali não dá.",
 		"nao_sei_usar": "Não sei usar isto.",
 		"nao_sigo": "Não estou seguindo %s.",
 		"parei_no_passo": "Parei no passo %d de %d.",
@@ -149,13 +151,14 @@
 		"vou_tentar_levar": "Vou tentar levar para %s."
 	},
 	"ficha": {
-		"ajuda": "Claro: só desta pessoa. Apagado: vem do molde ou do modelo.",
+		"ajuda": "Claro: só desta pessoa. Apagado: vem do molde ou do modelo. Entre parênteses, o pacote.",
 		"clicar_para_trocar": "Clicar para trocar",
 		"clicar_para_ver": "Clicar para ver",
 		"conjunto": "conjunto",
 		"conjunto_do_modelo": "o do próprio modelo",
 		"cor_do_modelo": "a do modelo",
 		"cores": "CORES",
+		"do_pacote": "%s   (%s)",
 		"fechar": "Fechar",
 		"geral": "GERAL",
 		"medida": "%s   (%s a %s)",
@@ -201,6 +204,7 @@
 	},
 	"mundo": {
 		"contagem": "%d de %d",
+		"marca": "%d cm  ·  %d°",
 		"pessoa": "Pessoa",
 		"placa": "Placa %d"
 	},

@@ -2,6 +2,9 @@
 class_name Tabela
 ## Lê e grava as tabelas de dados/, em que cada linha tem um nome e seus valores.
 
+## A linha com esta coluna existe só para outras dizerem "como": quem lê a tabela não a vê.
+const SO_PAI := "so_pai"
+
 
 static func ler(caminho: String) -> Dictionary:
 	# Sem cache, para sempre ver o que está no disco agora.
@@ -10,8 +13,11 @@ static func ler(caminho: String) -> Dictionary:
 		push_error("Não consegui ler a tabela %s" % caminho)
 		return {}
 	var linhas: Dictionary = arquivo.data
+	var so_pais := linhas.keys().filter(func(nome: String) -> bool: return linhas[nome] is Dictionary and linhas[nome].has(SO_PAI))
 	for nome: String in linhas:
 		linhas[nome] = _herdar(linhas, linhas[nome])
+	for nome: String in so_pais:
+		linhas.erase(nome)
 	return linhas
 
 
@@ -21,6 +27,7 @@ static func _herdar(linhas: Dictionary, linha: Variant) -> Variant:
 		return linha
 	var dele: Dictionary = (_herdar(linhas, linhas[linha.como]) as Dictionary).merged(linha, true)
 	dele.erase("como")
+	dele.erase(SO_PAI)
 	return dele
 
 

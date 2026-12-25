@@ -16,6 +16,10 @@ var _vida := Vida.TOTAL
 ## Até quando dói, e até quando a cara de luta fica depois dela.
 var _doi_ate := 0.0
 var _lutou_ate := 0.0
+## Os olhos vão antes da cabeça e, parados, dão um pulinho de vez em quando, como os da Scarlet (npc_z05): ver "olhos" na tabela.
+var _olhos := Vector2.ZERO
+var _pulinho := Vector2.ZERO
+var _proximo_pulinho := 0.0
 ## O que cada nome de situação da tabela quer dizer.
 var _verdade: Dictionary[String, Callable] = {
 	"morta": func() -> bool: return _humano.vida.morta(),
@@ -45,6 +49,8 @@ func _physics_process(delta: float) -> void:
 	agora = _escolher()
 	if agora != antes or not _chegou or _aparencia != _humano.aparencia:
 		_mostrar(Expressao.forma(agora), delta)
+	if _aparencia.com_iris:
+		_mexer_os_olhos(delta)
 
 
 func _escolher() -> String:
@@ -70,6 +76,21 @@ func _mostrar(quer: Array[Vector4], delta: float) -> void:
 	else:
 		_partes[-1].w = 1.0
 	_aparencia.expressar(_partes)
+
+
+func _mexer_os_olhos(delta: float) -> void:
+	var t: Dictionary = Expressao.tabela.olhos
+	if _relogio >= _proximo_pulinho:
+		_proximo_pulinho = _relogio + randf_range(t.pulinho_entre[0], t.pulinho_entre[1])
+		_pulinho = Vector2(randf_range(-1.0, 1.0) * t.pulinho[0], randf_range(-1.0, 1.0) * t.pulinho[1]) if randf() < 0.5 and not _humano.luta.em_guarda else Vector2.ZERO
+	var quer := _aparencia.falta_virar() * float(t.por_radiano) + _pulinho
+	quer = Vector2(clampf(quer.x, -t.lado, t.lado), clampf(quer.y, -t.baixo, t.cima))
+	var antes := _olhos
+	_olhos = _olhos.lerp(quer, 1.0 - exp(-float(t.rapidez) * delta))
+	if _olhos.distance_to(antes) > 0.002:
+		_aparencia.mover_os_olhos(_olhos)
+	else:
+		_olhos = antes
 
 
 static func _tabela() -> Dictionary:

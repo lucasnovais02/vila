@@ -2,7 +2,7 @@ extends "res://testes/base.gd"
 ## Mede quanto o jogo pesa com muita gente passeando. Rodar: node testes/rodar.mjs medir
 ## Com "pecas" (node testes/rodar.mjs medir pecas): 100 pessoas iguais com 2 peças, com 5 e com as 5 juntadas em uma malha. Tarefa 64.
 ## Com "regua": 20, 50 e 100 do corpo atual, paradas, com objeto na mão e andando, todas na tela, e andando fora dela. Tarefas 133 e 55.
-## Com "corpos" e dois nomes (medir corpos homem_p12 homem_p13): 100 pessoas de um e de outro, no mesmo lugar, duas vezes cada, para comparar o peso.
+## Com "corpos" e dois nomes (medir corpos homem_p12 homem_p13): 100 pessoas de um e de outro, no mesmo lugar, duas vezes cada, para comparar o peso. Com o nome de um NPC (medir corpos npc60 npc61), são 100 dele, com tudo o que ele sabe. Com "npc60:80", são 80.
 
 const PECAS_2 := {"cabeca": "careca_mulher", "corpo": "mulher_p2"}
 const PECAS_5 := {"cabeca": "careca_mulher", "corpo": "mulher_p2", "cabelo": "coque", "calca": "calca_larga", "pes": "pes_rodin"}
@@ -87,15 +87,18 @@ func _medir_corpos(corpos: PackedStringArray) -> void:
 	await por(jogador, MEIO)
 	camera.size = 16.0
 	camera._zoom_alvo = 16.0
-	for corpo: String in corpos + corpos:
+	for pedido: String in corpos + corpos:
+		var corpo := pedido.get_slice(":", 0)
+		var quantas := int(pedido.get_slice(":", 1)) if ":" in pedido else QUANTAS
 		var gente: Array[Humano] = []
-		for i in QUANTAS:
-			var pessoa := mundo.criar(Pessoas.nova({"molde": "homem", "pecas": {"cabeca": "careca_homem_2", "corpo": corpo}}), Transform3D(Basis.IDENTITY, _vaga(i))) as Humano
+		for i in quantas:
+			var tipo := corpo if corpo.begins_with("npc") else Pessoas.nova({"molde": "homem", "pecas": {"cabeca": "careca_homem_2", "corpo": corpo}})
+			var pessoa := mundo.criar(tipo, Transform3D(Basis.IDENTITY, _vaga(i))) as Humano
 			mundo.adicionar(pessoa)
 			pessoa.cabeca.definir_rotina("passear")
 			gente.append(pessoa)
 		await esperar(6.0)
-		await _medir("%d de %s, andando" % [QUANTAS, corpo])
+		await _medir("%d de %s, andando" % [quantas, corpo])
 		for pessoa in gente:
 			mundo.retirar(pessoa)
 			pessoa.queue_free()

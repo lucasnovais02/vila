@@ -1,4 +1,5 @@
 {
+	"feminina": {"como": "universal_viva", "escala": 0.87, "dedos_engrossam": 1.12, "polegar_engrossa": 1.04, "pintura_encolhe": 0.6},
 	"universal": {
 		"arquivo": "_Arquivo/Biblioteca de animacoes/04 - Universal Base Characters[Standard]/Universal Base Characters[Standard]/Base Characters/Godot - UE/Superhero_Male_FullBody.gltf",
 		"material": "MI_Superhero_Male",

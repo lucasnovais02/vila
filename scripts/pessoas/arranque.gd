@@ -37,7 +37,7 @@ func rapidez() -> float:
 	var acao := _animador.acao
 	var dura := _animador.aparencia.duracao(acao)
 	var ate := minf(_animador.instante() + PEDACO, dura)
-	return (_animador.aparencia.caminho(acao, ate / dura).x - _animador.aparencia.caminho(acao, (ate - PEDACO) / dura).x) / PEDACO * tabela[acao].ritmo
+	return (_animador.aparencia.caminho(acao, ate / dura).x - _animador.aparencia.caminho(acao, (ate - PEDACO) / dura).x) / PEDACO * _linha(acao).ritmo
 
 
 ## Começa, continua ou larga o movimento. Devolve se o corpo está nele.
@@ -69,7 +69,7 @@ func _embalada(rapidez_do_corpo: float, passo: String) -> bool:
 
 ## Em que ponto do passo o pé está neste segundo do movimento, de 0 a 1.
 func fase(nome: String, segundo: float) -> float:
-	return fposmod(tabela[nome].fase_no_fim - (_animador.aparencia.duracao(nome) - segundo) / _animador.aparencia.duracao(tabela[nome].passo), 1.0)
+	return fposmod(_linha(nome).fase_no_fim - (_animador.aparencia.duracao(nome) - segundo) / _animador.aparencia.duracao(tabela[nome].passo), 1.0)
 
 
 ## Dos movimentos deste tipo que o modelo sabe, o do pé mais perto de onde ele está.
@@ -82,10 +82,15 @@ func _tocar(quando: String, passo: String) -> bool:
 	for nome: String in tabela:
 		if tabela[nome].quando != quando or tabela[nome].passo != passo or not _animador.aparencia.sabe(nome):
 			continue
-		var longe := absf(wrapf(fase(nome, tabela[nome].desde * _animador.aparencia.duracao(nome)) - agora, -0.5, 0.5))
+		var longe := absf(wrapf(fase(nome, _linha(nome).desde * _animador.aparencia.duracao(nome)) - agora, -0.5, 0.5))
 		if longe < falta:
 			melhor = nome
 			falta = longe
 	if melhor != "":
-		_animador.tocar_desde(melhor, tabela[melhor].ritmo, tabela[melhor].desde)
+		_animador.tocar_desde(melhor, _linha(melhor).ritmo, _linha(melhor).desde)
 	return melhor != ""
+
+
+## Outra gravação tem outros tempos: ver "do_corpo", em dados/arranques.json.
+func _linha(nome: String) -> Dictionary:
+	return _animador.aparencia.no_corpo(tabela[nome])

@@ -1,8 +1,11 @@
 {
-	"rapaz": {"aparencia":"rapaz","nome":"Rapaz","falas":["Olá!"],"rotina":"","velocidade_andando":1.5,"velocidade_carregando":1,"velocidade_correndo":3.4},
-	"moca": {"aparencia":"moca","nome":"Moça","falas":["Olá!"],"rotina":"","velocidade_andando":1.5,"velocidade_carregando":1,"velocidade_correndo":3.4},
-	"velho": {"aparencia":"velho","nome":"Velho","falas":["Olá!"],"rotina":"","velocidade_andando":1.5,"velocidade_carregando":1,"velocidade_correndo":3.4},
-	"feminino": {"pecas":{"cabeca":"cargo_pants_girl","corpo":"cargo_pants_girl"},"nome":"Moça","falas":["Olá!"],"rotina":"","velocidade_andando":1.5,"velocidade_carregando":1,"velocidade_correndo":3.4},
-	"masculino": {"pecas":{"cabeca":"fazendeiro","corpo":"fazendeiro"},"nome":"Rapaz","falas":["Olá!"],"rotina":"","velocidade_andando":1.5,"velocidade_carregando":1,"velocidade_correndo":3.4},
-	"homem": {"pecas":{"cabeca":"careca_homem_2","corpo":"homem_p8","cabelo":"curto_franja"},"nome":"Homem","falas":["Olá!"],"rotina":"","velocidade_andando":1.5,"velocidade_carregando":1,"velocidade_correndo":3.4,"anda_de_lado":true,"ritmo_maximo":1.3}
+	"pessoa": {"so_pai":true,"falas":["Olá!"],"rotina":"","velocidade_andando":1.5,"velocidade_carregando":1,"velocidade_correndo":3.4},
+	"rapaz": {"como":"pessoa","aparencia":"rapaz","nome":"Rapaz"},
+	"moca": {"como":"pessoa","aparencia":"moca","nome":"Moça"},
+	"velho": {"como":"pessoa","aparencia":"velho","nome":"Velho"},
+	"feminino": {"como":"pessoa","pecas":{"cabeca":"cargo_pants_girl","corpo":"cargo_pants_girl"},"nome":"Moça"},
+	"masculino": {"como":"pessoa","pecas":{"cabeca":"fazendeiro","corpo":"fazendeiro"},"nome":"Rapaz"},
+	"homem": {"como":"pessoa","pecas":{"cabeca":"careca_homem_2","corpo":"homem_p8","cabelo":"curto_franja"},"nome":"Homem","anda_de_lado":true,"ritmo_maximo":1.3},
+	"homem_padrao": {"como":"pessoa","pecas":{"cabeca":"careca_homem_2","corpo":"homem_p23","cabelo":"curto_franja"},"nome":"Homem","pacotes":["anda","luta","mao_no_chao","rosto","segura"]},
+	"mulher_padrao": {"como":"pessoa","pecas":{"cabeca":"careca_mulher_2","corpo":"mulher_p6","cabelo":"coque"},"nome":"Mulher","pacotes":["anda","luta","mao_no_chao","rosto","segura"]}
 }

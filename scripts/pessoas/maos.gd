@@ -22,6 +22,8 @@ const TENTATIVAS := 6
 ## Subindo em algo, da junta dos dedos do pé até a sola, e até a ponta deles.
 const ATE_A_SOLA := 0.03
 const ATE_A_PONTA := 0.07
+## Da junta da mão até a face do muro, por fora.
+const FORA_DA_FACE := 0.03
 
 var objeto: Node3D
 ## Fazendo uma pose sem objeto, como a defesa.
@@ -51,6 +53,8 @@ var _apoio := Callable()
 var _parede: Variant = null
 ## Onde cada mão encosta, visto pela pessoa, e como o objeto estava quando isso foi medido.
 var _contatos: Dictionary[String, Dictionary] = {}
+## Quem liga é a Aparencia: ver _tirar_a_mao.
+var tira_a_mao := false
 var _medido_em := Transform3D(Basis(), Vector3.INF)
 
 
@@ -122,7 +126,7 @@ func soltar(segundos := TEMPO_PARA_CHEGAR) -> void:
 		_mudar_peso(0.0, segundos)
 
 
-## Em cada quadro, "onde" recebe o lado e o lugar em que o movimento pôs a mão, no mundo, e devolve o contato, também no mundo, com "peso", de 0 a 1. Vazio, a mão fica livre. Com "so_o_braco", o corpo não vai atrás da mão que não alcança.
+## Em cada quadro, "onde" recebe o lado e o lugar em que o movimento pôs a mão, no mundo, e devolve o contato, também no mundo, com "peso", de 0 a 1. Vazio, a mão fica livre. "puxa", de 0 a 1, é quanto o corpo vai atrás da mão que não alcança. Sem ele, vai todo.
 ## Com "parede", os pés também não entram nela: ver _parede.
 func apoiar(onde: Callable, parede: Variant = null) -> void:
 	if not onde.is_valid():
@@ -290,13 +294,11 @@ func _apoiar_as_duas(esqueleto: Skeleton3D) -> void:
 		var contato: Dictionary = _apoio.call(lado, esqueleto.global_transform * esqueleto.get_bone_global_pose(esqueleto.find_bone("Fingers" + lado)).origin)
 		if not contato.is_empty() and contato.peso > 0.0:
 			contatos[lado] = contato
-			if contato.get("so_o_braco", false):
-				continue
 			if contato.get("curvando", false):
 				pulsos[lado] = do_mundo * Braco.pulso_de(contato)
 				curva = maxf(curva, contato.peso)
 				continue
-			var esta: Vector3 = _quanto_falta(esqueleto, lado, do_mundo * Braco.pulso_de(contato)) * contato.peso
+			var esta: Vector3 = _quanto_falta(esqueleto, lado, do_mundo * Braco.pulso_de(contato)) * contato.peso * contato.get("puxa", 1.0)
 			falta = esta if esta.length() > falta.length() else falta
 	_aproximar(esqueleto, falta)
 	_curvar(esqueleto, pulsos, curva)
@@ -305,6 +307,29 @@ func _apoiar_as_duas(esqueleto: Skeleton3D) -> void:
 	if _parede != null:
 		for lado: String in Braco.LADOS:
 			_tirar_o_pe(esqueleto, do_mundo, lado)
+			if tira_a_mao:
+				_tirar_a_mao(esqueleto, do_mundo, lado)
+
+
+## O mesmo, com a mão: a caminho da beirada, ela atravessava a face do muro.
+func _tirar_a_mao(esqueleto: Skeleton3D, do_mundo: Transform3D, lado: String) -> void:
+	var parede: Transform3D = _parede
+	var da_parede := parede.affine_inverse() * esqueleto.global_transform
+	var dentro := 0.0
+	var abaixo := 0.0
+	for osso: String in ["Hand", "Fingers"]:
+		var junta := da_parede * _junta(esqueleto, osso + lado)
+		if junta.z > -FORA_DA_FACE and junta.y < 0.0:
+			dentro = maxf(dentro, junta.z + FORA_DA_FACE)
+			abaixo = maxf(abaixo, -junta.y)
+	if dentro <= 0.0 or abaixo <= 0.0:
+		return
+	var mao := esqueleto.find_bone("Hand" + lado)
+	var virada := esqueleto.get_bone_global_pose(mao)
+	var sai := parede.basis * (Vector3.FORWARD * dentro if dentro < abaixo else Vector3.UP * abaixo)
+	Braco.alcancar(esqueleto, esqueleto.find_bone("UpperArm" + lado), esqueleto.find_bone("Forearm" + lado), mao, virada.origin + do_mundo.basis * sai)
+	Braco.por_giro(esqueleto, mao, virada.basis.get_rotation_quaternion())
+	Braco.meio_dobrar(esqueleto, lado, Braco.MEIAS_DOBRAS)
 
 
 ## O pé que entraria na parede sai pelo lado mais perto, para trás ou para cima, e a perna dobra o que for preciso.

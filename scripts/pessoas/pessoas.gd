@@ -1,11 +1,12 @@
 @tool
 class_name Pessoas
-## Cria as pessoas a partir de duas tabelas:
-## dados/npcs.json diz quem a pessoa é, e dados/moldes.json diz como ela é.
-## O NPC aponta para um molde, e o que estiver na linha dele vale por cima.
+## Cria as pessoas a partir de três tabelas:
+## dados/npcs.json diz quem a pessoa é, dados/moldes.json diz como ela é, e dados/pacotes.json, o que ela sabe fazer.
+## A ordem é uma só: a pessoa ganha do pacote, e o pacote ganha do molde.
 
 const MOLDES := "res://dados/moldes.json"
 const NPCS := "res://dados/npcs.json"
+const PACOTES := "res://dados/pacotes.json"
 const CORPO := "res://cenas/pessoas/humano.tscn"
 ## Cada pasta daqui é uma coleção: o mesmo elenco com outro visual. Trocar a palavra em visual.json troca a vila toda.
 const COLECOES := "res://cenas/aparencias/"
@@ -14,10 +15,16 @@ const VISUAL := "res://dados/visual.json"
 const COLECAO_BASE := "vanilla"
 const ROTINA_COMUM := "passear"
 ## Colunas que dizem como a pessoa é por fora. As outras são propriedades do corpo, em humano.gd.
-const DO_VISUAL: Array[String] = ["aparencia", "cores", "medidas", "molde", "pecas"]
+const DO_VISUAL: Array[String] = ["aparencia", "cores", "medidas", "molde", "pacotes", "pecas"]
+## No pacote, os movimentos que o corpo precisa saber. É para o teste 61, e não chega à pessoa.
+const PEDE := "pede"
+## De onde vem um valor, em origem_de. O resto é o nome de um pacote.
+const DELA := "dela"
+const DO_MOLDE := "molde"
 
 static var moldes: Dictionary = {}
 static var npcs: Dictionary = {}
+static var pacotes: Dictionary = {}
 static var colecao := COLECAO_BASE
 
 
@@ -25,6 +32,7 @@ static var colecao := COLECAO_BASE
 static func carregar() -> void:
 	moldes = Tabela.ler(MOLDES)
 	npcs = Tabela.ler(NPCS)
+	pacotes = Tabela.ler(PACOTES)
 	colecao = Tabela.ler(VISUAL).get("colecao", COLECAO_BASE)
 
 
@@ -83,20 +91,49 @@ static func criar(npc: String) -> Node3D:
 	return corpo
 
 
-## Os valores do molde, com os da pessoa por cima. Em peças, cores e medidas, ela diz só o que muda, e o resto vem do molde. Quem não tem nome próprio usa o do molde com o número.
+## Os valores do molde, os dos pacotes por cima, e os da pessoa por cima de todos. Em peças, cores e medidas, ela diz só o que muda, e o resto vem do molde. Quem não tem nome próprio usa o do molde com o número.
 static func dados_de(npc: String) -> Dictionary:
 	var proprios: Dictionary = npcs[npc]
 	if not moldes.has(proprios.molde):
 		push_error("%s usa um molde que não existe: %s" % [npc, proprios.molde])
 		return {}
-	var dados := (moldes[proprios.molde] as Dictionary).merged(proprios, true)
+	var dados := (moldes[proprios.molde] as Dictionary).duplicate()
+	for pacote in pacotes_de(npc):
+		dados.merge(pacotes[pacote], true)
+	dados.erase(PEDE)
 	for coluna: String in proprios:
-		var do_molde: Variant = moldes[proprios.molde].get(coluna)
-		if do_molde is Dictionary and proprios[coluna] is Dictionary:
-			dados[coluna] = (do_molde as Dictionary).merged(proprios[coluna], true)
+		if dados.get(coluna) is Dictionary and proprios[coluna] is Dictionary:
+			dados[coluna] = (dados[coluna] as Dictionary).merged(proprios[coluna], true)
+		else:
+			dados[coluna] = proprios[coluna]
 	if not proprios.has("nome"):
 		dados["nome"] = "%s %s" % [dados.get("nome", Textos.de("mundo.pessoa")), npc.trim_prefix("npc")]
 	return dados
+
+
+## Os do molde e os dela, somados: ter um pacote a mais não tira os outros.
+static func pacotes_de(npc: String) -> Array[String]:
+	var nomes: Array[String] = []
+	for linha: Dictionary in [moldes[npcs[npc].molde], npcs[npc]]:
+		for pacote: String in linha.get("pacotes", []):
+			if not pacotes.has(pacote):
+				push_error("%s usa um pacote que não existe: %s" % [npc, pacote])
+			elif pacote not in nomes:
+				nomes.append(pacote)
+	return nomes
+
+
+## De onde vem cada coluna dela: DELA, o nome do pacote ou DO_MOLDE.
+static func origem_de(npc: String) -> Dictionary:
+	var origem := {}
+	for coluna: String in moldes[npcs[npc].molde]:
+		origem[coluna] = DO_MOLDE
+	for pacote in pacotes_de(npc):
+		for coluna: String in pacotes[pacote]:
+			origem[coluna] = pacote
+	for coluna: String in npcs[npc]:
+		origem[coluna] = DELA
+	return origem
 
 
 ## A rotina de quem anda por conta própria, ou vazio para ficar parado. Quem nunca teve uma passeia.

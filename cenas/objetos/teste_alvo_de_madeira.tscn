@@ -1,0 +1,56 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/mundo/blocos.gd" id="blocos"]
+
+[sub_resource type="StandardMaterial3D" id="m1"]
+albedo_color = Color(0.86, 0.82, 0.72, 1)
+roughness = 1.0
+
+[sub_resource type="CylinderMesh" id="d1"]
+material = SubResource("m1")
+top_radius = 0.5
+bottom_radius = 0.5
+height = 0.004
+radial_segments = 24
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="m2"]
+albedo_color = Color(0.7, 0.2, 0.15, 1)
+roughness = 1.0
+
+[sub_resource type="CylinderMesh" id="d2"]
+material = SubResource("m2")
+top_radius = 0.33
+bottom_radius = 0.33
+height = 0.004
+radial_segments = 24
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="m3"]
+albedo_color = Color(0.92, 0.75, 0.3, 1)
+roughness = 1.0
+
+[sub_resource type="CylinderMesh" id="d3"]
+material = SubResource("m3")
+top_radius = 0.15
+bottom_radius = 0.15
+height = 0.004
+radial_segments = 24
+rings = 1
+
+[node name="TesteAlvoDeMadeira" type="StaticBody3D"]
+script = ExtResource("blocos")
+cor = Color(0.55, 0.39, 0.24, 1)
+caixas = Array[AABB]([AABB(-1.2, 0, -0.1, 0.4, 2.16, 0.192), AABB(-0.8, 0, -0.1, 0.4, 2.2, 0.2), AABB(-0.4, 0, -0.1, 0.4, 2.16, 0.192), AABB(0.0, 0, -0.1, 0.4, 2.2, 0.2), AABB(0.4, 0, -0.1, 0.4, 2.16, 0.192), AABB(0.8, 0, -0.1, 0.4, 2.2, 0.2)])
+
+[node name="Anel1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 1.3, 0.102)
+mesh = SubResource("d1")
+
+[node name="Anel2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 1.3, 0.104)
+mesh = SubResource("d2")
+
+[node name="Anel3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 1.3, 0.106)
+mesh = SubResource("d3")

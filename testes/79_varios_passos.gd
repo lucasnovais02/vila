@@ -124,6 +124,18 @@ func _pela_roda() -> void:
 	await ate(func() -> bool: return _quem.cabeca.esta_seguindo(jogador), 40.0)
 	conferir("pega, joga em Z e segue o jogador", _quem.cabeca.esta_seguindo(jogador) and _z.contem(_enxada.global_position), [_enxada.global_position, _ditas])
 
+	await _arrumar()
+	_quem.cabeca.obedecer(_ordem("ir_para", {"onde": _z}))
+	await ate(func() -> bool: return _quem.cabeca.pernas.esta_andando(), 5.0)
+	await ate(func() -> bool: return _quem.global_position.distance_to(_z.global_position) < 1.0, 20.0)
+	var vaga: Vector3 = _quem.cabeca.get("_destino")
+	for quadro in 60 * 12: # quase no ponto, de um lado para o outro, sem nunca pisar nele: acontecia às vezes
+		if _acabou():
+			break
+		_quem.global_position = Vector3(vaga.x + (0.3 if quadro / 50 % 2 == 0 else -0.3), _quem.global_position.y, vaga.z)
+		await physics_frame
+	conferir("quem rodeia a vaga sem pisar nela dá por chegado", _acabou() and _z.contem(_quem.global_position), [_quem.global_position, _ditas])
+
 	for vez in 4:
 		await _arrumar()
 		_quem.cabeca.obedecer(_lista([_ordem("pegar_objeto", {"objeto": _enxada}), _ordem("arremessar", {"alvo": _z}), _ordem("ir_para", {"onde": _z}), _ordem("pegar_objeto", {"objeto": _enxada})]))

@@ -1,0 +1,53 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/interacao/objeto_de_mao.gd" id="script"]
+[ext_resource type="Script" path="res://scripts/interacao/pegar.gd" id="pegar"]
+[ext_resource type="PackedScene" path="res://vila_modelos/objetos/flecha.glb" id="modelo"]
+
+[sub_resource type="PhysicsMaterial" id="material"]
+friction = 0.8
+bounce = 0.05
+
+[sub_resource type="BoxShape3D" id="forma"]
+size = Vector3(0.03, 0.84, 0.03)
+
+[sub_resource type="SphereShape3D" id="pegar"]
+radius = 0.2
+
+[node name="Flecha" type="RigidBody3D" node_paths=PackedStringArray("cabo", "corte")]
+collision_layer = 2
+mass = 0.15
+physics_material_override = SubResource("material")
+script = ExtResource("script")
+cabo = NodePath("Cabo")
+corte = NodePath("Corte")
+tipo = "flecha"
+
+[node name="Modelo" parent="." instance=ExtResource("modelo")]
+transform = Transform3D(0, 0, 1, 1, 0, 0, 0, 1, 0, 0, 0.02, -0.42)
+
+[node name="Forma" type="CollisionShape3D" parent="."]
+transform = Transform3D(0, 0, 1, 1, 0, 0, 0, 1, 0, 0, 0.02, 0)
+shape = SubResource("forma")
+
+[node name="Cabo" type="Marker3D" parent="."]
+transform = Transform3D(0, 0, 1, 1, 0, 0, 0, 1, 0, 0, 0.02, -0.060)
+
+[node name="Corte" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0.425)
+
+[node name="Pegar" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+script = ExtResource("pegar")
+modo = 1
+acao = "acoes.pegar"
+distancia_de_uso = 0.75
+
+[node name="Forma" type="CollisionShape3D" parent="Pegar"]
+shape = SubResource("pegar")
+
+[node name="Desviar" type="NavigationObstacle3D" parent="."]
+radius = 0.3

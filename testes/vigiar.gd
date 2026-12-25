@@ -27,6 +27,8 @@ var _esqueleto: Skeleton3D
 ## Osso → lugar no mundo, no quadro anterior. Vazio depois de mudar a pessoa de lugar.
 var _antes := {}
 var _corpo_antes := Transform3D.IDENTITY
+## Osso → a rapidez dele no quadro anterior.
+var _rapidez := {}
 ## O mesmo, no quadro que ainda não foi medido, e o número dele.
 var _agora := {}
 var _corpo_agora := Transform3D.IDENTITY
@@ -134,6 +136,7 @@ func _mudar_de_lugar() -> void:
 			_quem.luta.alternar_guarda()
 	_agora.clear()
 	_antes.clear()
+	_rapidez.clear()
 	_dura.clear()
 	_dormindo = 3
 
@@ -224,7 +227,10 @@ func _medir(agora: Dictionary, corpo: Transform3D) -> void:
 		_ver("corpo_pula", "", corpo.origin.distance_to(_corpo_antes.origin) / delta, delta)
 		for osso: String in _ossos.salto:
 			var andou: Vector3 = corpo.affine_inverse() * (agora[osso] as Vector3) - _corpo_antes.affine_inverse() * (_antes[osso] as Vector3)
-			_ver("salto", osso, andou.length() / delta, delta)
+			# visto pelo corpo e pelo mundo: em quem gira depressa, o pé firme no chão só salta para o corpo. E o soco é rápido por vários quadros seguidos: salto é o que vem de repente
+			var rapidez := minf(andou.length(), (agora[osso] as Vector3).distance_to(_antes[osso])) / delta
+			_ver("salto", osso, rapidez if rapidez > _t.de_repente * _rapidez.get(osso, 0.0) else 0.0, delta)
+			_rapidez[osso] = rapidez
 		_ver("pe_escorrega", "", _escorrega(agora, delta) if livre and _quem.is_on_floor() and not _quem.ocupacao.ativa() else 0.0, delta)
 	_antes = agora
 	_corpo_antes = corpo

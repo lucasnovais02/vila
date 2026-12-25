@@ -343,6 +343,7 @@ func pular(duracao: float, nome := "pular") -> void:
 	acao = "" # um pulo logo depois do outro recomeça
 	_tocar(nome)
 	if _animacoes.is_playing():
+		_animacoes.seek(0.0) # o mesmo movimento, ainda acabando, não recomeçava sozinho, e o corpo parava no ar
 		_animacoes.speed_scale = _animacoes.current_animation_length * Pulo.tabela.movimentos.get(nome, {}).get("pousa", 1.0) / duracao
 
 
@@ -378,7 +379,7 @@ func passar(de: String, para: String) -> float:
 
 ## Mostra a ação de um posto, como "sentado". A rapidez, em m/s, só importa nas de andar.
 func ficar(nova: String, rapidez := 0.0) -> void:
-	var ritmo := rapidez / aparencia.passo_carregando if nova == "carregar_andar" else 1.0
+	var ritmo := rapidez / aparencia.passo_medido(nova, aparencia.passo_carregando) if Movimentos.e_passo(nova) else 1.0
 	_tocar(nova, ritmo, MISTURA_DO_POSTO)
 
 
@@ -531,6 +532,8 @@ func _tocar(nova: String, ritmo := 1.0, mistura := Movimentos.entra(nova, MISTUR
 	var mesmo_pe := Movimentos.e_passo(nova) and (arranque.ativo() or Movimentos.e_passo(acao) and tocando())
 	var onde := fase() if mesmo_pe else 0.0
 	var de_pe := (_de_pe(acao) or aparencia.investindo()) and _de_pe(nova) and mistura > 0.0
+	# o que mal começou e já dá lugar a outro leva embora a pose de antes, e o corpo todo saltava. Emendado, o novo parte da pose que se vê
+	var emenda := aparencia.emenda_trocas and mistura > 0.0 and misturando() and tocando()
 	acao = nova
 	_comecou = Engine.get_physics_frames()
 	var nome := aparencia.animacao(nova)
@@ -540,6 +543,9 @@ func _tocar(nova: String, ritmo := 1.0, mistura := Movimentos.entra(nova, MISTUR
 		aparencia.firmar_os_pes(mistura * maxf(_animacoes.speed_scale, 1.0) / _animacoes.speed_scale, Movimentos.e_passo(nova) or arranque.ativo() or aparencia.viram.has(nova))
 	else:
 		aparencia.soltar_os_pes()
+	if emenda:
+		aparencia.emendar_a_troca(mistura)
+		mistura = 0.0
 	_animacoes.play(nome, mistura * maxf(_animacoes.speed_scale, 1.0)) # a Godot conta a mistura no ritmo da animação, e com as pernas rápidas ela virava um salto
 	if mesmo_pe:
 		_animacoes.seek(onde * _animacoes.current_animation_length)

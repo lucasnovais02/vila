@@ -11,7 +11,7 @@ O que a IA usa para ver, medir e achar defeito sem depender do olho do dono, e o
 | E se ela fizer isto, aqui, com aquilo na frente? | `cena ARQUIVO.json [npcNN]`: quem, onde, com que objetos e que comandos. Sai a tira e as medidas, sem escrever teste. Formato no começo de `testes/cena.gd` |
 | Foi a colisão? | `relato NOME colisoes`: laranja, o que é parado; azul, gente e o que se move |
 | Este corpo está bom? | `estudio`: ronda, `amplitude`, `piores`, zona de perto |
-| A mão encosta no objeto sem entrar? | `estudio ... vivo mao_graveto` (e `mao_caneca`, `mao_enxada`, `mao_enxada_outra`, `mao_espada`, `mao_balde`, `mao_caixa`; de duas pessoas, sem medida: `mao_dada`, `mao_puxando`; de golpe em alguém: `direto_no_rival`, `gancho_no_rival`, `soco_forte_no_rival`): oito ângulos de perto e, em milímetros, quanto cada parte da mão falta ou entra. Para consertar um objeto de mão, `encaixar npcNN` |
+| A mão encosta no objeto sem entrar? | `estudio ... vivo mao_graveto` (e `mao_caneca`, `mao_enxada`, `mao_enxada_outra`, `mao_espada`, `mao_flecha`, `mao_machadinha`, `mao_balde`, `mao_caixa`; de duas pessoas, sem medida: `mao_dada`, `mao_puxando`; de golpe em alguém: `direto_no_rival`, `gancho_no_rival`, `soco_forte_no_rival`): oito ângulos de perto e, em milímetros, quanto cada parte da mão falta ou entra. Para consertar um objeto de mão, `encaixar npcNN` |
 | A mão, a defesa ou a pista estão certas? | `estudio ... vivo` (também com a caixa, e com graveto, caneca, enxada e espada, na coluna `na_mao`) |
 | O punho e os dedos estão certos? | `mao npcNN punho espada`: 8 ângulos, a direita em cima e a esquerda embaixo. Aceita um arquivo com graus, para comparar antes de escolher |
 | Os ombros, os pés e os joelhos ficam no lugar ao andar, correr, chutar e agachar? | Teste `54`: compara o `homem_p19` com o `homem_p13`. Corpo novo: trocar o `CORPO`, no começo do arquivo |
@@ -20,6 +20,8 @@ O que a IA usa para ver, medir e achar defeito sem depender do olho do dono, e o
 | Subir na mesa, livre ou com alguém em cima? | `estudio npcA npcB vivo mesa` e `mesa_ocupada` |
 | Este movimento novo vai ficar natural? | `movimento npcNN NOME`: velocidade, apoios, emendas e avisos. Roteiro: `movimento_novo.md` |
 | O que está errado que ninguém viu? | `vigiar`: joga sozinho e mede. Cada achado se refaz com `relato` |
+| Os olhos olham para o lado certo? | `estudio npc61=neutra@0.24,0 rosto`: a íris para um lado e para cima, em metades da largura do olho |
+| As mãos na caixa grande | `estudio npcNN vivo mao_caixa_grande` |
 | A entrega grande piorou alguém? | `vigiar todas sementes=1,2 minutos=1`: compara com `testes/vigia_antes.json`. Aceita a mudança, repetir com `guardar`. Só joga quem está no mapa. Leva alguns minutos |
 | Esta pessoa ainda passa por tudo: cerca, muros, escada, quedas, golpes? | `percurso npcNN`: tiras e o que falhou |
 | Estraguei algo já aprovado? | `aprovar comparar` |

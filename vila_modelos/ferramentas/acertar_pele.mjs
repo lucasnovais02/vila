@@ -32,18 +32,126 @@ function plano(pontos) {
 	return { z: (x, y) => a + b * x + c * y, normal: [-b, -c, 1].map(v => v / Math.hypot(b, c, 1)) };
 }
 
+// Devolve quem escreve três números de um ponto no lugar dele, no arquivo já lido
+function escrever(J, bruto) {
+	const bin = 28 + bruto.readUInt32LE(12);
+	return (acessor, i, v) => {
+		const a = J.accessors[acessor];
+		const b = J.bufferViews[a.bufferView];
+		v.forEach((x, k) => bruto.writeFloatLE(x, bin + (b.byteOffset ?? 0) + (a.byteOffset ?? 0) + i * (b.byteStride ?? 12) + k * 4));
+	};
+}
+
+// A maior peça da malha é a pele. Devolve quem diz, para um ponto de outra peça, a distância da pele ao eixo do corpo naquele rumo, e a normal dela
+function peleEmbaixo(P, N, I) {
+	const pai = [...Array(P.length / 3).keys()];
+	const raiz = i => {
+		while (pai[i] != i)
+			i = pai[i] = pai[pai[i]];
+		return i;
+	};
+	const lugares = new Map();
+	pai.forEach((_, i) => {
+		const lugar = [0, 1, 2].map(c => P[i * 3 + c].toFixed(5)).join();
+		lugares.has(lugar) ? pai[raiz(i)] = raiz(lugares.get(lugar)) : lugares.set(lugar, i);
+	});
+	for (let t = 0; t < I.length; t += 3)
+		[1, 2].forEach(k => pai[raiz(I[t + k])] = raiz(I[t]));
+	const conta = new Map();
+	pai.forEach((_, i) => conta.set(raiz(i), (conta.get(raiz(i)) ?? 0) + 1));
+	const aPele = [...conta].sort((a, b) => b[1] - a[1])[0][0];
+	return p => {
+		if (raiz(p.i) == aPele)
+			return null;
+		// no plano do rumo: "s" para o lado, que deve dar zero, e "y"
+		const [c, l] = [Math.cos(p.giro), Math.sin(p.giro)];
+		for (let t = 0; t < I.length; t += 3) {
+			const v = [I[t], I[t + 1], I[t + 2]];
+			if (raiz(v[0]) != aPele)
+				continue;
+			const q = v.map(i => [P[i * 3] * c - P[i * 3 + 2] * l, P[i * 3 + 1] - p.y, P[i * 3] * l + P[i * 3 + 2] * c]);
+			const area = (a, b) => a[0] * b[1] - a[1] * b[0];
+			const u = [area(q[1], q[2]), area(q[2], q[0]), area(q[0], q[1])];
+			const soma = u[0] + u[1] + u[2];
+			if (!soma || u.some(x => x / soma < 0) || q[0][2] < 0)
+				continue;
+			const n = [0, 1, 2].map(k => v.reduce((s, i, j) => s + N[i * 3 + k] * u[j] / soma, 0));
+			return { r: q.reduce((s, a, j) => s + a[2] * u[j] / soma, 0), n: n.map(x => x / Math.hypot(...n)) };
+		}
+		return null;
+	};
+}
+
+// O gerador faz a sobrancelha e a boca como tiras coladas por cima da pele, e com expressão a tira antiga aparece.
+// Cada linha de "faixas" é uma: em x e em y, onde ela está; "acima" e "abaixo", em y, a pele boa das duas beiras. A tira desce até a linha entre as duas.
+// "solta": a tira é uma peça separada da pele, e a altura dela é medida na pele que está embaixo, sem as beiras. A ponta que entra na pele fica como está.
+// Não encosta de todo: o que estava por cima continua por cima, e a pintura não pisca
+const SOBRA_DO_RELEVO = .12;
+const SOBRA_DA_SOLTA = .35; // a tira é mais reta que a pele: rente demais, a pele aparecia no meio dela
+const VIZINHO = .003; // em volta de que ângulo se olha a pele boa, em partes da altura
+const FUNDO_DEMAIS = .003; // a pele boa não está mais longe que isto da do meio: o que está é o olho ou o cabelo
+function encostar(arq, J, dados, faixas) {
+	const { attributes: A, indices } = J.meshes[0].primitives[0];
+	const P = dados(A.POSITION);
+	const N = dados(A.NORMAL);
+	const bruto = fs.readFileSync(arq);
+	const por = escrever(J, bruto);
+	const ponto = i => ({ i, x: P[i * 3], y: P[i * 3 + 1], r: Math.hypot(P[i * 3], P[i * 3 + 2]), giro: Math.atan2(P[i * 3], P[i * 3 + 2]), n: N.slice(i * 3, i * 3 + 3) });
+	const pontos = [...Array(P.length / 3).keys()].filter(i => P[i * 3 + 2] > 0).map(ponto);
+	let mudou = 0;
+	for (const { x, y, acima, abaixo, solta, sobra = SOBRA_DA_SOLTA } of faixas) {
+		const entre = (v, [a, b]) => v >= a && v <= b;
+		const daFaixa = pontos.filter(p => entre(Math.abs(p.x), x) && entre(p.y, y));
+		if (solta) {
+			const embaixo = peleEmbaixo(P, N, dados(indices));
+			for (const p of daFaixa) {
+				const pele = embaixo(p);
+				if (!pele || p.r < pele.r)
+					continue;
+				const r = pele.r + (p.r - pele.r) * sobra;
+				por(A.POSITION, p.i, [Math.sin(p.giro) * r, p.y, Math.cos(p.giro) * r]);
+				por(A.NORMAL, p.i, pele.n);
+				mudou++;
+			}
+			continue;
+		}
+		const beiras = [abaixo, acima].map(b => {
+			const l = pontos.filter(p => entre(p.y, b) && Math.abs(p.x) <= x[1] + VIZINHO * 3);
+			const meio = l.map(p => p.r).sort((a, c) => a - c)[l.length >> 1];
+			return l.filter(p => Math.abs(p.r - meio) < FUNDO_DEMAIS);
+		});
+		for (const p of daFaixa) {
+			const [baixo, alto] = beiras.map(l => {
+				const s = { peso: 0, r: 0, y: 0, n: [0, 0, 0] };
+				for (const q of l) {
+					const peso = Math.exp(-(((q.giro - p.giro) * p.r / VIZINHO) ** 2) / 2) + 1e-9;
+					s.peso += peso;
+					s.r += q.r * peso;
+					s.y += q.y * peso;
+					s.n = s.n.map((v, k) => v + q.n[k] * peso);
+				}
+				return { r: s.r / s.peso, y: s.y / s.peso, n: s.n.map(v => v / s.peso) };
+			});
+			const u = Math.min(1, Math.max(0, (p.y - baixo.y) / (alto.y - baixo.y)));
+			const pele = baixo.r + (alto.r - baixo.r) * u;
+			const r = pele + (p.r - pele) * SOBRA_DO_RELEVO;
+			const n = baixo.n.map((v, k) => v + (alto.n[k] - v) * u);
+			por(A.POSITION, p.i, [Math.sin(p.giro) * r, p.y, Math.cos(p.giro) * r]);
+			por(A.NORMAL, p.i, n.map(v => v / Math.hypot(...n)));
+			mudou++;
+		}
+	}
+	fs.writeFileSync(arq, bruto);
+	return mudou;
+}
+
 // Muda os pontos e as normais no próprio arquivo, na frente do corpo
 function achatar(arq, J, dados, relevos) {
 	const A = J.meshes[0].primitives[0].attributes;
 	const P = dados(A.POSITION);
 	const N = dados(A.NORMAL);
 	const bruto = fs.readFileSync(arq);
-	const bin = 28 + bruto.readUInt32LE(12);
-	const por = (acessor, i, v) => {
-		const a = J.accessors[acessor];
-		const b = J.bufferViews[a.bufferView];
-		v.forEach((x, k) => bruto.writeFloatLE(x, bin + (b.byteOffset ?? 0) + (a.byteOffset ?? 0) + i * (b.byteStride ?? 12) + k * 4));
-	};
+	const por = escrever(J, bruto);
 	let mudou = 0;
 	for (const { lugar: [x0, y0], raio } of relevos)
 		for (const lado of [1, -1]) {
@@ -70,9 +178,11 @@ function achatar(arq, J, dados, relevos) {
 
 // Troca a malha e a pintura do arquivo, no próprio lugar. Só usar em cópia nossa
 export function acertarPele(arq, conjunto, nome) {
-	const { relevos, sombras, clareia } = tabela('acertos')[conjunto];
+	const { relevos = [], faixas, sombras, clareia } = tabela('acertos')[conjunto];
 	const antes = ler(arq);
-	const mudou = achatar(arq, antes.j, antes.dados, relevos);
+	const mudou = achatar(arq, antes.j, antes.dados, relevos) + (faixas ? encostar(arq, antes.j, antes.dados, faixas) : 0);
+	if (!sombras) // só a malha
+		return console.log('acerto da pele:', mudou, 'pontos');
 	const { j: J, dados } = ler(arq);
 	const { attributes: A, indices } = J.meshes[0].primitives[0];
 	const [T, I] = [A.TEXCOORD_0, indices].map(dados);

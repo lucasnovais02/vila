@@ -21,7 +21,7 @@ func _conferir_modelo(nome: String, aparencia: Node) -> void:
 	var caixa := mundo.criar("caixa", Transform3D(Basis.IDENTITY, Vector3(-12, 0, -19.4)))
 	mundo.adicionar(caixa)
 	quem.carregador.pegar(caixa)
-	await esperar(0.8)
+	await esperar(2.5) # do homem_p18 em diante, pegar do chão é um movimento de 2 s
 	var esquerda := caixa.to_local(_osso(quem, "Hand.L"))
 	var direita := caixa.to_local(_osso(quem, "Hand.R"))
 	conferir("%s: as mãos ficam nos lados da caixa" % nome, _no_lado(esquerda.x) and _no_lado(-direita.x), [esquerda, direita])

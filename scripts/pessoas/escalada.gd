@@ -127,6 +127,8 @@ func da_escada(pe: Transform3D, altura: float, descendo: bool) -> Array[Dictiona
 		passo.maos = _na_vara_ou_degrau(_apoiar(passo, linha.maos, "Fingers", lugar.bind(true)), pe)
 		passo.pes = _apoiar(passo, linha.pes, "Toe", lugar.bind(false))
 		passo.pegada = t.pegada
+	if descendo and humano.emenda_trocas:
+		topo.maos = _da_vara_ao_degrau(topo.maos, pe, altura)
 	if descendo:
 		_entrar(topo, {"segundos": t.entra})
 		return [topo, subir]
@@ -166,6 +168,28 @@ func _na_vara_ou_degrau(apoio: Callable, pe: Transform3D) -> Callable:
 		if contato.get("larga", false): # o ponto vai com a mão. Parado longe dela, o braço preso e o livre ficavam quase opostos, e a mistura dos dois trocava de lado em um quadro
 			contato.ponto = livre.lerp(contato.ponto, contato.peso)
 		return contato.merged({"palma": pe.basis * (Vector3(-Braco.LADOS[lado], 0, 0) if vara else Vector3.BACK), "dedos": pe.basis * (Vector3.BACK if vara else Vector3.UP)})
+
+
+## Descendo, a mão que larga a vara vai direto ao degrau, em arco. Sem isto ela passava pela pose livre, quase oposta à presa, e ia a 13 m/s por um quadro.
+## Os degraus são contados de cima: em "desce_ao_degrau".
+func _da_vara_ao_degrau(apoio: Callable, pe: Transform3D, altura: float) -> Callable:
+	var linha: Dictionary = tabela.escada.topo
+	var na_vara := {}
+	return func(lado: String, livre: Vector3) -> Dictionary:
+		var contato: Dictionary = apoio.call(lado, livre)
+		var instante := humano.manobra.instante()
+		var pousa: float = linha.maos[lado][0][1]
+		var larga: float = linha.maos[lado][1][0]
+		if instante >= larga and contato.get("onde", "") == "vara":
+			na_vara[lado] = contato
+		if instante >= larga or instante <= pousa or not na_vara.has(lado) or not humano.manobra.preso():
+			return contato
+		var parte := smoothstep(larga, pousa, instante)
+		var degrau := {"palma": pe.basis * Vector3.BACK, "dedos": pe.basis * Vector3.UP,
+				"ponto": pe * Vector3(Braco.LADOS[lado] * tabela.escada.mao, altura - linha.desce_ao_degrau[lado] * tabela.escada.degrau, -MAO_NO_DEGRAU)}
+		return {"onde": "degrau", "peso": 1.0,
+				"ponto": (na_vara[lado].ponto as Vector3).lerp(degrau.ponto, parte) - pe.basis.z * linha.arco * sin(PI * parte),
+				"palma": (na_vara[lado].palma as Vector3).slerp(degrau.palma, parte), "dedos": (na_vara[lado].dedos as Vector3).slerp(degrau.dedos, parte)}
 
 
 # ---------- o que serve aos dois

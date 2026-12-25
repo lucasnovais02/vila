@@ -26,6 +26,10 @@ instance uniform vec4 sobrancelha = vec4(0.0);
 instance uniform vec4 boca = vec4(1.0, 0.0, 0.0, 0.0);
 // Quanto a pálpebra de cima fecha, quanto a de baixo sobe, quanto a boca desce, e a força.
 instance uniform vec4 olho = vec4(0.0);
+// Só em cabeça com "iris" (iris.mjs). Quanto a íris vai para a esquerda da pessoa e para cima, em metades da largura do olho, e o tamanho dela.
+instance uniform vec3 iris = vec3(0.0, 0.0, 1.0);
+// O mesmo, pelo olhar: a expressão e ele se somam.
+instance uniform vec2 olhar = vec2(0.0);
 // Onde a cabeça tem isso pintado. Pontas da sobrancelha, dentro e fora; arco e grossura dela; meio, altura e meia largura da boca.
 uniform vec4 pontas;
 uniform vec2 arco_e_grossura;
@@ -41,6 +45,7 @@ varying flat int fatia;
 // Quanto a pálpebra está fechada, de 0 a 1.
 varying float fechado;
 // A pálpebra de verdade, feita pelo palpebra.mjs: 1 nela e 0 no resto, e a cor da pele em volta do olho.
+// Na íris o primeiro número é -1, e os outros dizem onde o ponto está nela. No fundo do olho é -2 ou -3, e eles são a cor: ver iris.mjs.
 varying vec4 folha;
 // Aberta, ela espera dentro da cabeça.
 const float GUARDADA = 0.05;
@@ -71,6 +76,12 @@ void vertex() {
 	folha = CUSTOM0;
 	if (folha.x > 0.5 && fechado < 0.7) {
 		VERTEX -= NORMAL * GUARDADA;
+	}
+	if (folha.x < -0.5 && folha.x > -1.5) {
+		float meio_olho = abs(folha.w);
+		vec2 vai = folha.yz * (iris.z - 1.0) + (iris.xy + olhar) * meio_olho;
+		VERTEX += TANGENT * vai.x + cross(NORMAL, TANGENT) * vai.y;
+		UV2 += vec2(sign(folha.w), 2.0) * vai / meio_olho; // a pálpebra não anda com ela
 	}
 }
 
@@ -136,6 +147,8 @@ void fragment() {
 	vec3 da_palpebra = folha.x > 0.5 ? pow(folha.yzw, vec3(2.2)) : pele;
 	if (folha.x > 0.5) {
 		cor = vec4(da_palpebra, 1.0);
+	} else if (folha.x < -1.5) {
+		cor.rgb = max(cor.rgb * step(-2.5, folha.x), pow(folha.yzw, vec3(2.2)) * (1.0 - 0.45 * smoothstep(0.0, 0.9, UV2.y))); // a sombra da pálpebra de cima
 	}
 	float no_olho = pow(UV2.x / 1.08, 4.0) + pow(UV2.y / 1.08, 4.0);
 	if ((pisca > 0.0 || olho.w > 0.0) && no_olho < 1.0) {

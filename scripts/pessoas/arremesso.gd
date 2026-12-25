@@ -29,6 +29,8 @@ var _como: Dictionary = {}
 ## Segundos desde o começo da fase.
 var _ha := 0.0
 var _longe := NO_MAXIMO
+## O ponto exato em que mira, como o meio de um alvo na parede. Infinito se mira só o chão.
+var _ponto := Vector3.INF
 ## Para onde estava a mira quando o botão soltou. Ver "trajetoria".
 var _mira: Dictionary = {}
 ## Com os dois braços: onde o objeto fica neles, e onde estava no começo da fase.
@@ -77,6 +79,7 @@ func mirar(andando := false) -> bool:
 	_movimento = _movimento_de_agora()
 	_como = _numeros_de(_movimento)
 	_longe = NO_MAXIMO
+	_ponto = Vector3.INF
 	_andando = andando and humano.mira_andando and humano.anda_de_lado
 	_encaixe = item.encaixe_nas_maos(humano.aparencia).origin
 	_mudar_de_fase(Fase.MIRANDO)
@@ -91,13 +94,14 @@ func mirar(andando := false) -> bool:
 	return true
 
 
-## Para que lado, e a quantos metros dela. Sem a distância, joga com toda a força.
-func apontar(rumo: Vector3, longe := NO_MAXIMO) -> void:
+## Para que lado, e a quantos metros dela. Sem a distância, joga com toda a força. Com "ponto", vai reto nele, se a força chega.
+func apontar(rumo: Vector3, longe := NO_MAXIMO, ponto := Vector3.INF) -> void:
 	if mirando():
 		humano.olhar_para(humano.global_position + rumo)
 		if _andando:
 			humano.encarar(humano.global_position + rumo.normalized() * LONGE)
 		_longe = longe
+		_ponto = ponto
 
 
 ## Vai para onde a curva mostrava neste instante.
@@ -181,9 +185,11 @@ func alcance(item: Carregavel) -> float:
 	return pow(rapidez_maxima(item.mass), 2.0) * sin(2.0 * graus) / humano.get_gravity().length()
 
 
-## Em alguém que esteja na mira, reto e com toda a força. Sem ninguém, em curva, com toda a força ou só com a que falta para chegar ao ponto.
+## No ponto escolhido, ou em alguém que esteja na mira, reto e com toda a força. Sem ninguém, em curva, com toda a força ou só com a que falta para chegar ao ponto.
 func _rapidez_para(de: Vector3) -> Vector3:
-	var alvo := _na_mira(de)
+	var alvo := _reto(_ponto - de, rapidez_maxima(_item.mass)) if _ponto.is_finite() else Vector3.ZERO
+	if alvo == Vector3.ZERO:
+		alvo = _na_mira(de)
 	if alvo != Vector3.ZERO:
 		return alvo
 	var graus := deg_to_rad(_como.graus)
@@ -318,7 +324,15 @@ func _soltar() -> void:
 	humano.carregador.entregar()
 	item.global_position += de - meio
 	var rapidez := _corrigir(de, rapidez_maxima(item.mass))
-	item.ser_lancado(rapidez, _giro(rapidez), tabela())
+	if _vai_de_ponta(item):
+		item.ser_lancado(rapidez, Vector3.ZERO, tabela(), float(_mira.passos) / Engine.physics_ticks_per_second)
+	else:
+		item.ser_lancado(rapidez, _giro(rapidez), tabela())
+
+
+## O afiado que não dá voltas, como a flecha, vai sempre de ponta. O que dá, só se for bater em algo em que crava: no chão, chega deitado como os outros.
+func _vai_de_ponta(item: Carregavel) -> bool:
+	return Voo.afiado(item) and (tabela().voltas.get(item.tipo, 0) == 0 or is_instance_valid(_mira.alvo) and Materiais.crava(Materiais.item_de(_mira.alvo)))
 
 
 ## O movimento de verdade solta a alguns centímetros do previsto. A rapidez muda um pouco, para cair no mesmo lugar e no mesmo tempo.

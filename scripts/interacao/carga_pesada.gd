@@ -21,6 +21,8 @@ const DESVIOS: Array[float] = [25.0, 50.0, 75.0, 100.0, 130.0]
 @export var velocidade := 0.8
 @export var ajuda_de_cada_um := 0.15
 @export var aceleracao := 3.0
+## Onde a mão esquerda segura, com a carga no chão, visto da Alca. A direita é o espelho. Zero, não há onde fechar a mão, e ela só encosta na face.
+@export var onde_se_segura := Vector3.ZERO
 ## O que sobe e desce. O corpo fica no chão, porque é nele que as pessoas pisam.
 @export var o_que_sobe: Array[Node3D]
 
@@ -214,6 +216,11 @@ func _mudar_altura(altura: float) -> void:
 	_altura = altura
 	for i in o_que_sobe.size():
 		o_que_sobe[i].position.y = _base[i] + altura
+
+
+## Quanto está erguida agora, em metros.
+func altura() -> float:
+	return _altura
 
 
 func _ocupadas() -> Array:

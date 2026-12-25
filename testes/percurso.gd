@@ -17,6 +17,10 @@ const FOLGA_NO_FIM := 0.6
 ## Metros por segundo. Mais rápido que isto entre dois quadros é um salto, e não um movimento.
 const SALTO := 14.0
 
+## Metros do ponto pedido até onde ficou o que ela pôs, e o que ela jogou no cesto.
+const NO_LUGAR := 0.03
+const NO_CESTO := 0.75
+
 var _quem: Humano
 var _placa: Placa
 var _filme: Array[Image] = []
@@ -131,7 +135,58 @@ func _dar(passo: Array) -> bool:
 			await _livre()
 		"esperar":
 			await esperar(passo[1])
+		"pegar":
+			var item := _mais_perto(_no_alto(passo))
+			_quem.carregador.pegar(item)
+			await _livre()
+			return _quem.carregador.item == item
+		"por":
+			return await _por(_no_alto(passo), deg_to_rad(passo[4]))
+		"jogar":
+			return await _jogar(_no_alto(passo), passo[4])
 	return true
+
+
+## [ação, x, y, z], a partir da placa.
+func _no_alto(passo: Array) -> Vector3:
+	return _placa.global_position + Vector3(passo[1], passo[2], passo[3])
+
+
+func _mais_perto(ponto: Vector3) -> Carregavel:
+	var melhor: Carregavel = null
+	for item: Carregavel in get_nodes_in_group(Carregavel.GRUPO):
+		if item.dono == null and (melhor == null or item.global_position.distance_to(ponto) < melhor.global_position.distance_to(ponto)):
+			melhor = item
+	return melhor
+
+
+func _por(ponto: Vector3, giro: float) -> bool:
+	var item := _quem.carregador.item
+	var pega := _quem.carregador.pega
+	if item == null or not pega.por_conforme(pega.plano_para(ponto, giro)):
+		return false
+	await _livre()
+	await esperar(0.5)
+	return (item.global_transform * Formas.caixa(item).get_center() - ponto).slide(Vector3.UP).length() < NO_LUGAR
+
+
+func _jogar(ponto: Vector3, como: String) -> bool:
+	var item := _quem.carregador.item
+	var ate_la := (ponto - _quem.global_position).slide(Vector3.UP)
+	if item == null or not _quem.arremesso.mirar():
+		return false
+	_quem.arremesso.apontar(ate_la, ate_la.length(), ponto if como != "dentro" else Vector3.INF)
+	await esperar(1.0)
+	_quem.arremesso.jogar()
+	await ate(item.voando, 2.0)
+	await ate(func() -> bool: return not item.voando(), PACIENCIA)
+	await _livre()
+	match como:
+		"crava":
+			return item.cravado()
+		"dentro":
+			return (item.global_position - ponto).slide(Vector3.UP).length() < NO_CESTO
+	return not item.cravado()
 
 
 func _livre() -> void:
